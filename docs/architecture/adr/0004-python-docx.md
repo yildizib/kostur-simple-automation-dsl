@@ -1,20 +1,20 @@
-# 0004 Word dosyaları `python-docx` ile işlenir
+# 0004 Word files are handled with `python-docx`
 
 Status: accepted
 Date: 2026-12-31
 
 ## Context
 
-Word, bir cümleyi dosyada birçok parçaya bölebilir; `{Müşteri}` da bölünmüş olabilir. Biçim bozulmadan doldurulmalıdır.
+Word can split a sentence into many parts in the file; `{Müşteri}` can be split too. It must be filled in without breaking the formatting.
 
 ## Decision
 
-`python-docx` yalnızca `libs/word` tarafından kullanılır. Çekirdek onu tanımaz.
+`python-docx` is used only by `libs/word`. The core does not know it.
 
 ## Alternatives
 
-- Standart kütüphaneyle zip ve XML işlemek: bağımlılık gelmez, ama Word'ün ad alanlarını bozma riski ve bakım yükü bizde kalır.
+- Handling zip and XML with the standard library: brings no dependency, but the risk of breaking the namespaces of Word and the burden of maintenance stay with us.
 
 ## Consequences
 
-Kurulum `lxml` de getirir. Paket ve temiz ortam denemesi bunu kapsamalıdır.
+The installation also brings `lxml`. The package and the trial in a clean environment must cover this.
