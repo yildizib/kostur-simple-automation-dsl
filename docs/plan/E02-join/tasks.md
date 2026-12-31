@@ -1,10 +1,10 @@
 # E02 join: tasks
 
 ## T01 stable-test
-status: planned | issue: | branch: | pr: | depends: none
+status: verified | issue: github#14 | branch: feature/E02-T01-stable-test | pr: | depends: none
 Goal: The result of the tests does not depend on the second at which a file is written.
-- [ ] E02-T01-C1: The test passes when the Excel file of `hazirla` and `onayla` is written at another time than the one of `calistir`.
-- [ ] E02-T01-C2: The comparison finds a single cell that differs between the two files.
+- [x] E02-T01-C1: The test passes when the Excel file of `hazirla` and `onayla` is written at another time than the one of `calistir`.
+- [x] E02-T01-C2: The comparison finds a single cell that differs between the two files.
 Out of scope: The behaviour of Koştur; the time inside an Excel file.
 Documents: none
 
