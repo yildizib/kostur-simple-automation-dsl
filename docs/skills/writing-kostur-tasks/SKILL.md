@@ -77,6 +77,7 @@ The only pattern for `Problem` is the one in the template. The `When` patterns a
 | `Sort by <column>[, highest first]` | if not written, small to large, old to new; empty ones last |
 | `Total <column> by <column>, ...` | only the `by` columns and the total remain; rows with an empty `by` value also form a group |
 | `Count by <column>, ...` | only the `by` columns and `count` remain |
+| `Join <column> by <column>, ...` | only the `by` columns and the joined text remain; all items of a customer in one e-mail (one per line) |
 | `Show` | writes to the screen |
 | `Save as <file>` | `.xlsx` / `.csv`; cannot write to a file that is read |
 | `Only <column>, ...` | only these columns remain |

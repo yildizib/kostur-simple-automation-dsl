@@ -138,6 +138,12 @@ class Count(Step):
 
 
 @dataclass(frozen=True)
+class Join(Step):
+    column: Name
+    groups: tuple
+
+
+@dataclass(frozen=True)
 class Show(Step):
     pass
 

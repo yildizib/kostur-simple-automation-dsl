@@ -50,6 +50,33 @@ Ask me   before Email
 Problem  E-posta is empty: skip and tell me
 ```
 
+## 2b. One e-mail per customer with every invoice
+
+> "Write to each customer once and list all their unpaid invoices in the same e-mail."
+
+```task
+One reminder per customer, listing every unpaid invoice
+
+Import   excel, email
+Use      faturalar.xlsx, musteriler.xlsx, Email
+
+Do
+  Open   faturalar.xlsx
+  Keep   Ödendi is no
+  Match  with musteriler.xlsx by Müşteri Kodu
+  Add    Kalem: "{Fatura No} - {Tutar} TL - son ödeme {Son Ödeme}"
+  Join   Kalem by Müşteri, E-posta
+  Email  once per E-posta
+    to       E-posta
+    subject  "Ödenmemiş faturalarınız"
+    body     "Sayın {Müşteri}, ödenmemiş faturalarınız:\n{Kalem}"
+
+Ask me   before Email
+Problem  E-posta is empty: skip and tell me
+```
+
+`Join` puts the `Kalem` lines of one customer below each other; `E-posta` is in the `by` list so the e-mail step can still use it.
+
 ## 3. Combined job: weekly collection follow-up
 
 > "Split the late ones by urgency and report them. Write to those past 30 days at most once a week."

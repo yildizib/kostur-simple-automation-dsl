@@ -152,6 +152,7 @@ default       = string , "otherwise" ;
 sort          = "Sort" , "by" , column , [ "," , "highest first" ] ;
 total         = "Total" , column , "by" , columns ;
 count         = "Count" , "by" , columns ;
+join          = "Join" , column , "by" , columns ;
 show          = "Show" ;
 save          = "Save" , "as" , file ;
 only          = "Only" , columns ;
@@ -205,6 +206,7 @@ Open(source: TableRef)          Call(name)
 Match(source: TableRef, key)    Keep(condition)        Remove(condition)
 Add(name, value: Expr)          Choose(name, cases: [(Template, Condition)], default: Template)
 Sort(column, descending: bool)  Total(column, groups)  Count(groups)
+Join(column, groups)
 Show()                          Save(file)             Only(columns)
 Word(name, args: [Arg], once_per: column?, every_days: int?)
 Invalid()
@@ -314,8 +316,8 @@ So with `tr`, `1.250` is one thousand two hundred and fifty, while `0.250` and `
 
 ### 7.4 Row identity
 
-Every row carries the file it came from and the set of its real row numbers there. Filtering and sorting keep the identity, `Total` and
-`Count` merge the identities of a group, `Match` keeps the left row's identity. Error messages and `debug --izle` use it. Tasks cannot access it.
+Every row carries the file it came from and the set of its real row numbers there. Filtering and sorting keep the identity, `Total`,
+`Count` and `Join` merge the identities of a group, `Match` keeps the left row's identity. Error messages and `debug --izle` use it. Tasks cannot access it.
 
 ## 8. Conditions
 
@@ -478,6 +480,18 @@ A `Word` node is bound to the `Step` definition with its name.
 
 - **Check:** the columns exist (K301) and do not repeat (K308). **Schema:** just the listed columns, in written order. **Result:** the same rows.
 - Later steps cannot access a dropped column. This is how personal data is removed from a file to be shared.
+
+### 11.14 Join
+
+`Join <column> by <column>, ...` collects the values of a group into one text.
+
+- **Check:** the joined column and the groups exist (K301); groups do not repeat and the joined column is not among them (K308).
+  A line that does not fit the pattern is K203. A mixed column is allowed.
+- **Schema:** the groups in written order + (joined column, Text).
+- **Result:** one row per distinct group value, in order of first appearance, as in `Total`. The text holds the values of the group in row order,
+  one on each line, separated by a line break (`\n`), with no break at the end. An Empty cell is skipped; if all cells of a group are Empty, the result is Empty.
+- Numbers, dates and yes/no are written as in a template: with the `Format` in effect (6.4).
+- There is no limit to the number of values. The separator cannot be chosen, and equal values are not removed.
 
 ## 12. Execution and effects
 
@@ -865,6 +879,8 @@ With the `tr` format; 17.6 has the same for `en-us`.
 | column `001, 002, 123`, `Keep Kod is 123` | one row |
 | text `=1+1`, `Save` to xlsx | the cell is text |
 | using a column dropped by `Total` | K301 |
+| `Join` of a column with two lines per customer | one row per customer, the values on separate lines |
+| `Join` of a column whose cells are all Empty | Empty |
 
 ### 17.5 Libraries
 

@@ -26,7 +26,7 @@ Out of scope: The rules of the language; file names, so that links keep working.
 Documents: `docs/dil/spec_tr.md` (deleted), `docs/dil/tanim.md`, `docs/dil/fiiller.md`, `docs/dil/kutuphaneler.md`, `docs/dil/hatalar.md`, `docs/dil/ornekler.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `samples/README.md`, `libs/README.md`
 
 ## T04 join-verb
-status: planned | issue: | branch: | pr: | depends: T03
+status: in_progress | issue: github#22 | branch: feature/E02-T04-join-verb | pr: | depends: T03
 Goal: With `Join <column> by <column>, ...` a person collects all rows of a group in one text and puts it into an e-mail.
 - [ ] E02-T04-C1: One row per group remains, with only the `by` columns and the joined column; the values are in row order, each on a new line.
 - [ ] E02-T04-C2: An Empty cell is skipped; if all values of a group are Empty, the result is Empty.
