@@ -17,11 +17,11 @@ Out of scope: The Turkish part of `README.md`; the proofs and locked criteria of
 Documents: `AGENTS.md`, `docs/README.md`, `docs/MEMORY.md`, `docs/SESSIONS.md`, `docs/product.md`, `docs/architecture/adr/`, `docs/plan/plan.md`, `docs/superpowers/plans/`, `docs/superpowers/specs/`
 
 ## T03 english-language-documents
-status: in_progress | issue: github#19 | branch: feature/E02-T03-english-language-documents | pr: | depends: T02
+status: verified | issue: github#19 | branch: feature/E02-T03-english-language-documents | pr: | depends: T02
 Goal: Whoever writes a task, a person or an AI, learns the language from English documents.
-- [ ] E02-T03-C1: The test of T02 covers the language documents, the AI guide and the README files of `samples/` and `libs/` too.
-- [ ] E02-T03-C2: Every example in the documents still parses and still equals the sample it shows.
-- [ ] E02-T03-C3: `docs/dil/spec_tr.md` is gone, and no file of the project links to it.
+- [x] E02-T03-C1: The test of T02 covers the language documents, the AI guide and the README files of `samples/` and `libs/` too.
+- [x] E02-T03-C2: Every example in the documents still parses and still equals the sample it shows.
+- [x] E02-T03-C3: `docs/dil/spec_tr.md` is gone, and no file of the project links to it.
 Out of scope: The rules of the language; file names, so that links keep working.
 Documents: `docs/dil/spec_tr.md` (deleted), `docs/dil/tanim.md`, `docs/dil/fiiller.md`, `docs/dil/kutuphaneler.md`, `docs/dil/hatalar.md`, `docs/dil/ornekler.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `samples/README.md`, `libs/README.md`
 
