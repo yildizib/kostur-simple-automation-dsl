@@ -491,12 +491,15 @@ Gösterim: `S` giriş şeması, `T` giriş tablosu.
 - Gönderim her zaman sorar. `Save`, `Ask me` içinde yazıyorsa ya da hedef dosya zaten varsa sorar.
 - Uçbirim yoksa cevap hayırdır. Reddedilen etki atlanır ve B06 bildirilir; sonraki etkiler sürer.
 - Kaydı kalmayan gönderim sorulmaz.
+- Soru, adımın taslak mı yazacağını yoksa gerçekten mi göndereceğini, gerçek gönderimde de sürücü oturumunun notunu (16.6; sunucu ve gönderen gibi) söyler.
+- İlk sorudan önce, kaydı olan her gönderim adımı için `prepare` çağrılır. Biri başarısızsa K503 verilir ve **hiçbir** etki uygulanmaz.
 
 ### 12.3 Save
 
 - `write` sürücüsü aynı klasördeki geçici bir yola yazar, çekirdek sonra adını değiştirir. Yarım dosya kalmaz.
 - Sürücü tipli değerleri alır. Metin, `=` ile başlasa bile formül olarak yazılmaz.
 - Yazma ya da gönderme başarısızsa K503; kalan etkiler uygulanmaz ve tamamlananlar listelenir.
+- Karşı taraf yalnızca bir kaydı reddederse sürücü B04 bildirir: o kayıt atlanır, geçmişe yazılmaz, gönderim sürer.
 
 ## 13. Gönderim adımları
 
@@ -521,8 +524,8 @@ Gösterim: `S` giriş şeması, `T` giriş tablosu.
 
 ### 13.3 Geçmiş
 
-- Görev klasöründe `.kostur/gonderilen.json`. Bir gönderim adımının **kimliği**: görev adı, adım kelimesi, ilk alanın yazılışı ve
-  `once per` sütunu. Kayıt, kimlik ile anahtara karşılık son gönderim tarihidir. Anahtar `Format` tanımından bağımsız yazılır:
+- Görev klasöründe `.kostur/gonderilen.json`. Bir gönderim adımının **kimliği**: görev adı, adım kelimesi, ilk alanın yazılışı,
+  `once per` sütunu ve sürücünün taslak mı yazdığı yoksa gerçekten mi gönderdiği. Böylece taslak hiçbir zaman gönderilmiş sayılmaz. Kayıt, kimlik ile anahtara karşılık son gönderim tarihidir. Anahtar `Format` tanımından bağımsız yazılır:
   Sayı ondalık noktayla, Tarih `YYYY-MM-DD`, Mantık `yes`/`no`. Bu yüzden `Format` değişince kimseye yeniden gönderilmez.
 - Her gönderimden hemen sonra yazılır. `once per` yoksa geçmiş tutulmaz.
 - Dosya bozuksa K506 ile durulur; boş sayılmaz, çünkü herkese yeniden gönderilirdi.
@@ -698,11 +701,13 @@ Bir dosya yalnızca **kendi import ettiği** kütüphanelerin adımlarını ve d
 |---|---|---|
 | `read` | `read(source) -> [(row_number, [raw cell])]` | 7.1 |
 | `write` | `write(target, columns, rows)` | 12.3 |
-| `send` | `validate(fields) -> error text or none`, `send(fields, context)` | satır başına bir kez; `context` görev klasörü, görev adı ve `today` |
+| `send` | `validate(fields) -> error text or none`, `send(fields, context)` | satır başına bir kez; `context` görev klasörü, görev adı, `today` ve `session` |
+| `send` (isteğe bağlı) | `prepare(context) -> session` | her gönderim adımı için bir kez, bütün etkilerden önce; ayarları okur, bağlanmaz. Oturumda `note` ve `close()` vardır |
 | `calculate` | `check(constants) -> error text or none`, `calculate(fields) -> value` | `check` kontrolde bir kez, `calculate` satır başına bir kez; yan etkisiz |
 
 - Sürücü ada göre kayıtlı bir Python nesnesidir; yaptığı işleri ve parametre adlarıyla tiplerini bildirir. Yükleme sırasında `.lib` ile
   karşılaştırılır (K605, K606).
+- Yalnızca taslak yazan `send` sürücüsü bunu bildirir (`drafts`).
 - Kayıt, kurulu Python paketinin `kostur.drivers` giriş noktasıyla olur. **`.lib` dosyası Python kodu, modül yolu ya da adres içeremez.**
   Kurulu sürücü güvenilir koddur; dil onu sınırlamaz.
 - `read`, `calculate`, `check` ve `validate` hiçbir şeyi değiştirmez, çünkü `dene` sırasında da çağrılır. `write` ve `send` yalnızca etki aşamasında çağrılır.
@@ -888,7 +893,7 @@ Native   send with outbox
 ```
 
 - `outbox` sürücüsü 0.1'de gerçek gönderim yapmaz: görev klasöründeki `giden.csv` sonuna `tarih;adres;konu;metin` ekler, dosya yeniyse başlık yazar.
-  Gerçek gönderim için ileride yalnızca `Native` satırı başka bir sürücüye (`smtp` gibi) bağlanır; görevler değişmez.
+  Gerçek gönderim için `Import email` yerine `Import smtp` yazılır (18.7); görevde başka bir şey değişmez.
 - `validate`: adreste tam bir `@`, iki yanı dolu; boşluk, virgül, noktalı virgül ve denetim karakteri yok. Konuda satır sonu yok.
 
 ### 18.4 regex
@@ -958,3 +963,35 @@ Format
 ```
 
 Başka bölgeler aynı yolla, yeni bir `.lib` dosyasıyla eklenir.
+
+### 18.7 smtp
+
+```lib
+Library smtp
+
+Step     Email
+  to       text
+  subject  text
+  body     text
+Native   send with smtp
+```
+
+18.3 ile aynı `Email` adımı, ama **gerçekten gönderir**. İkisi birden import edilirse K604; böylece görevin hangisini kullandığı `Import` satırında görülür.
+
+- Ayarlar görev klasöründeki `eposta.toml` dosyasındadır:
+
+```toml
+sunucu    = "smtp.example.com"
+port      = 587
+guvenlik  = "starttls"
+kullanici = "rapor@example.com"
+gonderen  = "Muhasebe <rapor@example.com>"
+```
+
+- `guvenlik`, `starttls` (varsayılan, port 587) ya da `ssl` (port 465) olur. Şifrelemesiz seçenek yoktur; sunucu sertifikası doğrulanır.
+  `kullanici` yoksa oturum açılmaz. Bilinmeyen alan, eksik `sunucu` ya da `gonderen` ve `sifre` alanı hatadır.
+- **Şifre hiçbir dosyada durmaz.** `KOSTUR_SMTP_SIFRE` ortam değişkeninden, yoksa macOS'te Anahtar Zinciri'ndeki, hizmeti `kostur-<sunucu>` ve hesabı
+  `<kullanici>` olan kayıttan okunur. Kayıt sunucu adına bağlıdır; ayarlarda `sunucu` değişirse şifre başka yere gitmez.
+- Satır başına bir ileti, ileti başına bir alıcı, düz metin, UTF-8. `validate` 18.3 ile aynıdır, ayrıca adres ASCII olmalıdır.
+- Sunucunun reddettiği alıcı B04'tür. Başka her başarısızlık K503'tür. İleti teslim edilirken bağlantı koparsa ileti ulaşmış da olabilir,
+  ulaşmamış da; geçmişe yazılmaz ve mesaj alıcıyı adıyla söyler.

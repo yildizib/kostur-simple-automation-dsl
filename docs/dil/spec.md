@@ -489,12 +489,15 @@ A `Word` node is bound to the `Step` definition with its name.
 - Sending always asks. `Save` asks if it is named in `Ask me` or the target file already exists.
 - Without a terminal the answer is no. A refused effect is skipped with notice B06; later effects continue.
 - A send step with no remaining records does not ask.
+- The question says whether the step writes drafts or really sends and, for real sending, the note of the driver's session (16.6), such as server and sender.
+- Before the first question, `prepare` is called for every send step that has records. If one fails: K503, and **no** effect is applied.
 
 ### 12.3 Save
 
 - The `write` driver writes to a temporary path in the same folder; the core then renames it. No partial file is left behind.
 - The driver receives typed values. Text is never written as a formula, even if it starts with `=`.
 - If writing or sending fails, K503 (the file may be open in Excel); the remaining effects are not applied and the completed ones are listed.
+- If the receiving side rejects just one record, the driver reports B04: that record is skipped, is not written to the history, and sending continues.
 
 ## 13. Send steps
 
@@ -520,7 +523,7 @@ The output schema is `S`, the result the remaining rows. One send per remaining 
 ### 13.3 History
 
 - `.kostur/gonderilen.json` in the task folder. The **identity** of a send step is: task title, step word, the written form of the first
-  field, and the `once per` column. A record maps the identity plus the key to the date of the last send. The key is
+  field, the `once per` column, and whether the driver writes drafts or really sends. A draft therefore never counts as sent. A record maps the identity plus the key to the date of the last send. The key is
   written independently of the `Format`: Number with a decimal dot, Date as `YYYY-MM-DD`, Bool as `yes`/`no`. Changing the `Format` therefore sends nothing again.
 - It is written immediately after each send. Without `once per` no history is kept.
 - A corrupt file stops with K506; it is not treated as empty, because everyone would be sent to again.
@@ -696,11 +699,13 @@ Indirect imports are not visible. `Use` and `Ask me` are the exception: they may
 |---|---|---|
 | `read` | `read(source) -> [(row_number, [raw cell])]` | 7.1 |
 | `write` | `write(target, columns, rows)` | 12.3 |
-| `send` | `validate(fields) -> error text or none`, `send(fields, context)` | once per row; `context` holds the task folder, title and `today` |
+| `send` | `validate(fields) -> error text or none`, `send(fields, context)` | once per row; `context` holds the task folder, title, `today` and `session` |
+| `send` (optional) | `prepare(context) -> session` | once per send step, before any effect; reads settings, does not connect. A session has `note` and `close()` |
 | `calculate` | `check(constants) -> error text or none`, `calculate(fields) -> value` | `check` once while checking, `calculate` once per row; no side effects |
 
 - A driver is a Python object registered by name; it declares its jobs and the names and types of its parameters. They are compared with
   the `.lib` file at load time (K605, K606).
+- A `send` driver that only writes drafts declares it (`drafts`).
 - Registration is through the `kostur.drivers` entry point of an installed Python package. **A `.lib` file cannot contain Python code, a module path or a URL.**
   An installed driver is trusted code; the language does not restrict it.
 - `read`, `calculate`, `check` and `validate` change nothing, because they are also called during `dene`. `write` and `send` are only called in the effects phase.
@@ -886,7 +891,7 @@ Native   send with outbox
 ```
 
 - In 0.1 the `outbox` driver does not really send: it appends `tarih;adres;konu;metin` to `giden.csv` in the task folder, writing a header if the file is new.
-  For real sending, only the `Native` line will be bound to another driver (such as `smtp`); tasks do not change.
+  For real sending, write `Import smtp` instead of `Import email` (18.7); nothing else in the task changes.
 - `validate`: the address has exactly one `@` with text on both sides, and no whitespace, comma, semicolon or control character. The subject has no line break.
 
 ### 18.4 regex
@@ -956,3 +961,35 @@ Format
 ```
 
 Other regions are added the same way, as a new `.lib` file.
+
+### 18.7 smtp
+
+```lib
+Library smtp
+
+Step     Email
+  to       text
+  subject  text
+  body     text
+Native   send with smtp
+```
+
+The same `Email` step as 18.3, but it **really sends**. Importing both is K604, so the `Import` line shows which one a task uses.
+
+- Settings are in `eposta.toml` in the task folder:
+
+```toml
+sunucu    = "smtp.example.com"
+port      = 587
+guvenlik  = "starttls"
+kullanici = "rapor@example.com"
+gonderen  = "Muhasebe <rapor@example.com>"
+```
+
+- `guvenlik` is `starttls` (default, port 587) or `ssl` (port 465). There is no unencrypted option; the server certificate is verified.
+  Without `kullanici` there is no login. An unknown field, a missing `sunucu` or `gonderen`, or a `sifre` field is an error.
+- **The password is never in a file.** It is read from the environment variable `KOSTUR_SMTP_SIFRE`, otherwise on macOS from the Keychain item with
+  service `kostur-<sunucu>` and account `<kullanici>`. The item is bound to the server name, so changing `sunucu` in the settings does not send the password elsewhere.
+- One message per row, one recipient per message, plain text, UTF-8. `validate` is that of 18.3, and the address must be ASCII.
+- A recipient refused by the server is B04. Any other failure is K503. If the connection drops while a message is being handed over, it may or
+  may not have arrived; it is not recorded, and the message names its recipient.
