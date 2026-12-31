@@ -785,7 +785,7 @@ With the `tr` format; 17.6 has the same for `en-us`.
 
 ### 17.4 Behaviour
 
-`today` = 2026-12-31. The task is example 3 in [ornekler.md](ornekler.md); the Excel files are in `ornekler/`.
+`today` = 2026-12-31. The task is example 3 in [ornekler.md](ornekler.md); the Excel files are in `samples/eposta/`.
 
 | Situation | Expected |
 |---|---|
@@ -855,8 +855,10 @@ File     .csv
 Native   read with csv, write with csv
 ```
 
-- **Read:** separator `;`, quoting per RFC 4180. UTF-8 (BOM allowed), falling back to Windows-1254. Every cell is text.
-- **Write:** UTF-8 with BOM, `;`, CRLF, canonical text (6.4).
+- **Separator when reading:** `;`, tab or `,`. For each, the first 10 non-blank records are split; the separator giving the same number of
+  fields (at least 2) in the most records wins, on a tie in the order above. Tab and `,` only count if they split the first record. If none splits, `;`.
+- **Read:** quoting per RFC 4180. UTF-8 (BOM allowed), falling back to Windows-1254. Every cell is text.
+- **Write:** separator `;` if the `decimal` of the `Format` is `,`, otherwise `,`. UTF-8 with BOM, CRLF, canonical text (6.4).
 
 ### 18.2 excel
 

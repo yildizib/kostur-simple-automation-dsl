@@ -787,7 +787,7 @@ Uygulama en az bu tabloları test olarak içerir.
 
 ### 17.4 Davranış
 
-`today` = 31.12.2026. Görev, [ornekler.md](ornekler.md) içindeki 3. örnektir; Excel dosyaları `ornekler/` klasöründedir.
+`today` = 31.12.2026. Görev, [ornekler.md](ornekler.md) içindeki 3. örnektir; Excel dosyaları `samples/eposta/` klasöründedir.
 
 | Durum | Beklenen |
 |---|---|
@@ -857,8 +857,10 @@ File     .csv
 Native   read with csv, write with csv
 ```
 
-- **Okuma:** ayırıcı `;`, tırnaklama RFC 4180. UTF-8 (BOM olabilir); çözülemezse Windows-1254. Her hücre metindir.
-- **Yazma:** UTF-8 (BOM'lu), `;`, CRLF, kanonik metin (6.4).
+- **Okurken ayırıcı:** `;`, sekme ya da `,`. Her biri için boş olmayan ilk 10 kayıt bölünür; en çok kayıtta aynı sayıda (en az 2) alan veren
+  kazanır, eşitlikte yukarıdaki sıra geçerlidir. Sekme ve `,` yalnızca ilk kaydı bölüyorsa sayılır. Hiçbiri bölmüyorsa `;`.
+- **Okuma:** tırnaklama RFC 4180. UTF-8 (BOM olabilir); çözülemezse Windows-1254. Her hücre metindir.
+- **Yazma:** `Format` tanımının `decimal` değeri `,` ise ayırıcı `;`, değilse `,`. UTF-8 (BOM'lu), CRLF, kanonik metin (6.4).
 
 ### 18.2 excel
 

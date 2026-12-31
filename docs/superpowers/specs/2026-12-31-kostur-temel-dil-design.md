@@ -34,27 +34,30 @@ AI'ın yazdığı, programlama bilmeyen birinin okuyup onayladığı otomasyon d
 ```
 
 ```
-kostur/
-  ast.py         düğümler (spec 5)
-  errors.py      Diagnostic(kod, satır, mesaj), toplayıcı
-  values.py      tipler, sabitler, hücreler, gösterim, katlama (spec 3.4, 6, 7.3)
-  text.py        satırlar, kapalı bölge, ad ve metin okuma (spec 1-3)
-  expr.py        koşul, hesap, şablon: parse (spec 4.1, 9)
-  parser.py      .task ve .lib → AST; dosya açmaz
-  table.py       Table, Row kimliği, başlık bulma (spec 7)
-  library.py     Import, tanımların birleşmesi, sürücü eşleme (spec 16)
-  check.py       izin ve şema kontrolü (spec 10)
-  engine.py      adımlar, etki kuyruğu, geçmiş (spec 11-13)
-  env.py         ortam arayüzü; test için bellekteki sürümü
-  drivers.py     sürücü arayüzü ve kayıt (`kostur.drivers`)
-  cli.py         komutlar ve gerçek ortam
-kostur_std/      standart kütüphaneler: *.lib ve sürücüleri (csv, xlsx, outbox, regex, mask)
+kostur/              çekirdek
+  ast.py, program.py   parse edilen ve kütüphanelere bağlanan düğümler (spec 5, 16.5)
+  errors.py            Diagnostic, Fault, Report (spec 15)
+  values.py            tipler, sabitler, hücreler, gösterim, Format (spec 3.4, 6, 7.3)
+  text.py, lines.py    satırlar, kapalı bölge, ad ve metin okuma (spec 1-3)
+  expr.py, evaluate.py koşul, hesap, şablon: parse, kontrol ve hesap (spec 8, 9)
+  parser.py, steps.py, library_parser.py   .task ve .lib → AST
+  verbs/               her çekirdek fiil bir dosya: parse, check, run, explain (spec 11)
+  calls.py             kütüphane adımları: Calculate ve Send (spec 13, 16.6)
+  table.py, schema.py, sources.py   tablolar, sütun tipleri, veri dosyaları (spec 7, 10.3)
+  library.py, bind.py  Import, görünürlük, sürücü eşleme, gövde açma (spec 16)
+  check.py             izin kuralları ve şema yürüyüşü (spec 10)
+  engine.py            hesaplama; dışarıya dokunmaz (spec 12.1)
+  effects.py, runner.py, history.py   etki kuyruğu, onay ve uygulama, geçmiş (spec 12, 13.3)
+  compiler.py          bütün hattı birleştirir: compile_task, compute_task, check_library
+  drivers.py, env.py   sürücü sözleşmesi; dosya, saat ve uçbirim (gerçek ve bellekte)
+  explain.py, trace.py, cli.py   komutlar
+libs/                standart kütüphaneler (Python paketi `kostur_libs`): <ad>/<ad>.lib ve driver.py
+samples/             kategorilere ayrılmış örnek görevler, verileriyle
 tests/
-ornekler/        görevler ve iki Excel dosyası
 ```
 
-Bağımlılık yönü tektir: `kostur_std` çekirdeği kullanır, çekirdek `kostur_std` paketini tanımaz. Bunu bir test denetler.
-`openpyxl` yalnızca `kostur_std` içindedir.
+Bağımlılık yönü tektir: `kostur_libs` çekirdeği kullanır, çekirdek `kostur_libs` paketini tanımaz. Bunu bir test denetler.
+`openpyxl` yalnızca `kostur_libs` içindedir.
 
 ## Teknik
 

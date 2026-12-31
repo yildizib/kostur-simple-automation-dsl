@@ -28,7 +28,20 @@ En yeni oturum üstte. Geçerli kararların listesi: [MEMORY.md](MEMORY.md).
 - Testler `spec.md` içindeki 17.1, 17.2, 17.3 ve 17.6 tablolarını doğrudan okur; belgelerdeki bütün örnekler ayrıştırılır.
 - Çalıştırma: `.venv/bin/pytest`
 
-**Sıradaki:** 2. aşama, tablo fiilleri ve kontrol (bellekteki tablolarla).
+**Kod: 2-6. aşamalar bitti**
+
+- Parser modüllere bölündü, her çekirdek fiil kendi dosyasına taşındı (`kostur/verbs/`).
+- Kütüphane yükleme, kontrol, motor, onay, gönderim geçmişi ve komutlar yazıldı; standart kütüphaneler `libs/<ad>/` içinde (Python paketi `kostur_libs`).
+- `samples/`: altı kategoride 12 görev ve 3 kütüphane; testler hepsini çalıştırır.
+- Haftalık tahsilat örneği spec 17.4'teki satır sayılarını ve iki taslağı aynen verdi.
+- 12.000 bozulmuş görevle yapılan denemede çökme çıkmadı. 50.000 satırlık csv görevi yaklaşık 1 saniye sürdü.
+- csv ayırıcısı artık dosyadan bulunuyor (`;`, sekme, `,`); yazarken bölge biçimine uyuyor.
+
+**Sıradaki (karar bekliyor):** zamanlayıcı, gerçek e-posta (`smtp`), WebAssembly denemesi.
+
+**Bilinen sınırlar**
+
+- Başlık, ilk 10 satırdaki en dolu metin satırıdır. Bir başlık boşsa ve ilk veri satırı tamamen metinse veri satırı başlık sanılabilir.
 
 **Denenmeyenler**
 

@@ -147,7 +147,7 @@ Tip yazılmaz, veriden anlaşılır.
 
 ## 8. Tabloyu okuma
 
-- Excel için `Import excel`, CSV için `Import csv` gerekir. Excel'de ilk sayfa, CSV'de noktalı virgülle ayrılmış veri okunur.
+- Excel için `Import excel`, CSV için `Import csv` gerekir. Excel'de ilk sayfa, CSV'de ayırıcı (`;`, sekme ya da `,`) dosyadan anlaşılır.
 - Başlık satırı, ilk 10 satır içinde hücrelerinin hepsi metin olan en dolu satırdır. Üstteki
   "2026 Fatura Listesi" gibi başlıklar atlanır.
 - Tamamen boş satırlar atlanır. Aynı adda iki sütun hatadır.

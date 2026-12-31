@@ -1,6 +1,14 @@
 # Koştur belgeleri
 
-> Durum: 0.1 taslağı. Parser hazır (1. aşama); kontrol, çalıştırma ve `kostur` komutları henüz yok.
+> Durum: 0.1 çalışıyor: kontrol, deneme, debug, çalıştırma ve standart kütüphaneler hazır. Zamanlayıcı ve gerçek e-posta gönderimi henüz yok.
+
+Kurulum ve ilk deneme, proje kökünden:
+
+```
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/kostur dene samples/temel/borc-raporu.task
+```
 
 | Belge | Kime? | İçinde ne var? |
 |---|---|---|
@@ -11,6 +19,8 @@
 | [dil/kutuphaneler.md](dil/kutuphaneler.md) | kütüphane yazan | `Import`, `Step`, `File`, `Native`; hazır kütüphaneler |
 | [dil/hatalar.md](dil/hatalar.md) | herkes | hata mesajları ve çözümleri |
 | [dil/ornekler.md](dil/ornekler.md) | herkes | beş örnek: rapor, e-posta, birleşik iş, kendi kütüphanen, maskeleme |
+| [../libs/](../libs/README.md) | kütüphane yazan | standart kütüphaneler ve yenisini ekleme |
+| [../samples/](../samples/README.md) | herkes | çalıştırılabilir örnekler, kategorilere ayrılmış |
 | [skills/writing-kostur-tasks/SKILL.md](skills/writing-kostur-tasks/SKILL.md) | AI | görev yazmak için tek başına yeterli özet |
 | [superpowers/specs/](superpowers/specs/) | dili geliştiren | yorumlayıcının tasarımı |
 | [superpowers/plans/](superpowers/plans/) | dili geliştiren | uygulama planları |

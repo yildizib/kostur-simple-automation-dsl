@@ -28,4 +28,9 @@ Dilin kuralları burada tekrarlanmaz, [dil/spec.md](dil/spec.md) içindedir.
 | Maskeleme (`Mask`) ve regex birer kütüphane; maskeleme desene dayanmaz | desen tutmadığında veri açıkta kalmasın |
 | Bölge biçimi (`Format`) kütüphaneden gelir: `Import tr`, `Import en-us`; yazılmazsa `tr` | verideki sayı ve tarih yazımı bölgeye göre değişiyor; görevdeki sabitler değişmez ki görev her yerde aynı anlama gelsin |
 | `Only` çekirdek fiili eklendi | maskelemeden sonra asıl sütun dosyada kalmasın |
+| Her çekirdek fiil tek dosya (`kostur/verbs/`): parse, check, run, explain bir arada | yeni fiil eklemek bir dosya ve bir satır; başka modül değişmez |
+| Sürücüler ve standart kütüphaneler Python paketlerinin entry point'leriyle bulunur | çekirdek `kostur_libs` paketini hiç tanımaz, başka paketler aynı yoldan eklenir |
+| Standart kütüphaneler `libs/<ad>/` içinde, `.lib` dosyası ve sürücüsü yan yana; yalnızca bir göreve ait olanlar görevin yanındaki `lib/` klasöründe | bir kütüphanenin her şeyi tek yerde; eklemek ve çıkarmak kolay |
+| csv ayırıcısı okurken dosyadan bulunur; yazarken ondalık virgülse `;`, noktaysa `,` | Excel de bölgeye göre böyle yapıyor; görev ayırıcıyla uğraşmaz |
+| Çalıştırılabilir örnekler `samples/<kategori>/` içinde, her biri kendi verisiyle; testler hepsini çalıştırır | örnekler dil değişince sessizce bozulmasın |
 | 0.1'de e-posta gerçekten gitmez, `giden.csv` dosyasına yazılır | gerçek gönderim (`smtp`) sonra yalnızca sürücü değişerek gelir |
