@@ -17,7 +17,7 @@ Out of scope: The Turkish part of `README.md`; the proofs and locked criteria of
 Documents: `AGENTS.md`, `docs/README.md`, `docs/MEMORY.md`, `docs/SESSIONS.md`, `docs/product.md`, `docs/architecture/adr/`, `docs/plan/plan.md`, `docs/superpowers/plans/`, `docs/superpowers/specs/`
 
 ## T03 english-language-documents
-status: verified | issue: github#19 | branch: feature/E02-T03-english-language-documents | pr: | depends: T02
+status: completed | issue: github#19 | branch: feature/E02-T03-english-language-documents | pr: #20 (880015d) | depends: T02
 Goal: Whoever writes a task, a person or an AI, learns the language from English documents.
 - [x] E02-T03-C1: The test of T02 covers the language documents, the AI guide and the README files of `samples/` and `libs/` too.
 - [x] E02-T03-C2: Every example in the documents still parses and still equals the sample it shows.
