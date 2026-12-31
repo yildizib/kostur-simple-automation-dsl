@@ -12,6 +12,7 @@ import zipfile
 
 import pytest
 
+from kostur_libs import LIBRARIES
 from tests.spec_tables import ROOT
 
 RUNNER = ROOT / "checks" / "run_tests.py"
@@ -137,6 +138,28 @@ def test_e01_t02_c3_a_failing_test_fails_the_coverage(tmp_path):
     shutil.copy(ROOT / "pyproject.toml", tmp_path)
     (tmp_path / "tests" / "test_x.py").write_text("def test_x(): assert False\n", encoding="utf-8")
     assert run_check("coverage", tmp_path, threshold="0", changed_files=["README.md"]).returncode != 0
+
+
+def test_e01_t03_c1_the_wheel_holds_every_standard_library(tmp_path):
+    copy_project(tmp_path)
+    for name in ("README.md", "LICENSE"):
+        shutil.copy(ROOT / name, tmp_path)
+    # Without isolation, so that the test downloads nothing; setuptools comes from the dev extra.
+    done = run_check("build", tmp_path, "--no-isolation")
+    assert done.returncode == 0, done.stdout + done.stderr
+    [wheel] = (tmp_path / "dist").glob("*.whl")
+    with zipfile.ZipFile(wheel) as file:
+        packed = {name for name in file.namelist() if name.endswith(".lib")}
+    assert packed == {f"kostur_libs/{path.relative_to(ROOT / 'libs').as_posix()}" for path in (ROOT / "libs").rglob("*.lib")}
+    assert packed == {f"kostur_libs/{name}/{name}.lib" for name in LIBRARIES.names()}
+
+
+def test_e01_t03_c3_one_line_for_every_sample():
+    done = run_check("functional", ROOT)
+    assert done.returncode == 0, done.stdout + done.stderr
+    samples = {path.relative_to(ROOT / "samples").as_posix() for path in (ROOT / "samples").rglob("*.task")}
+    lines = [line for line in done.stdout.splitlines() if not line.startswith(" ")]
+    assert samples and sorted(lines) == sorted(f"passed tests/test_samples.py::test_sample[{name}]" for name in samples)
 
 
 @pytest.fixture

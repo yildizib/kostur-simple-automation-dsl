@@ -13,7 +13,7 @@ license-files = ["LICENSE"]
 dependencies = ["openpyxl>=3.1"]  # only libs/excel uses it
 
 [project.optional-dependencies]
-dev = ["pytest", "pytest-cov", "ruff", "build", "pip-audit"]
+dev = ["pytest", "pytest-cov", "ruff", "build", "setuptools>=77", "pip-audit"]
 
 [project.scripts]
 kostur = "kostur.cli:main"
