@@ -14,7 +14,8 @@ LIBS = {
     "post": 'Library post\n\nStep     Post\n  to       text\n  body     text\nNative   send with post\n',
     "calc": 'Library calc\n\nStep     Double\n  from     column\n  into     new column\nNative   calculate with double, gives number\n',
     "us": 'Library us\n\nFormat\n  decimal    "."\n  thousands  ","\n  date       "MM/DD/YYYY"\n  yes        "yes"\n  no         "no"\n',
-    "tr": 'Library tr\n\nFormat\n  decimal    ","\n  thousands  "."\n  date       "DD.MM.YYYY"\n  yes        "evet"\n  no         "hayır"\n',
+    "tr": 'Library tr\n\nFormat\n  decimal    ","\n  thousands  "."\n  date       "DD.MM.YYYY"\n'
+          '  yes        "evet"\n  no         "hayır"\n',
 }
 
 

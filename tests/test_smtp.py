@@ -32,7 +32,8 @@ def certificate(tmp_path_factory):
     if not shutil.which("openssl"):
         pytest.skip("openssl yok")
     folder = tmp_path_factory.mktemp("cert")
-    (folder / "c.cnf").write_text("[req]\ndistinguished_name=d\nx509_extensions=e\nprompt=no\n[d]\nCN=localhost\n[e]\nsubjectAltName=DNS:localhost\nbasicConstraints=critical,CA:TRUE\n")
+    (folder / "c.cnf").write_text("[req]\ndistinguished_name=d\nx509_extensions=e\nprompt=no\n[d]\nCN=localhost\n"
+                                  "[e]\nsubjectAltName=DNS:localhost\nbasicConstraints=critical,CA:TRUE\n")
     subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2", "-keyout", folder / "k.pem",
                     "-out", folder / "c.pem", "-config", folder / "c.cnf"], check=True, capture_output=True)
     return folder / "c.pem", folder / "k.pem"
@@ -162,6 +163,8 @@ def test_password_sources(monkeypatch):
     assert smtp.find_password("s", "u") == "p"
 
 
-@pytest.mark.parametrize("address, good", [("a.b+c@x.com", True), ("ş@x.com", False), ("<a@x.com>", False), ('a"b@x.com', False), ("a@x..com", False)])
+@pytest.mark.parametrize("address, good", [
+    ("a.b+c@x.com", True), ("ş@x.com", False), ("<a@x.com>", False), ('a"b@x.com', False), ("a@x..com", False),
+])
 def test_addresses(address, good):
     assert (smtp.validate({"to": address, "subject": "s", "body": ""}) is None) == good

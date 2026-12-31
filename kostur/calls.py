@@ -31,7 +31,12 @@ def _fields(step, row, ctx, written={}):
     values = {}
     for name, value in step.values.items():
         kind = step.types[name]
-        values[name] = written[name] if name in written else value if kind == "pattern" else row.values[value] if kind == "column" else evaluate(value, row, ctx)
+        if name in written:
+            values[name] = written[name]
+        elif kind == "pattern":
+            values[name] = value
+        else:
+            values[name] = row.values[value] if kind == "column" else evaluate(value, row, ctx)
     return Fields(values, lambda v: canonical(v, ctx.fmt))
 
 
@@ -149,6 +154,7 @@ class SendStep:
     def explain(self, step):
         limit = ""
         if step.once_per:
-            limit = f" Aynı '{step.once_per}' için " + (f"{step.every_days} günde en çok bir kez." if step.every_days else "yalnızca bir kez.")
+            often = f"{step.every_days} günde en çok bir kez" if step.every_days else "yalnızca bir kez"
+            limit = f" Aynı '{step.once_per}' için {often}."
         fields = "; ".join(f"{n}: {describe(v)}" for n, v in step.values.items())
         return f"Her satır için bir {step.word} gönderilir ({fields}).{limit}"

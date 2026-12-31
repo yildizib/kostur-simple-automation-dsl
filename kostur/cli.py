@@ -353,7 +353,8 @@ def main(argv=None):
         if options.run is hazirla and options.bildir:  # a scheduled task was moved or deleted
             _notify(options.path.name, "Görev dosyası bulunamadı, hazırlık yapılamadı.")
         return 2
-    if options.run not in (sutunlar, bekleyenler) and options.path.suffix not in ((".task", ".lib") if options.run is kontrol else (".task",)):
+    suffixes = (".task", ".lib") if options.run is kontrol else (".task",)
+    if options.run not in (sutunlar, bekleyenler) and options.path.suffix not in suffixes:
         print(f"Beklenen dosya türü .task: {options.path}", file=sys.stderr)
         return 2
     try:

@@ -23,7 +23,9 @@ from kostur_libs.smtp import driver as smtp
 from tests.memory import task
 from tests.spec_tables import SPEC
 
-DRIVERS = {d.name: d for d in (delimited.DRIVER, workbook.DRIVER, outbox.DRIVER, patterns.REPLACE, patterns.EXTRACT, mask.DRIVER, smtp.DRIVER)}
+DRIVERS = {d.name: d for d in (
+    delimited.DRIVER, workbook.DRIVER, outbox.DRIVER, patterns.REPLACE, patterns.EXTRACT, mask.DRIVER, smtp.DRIVER,
+)}
 LISTINGS = {re.match(r"Library (\S+)", b).group(1): b for b in re.findall(r"```lib\n(.*?)```", SPEC.split("\n## 18.")[1], re.S)}
 
 
@@ -150,7 +152,8 @@ def test_outbox_appends():
     env = MemoryEnvironment()
     for n in "12":
         outbox.send({"to": "a@b", "subject": n, "body": "m;m"}, SendContext(env, "T", date(2026, 12, 31)))
-    assert env.files["giden.csv"].decode("utf-8-sig").splitlines() == ["tarih;adres;konu;metin", '31.12.2026;a@b;1;"m;m"', '31.12.2026;a@b;2;"m;m"']
+    lines = env.files["giden.csv"].decode("utf-8-sig").splitlines()
+    assert lines == ["tarih;adres;konu;metin", '31.12.2026;a@b;1;"m;m"', '31.12.2026;a@b;2;"m;m"']
 
 
 # regex and maskeleme
@@ -167,7 +170,8 @@ def calculate(steps, imports, cells=("x",)):
 
 
 def test_rewrite_and_extract():
-    assert calculate('Rewrite\n  from m\n  pattern "\\d{4}"\n  with "\\\\1"\n  into y', "regex", ("tel 1234", "yok", "")) == ["tel \\1", "yok", None]
+    rewrite = 'Rewrite\n  from m\n  pattern "\\d{4}"\n  with "\\\\1"\n  into y'
+    assert calculate(rewrite, "regex", ("tel 1234", "yok", "")) == ["tel \\1", "yok", None]
     assert calculate('Extract\n  from m\n  pattern "SP-(\\d+)"\n  into y', "regex", ("SP-10 SP-11", "yok")) == ["10", None]
     assert calculate('Extract\n  from m\n  pattern "SP-\\d+"\n  into y', "regex", ("a SP-10",)) == ["SP-10"]
 

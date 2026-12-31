@@ -10,6 +10,19 @@ python3 -m venv .venv
 .venv/bin/kostur dene samples/temel/borc-raporu.task
 ```
 
+Geliştirirken:
+
+| Komut | Ne yapar? |
+|---|---|
+| `sh checks/setup.sh` | `.venv` ortamını hazırlar; bağımlılık değişince yeniden çalıştırın |
+| `.venv/bin/pytest` | bütün testler |
+| `.venv/bin/python checks/run_tests.py tests/test_samples.py::test_sample` | bütün örnek görevler, her biri ayrı satırda |
+| `.venv/bin/python -m build` | paketi `dist/` klasörüne üretir |
+| `.venv/bin/python checks/run_tests.py tests/installed_package.py` | paketi temiz ortama kurup dener; internet ister |
+| `.venv/bin/python checks/run_coverage.py 80` | testlerin kapsamı |
+
+Bütün kontrollerin komutları `.devflow/config.yml` dosyasındadır.
+
 | Belge | Kime? | İçinde ne var? |
 |---|---|---|
 | [dil/spec.md](dil/spec.md) | yorumlayıcıyı yazan | gramer, AST, tipler, fiil davranışı, hata kodları, uyum testleri; İngilizce, **bağlayıcı kaynak** |

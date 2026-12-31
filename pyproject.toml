@@ -13,7 +13,7 @@ license-files = ["LICENSE"]
 dependencies = ["openpyxl>=3.1"]  # only libs/excel uses it
 
 [project.optional-dependencies]
-dev = ["pytest", "pytest-cov", "ruff", "build", "pip-audit"]
+dev = ["pytest", "pytest-cov", "ruff", "build", "setuptools>=77", "pip-audit"]
 
 [project.scripts]
 kostur = "kostur.cli:main"
@@ -41,6 +41,10 @@ kostur_libs = "libs"
 
 [tool.setuptools.package-data]
 kostur_libs = ["*/*.lib"]
+
+# The code is laid out by hand; the format check of .devflow/config.yml looks at blanks, blank lines and this length.
+[tool.ruff]
+line-length = 140
 
 # Only rules that find mistakes, named here so that a new ruff does not change the check.
 [tool.ruff.lint]

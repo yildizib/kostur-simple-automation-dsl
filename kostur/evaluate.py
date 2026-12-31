@@ -25,7 +25,8 @@ def _check_comparison(part, schema):
     needed = _NEEDS.get(part.operator)
     if needed:
         if column not in (needed, EMPTY, UNKNOWN):
-            raise Fault("K303", f"'{part.column}' sütunu {TURKISH[column]}; '{part.operator}' yalnızca {TURKISH[needed]} sütununda kullanılır.")
+            raise Fault("K303", f"'{part.column}' sütunu {TURKISH[column]}; "
+                                f"'{part.operator}' yalnızca {TURKISH[needed]} sütununda kullanılır.")
         if literal != needed:
             raise Fault("K303", f"'{part.operator}' kelimesinden sonra {TURKISH[needed]} gelmeli, '{part.literal.raw}' {TURKISH[literal]}.")
     elif column not in (literal, EMPTY, UNKNOWN) and not (column == TEXT and not part.literal.quoted):

@@ -7,7 +7,9 @@ from kostur import scheduler
 from kostur.scheduler import common, launchd, systemd
 
 
-@pytest.mark.parametrize("platform, module", [("darwin", launchd), ("linux", systemd), ("linux2", systemd), ("win32", None), ("freebsd14", None)])
+@pytest.mark.parametrize("platform, module", [
+    ("darwin", launchd), ("linux", systemd), ("linux2", systemd), ("win32", None), ("freebsd14", None),
+])
 def test_current_follows_the_platform(monkeypatch, platform, module):
     monkeypatch.setattr(scheduler.sys, "platform", platform)
     assert scheduler.current() is module
