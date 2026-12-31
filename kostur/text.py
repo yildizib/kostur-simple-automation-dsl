@@ -20,6 +20,7 @@ class Src:
     def of(cls, raw):
         """Collapses whitespace outside opaque regions and builds the mask."""
         text, mask, position = [], [], 0
+
         def plain(part):
             part = re.sub(r"[ \t]+", " ", part)
             if '"' in part or re.search(r"(?:^|(?<=[ ,:({]))\[", part):

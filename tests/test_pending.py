@@ -171,7 +171,8 @@ def test_every_value_type_survives_the_stored_effect():
     w.drivers["multi"] = Driver("multi", params={"n": "number", "d": "date", "b": "yes/no", "t": "text"},
                                 send=lambda f, c: got.append(tuple(f[k] for k in "ndbt")))
     w.standard.libs["multi"] = "Library multi\n\nStep Multi\n  n  number\n  d  date\n  b  yes/no\n  t  text\nNative send with multi\n"
-    text = task("Open a.mem\nAdd n: tutar\nMulti once per ad\n  n tutar\n  d gun\n  b ok\n  t ad", "mem, tr, multi", "a.mem, Multi", "Ask me before Multi")
+    text = task("Open a.mem\nAdd n: tutar\nMulti once per ad\n  n tutar\n  d gun\n  b ok\n  t ad",
+                "mem, tr, multi", "a.mem, Multi", "Ask me before Multi")
     assert w.check(text).ok, w.check(text).report.errors
     w.prepare(text)
     w.approve(text)

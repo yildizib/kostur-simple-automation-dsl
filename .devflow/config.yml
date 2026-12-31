@@ -3,7 +3,7 @@
 # `devflow setup check` runs every command once and shows what is still missing.
 
 # Prepares a fresh copy, for example by installing the dependencies. Optional.
-setup:
+setup: sh checks/setup.sh
 
 # A command that ends with an error fails its check. The commands of `tests`, `functional`,
 # `screen` and `end_to_end` also write one line for each test: `passed <test>`, `failed <test>`
@@ -11,23 +11,23 @@ setup:
 # The command of `coverage` can use `{threshold}` for the threshold of `values:` and
 # `{changed_files}` for the files that the work changed, each as one word. Its exit code decides.
 checks:
-  format:
-  lint:
-  unused_imports:
-  compile:
-  build:
-  tests:
-  architecture:
-  functional:
-  screen:
-  end_to_end:
-  coverage:
-  dependency_scan:
+  format: .venv/bin/ruff check --preview --select E1,E2,E3,E501,W kostur libs checks tests
+  lint: .venv/bin/ruff check kostur libs checks tests
+  unused_imports: .venv/bin/ruff check --select F401 kostur libs checks tests
+  compile: .venv/bin/python -m compileall -q kostur libs checks tests
+  build: .venv/bin/python -m build
+  tests: .venv/bin/python checks/run_tests.py
+  architecture: .venv/bin/python checks/run_tests.py tests/test_core_rules.py
+  functional: .venv/bin/python checks/run_tests.py tests/test_samples.py::test_sample
+  end_to_end: .venv/bin/python checks/run_tests.py tests/installed_package.py
+  coverage: .venv/bin/python checks/run_coverage.py {threshold} {changed_files}
+  dependency_scan: .venv/bin/pip-audit --progress-spinner off .
 
 # A check that does not exist in this project moves from above to here, with the reason:
 #   screen: a command-line tool has no screens
 # The developer decides this, not the agent.
 not_applicable:
+  screen: a command-line tool has no screens
 
 # Paths that a cleanup may delete, as a list.
 temporary:
@@ -43,6 +43,13 @@ trackers: github
 # example `- ls`. An entry matches by its words as a prefix, and holds no `;`, `&`, `|`, `$`,
 # bracket, brace, `<`, `>` or `#`. Only the developer changes this list.
 run:
+  - .venv/bin/pytest
+  - .venv/bin/ruff check
+  - .venv/bin/python checks/run_coverage.py
+  - .venv/bin/kostur kontrol
+  - .venv/bin/kostur dene
+  - .venv/bin/kostur acikla
+  - sh checks/setup.sh
 
 values:
   # Percent of the lines, not lower than 80.

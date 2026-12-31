@@ -34,7 +34,8 @@ class History:
             data = json.loads(self.folder.read_bytes(PATH).decode("utf-8"))
             return {identity: {key: date.fromisoformat(day) for key, day in keys.items()} for identity, keys in data.items()}
         except (OSError, ValueError, AttributeError, TypeError):
-            raise Fault("K506", f"Gönderim geçmişi okunamıyor: {PATH}. Herkese yeniden göndermemek için duruldu; dosyayı düzeltin.") from None
+            raise Fault("K506", f"Gönderim geçmişi okunamıyor: {PATH}. "
+                                "Herkese yeniden göndermemek için duruldu; dosyayı düzeltin.") from None
 
     def last(self, identity, key):
         return self.sent.get(identity, {}).get(key)

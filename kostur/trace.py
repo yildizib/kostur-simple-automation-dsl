@@ -71,5 +71,3 @@ def describe_effects(effects):
             for message in effect.messages:
                 lines += [f"    {name}: {value}" for name, value in message.fields.items()] + [""]
     return "\n".join(lines).rstrip() or "(dosya yazılmayacak, bir şey gönderilmeyecek)"
-
-

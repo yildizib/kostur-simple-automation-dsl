@@ -48,5 +48,8 @@ Thumbs.db
 __pycache__/
 *.egg-info/
 .pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
 .kostur/
 eposta.toml
