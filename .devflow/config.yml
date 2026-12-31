@@ -1,0 +1,54 @@
+# How devflow checks this project. The file belongs to the project; devflow never overwrites it.
+# It takes plain values only. A command that needs quotes, ' #' or ': ' goes into a script.
+# `devflow setup check` runs every command once and shows what is still missing.
+
+# Prepares a fresh copy, for example by installing the dependencies. Optional.
+setup:
+
+# A command that ends with an error fails its check. The commands of `tests`, `functional`,
+# `screen` and `end_to_end` also write one line for each test: `passed <test>`, `failed <test>`
+# or `skipped <test>`. A test with the ID of a criterion proves it.
+# The command of `coverage` can use `{threshold}` for the threshold of `values:` and
+# `{changed_files}` for the files that the work changed, each as one word. Its exit code decides.
+checks:
+  format:
+  lint:
+  unused_imports:
+  compile:
+  build:
+  tests:
+  architecture:
+  functional:
+  screen:
+  end_to_end:
+  coverage:
+  dependency_scan:
+
+# A check that does not exist in this project moves from above to here, with the reason:
+#   screen: a command-line tool has no screens
+# The developer decides this, not the agent.
+not_applicable:
+
+# Paths that a cleanup may delete, as a list.
+temporary:
+
+# Folders with generated code, as a list.
+generated:
+
+# Where issues and pull requests are kept besides the local files: `github`. Without it the
+# project is local only, and every merge is made on this machine.
+trackers: github
+
+# Programs that the agent runs without a question, one command in each line below the key, for
+# example `- ls`. An entry matches by its words as a prefix, and holds no `;`, `&`, `|`, `$`,
+# bracket, brace, `<`, `>` or `#`. Only the developer changes this list.
+run:
+
+values:
+  # Percent of the lines, not lower than 80.
+  coverage_threshold: 80
+  # required or optional
+  task_review: optional
+  # Not longer than 14.
+  longest_epic_days: 14
+  parallel_tasks: 1
