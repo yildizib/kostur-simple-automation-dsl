@@ -20,10 +20,10 @@ Out of scope: Kodu otomatik biçimlendirmek; tip denetleyicisi.
 Documents: `docs/coding-standards.md`
 
 ## T03 installed-package
-status: in_progress | issue: github#8 | branch: feature/E01-T03-installed-package | pr: | depends: T02
+status: verified | issue: github#8 | branch: feature/E01-T03-installed-package | pr: | depends: T02
 Goal: Kullanıcının kuracağı paket, kaynak kod olmadan temiz bir ortamda çalışır.
-- [ ] E01-T03-C1: `build` komutu wheel dosyasını üretir ve bütün standart kütüphanelerin `.lib` dosyaları içindedir.
+- [x] E01-T03-C1: `build` komutu wheel dosyasını üretir ve bütün standart kütüphanelerin `.lib` dosyaları içindedir.
 - [ ] E01-T03-C2 [epic]: Paket temiz ortama kurulur; Excel'den okuyup müşteri başına toplayan ve taslak e-posta yazan görev beklenen `giden.csv` dosyasını üretir.
-- [ ] E01-T03-C3: `functional` komutu bütün örnek görevleri çalıştırır ve her birinin sonucunu ayrı satırda yazar.
+- [x] E01-T03-C3: `functional` komutu bütün örnek görevleri çalıştırır ve her birinin sonucunu ayrı satırda yazar.
 Out of scope: PyPI yayını; sürümde derlenmiş dosya dağıtmak.
 Documents: `docs/README.md`
