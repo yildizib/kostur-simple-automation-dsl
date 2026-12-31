@@ -123,10 +123,10 @@
         <button type="button" role="tab" id="t-src" aria-controls="p-src"><span class="tr">Kaynak koddan</span><span class="en">From source</span></button>
       </div>
       <div class="panel" role="tabpanel" id="p-curl" aria-labelledby="t-curl">
-        <div class="command"><pre>curl -fsSL https://raw.githubusercontent.com/yildizib/kostur-simple-automation-dsl/develop/install.sh | sh</pre></div>
+        <div class="command"><pre>curl -fsSL https://raw.githubusercontent.com/yildizib/kostur-simple-automation-dsl/main/install.sh | sh</pre></div>
         <p><span class="tr">Terminal <code>kostur</code> komutunu bulamazsa şunu çalıştırın:</span><span class="en">If your terminal cannot find the <code>kostur</code> command, run this:</span></p>
         <div class="command"><pre>export PATH="$HOME/.local/bin:$PATH"</pre></div>
-        <p><span class="tr">Güncellemek için aynı komutu yeniden çalıştırın. Çalıştırmadan önce <a href="https://github.com/yildizib/kostur-simple-automation-dsl/blob/develop/install.sh">betiği okuyabilirsiniz</a>. Kaldırmak için:</span><span class="en">Run the same command again to update. You can <a href="https://github.com/yildizib/kostur-simple-automation-dsl/blob/develop/install.sh">read the script</a> before you run it. To remove Koştur:</span></p>
+        <p><span class="tr">Güncellemek için aynı komutu yeniden çalıştırın. Çalıştırmadan önce <a href="https://github.com/yildizib/kostur-simple-automation-dsl/blob/main/install.sh">betiği okuyabilirsiniz</a>. Kaldırmak için:</span><span class="en">Run the same command again to update. You can <a href="https://github.com/yildizib/kostur-simple-automation-dsl/blob/main/install.sh">read the script</a> before you run it. To remove Koştur:</span></p>
         <div class="command"><pre>rm -r ~/.local/share/kostur ~/.local/bin/kostur</pre></div>
       </div>
       <div class="panel" role="tabpanel" id="p-uv" aria-labelledby="t-uv">
@@ -149,8 +149,8 @@ python3 -m venv .venv
   <div class="wrap">
     <h2><span class="tr">Örnekleri çalıştırın</span><span class="en">Run the examples</span></h2>
     <p><span class="tr">Örnekler kendi Excel dosyalarıyla gelir. Önce indirin, sonra birini deneyin:</span><span class="en">The examples come with their own Excel files. Download them first, then try one:</span></p>
-    <div class="command"><pre>curl -L https://github.com/yildizib/kostur-simple-automation-dsl/archive/refs/heads/develop.tar.gz | tar xz
-cd kostur-simple-automation-dsl-develop/samples</pre></div>
+    <div class="command"><pre>curl -L https://github.com/yildizib/kostur-simple-automation-dsl/archive/refs/heads/main.tar.gz | tar xz
+cd kostur-simple-automation-dsl-main/samples</pre></div>
     <p class="en">Column names and messages in the examples are Turkish; the language itself is English.</p>
 
     <div data-tabs>
@@ -282,13 +282,13 @@ Onaylıyor musunuz? [e/h]</pre></div>
     <p><span class="tr">Kullandığınız yapay zekâ aracına bu iletiyi verin. Köşeli parantez içini doldurun; müşteri verisini değil, yalnızca sütun adlarını paylaşın.</span><span class="en">Give this message to the AI tool you use. Fill in the parts in brackets and share only the column names, not your customers' data.</span></p>
     <div class="command">
       <pre class="tr" style="white-space:pre-wrap">Şu kılavuzu oku ve ona uyarak benim için bir Koştur görevi yaz:
-https://raw.githubusercontent.com/yildizib/kostur-simple-automation-dsl/develop/docs/skills/writing-kostur-tasks/SKILL.md
+https://raw.githubusercontent.com/yildizib/kostur-simple-automation-dsl/main/docs/skills/writing-kostur-tasks/SKILL.md
 
 Dosyam: [faturalar.xlsx]
 Sütunları: [Fatura No, Müşteri, Tutar, Son Ödeme, Ödendi]
 İstediğim: [ödenmemiş faturaları müşteri başına topla ve kaydet]</pre>
       <pre class="en" style="white-space:pre-wrap">Read this guide and follow it to write a Koştur task for me:
-https://raw.githubusercontent.com/yildizib/kostur-simple-automation-dsl/develop/docs/skills/writing-kostur-tasks/SKILL.md
+https://raw.githubusercontent.com/yildizib/kostur-simple-automation-dsl/main/docs/skills/writing-kostur-tasks/SKILL.md
 
 My file: [invoices.xlsx]
 Its columns: [Invoice No, Customer, Amount, Due Date, Paid]
@@ -311,7 +311,7 @@ What I want: [total the unpaid invoices per customer and save the result]</pre>
       <tr><th scope="row"><code>kostur zamanla</code></th><td><span class="tr">Hazırlığı <code>When</code> satırındaki saatte yaptırır; kendiliğinden göndermez</span><span class="en">Prepares the task at the time on its <code>When</code> line; it never sends by itself</span></td></tr>
       <tr><th scope="row"><code>kostur sutunlar</code></th><td><span class="tr">Dosyadaki sütunları, tiplerini ve boş hücre sayısını gösterir</span><span class="en">Shows a file's columns, their types and how many cells are empty</span></td></tr>
     </table>
-    <p class="status"><span class="tr">Koştur 0.1 sürümünde ve geliştirilmeye devam ediyor. Windows henüz desteklenmiyor. Zamanlama Linux'ta denendi, macOS'ta saatinde başladığı henüz doğrulanmadı. Gerçek bir posta sunucusuyla gönderim de henüz denenmedi. Ayrıntılar <a href="https://github.com/yildizib/kostur-simple-automation-dsl/tree/develop/docs">belgelerde</a>.</span><span class="en">Koştur is at version 0.1 and still in development. Windows is not supported yet. Scheduling has been tried on Linux; on macOS, starting on time is not confirmed yet. Sending through a real mail server has not been tried yet either. The details are in the <a href="https://github.com/yildizib/kostur-simple-automation-dsl/blob/develop/docs/dil/spec.md">specification</a>.</span></p>
+    <p class="status"><span class="tr"><a href="https://github.com/yildizib/kostur-simple-automation-dsl/releases/tag/v0.1.0">0.1.0 sürümü</a> yayımlandı, geliştirilmeye devam ediyor. Windows henüz desteklenmiyor. Zamanlama Linux'ta denendi, macOS'ta saatinde başladığı henüz doğrulanmadı. Gerçek bir posta sunucusuyla gönderim de henüz denenmedi. Ayrıntılar <a href="https://github.com/yildizib/kostur-simple-automation-dsl/tree/main/docs">belgelerde</a>.</span><span class="en"><a href="https://github.com/yildizib/kostur-simple-automation-dsl/releases/tag/v0.1.0">Version 0.1.0</a> is out, and development continues. Windows is not supported yet. Scheduling has been tried on Linux; on macOS, starting on time is not confirmed yet. Sending through a real mail server has not been tried yet either. The details are in the <a href="https://github.com/yildizib/kostur-simple-automation-dsl/blob/main/docs/dil/spec.md">specification</a>.</span></p>
   </div>
 </section>
 </main>
