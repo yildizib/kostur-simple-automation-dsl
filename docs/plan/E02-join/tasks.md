@@ -9,9 +9,9 @@ Out of scope: The behaviour of Koştur; the time inside an Excel file.
 Documents: none
 
 ## T02 english-project-documents
-status: in_progress | issue: github#17 | branch: feature/E02-T02-english-project-documents | pr: | depends: T01
+status: verified | issue: github#17 | branch: feature/E02-T02-english-project-documents | pr: | depends: T01
 Goal: Whoever works on the project reads its rules, decisions and plan in English.
-- [ ] E02-T02-C1: A test fails when a project document has Turkish prose; code, names in backticks and a written list of exceptions are left out.
+- [x] E02-T02-C1: A test fails when a project document has Turkish prose; code, names in backticks and a written list of exceptions are left out.
 - [ ] E02-T02-C2 [manual]: No decision, reason or open question was lost in the translation.
 Out of scope: The Turkish part of `README.md`; the proofs and locked criteria of E01; the old chat transcript in `docs/superpowers/brainstorm/`; file names, so that links keep working.
 Documents: `AGENTS.md`, `docs/README.md`, `docs/MEMORY.md`, `docs/SESSIONS.md`, `docs/product.md`, `docs/architecture/adr/`, `docs/plan/plan.md`, `docs/superpowers/plans/`, `docs/superpowers/specs/`
