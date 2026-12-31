@@ -64,6 +64,12 @@ En yeni oturum üstte. Geçerli kararların listesi: [MEMORY.md](MEMORY.md).
 - macOS'ta kayıt kuruldu, kaldırıldı; `launchctl kickstart` ile başlatılınca hazırlık doğru çalıştı. **Saatinde kendiliğinden başlamadı:** aynı anda kurulan,
   yalnızca `touch` çalıştıran iki deneme kaydı da başlamadı, yani neden Koştur değil o bilgisayarın `launchd`'si. Oturum 26 gündür açıktı.
 
+**Yayın hazırlığı ve tanıtım sayfası**
+
+- `README.md` (Türkçe, İngilizce), Apache 2.0 lisansı, GitHub CI ve `install.sh` eklendi. `curl` kurulumu, yeniden çalıştırma ve `uv tool install` temiz bir ev dizininde denendi.
+- Tanıtım sayfası `gh-pages` dalında: https://yildizib.github.io/kostur-simple-automation-dsl/. Elle yazılmış HTML, CSS ve JavaScript; derleme adımı yok, yazı tipleri dalın içinde.
+- Sayfadaki komutlar ve örnek çıktılar `develop`'a bağlıdır: `samples/` ya da komut adı değişirse sayfa da güncellenmeli.
+
 **Sıradaki (karar bekliyor):** oturum yeniden açıldıktan sonra `launchd` denemesini yinelemek, Windows zamanlayıcısı, gerçek bir posta sunucusuyla tek ileti, WebAssembly denemesi.
 
 **Bilinen sınırlar**
