@@ -1,15 +1,15 @@
-# 0002 Belge, satırın bir sütunudur
+# 0002 A document is a column of the row
 
 Status: accepted
 Date: 2026-12-31
 
 ## Context
 
-Her satıra bir Word belgesi üretilip aynı satırın e-postasına eklenecek. En ağır hata, belgenin başka müşteriye gitmesidir.
+A Word document is produced for every row and attached to the e-mail of the same row. The gravest mistake is a document that goes to another customer.
 
 ## Decision
 
-Yeni `word` kütüphanesinin `Word` adımı şablonu doldurur ve belgeyi bellekte, yeni bir sütuna koyar:
+The step `Word` of the new library `word` fills in the template and puts the document, in memory, into a new column:
 
 ```
 Word
@@ -18,17 +18,17 @@ Word
   into      belge
 ```
 
-- Şablondaki `{Sütun}` yerlerine o satırın değeri yazılır. Olmayan sütun hatadır; boş değer Problem kuralına göre ele alınır.
-- `template` bir dosya adı ya da dosya adı tutan bir sütundur; böylece şablon müşteri türüne göre `Choose` ile seçilir.
-  Kullanılan her şablon `Use` satırında yazmalıdır, yazmıyorsa hiçbir etki başlamadan görev durur.
-- Belge sütunu yalnızca eklenebilir; koşulda, metinde ve `Save` içinde kullanılamaz.
-- Sürücü sözleşmesine satırın bütün değerlerini ve şablonu alan yeni bir iş eklenir. Mevcut sürücüler değişmez.
+- The value of the row is written in the places marked `{Column}` in the template. A column that does not exist is an error; an empty value is handled by the Problem rule.
+- `template` is a file name or a column that holds a file name; this way the template is chosen with `Choose` by the type of the customer.
+  Every template that is used must be written on the `Use` line; if it is not, the task stops before any effect begins.
+- A document column can only be attached; it cannot be used in a condition, in a text or in `Save`.
+- The driver contract gets a new job that takes all values of the row and the template. The existing drivers do not change.
 
 ## Alternatives
 
-- Belgeleri önce klasöre yazıp e-postaya dosya adıyla eklemek: ad çakışması ya da eski dosya yanlış müşteriye gidebilir.
-- `Save as "{Sipariş No}.docx"`: `Save` tablo yazar, şablon doldurmaz; iki ayrı anlam olurdu.
+- Writing the documents to a folder first and attaching them to the e-mail by file name: through a name clash or an old file, the wrong customer could get it.
+- `Save as "{Sipariş No}.docx"`: `Save` writes a table, it does not fill in a template; it would have two separate meanings.
 
 ## Consequences
 
-Belge ve alıcı aynı satırda kaldığı için karışamaz. `dene` hiçbir dosya yazmaz. Bekleyen onay belgenin kendisini saklar.
+Document and recipient cannot be mixed up, because they stay in the same row. `dene` writes no file. A pending approval stores the document itself.

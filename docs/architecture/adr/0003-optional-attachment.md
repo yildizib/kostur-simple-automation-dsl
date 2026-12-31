@@ -1,25 +1,25 @@
-# 0003 E-posta eki isteğe bağlı bir alandır
+# 0003 The e-mail attachment is an optional field
 
 Status: accepted
 Date: 2026-12-31
 
 ## Context
 
-`Email` adımına ek gerekiyor. Kütüphane alanlarının hepsi bugün zorunlu; 0.1'de geçerli görevler aynen çalışmaya devam etmeli.
+The step `Email` needs an attachment. Today all fields of a library are required; tasks that are valid in 0.1 must keep working exactly as they are.
 
 ## Decision
 
-`.lib` dilinde bir alan `optional` yazılabilir. `Email` adımı `attach  document optional` alanını alır; bir e-postaya tek belge eklenir.
+In the `.lib` language, a field can be written as `optional`. The step `Email` gets the field `attach  document optional`; one document is attached to an e-mail.
 
-- `Import smtp` belgeyi gerçek ek olarak gönderir.
-- `Import email` göndermez: taslağı `giden.csv` dosyasına, belgeyi `giden/` klasörüne yazar; kişi açıp bakabilir.
-- Onay sorusu ek sayısını da söyler. Gönderim geçmişi ve `once per` değişmez.
+- `Import smtp` sends the document as a real attachment.
+- `Import email` does not send: it writes the draft to the file `giden.csv` and the document to the folder `giden/`; the person can open it and look.
+- The approval question also tells the number of attachments. The sending history and `once per` do not change.
 
 ## Alternatives
 
-- `EmailWithFile` gibi ikinci bir adım: aynı iş için iki kelime, iki izin satırı.
-- Alanı zorunlu yapmak: mevcut bütün görevleri bozar.
+- A second step such as `EmailWithFile`: two words and two permission lines for the same job.
+- Making the field required: breaks all existing tasks.
 
 ## Consequences
 
-`spec.md` 16.4 ve 16.8 değişir. Eki olmayan görevlerin davranışı ve geçmişi aynı kalır.
+`spec.md` 16.4 and 16.8 change. The behaviour and the history of tasks without an attachment stay the same.

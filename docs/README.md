@@ -1,8 +1,8 @@
-# Koştur belgeleri
+# Documents of Koştur
 
-> Durum: 0.1 çalışıyor: kontrol, deneme, debug, çalıştırma, sonradan onay, zamanlama (macOS ve Linux) ve standart kütüphaneler hazır. Gerçek e-posta `Import smtp` ile gönderilir.
+> Status: 0.1 works: checking, trying out, debugging, running, approving later, scheduling (macOS and Linux) and the standard libraries are ready. Real e-mail is sent with `Import smtp`.
 
-Kurulum ve ilk deneme, proje kökünden:
+Setup and first try, from the root of the project:
 
 ```
 python3 -m venv .venv
@@ -10,36 +10,36 @@ python3 -m venv .venv
 .venv/bin/kostur dene samples/temel/borc-raporu.task
 ```
 
-Geliştirirken:
+While developing:
 
-| Komut | Ne yapar? |
+| Command | What does it do? |
 |---|---|
-| `sh checks/setup.sh` | `.venv` ortamını hazırlar; bağımlılık değişince yeniden çalıştırın |
-| `.venv/bin/pytest` | bütün testler |
-| `.venv/bin/python checks/run_tests.py tests/test_samples.py::test_sample` | bütün örnek görevler, her biri ayrı satırda |
-| `.venv/bin/python -m build` | paketi `dist/` klasörüne üretir |
-| `.venv/bin/python checks/run_tests.py tests/installed_package.py` | paketi temiz ortama kurup dener; internet ister |
-| `.venv/bin/python checks/run_coverage.py 80` | testlerin kapsamı |
+| `sh checks/setup.sh` | prepares the environment `.venv`; run it again when a dependency changes |
+| `.venv/bin/pytest` | all tests |
+| `.venv/bin/python checks/run_tests.py tests/test_samples.py::test_sample` | all sample tasks, each on its own line |
+| `.venv/bin/python -m build` | builds the package into the folder `dist/` |
+| `.venv/bin/python checks/run_tests.py tests/installed_package.py` | installs the package into a clean environment and tries it; needs the internet |
+| `.venv/bin/python checks/run_coverage.py 80` | the coverage of the tests |
 
-Bütün kontrollerin komutları `.devflow/config.yml` dosyasındadır.
+The commands of all checks are in `.devflow/config.yml`.
 
-| Belge | Kime? | İçinde ne var? |
+| Document | For whom? | What is in it? |
 |---|---|---|
-| [dil/spec.md](dil/spec.md) | yorumlayıcıyı yazan | gramer, AST, tipler, fiil davranışı, hata kodları, uyum testleri; İngilizce, **bağlayıcı kaynak** |
-| [dil/spec_tr.md](dil/spec_tr.md) | yorumlayıcıyı yazan | `spec.md` belgesinin Türkçe çevirisi |
-| [dil/tanim.md](dil/tanim.md) | herkes | dilin anlatımı: kurallar, değerler, çalışma biçimi |
-| [dil/fiiller.md](dil/fiiller.md) | herkes | çekirdekteki 13 fiilin yazılışı ve davranışı |
-| [dil/kutuphaneler.md](dil/kutuphaneler.md) | kütüphane yazan | `Import`, `Step`, `File`, `Native`; hazır kütüphaneler |
-| [dil/hatalar.md](dil/hatalar.md) | herkes | hata mesajları ve çözümleri |
-| [dil/ornekler.md](dil/ornekler.md) | herkes | beş örnek: rapor, e-posta, birleşik iş, kendi kütüphanen, maskeleme |
-| [../libs/](../libs/README.md) | kütüphane yazan | standart kütüphaneler ve yenisini ekleme |
-| [../samples/](../samples/README.md) | herkes | çalıştırılabilir örnekler, kategorilere ayrılmış |
-| [skills/writing-kostur-tasks/SKILL.md](skills/writing-kostur-tasks/SKILL.md) | AI | görev yazmak için tek başına yeterli özet |
-| [superpowers/specs/](superpowers/specs/) | dili geliştiren | yorumlayıcının tasarımı |
-| [superpowers/plans/](superpowers/plans/) | dili geliştiren | uygulama planları |
-| [MEMORY.md](MEMORY.md) | herkes | geçerli kararlar ve nedenleri |
-| [SESSIONS.md](SESSIONS.md) | herkes | oturum notları |
+| [dil/spec.md](dil/spec.md) | who writes the interpreter | grammar, AST, types, behaviour of the verbs, error codes, conformance tests; **the binding source** |
+| [dil/spec_tr.md](dil/spec_tr.md) | who writes the interpreter | the Turkish translation of `spec.md` |
+| [dil/tanim.md](dil/tanim.md) | everyone | the language explained: rules, values, how it runs |
+| [dil/fiiller.md](dil/fiiller.md) | everyone | how the 13 verbs of the core are written and what they do |
+| [dil/kutuphaneler.md](dil/kutuphaneler.md) | who writes a library | `Import`, `Step`, `File`, `Native`; the ready libraries |
+| [dil/hatalar.md](dil/hatalar.md) | everyone | error messages and their solutions |
+| [dil/ornekler.md](dil/ornekler.md) | everyone | five examples: a report, e-mail, a combined job, a library of your own, masking |
+| [../libs/](../libs/README.md) | who writes a library | the standard libraries and how to add one |
+| [../samples/](../samples/README.md) | everyone | samples that run, sorted into categories |
+| [skills/writing-kostur-tasks/SKILL.md](skills/writing-kostur-tasks/SKILL.md) | AI | a summary that is enough on its own to write a task |
+| [superpowers/specs/](superpowers/specs/) | who develops the language | the design of the interpreter |
+| [superpowers/plans/](superpowers/plans/) | who develops the language | the implementation plans |
+| [MEMORY.md](MEMORY.md) | everyone | the decisions in force and their reasons |
+| [SESSIONS.md](SESSIONS.md) | everyone | session notes |
 
-Dil değişince önce `spec.md`, sonra `spec_tr.md`, `tanim.md`, `fiiller.md`, `kutuphaneler.md` ve `SKILL.md` güncellenir.
+When the language changes, `spec.md` is updated first, then `spec_tr.md`, `tanim.md`, `fiiller.md`, `kutuphaneler.md` and `SKILL.md`.
 
-Skill'i Claude Code'da kullanmak için `skills/writing-kostur-tasks` klasörünü projenin `.claude/skills/` klasörüne kopyalayın.
+To use the skill in Claude Code, copy the folder `skills/writing-kostur-tasks` into the folder `.claude/skills/` of your project.

@@ -1,23 +1,23 @@
-# 0001 Satırları tek metinde birleştirme: `Join`
+# 0001 Joining rows into one text: `Join`
 
 Status: accepted
 Date: 2026-12-31
 
 ## Context
 
-Bir müşterinin kalemlerini tek belgede ya da mesajda göstermek için satırlar tek metinde birleşmelidir. Bugün bunun yolu yok;
-kütüphaneyle yapılan deneme sipariş başına 8 kalemle sınırlı kaldı.
+To show the items of a customer in one document or message, rows must be joined into one text. Today there is no way to do this;
+the attempt with a library stayed limited to 8 items per order.
 
 ## Decision
 
-`Join <column> by <column>, ...` çekirdek fiil olur ve `Total` gibi çalışır: grup sütunları ve birleşen sütun kalır.
-Değerler satır sırasıyla, her biri yeni satırda yazılır. Boş hücre atlanır. Sonuç metindir. Ayırıcı seçilemez.
+`Join <column> by <column>, ...` becomes a core verb and works like `Total`: the group columns and the joined column remain.
+The values are written in row order, each on a new line. An empty cell is skipped. The result is text. The separator cannot be chosen.
 
 ## Alternatives
 
-- Kütüphane adımı: `calculate` sürücüsü tek satır görür, satırları birleştiremez.
-- Ayırıcı seçeneği: ihtiyaç doğmadı, sonradan uyumlu biçimde eklenebilir.
+- A library step: a `calculate` driver sees a single row and cannot join rows.
+- An option for the separator: no need has come up; it can be added later in a compatible way.
 
 ## Consequences
 
-Kalem sayısında sınır kalmaz. Aynı tablodan toplam da isteniyorsa `Total` ve `Join` ayrı yapılıp `Match` ile birleştirilir.
+There is no limit to the number of items any more. If a total of the same table is wanted too, `Total` and `Join` are done separately and combined with `Match`.
