@@ -143,7 +143,8 @@ Tip yazılmaz, veriden anlaşılır.
 5. **Kaynak korunur:** `Save`, görevin açtığı ya da eşleştirdiği bir dosyaya yazamaz.
 6. **Atlanan her şey söylenir:** boş adres, eşleşmeyen kayıt, daha önce gönderilmiş e-posta.
 
-0.1 sürümünde e-posta gerçekten gönderilmez, `giden.csv` dosyasına yazılır.
+`Import email` e-postayı göndermez, `giden.csv` dosyasına taslak yazar. Gerçekten göndermek için `Import smtp` yazılır
+([kutuphaneler.md](kutuphaneler.md)). Onay sorusu hangisi olduğunu söyler.
 
 ## 8. Tabloyu okuma
 

@@ -42,10 +42,19 @@ Bunlar veriye bağlıdır. Hiçbir dosya yazılmadan ve e-posta hazırlanmadan g
 | `Excel'de 17. satırda #N/A var.` | hücreyi Excel'de düzeltin |
 | `17. satırda sıfıra bölünüyor.` | önce `Remove <column> is 0` |
 
+## Gerçek gönderim (`smtp`)
+
+| Mesaj | Ne oldu? | Çözümü |
+|---|---|---|
+| `Email gönderilemez: ayar dosyası yok. ...` | hiçbir şey yapılmadı | görev klasörüne `eposta.toml` koyun: [kutuphaneler.md](kutuphaneler.md) |
+| `Email gönderilemez: ... için şifre bulunamadı. ...` | hiçbir şey yapılmadı | iletideki komutla şifreyi Anahtar Zinciri'ne ekleyin |
+| `Email durdu: ... bağlantı koptu, ulaşıp ulaşmadığı bilinmiyor ...` | önceki kayıtlar gönderildi | yeniden çalıştırmadan önce son kişiye ulaşıp ulaşmadığına bakın |
+
 ## Bildirimler
 
 Görevi durdurmaz, sonda `!` ile listelenir:
 
 - `musteriler.xlsx içinde bulunamadı: M5`
 - `'E-posta' boş, atlandı: <kayıt>`
+- `sunucu <adres> adresini kabul etmedi: ...` (`smtp`; sonraki çalışmada yeniden denenir)
 - `2 kayda daha önce gönderilmiş, tekrar gönderilmedi`

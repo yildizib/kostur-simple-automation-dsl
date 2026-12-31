@@ -14,7 +14,8 @@ ne isteniyor       parça nasıl işliyor    dilde yapılamayan en alt iş
 |---|---|---|
 | `excel` | `.xlsx` | Excel dosyası açar ve kaydeder |
 | `csv` | `.csv` | CSV dosyası açar ve kaydeder |
-| `email` | `Email` | her satır için e-posta hazırlar (0.1'de `giden.csv` dosyasına yazar) |
+| `email` | `Email` | her satır için e-posta hazırlar (`giden.csv` dosyasına taslak yazar) |
+| `smtp` | `Email` | aynı adım, e-postayı **gerçekten gönderir** |
 | `maskeleme` | `Mask` | değerin ortasını `*` ile gizler |
 | `regex` | `Rewrite`, `Extract` | desenle değiştirir, desenle parça alır |
 | `tr`, `en-us` | `Format` | verideki sayı, tarih ve evet/hayır yazımı; yazılmazsa `tr` |
@@ -33,6 +34,29 @@ Email  once per Fatura No every 7 days
   bu olmazsa aynı kişi her çalışmada e-posta alır.
 - Aynı değer iki satırda varsa görev durur; önce `Total` ile birleştirin.
 - Bir alan boş kalıyorsa görev durur. Atlamak için: `Problem E-posta is empty: skip and tell me`.
+
+#### Gerçek gönderim: `smtp`
+
+`Import email` yerine `Import smtp` yazılır; `Email` adımı aynı kalır. İkisi birlikte import edilmez.
+Görev klasörüne `eposta.toml` konur:
+
+```toml
+sunucu    = "smtp.example.com"
+port      = 587
+guvenlik  = "starttls"
+kullanici = "rapor@example.com"
+gonderen  = "Muhasebe <rapor@example.com>"
+```
+
+- **Şifre hiçbir dosyaya yazılmaz.** macOS Anahtar Zinciri'ne eklenir (komut şifreyi sorar):
+  `security add-generic-password -s kostur-smtp.example.com -a rapor@example.com -w`.
+  Başka sistemlerde `KOSTUR_SMTP_SIFRE` ortam değişkeni kullanılır; varsa önce ona bakılır.
+- Şifrede yalnızca ASCII karakterler olmalı. İki adımlı doğrulamalı hesaplarda genellikle uygulama şifresi gerekir.
+- Bağlantı her zaman şifrelidir. `guvenlik`: `starttls` (587) ya da `ssl` (465).
+- Ayar ya da şifre eksikse görev soru sormadan durur, dosya da yazmaz.
+- Sunucu bir adresi kabul etmezse o kayıt atlanır ve söylenir; sonraki çalışmada yeniden denenir.
+- Bağlantı yarıda koparsa görev durur ve son iletinin kime gittiğini söyler. O ileti ulaşmış olabilir, yeniden çalıştırmadan önce bakın.
+- `email` ile yazılan taslaklar gönderilmiş sayılmaz; `smtp`'ye geçince gerçek gönderimi engellemez.
 
 ### Mask
 

@@ -84,7 +84,8 @@ Bölümler bu sırayla yazılır. `Use` okunan ve yazılan her dosyayı, gerekiy
 |---|---|
 | `excel` | `.xlsx` |
 | `csv` | `.csv` |
-| `email` | `Email [once per <column> [every <n> days]]` alanlar: `to`, `subject`, `body`; tablodaki her satıra bir e-posta |
+| `email` | `Email [once per <column> [every <n> days]]` alanlar: `to`, `subject`, `body`; tablodaki her satıra bir e-posta; göndermez, `giden.csv` dosyasına taslak yazar |
+| `smtp` | aynı `Email` adımı, **gerçekten gönderir**; yalnızca kişi gerçek gönderim istediyse yaz, `email` ile birlikte import etme. Ayarlar `eposta.toml` dosyasında; şifreyi isteme, hiçbir dosyaya yazma |
 | `maskeleme` | `Mask` alanlar: `from`, `first`, `last`, `into`; baştaki ve sondaki karakterler dışında hepsi `*` |
 | `regex` | `Rewrite` (`from`, `pattern`, `with`, `into`), `Extract` (`from`, `pattern`, `into`) |
 | `tr`, `en-us` | verideki sayı, tarih, evet/hayır biçimi; yazılmazsa `tr`. Görevdeki sabitleri değiştirmez; en çok biri import edilir |

@@ -1,6 +1,6 @@
 # Koştur belgeleri
 
-> Durum: 0.1 çalışıyor: kontrol, deneme, debug, çalıştırma ve standart kütüphaneler hazır. Zamanlayıcı ve gerçek e-posta gönderimi henüz yok.
+> Durum: 0.1 çalışıyor: kontrol, deneme, debug, çalıştırma ve standart kütüphaneler hazır. Gerçek e-posta `Import smtp` ile gönderilir. Zamanlayıcı henüz yok.
 
 Kurulum ve ilk deneme, proje kökünden:
 
