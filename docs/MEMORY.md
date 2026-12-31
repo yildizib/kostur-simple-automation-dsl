@@ -44,4 +44,4 @@ Dilin kuralları burada tekrarlanmaz, [dil/spec.md](dil/spec.md) içindedir.
 | `When` dört kalıptır, ayın günü en çok 28 | kişi okuyunca anlasın; bazı aylar sessizce atlanmasın |
 | Her sistem kendi zamanlayıcısını kullanır: macOS `launchd`, Linux `systemd`; ortak arayüzün arkasında birer modül. `cron` ve sürekli açık süreç yok | `cron` uykuda kaçanı telafi etmez, açık süreç kapanınca hiçbir şey çalışmaz; ek program kurulmaz |
 | Windows sonraya bırakıldı | bildirim ve kilit için ayrı kod ve deneyecek bir Windows bilgisayar gerekir; arayüze tek modül olarak eklenir |
-| GitHub CI: Linux ve macOS'ta, en eski ve en yeni Python ile bütün testler; hepsi geçerse paket oluşturulur ve temiz ortamda denenir. PyPI'a yayımlamaz | bozuk sürüm paketlenmesin; yayımlamak geri alınamaz, ayrı karar ister |
+| GitHub CI yalnızca Linux'ta, en eski ve en yeni Python ile bütün testler; hepsi geçerse paket oluşturulur ve temiz ortamda denenir. PyPI'a yayımlamaz | bozuk sürüm paketlenmesin; yayımlamak geri alınamaz, ayrı karar ister |
