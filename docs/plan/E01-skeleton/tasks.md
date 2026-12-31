@@ -10,12 +10,12 @@ Out of scope: Testleri hızlandırmak ya da yeniden düzenlemek.
 Documents: `AGENTS.md`
 
 ## T02 code-checks
-status: planned | issue: | branch: | pr: | depends: T01
+status: verified | issue: github#6 | branch: feature/E01-T02-code-checks | pr: | depends: T01
 Goal: Hatalı, kullanılmayan ya da güvenlik açığı bilinen kod ve bağımlılık birleştirmeden önce görülür.
-- [ ] E01-T02-C1: `lint`, `unused_imports` ve `compile` komutları bugünkü kodda hatasız biter.
-- [ ] E01-T02-C2: Kullanılmayan bir import eklenen dosyada `unused_imports` komutu hata koduyla biter.
-- [ ] E01-T02-C3: Değişen dosyaların satır kapsamı eşiğin altındaysa `coverage` komutu hata koduyla biter.
-- [ ] E01-T02-C4: `dependency_scan` komutu projenin çalışma bağımlılıklarını tarar ve bilinen bir açık bulursa hata koduyla biter.
+- [x] E01-T02-C1: `lint`, `unused_imports` ve `compile` komutları bugünkü kodda hatasız biter.
+- [x] E01-T02-C2: Kullanılmayan bir import eklenen dosyada `unused_imports` komutu hata koduyla biter.
+- [x] E01-T02-C3: Değişen dosyaların satır kapsamı eşiğin altındaysa `coverage` komutu hata koduyla biter.
+- [x] E01-T02-C4: `dependency_scan` komutu projenin çalışma bağımlılıklarını tarar ve bilinen bir açık bulursa hata koduyla biter.
 Out of scope: Kodu otomatik biçimlendirmek; tip denetleyicisi.
 Documents: `docs/coding-standards.md`
 
