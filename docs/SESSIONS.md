@@ -103,7 +103,7 @@ En yeni oturum üstte. Geçerli kararların listesi: [MEMORY.md](MEMORY.md).
 
 **Sürüm 0.1.0 yayımlandı**
 
-- PR #1 (`develop` → `main`) CI geçince birleştirildi, `main` ana dal oldu, `v0.1.0` etiketi ve GitHub Release yayımlandı: https://github.com/yildizib/kostur-simple-automation-dsl/releases/tag/v0.1.0
+- PR #1 (`develop` → `main`) CI geçince birleştirildi, `v0.1.0` etiketi ve GitHub Release yayımlandı: https://github.com/yildizib/kostur-simple-automation-dsl/releases/tag/v0.1.0
 - Sürümdeki paket, `main`'in CI çalışmasında denenen paketin aynısıdır. `install.sh` ve paketten kurulum temiz ortamda denendi. PyPI'a yayımlanmadı.
 - macOS'ta saatli başlama doğrulanmadan çıkıldı; sürüm notunda yazıyor.
 - Sitedeki ve README'deki adresler `main`'i gösteriyor.
