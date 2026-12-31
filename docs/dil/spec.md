@@ -58,7 +58,7 @@ Each line is of the first kind that matches:
 - If the title line starts with a section word, the title is missing (K102).
 - Section words: `Import`, `When`, `Use`, `Do`, `Ask me`, `Problem`, in this order (K103). All but `Problem` appear at
   most once (K103). `Do` is required and has at least one step (K105).
-- `Library`, `Step`, `File` and `Native` are only valid in `.lib` files; in a task they are K202.
+- `Library`, `Step`, `File`, `Format` and `Native` are only valid in `.lib` files; in a task they are K202.
 - Nothing else is written on the `Do` line. The other sections have their content on the same line, and it cannot be empty (K104).
 - The amount of indentation is irrelevant; only its presence matters.
 - A case line belongs to a `Choose` step, a field line to a step word that is not a core verb. Only blank lines, comments and
@@ -203,9 +203,10 @@ Show()                          Save(file)             Only(columns)
 Word(name, args: [Arg], once_per: column?, every_days: int?)
 Invalid()
 
-Library(name, imports, steps: [StepDef], files: [FileDef])
+Library(name, imports, steps: [StepDef], files: [FileDef], format: FormatDef?)
 StepDef(name, params: [(name, type)], body: [Step] | Native(job, driver, result: type?))
 FileDef(extension, reader: driver?, writer: driver?)
+FormatDef(decimal, thousands, date, yes, no)
 
 TableRef(kind: file | name, name)
 Arg(name, value: Expr | Quoted(raw), raw)
@@ -252,9 +253,11 @@ Grouping, `Match` and `once per` do not fold.
 
 ### 6.4 Rendering
 
+Rendering follows the `Format` in effect (16.9). The examples use `tr`, which also applies when no `Format` is imported.
+
 | Type | On screen, in templates and in `contains` | Canonical text (keys and CSV) |
 |---|---|---|
-| Number | dot for thousands, decimal comma, 2 places (half up); no decimals if whole: `12.500,50`, `700` | full precision, no thousands separator, decimal comma: `12500,5` |
+| Number | with thousands separator, 2 places (half up); no decimals if whole: `12.500,50`, `700` | full precision, no thousands separator: `12500,5` |
 | Date | `31.12.2026` | same |
 | Bool | `evet`, `hayır` | same |
 | Text | itself | same |
@@ -287,19 +290,21 @@ Whether a number is whole is decided after rounding: 4.999 is shown as `5`. `-0`
 - A numeric cell is rounded to 15 significant digits and becomes Number.
 - A text cell (in CSV every cell is text) is normalised to NFC, trimmed, and tried in this order:
 
+`T` and `D` are the thousands and decimal separators of the `Format` in effect (16.9).
+
 | Order | Form (must match entirely) | Result |
 |---|---|---|
 | 1 | empty | Empty |
-| 2 | `yes`, `evet`, `no`, `hayır` (folded) | Bool |
-| 3 | valid `D.M.YYYY` or `YYYY-MM-DD` | Date |
+| 2 | `yes`, `no`, or the `yes` and `no` words of the `Format` (folded) | Bool |
+| 3 | valid date in the order and separator of the `Format` (1-2 digit day and month), or `YYYY-MM-DD` | Date |
 | 4 | `0[0-9]+`, or more than 15 digits | Text (digit string) |
-| 5 | `-?[1-9][0-9]{0,2}(\.[0-9]{3})+(,[0-9]+)?` | Number; dot for thousands, decimal comma |
-| 6 | `-?[0-9]+(,[0-9]+)?` | Number; decimal comma |
+| 5 | `-?[1-9][0-9]{0,2}(T[0-9]{3})+(D[0-9]+)?`, unless `T` is empty | Number |
+| 6 | `-?[0-9]+(D[0-9]+)?` | Number |
 | 7 | `-?[0-9]+\.[0-9]+` | Number; decimal dot |
 | 8 | anything else | Text |
 
-So `1.250` is one thousand two hundred and fifty, while `0.250` and `1.25` are decimals. Literals in a task file follow a different rule
-(3.4): there the dot is always the decimal point.
+So with `tr`, `1.250` is one thousand two hundred and fifty, while `0.250` and `1.25` are decimals. Literals in a task file follow a different rule
+(3.4): there the dot is always the decimal point, whatever the `Format`, so a task means the same everywhere.
 
 ### 7.4 Row identity
 
@@ -515,7 +520,8 @@ The output schema is `S`, the result the remaining rows. One send per remaining 
 ### 13.3 History
 
 - `.kostur/gonderilen.json` in the task folder. The **identity** of a send step is: task title, step word, the written form of the first
-  field, and the `once per` column. A record maps the identity plus the key's canonical text to the date of the last send.
+  field, and the `once per` column. A record maps the identity plus the key to the date of the last send. The key is
+  written independently of the `Format`: Number with a decimal dot, Date as `YYYY-MM-DD`, Bool as `yes`/`no`. Changing the `Format` therefore sends nothing again.
 - It is written immediately after each send. Without `once per` no history is kept.
 - A corrupt file stops with K506; it is not treated as empty, because everyone would be sent to again.
 - If the task title changes, the history starts over.
@@ -530,7 +536,7 @@ The output schema is `S`, the result the remaining rows. One send per remaining 
 | `kostur dene <task>` | check + compute; row count of each step, effects, notices; `Step` bodies are shown indented |
 | `kostur debug <task> [--izle <value>]` | like `dene`; after each step shows the table and the number of dropped rows, and waits |
 | `kostur calistir <task>` | check + compute + effects |
-| `kostur sutunlar <file>` | row count, columns, types, number of empty cells; knows the file types of the standard libraries |
+| `kostur sutunlar <file> [--format <library>]` | row count, columns, types, number of empty cells; knows the file types of the standard libraries |
 
 - `--izle <value>` follows the source rows having any cell whose rendering equals the value (folded); at each step it says whether the row
   stayed, was dropped or joined a group. If the value is never found, it says so.
@@ -603,11 +609,12 @@ contain the line, the offending text and, where there is one, the fix.
 | K601 | library not found |
 | K602 | syntax error in a library file |
 | K603 | cycle: an import or a `Step` leads back to itself |
-| K604 | the same step word or file type is defined twice |
+| K604 | the same step word or file type is defined twice, or two `Format`s are in effect |
 | K605 | driver not installed |
 | K606 | driver does not do this job, or its parameters do not fit |
 | K607 | two libraries with the same name |
 | K608 | invalid parameter definition |
+| K609 | invalid `Format` definition |
 | **Warnings** | |
 | U01 | unused name in `Use` or `Ask me`, or unused library |
 | U02 | scheduled sending without `once per` |
@@ -623,16 +630,17 @@ contain the line, the offending text and, where there is one, the fix.
 
 ## 16. Libraries
 
-A library is a reusable piece of automation. It defines two things: **`Step`** (a new step word) and **`File`** (a new file type).
+A library is a reusable piece of automation. It defines three things: **`Step`** (a new step word), **`File`** (a new file type) and
+**`Format`** (how a region writes numbers, dates and yes/no).
 
 ### 16.1 File and grammar
 
 The file is `<name>.lib`; encoding and line rules are those of section 1. The name on the `Library` line equals the file name (K602).
-`Library`, `Import`, `Step`, `File`, `Do` and `Native` are written at column 0, parameters and steps indented.
+`Library`, `Import`, `Step`, `File`, `Format`, `Do` and `Native` are written at column 0, parameters, format fields and steps indented.
 
 ```ebnf
 library       = "Library" , library-name , [ import ] , definition , { definition } ;
-definition    = step-def | file-def ;
+definition    = step-def | file-def | format-def ;
 step-def      = "Step" , step-word , { parameter } , ( do | native-job ) ;
 parameter     = field-name , type ;
 type          = "text" | "number" | "date" | "yes/no" | "column" | "new column" | "pattern" ;
@@ -641,6 +649,8 @@ native-job    = "Native" , ( "send with" , driver
 result-type   = "text" | "number" | "date" | "yes/no" ;
 file-def      = "File" , "." , extension , "Native" , file-job , { "," , file-job } ;
 file-job      = ( "read" | "write" ) , "with" , driver ;
+format-def    = "Format" , format-field , { format-field } ;
+format-field  = ( "decimal" | "thousands" | "date" | "yes" | "no" ) , string ;
 ```
 
 Every syntax error in a `.lib` file is K602; its message also gives the original code.
@@ -708,6 +718,16 @@ changes after approval will have to send the task back for approval.
 
 A task valid in 0.1 stays valid, with the same meaning, in all 0.x versions.
 
+### 16.9 `Format`
+
+- A `Format` is data only: no driver and no Python. It is used for reading text cells (7.3) and for rendering (6.4). Task literals (3.4),
+  folding (6.3) and sorting (11.7) do not depend on it.
+- The `Format` in effect is the one in a library the **task** imports directly. Without one, `tr` applies. Two are K604.
+  A `Format` that arrives indirectly has no effect.
+- All five fields are given exactly once, as plain strings. `decimal` is `.` or `,`. `thousands` is `.`, `,`, `'`, a space or empty, and differs from
+  `decimal`. `date` contains `DD`, `MM` and `YYYY` once each, with the same separator (`.`, `/` or `-`) in both places. `yes` and `no` are not empty,
+  differ when folded, and do not swap the meaning of `yes` and `no`. Violations are K609.
+
 ## 17. Conformance tests
 
 An implementation includes at least these tables as tests.
@@ -730,6 +750,8 @@ An implementation includes at least these tables as tests.
 | `Aydın` | Text Aydın |
 
 ### 17.2 Cell texts (7.3)
+
+With the `tr` format; 17.6 has the same for `en-us`.
 
 | Cell | Result |
 |---|---|
@@ -793,6 +815,8 @@ An implementation includes at least these tables as tests.
 | imports `a` → `b` → `a` | K603 |
 | `Step Email` in two libraries | K604 |
 | `Step Keep` | K604 |
+| `Import tr, en-us` | K604 |
+| `Format` changed between two runs with `once per` | nothing sent again |
 | `lib/email.lib` in the task folder | K607 |
 | driver not installed | K605 |
 | field missing; field name wrong | K208; K207 |
@@ -802,6 +826,21 @@ An implementation includes at least these tables as tests.
 | `pattern "\d{4}"` | passed raw; no K108 |
 | `pattern "("` | K209 while checking |
 | `Save` after `Only` | the dropped columns are not in the file |
+
+### 17.6 Cell texts with `en-us`
+
+| Cell | Result |
+|---|---|
+| `1,250.50` | Number 1250.50 |
+| `1,250` | Number 1250 |
+| `1.250` | Number 1.250 |
+| `1,25` | Text 1,25 |
+| `12/31/2026` | Date 2026-12-31 |
+| `31/12/2026` | Text 31/12/2026 |
+| `31.12.2026` | Text 31.12.2026 |
+| `2026-12-31` | Date 2026-12-31 |
+| `Yes` | Bool yes |
+| `evet` | Text evet |
 
 ## 18. Standard libraries
 
@@ -889,3 +928,29 @@ Native   calculate with mask, gives text
   `first + last`, **all** of it becomes `*`. A negative or fractional number is K507.
 - It does not depend on a pattern, so data in an unexpected format is hidden too.
 - The original column stays in the table. Drop it with `Only` before saving.
+
+### 18.6 tr, en-us
+
+```lib
+Library tr
+
+Format
+  decimal    ","
+  thousands  "."
+  date       "DD.MM.YYYY"
+  yes        "evet"
+  no         "hayır"
+```
+
+```lib
+Library en-us
+
+Format
+  decimal    "."
+  thousands  ","
+  date       "MM/DD/YYYY"
+  yes        "yes"
+  no         "no"
+```
+
+Other regions are added the same way, as a new `.lib` file.

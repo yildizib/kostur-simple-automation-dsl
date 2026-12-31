@@ -96,6 +96,7 @@ Tip yazılmaz, veriden anlaşılır.
 | Boş | yalnızca `is empty` / `is not empty` | boş hücre |
 
 - Görev dosyasında ondalık ayırıcı yalnızca noktadır, binlik ayırıcı yoktur.
+- Veri dosyasındaki yazım bölgeye göre değişir. Tablo Türkiye biçimini gösterir; ABD biçimli veri için `Import en-us` yazılır.
 - Sıfırla başlayan rakam dizileri metindir: `001`, `05321234567`. Böylece kodlar ve telefonlar bozulmaz.
 - Tırnaklı değer her zaman metindir: `"2026"`. Metin sütununda tırnaksız değer de metin sayılır.
 - Değerin içinde virgül ya da ` or ` geçiyorsa tırnak gerekir.
