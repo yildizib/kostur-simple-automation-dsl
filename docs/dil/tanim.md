@@ -1,25 +1,25 @@
-# Koştur dil tanımı
+# Definition of the Koştur language
 
-Sürüm 0.1 (taslak). Dili insan için anlatır. Bağlayıcı kurallar [spec.md](spec.md) içindedir (Türkçesi: [spec_tr.md](spec_tr.md)); çelişirse `spec.md` geçerlidir.
-Fiillerin ayrıntısı: [fiiller.md](fiiller.md) · Hatalar: [hatalar.md](hatalar.md) · Örnekler: [ornekler.md](ornekler.md)
+Version 0.1 (draft). Explains the language for people. The binding rules are in [spec.md](spec.md); if the two disagree, `spec.md` holds.
+Details of the verbs: [fiiller.md](fiiller.md) · Errors: [hatalar.md](hatalar.md) · Examples: [ornekler.md](ornekler.md)
 
-## 1. Dil ne işe yarar?
+## 1. What is the language for?
 
-Koştur, AI'ın yazdığı ve programlama bilmeyen birinin okuyup onayladığı bir otomasyon dilidir.
-Tablolarla çalışır: açar, satırları süzer, hesaplar, birleştirir, kaydeder. Excel, CSV, e-posta ve maskeleme gibi
-işleri kütüphaneler getirir: [kutuphaneler.md](kutuphaneler.md).
+Koştur is an automation language that AI writes and that someone who does not program reads and approves.
+It works with tables: it opens them, filters rows, calculates, combines and saves. Work such as Excel, CSV, e-mail and masking
+comes from libraries: [kutuphaneler.md](kutuphaneler.md).
 
-Üç temel fikir:
+Three basic ideas:
 
-1. **Her adım bir fiille başlar** ve o anki tablonun üzerinde çalışır.
-2. **Veri yerinde değişmez.** Her adım yeni bir tablo üretir, kaynak dosyaya dokunulmaz.
-3. **Dışarıya etkisi olan her şey görünürdür.** İzinler `Use`, onaylar `Ask me` satırında yazar.
+1. **Every step begins with a verb** and works on the current table.
+2. **Data does not change in place.** Every step produces a new table, the source file is not touched.
+3. **Everything with an effect outside is visible.** Permissions are written on the `Use` line, approvals on the `Ask me` line.
 
-Değişken, döngü ve fonksiyon yoktur.
+There are no variables, loops or functions.
 
-## 2. Görev dosyası
+## 2. The task file
 
-Uzantı `.task`, kodlama UTF-8. Bir dosya bir görevdir.
+The extension is `.task`, the encoding UTF-8. One file is one task.
 
 ```task
 Late invoice reminders
@@ -42,141 +42,141 @@ Ask me   before Email
 Problem  E-posta is empty: skip and tell me
 ```
 
-| Bölüm | Kişinin sorusu | Zorunlu mu? |
+| Section | The question of the person | Required? |
 |---|---|---|
-| ilk satır | Bu görevin adı ne? | evet |
-| `Import` | Hangi hazır parçaları kullanıyor? | dosya, e-posta ya da başka bir parça varsa |
-| `When` | Ne zaman çalışacak? | hayır; zamanlamayı `kostur zamanla` kurar (bölüm 9) |
-| `Use` | Nelere dokunabilir? | dosya ya da e-posta kullanılıyorsa |
-| `Do` | Ne yapacak? | evet |
-| `Ask me` | Bana nerede soracak? | `Email` varsa |
-| `Problem` | Gönderirken bir bilgi boşsa? | hayır |
+| first line | What is this task called? | yes |
+| `Import` | Which ready parts does it use? | if there is a file, e-mail or another part |
+| `When` | When will it run? | no; `kostur zamanla` sets up the schedule (section 9) |
+| `Use` | What may it touch? | if a file or e-mail is used |
+| `Do` | What will it do? | yes |
+| `Ask me` | Where will it ask me? | if there is an `Email` |
+| `Problem` | What if a value is empty when sending? | no |
 
-- Bölümler yukarıdaki sırayla yazılır. `Problem` birden çok kez, diğerleri en çok bir kez geçer.
-- `Use`, okunan ve yazılan bütün dosyaları ve gerekiyorsa `Email` kelimesini içerir.
-- `Ask me before` ardından `Email`, `Save` ya da ikisi virgülle yazılır.
-- `Problem` için tek kalıp vardır: `<column> is empty: skip and tell me`.
-- `When` dört biçimde yazılır: `every day at 09:00`, `every weekday at 09:00` (pazartesi-cuma), `every Monday at 09:00`,
-  `every month on day 1 at 09:00`. Ayın günü en çok 28 olabilir, çünkü 29-31 her ayda yoktur.
+- The sections are written in the order above. `Problem` may appear more than once, the others at most once.
+- `Use` contains all files that are read and written and, if needed, the word `Email`.
+- `Ask me before` is followed by `Email`, `Save` or both, separated by a comma.
+- `Problem` has a single pattern: `<column> is empty: skip and tell me`.
+- `When` is written in four forms: `every day at 09:00`, `every weekday at 09:00` (Monday to Friday), `every Monday at 09:00`,
+  `every month on day 1 at 09:00`. The day of the month can be at most 28, because not every month has 29-31.
 
-## 3. Yazım kuralları
+## 3. Writing rules
 
-- Satır başına bir adım. Kütüphaneden gelen adımların bilgileri altına `alan  değer` olarak yazılır. Bölüm adları satır başında, adımlar girintili yazılır.
-- Fiiller ve bölüm adları büyük harfle başlar (`Keep`), diğer dil kelimeleri küçüktür (`before`).
-- Kelimeler arasındaki fazladan boşluk önemsizdir; hizalamak serbesttir.
-- `#` ile başlayan satır yorumdur. Adımın sonuna yorum yazılamaz.
-- Dosyalar görev dosyasının klasöründe ya da onun alt klasörlerinde durur.
+- One step per line. The details of a step that comes from a library are written below it as `field  value`. Section names are written at the start of the line, steps are indented.
+- Verbs and section names begin with a capital letter (`Keep`), the other words of the language are lowercase (`before`).
+- Extra spaces between words do not matter; you may align as you like.
+- A line that begins with `#` is a comment. A comment cannot be written at the end of a step.
+- Files are in the folder of the task file or in its subfolders.
 
-### Adlar
+### Names
 
-- Sütun adı, dosyadaki başlıkla birebir aynı yazılır: `Son Ödeme`, `E-posta`. Boşluk içerebilir.
-- Adın içinde virgül, iki nokta, ` or `, ` by `, ` to `, ` is ` gibi dilin kendi kelimesi ya da işareti
-  varsa köşeli parantez kullanılır: `[Paid by]`. Her sütun parantezle yazılabilir.
-  Hesapta `Tutar (TL)` gibi adlar da parantez ister: `[Tutar (TL)]`.
-- Dosya adında uzantı vardır (`rapor.xlsx`); `Call it` ile verilen adda uzantı olmaz.
+- A column name is written exactly like the header in the file: `Son Ödeme`, `E-posta`. It can contain spaces.
+- If the name contains a word or symbol of the language, such as a comma, a colon, ` or `, ` by `, ` to ` or ` is `,
+  square brackets are used: `[Paid by]`. Every column can be written with brackets.
+  In a calculation, names such as `Tutar (TL)` need brackets too: `[Tutar (TL)]`.
+- A file name has an extension (`rapor.xlsx`); a name given with `Call it` has none.
 
-### Metinler
+### Texts
 
-- Çift tırnak içinde yazılır. İçine tırnak koymak için `""`, yeni satır için `\n` kullanılır.
-- `{Sütun}` yerine o satırdaki değer gelir. Süslü parantezin kendisi için `{{` ve `}}` yazılır.
-- Sayılar metinde `12.500,50`, tarihler `31.12.2026`, evet/hayır ise `evet` / `hayır` görünür.
+- They are written in double quotes. `""` puts a quote inside, `\n` a new line.
+- `{Column}` is replaced by the value in that row. For the braces themselves, write `{{` and `}}`.
+- In a text, numbers appear as `12.500,50`, dates as `31.12.2026` and yes/no as `evet` / `hayır`.
 
-### Kütüphane kelimeleri
+### Library words
 
-`Library`, `Step`, `File` ve `Native` yalnızca `.lib` dosyalarında kullanılır.
+`Library`, `Step`, `File` and `Native` are used only in `.lib` files.
 
-## 4. Değerler
+## 4. Values
 
-Tip yazılmaz, veriden anlaşılır.
+Types are not written, they are understood from the data.
 
-| Tip | Görevde yazılışı | Excel ve CSV'de okunuşu |
+| Type | Written in a task | Read from Excel and CSV |
 |---|---|---|
-| Sayı | `1000`, `0.20`, `1250.50` | sayı hücresi, `1.250,50`, `1.250` (bin iki yüz elli), `1.25` |
-| Tarih | `31.12.2026`, `2026-12-31`, `today`, `30 days ago` | tarih hücresi ve aynı iki biçim |
-| Evet/hayır | `yes`, `no`, `evet`, `hayır` | aynı kelimeler |
-| Metin | `Aydın` ya da `"Aydın"` | geri kalan her şey |
-| Boş | yalnızca `is empty` / `is not empty` | boş hücre |
+| Number | `1000`, `0.20`, `1250.50` | number cell, `1.250,50`, `1.250` (one thousand two hundred and fifty), `1.25` |
+| Date | `31.12.2026`, `2026-12-31`, `today`, `30 days ago` | date cell and the same two forms |
+| Yes/no | `yes`, `no`, `evet`, `hayır` | the same words |
+| Text | `Aydın` or `"Aydın"` | everything else |
+| Empty | only `is empty` / `is not empty` | empty cell |
 
-- Görev dosyasında ondalık ayırıcı yalnızca noktadır, binlik ayırıcı yoktur.
-- Veri dosyasındaki yazım bölgeye göre değişir. Tablo Türkiye biçimini gösterir; ABD biçimli veri için `Import en-us` yazılır.
-- Sıfırla başlayan rakam dizileri metindir: `001`, `05321234567`. Böylece kodlar ve telefonlar bozulmaz.
-- Tırnaklı değer her zaman metindir: `"2026"`. Metin sütununda tırnaksız değer de metin sayılır.
-- Değerin içinde virgül ya da ` or ` geçiyorsa tırnak gerekir.
+- In a task file the decimal sign is always a point, and there is no thousands separator.
+- How values are written in a data file changes by region. The table shows the format of Turkey; for data in the US format write `Import en-us`.
+- Strings of digits that begin with zero are text: `001`, `05321234567`. This keeps codes and telephone numbers intact.
+- A quoted value is always text: `"2026"`. In a text column, an unquoted value counts as text too.
+- If a value contains a comma or ` or `, it needs quotes.
 
-## 5. Koşullar
+## 5. Conditions
 
-`Keep`, `Remove` ve `Choose` içinde kullanılır.
+Used in `Keep`, `Remove` and `Choose`.
 
-| Yazılış | Tipi | Anlamı |
+| Written | Type | Meaning |
 |---|---|---|
-| `is`, `is not` | hepsi | eşit, eşit değil |
-| `over`, `under` | sayı | büyük, küçük (sınır dahil değil) |
-| `before`, `after` | tarih | önce, sonra (o gün dahil değil) |
-| `contains` | hepsi | ekranda görünen metin bunu içeriyor |
-| `is empty`, `is not empty` | hepsi | hücre boş, dolu |
+| `is`, `is not` | all | equal, not equal |
+| `over`, `under` | number | greater, less (without the limit itself) |
+| `before`, `after` | date | earlier, later (without that day) |
+| `contains` | all | the text seen on the screen contains this |
+| `is empty`, `is not empty` | all | the cell is empty, is filled |
 
-- **Veya:** `or` ile yazılır ve her iki yanı tam bir koşuldur: `şehir is Aydın or şehir is İzmir`.
-- **Ve:** alt alta iki `Keep` yazılır. `and` yoktur.
-- `is` ve `contains` büyük/küçük harfe bakmaz; `I`, `İ`, `ı`, `i` aynı sayılır.
-- Bir koşulun sağı sabit bir değerdir, başka bir sütun olamaz. İki sütunu karşılaştırmak için önce farkı
-  `Add` ile hesaplayın.
+- **Or:** written with `or`, and both sides are a complete condition: `şehir is Aydın or şehir is İzmir`.
+- **And:** write two `Keep` lines, one below the other. There is no `and`.
+- `is` and `contains` ignore case; `I`, `İ`, `ı`, `i` count as the same.
+- The right side of a condition is a constant, it cannot be another column. To compare two columns, first calculate the
+  difference with `Add`.
 
-**Boş hücreler:** Boş hücre `is empty` ve `is not <literal>` koşullarına uyar, diğerlerine uymaz.
+**Empty cells:** An empty cell satisfies the conditions `is empty` and `is not <literal>`, and no others.
 
-## 6. Hesaplar
+## 6. Calculations
 
-`Add` içinde yazılır.
+Written in `Add`.
 
-- İşlemler `+ - * /` ve parantez. Çarpma ve bölme önce yapılır. İşlemin iki yanında boşluk olur;
-  bu yüzden `E-posta` bir çıkarma değildir.
-- Sayılar kendi aralarında hesaplanır. Tarihlerde yalnızca `tarih - tarih` vardır, sonuç gün sayısıdır.
-- Değerlerden biri boşsa sonuç boştur, sıfır sayılmaz.
-- `{Sütun}` içeren bir metinde o sütun boşsa metnin tamamı boş olur.
-- Sıfıra bölme görevi durdurur.
+- The operations are `+ - * /` and parentheses. Multiplication and division come first. There is a space on both sides of an operation;
+  that is why `E-posta` is not a subtraction.
+- Numbers are calculated with each other. For dates there is only `date - date`, and the result is the number of days.
+- If one of the values is empty, the result is empty; it does not count as zero.
+- In a text with `{Column}`, if that column is empty, the whole text is empty.
+- Division by zero stops the task.
 
-## 7. Çalışma kuralları
+## 7. How a task runs
 
-1. **Kontrol önce gelir.** Yazım, sütun, tip ve izin hatalarının hepsi iş başlamadan listelenir.
-2. **Önce hesap, sonra etki.** `Save` ve gönderimler, bütün adımlar başarıyla hesaplandıktan sonra sırayla
-   uygulanır. Hesapta hata çıkarsa hiçbir dosya yazılmaz.
-3. **İzin:** `Use` satırında olmayan dosyaya ya da e-postaya erişilemez. Kütüphane kendine izin veremez.
-4. **Onay:** `Email` onaysız çalışmaz. `Save`, var olan bir dosyanın üzerine yazacaksa her zaman sorar.
-   Onay sorulamıyorsa cevap "hayır" sayılır.
-5. **Kaynak korunur:** `Save`, görevin açtığı ya da eşleştirdiği bir dosyaya yazamaz.
-6. **Atlanan her şey söylenir:** boş adres, eşleşmeyen kayıt, daha önce gönderilmiş e-posta.
+1. **Checking comes first.** All writing, column, type and permission errors are listed before the work begins.
+2. **First compute, then take effect.** `Save` and sending are applied in order after all steps have been computed
+   successfully. If there is an error while computing, no file is written.
+3. **Permission:** a file or e-mail that is not on the `Use` line cannot be reached. A library cannot give itself permission.
+4. **Approval:** `Email` does not run without approval. `Save` always asks if it would write over an existing file.
+   If the question cannot be asked, the answer counts as "no".
+5. **The source is protected:** `Save` cannot write to a file that the task opens or matches with.
+6. **Everything skipped is told:** an empty address, a record without a match, an e-mail that was sent before.
 
-`Import email` e-postayı göndermez, `giden.csv` dosyasına taslak yazar. Gerçekten göndermek için `Import smtp` yazılır
-([kutuphaneler.md](kutuphaneler.md)). Onay sorusu hangisi olduğunu söyler.
+`Import email` does not send the e-mail, it writes a draft to the file `giden.csv`. To really send, write `Import smtp`
+([kutuphaneler.md](kutuphaneler.md)). The approval question says which of the two it is.
 
-## 8. Tabloyu okuma
+## 8. Reading a table
 
-- Excel için `Import excel`, CSV için `Import csv` gerekir. Excel'de ilk sayfa okunur; CSV'de ayırıcı (`;`, sekme ya da `,`) dosyadan anlaşılır.
-- Başlık satırı, ilk 10 satır içinde hücrelerinin hepsi metin olan en dolu satırdır. Üstteki
-  "2026 Fatura Listesi" gibi başlıklar atlanır.
-- Tamamen boş satırlar atlanır. Aynı adda iki sütun hatadır.
+- Excel needs `Import excel`, CSV needs `Import csv`. In Excel the first sheet is read; in CSV the separator (`;`, tab or `,`) is understood from the file.
+- The header row is the fullest row within the first 10 rows whose cells are all text. Titles above it,
+  such as "2026 Invoice List", are skipped.
+- Rows that are completely empty are skipped. Two columns with the same name are an error.
 
-## 9. Zamanlama ve sonradan onay
+## 9. Scheduling and approving later
 
-Görev siz bilgisayarın başında değilken hazırlanabilir, onayı sonra verirsiniz:
+A task can be prepared while you are not at the computer, and you approve it later:
 
-| Komut | Ne yapar? |
+| Command | What does it do? |
 |---|---|
-| `kostur hazirla gorev.task` | hesaplar, soru istemeyen dosyaları yazar, kalan her şeyi onayınız için saklar |
-| `kostur bekleyenler` | klasörde bekleyenleri ya da başarısız olan hazırlığı gösterir |
-| `kostur onayla gorev.task` | saklanan içeriğin tamamını gösterir, sorar, evet derseniz uygular |
-| `kostur zamanla gorev.task` | hazırlığı `When` satırındaki zamanda kendiliğinden yaptırır (macOS ve Linux) |
-| `kostur zamanla --liste`, `kostur zamanla --kaldir gorev.task` | zamanlamaları listeler, birini kaldırır |
+| `kostur hazirla gorev.task` | computes, writes the files that need no question, and stores everything else for your approval |
+| `kostur bekleyenler` | shows what is waiting in the folder, or a preparation that failed |
+| `kostur onayla gorev.task` | shows the whole stored content, asks, and applies it if you say yes |
+| `kostur zamanla gorev.task` | has the preparation done by itself at the time on the `When` line (macOS and Linux) |
+| `kostur zamanla --liste`, `kostur zamanla --kaldir gorev.task` | lists the schedules, removes one |
 
-- **Zamanlanan görev hiçbir zaman kendiliğinden göndermez.** Yalnızca hazırlar ve bir bildirim gösterir. Bildirimde müşteri bilgisi yazmaz.
-- Onayladığınız şey hazırlanmış olandır; Excel dosyası sonradan değişse de saklanan içerik gönderilir. Bu yüzden `onayla` hazırlık tarihini gösterir.
-- Görev ya da kullandığı `lib/` dosyası sonradan değiştiyse `onayla` uygulamaz, yeniden hazırlamanızı ister.
-- Yeni hazırlık öncekinin yerine geçer; onaylanmamış eski içerik birikmez.
-- "Hayır" derseniz silinip silinmeyeceği ayrıca sorulur. Silmezseniz beklemeyi sürdürür.
-- O saatte bilgisayar uykudaysa hazırlık uyanınca yapılır. **Bilgisayar kapalıysa ya da oturum açık değilse** macOS'ta o çalışma
-  kaçırılır, Linux'ta sonraki oturum açılışında bir kez yapılır.
-- Görev Masaüstü, Belgeler, İndirilenler ya da iCloud Drive içindeyse macOS arka planda erişime izin vermeyebilir; `zamanla` bunu söyler.
-- Linux'ta `systemd` gerekir; masaüstü dağıtımlarının çoğunda vardır. Bildirim için `notify-send` kurulu olmalıdır.
+- **A scheduled task never sends by itself.** It only prepares and shows a notification. The notification contains no customer data.
+- What you approve is what was prepared; even if the Excel file changes later, the stored content is sent. That is why `onayla` shows the date of the preparation.
+- If the task or a `lib/` file it uses changed afterwards, `onayla` does not apply it and asks you to prepare again.
+- A new preparation replaces the previous one; old content that was not approved does not pile up.
+- If you say "no", you are asked separately whether to delete it. If you do not delete it, it keeps waiting.
+- If the computer is asleep at that time, the preparation is done when it wakes up. **If the computer is off or you are not logged in**, that run is
+  missed on macOS; on Linux it is done once at the next login.
+- If the task is in Desktop, Documents, Downloads or iCloud Drive, macOS may not allow access in the background; `zamanla` tells you so.
+- Linux needs `systemd`; most desktop distributions have it. For notifications `notify-send` must be installed.
 
-## 10. Gramer
+## 10. Grammar
 
-Tam gramer, AST, tip kuralları ve hata kodları: [spec_tr.md](spec_tr.md).
+The full grammar, AST, type rules and error codes: [spec.md](spec.md).

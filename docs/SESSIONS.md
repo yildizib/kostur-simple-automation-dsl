@@ -30,7 +30,7 @@ The newest session is on top. The decisions in force are listed in [MEMORY.md](M
 - The prototype `tarif.py` was examined. Three known problems: errors are seen late, `Save` can write over the source file, and
   `once per` misses a repetition within the same run.
 - The documents of the language were written: definition, verbs, libraries, errors, examples and the AI skill file.
-- The binding spec was written in English (`spec.md`), its Turkish version became `spec_tr.md`.
+- The binding spec was written in English (`spec.md`), a Turkish version was kept for a while and deleted in E02-T03.
 - The design was renewed for the structure with libraries.
 
 **Changed on the way**

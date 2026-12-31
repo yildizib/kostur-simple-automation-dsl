@@ -1,4 +1,4 @@
-"""Every example in the documentation must parse."""
+"""The documents: every example parses, the prose is English, every link leads somewhere."""
 import re
 
 import pytest
@@ -13,7 +13,7 @@ FOUND = [pytest.param(kind, text, id=f"{path.name}-{number}")
 
 
 @pytest.mark.parametrize("kind, text", FOUND)
-def test_example_parses(kind, text):
+def test_e02_t03_c2_example_parses(kind, text):
     if kind == "task":
         _, found = parse_task(text)
     else:
@@ -30,10 +30,6 @@ def test_there_are_examples():
 STAYS_TURKISH = {
     "docs/plan/E01-skeleton/": "a closed epic: its criteria are locked and its proofs name them",
     "docs/superpowers/brainstorm/": "the chat the project began with, kept as it was",
-    "docs/dil/": "translated in E02-T03",
-    "docs/skills/": "translated in E02-T03",
-    "libs/README.md": "translated in E02-T03",
-    "samples/README.md": "translated in E02-T03",
 }
 # The same for a part of a document; devflow does not let the plan of a closed epic change.
 CLOSED_EPIC = re.compile(r"^### E01 skeleton\n.*?(?=^### )", re.M | re.S)
@@ -97,3 +93,26 @@ def test_e02_t02_c1_every_exception_is_in_use():
     for kept in STAYS_TURKISH:
         texts = [(ROOT / name).read_text("utf-8") for name in documents if name.startswith(kept)]
         assert any(turkish_lines(text) for text in texts), f"{kept} needs no exception"
+
+
+@pytest.mark.parametrize("name", [
+    "docs/dil/fiiller.md", "docs/dil/hatalar.md", "docs/dil/kutuphaneler.md", "docs/dil/ornekler.md", "docs/dil/spec.md",
+    "docs/dil/tanim.md", "docs/skills/writing-kostur-tasks/SKILL.md", "libs/README.md", "samples/README.md",
+])
+def test_e02_t03_c1_language_document_is_covered(name):
+    assert name in project_documents() and not stays_turkish(name)
+    assert turkish_lines((ROOT / name).read_text("utf-8")) == []
+
+
+def test_e02_t03_c3_the_turkish_spec_is_gone():
+    assert not (ROOT / "docs/dil/spec_tr.md").exists()
+    # The plan and the session notes tell what happened to it; nothing else names it.
+    told = [name for name in project_documents() if not name.startswith("docs/plan/") and name != "docs/SESSIONS.md"]
+    assert [name for name in told if "spec_tr" in (ROOT / name).read_text("utf-8")] == []
+
+
+@pytest.mark.parametrize("name", project_documents())
+def test_e02_t03_c3_every_link_leads_to_a_file(name):
+    links = re.findall(r"\]\(([^)\s#]+)[^)\s]*\)", (ROOT / name).read_text("utf-8"))
+    local = [link for link in links if not re.match(r"[a-z]+:", link)]
+    assert [link for link in local if not ((ROOT / name).parent / link).exists()] == []

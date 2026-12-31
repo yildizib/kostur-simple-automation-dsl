@@ -1,9 +1,8 @@
 # Koştur Language Specification
 
-Version: **0.1 (draft)** · Date: 2026-12-31 · Turkish translation: [spec_tr.md](spec_tr.md)
+Version: **0.1 (draft)** · Date: 2026-12-31
 
-This document is normative. The parser, checker, engine and tests follow it. If another document, including the
-Turkish translation, disagrees with it, this one wins. If the implementation has to deviate, change this document first.
+This document is normative. The parser, checker, engine and tests follow it. If another document disagrees with it, this one wins. If the implementation has to deviate, change this document first.
 
 **Conventions:** an *error* (`K...`) stops the task. A *warning* (`U...`) or *notice* (`B...`) does not.
 "Implementation-defined" leaves the choice to the implementer. User-facing messages are in Turkish.
@@ -811,7 +810,7 @@ An implementation includes at least these tables as tests.
 | `2026-12-31` | Date 2026-12-31 |
 | `31.02.2026` | K110 |
 | `HAYIR` | Bool no |
-| `Aydın` | Text Aydın |
+| `Aydın` | `Text Aydın` |
 
 ### 17.2 Cell texts (7.3)
 
@@ -838,10 +837,10 @@ With the `tr` format; 17.6 has the same for `en-us`.
 
 | Condition | Column | Operator | Value |
 |---|---|---|---|
-| `Son Ödeme before today` | Son Ödeme | before | today |
-| `şehir is not empty` | şehir | is not empty | - |
-| `şehir is empty` | şehir | is empty | - |
-| `şehir is not Aydın` | şehir | is not | Aydın |
+| `Son Ödeme before today` | `Son Ödeme` | before | today |
+| `şehir is not empty` | `şehir` | is not empty | - |
+| `şehir is empty` | `şehir` | is empty | - |
+| `şehir is not Aydın` | `şehir` | is not | `Aydın` |
 | `ad is empty shop` | ad | is | empty shop |
 | `[Paid by] is Ali` | Paid by | is | Ali |
 | `E-posta contains @firma` | E-posta | contains | @firma |
