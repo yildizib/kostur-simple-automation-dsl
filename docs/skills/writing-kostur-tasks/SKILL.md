@@ -59,7 +59,8 @@ Ask me   before Email
 Problem  E-posta is empty: skip and tell me
 ```
 
-Bölümler bu sırayla yazılır. `Use`, görevde adı geçen her dosyayı (`Save` ile yazılacak olan dahil) ve gerekiyorsa `Email` kelimesini içerir; `giden.csv` yazılmaz, onu kütüphane oluşturur.
+Bölüm sırası sabittir: `Import`, `When`, `Use`, `Do`, `Ask me`, `Problem`. `Ask me` ve `Problem` bütün adımlardan **sonra**, dosyanın sonunda yazılır.
+`Use`, görevde adı geçen her dosyayı (`Save` ile yazılacak olan dahil) ve gerekiyorsa `Email` kelimesini içerir; `giden.csv` yazılmaz, onu kütüphane oluşturur.
 `When` ve `Problem` isteğe bağlıdır. Kütüphanenin içinden gönderilen e-posta da `Use` ve `Ask me` satırında yazmalıdır. `Email` varsa `Ask me before Email` zorunludur.
 `Problem` için tek kalıp şablondakidir. `When` kalıpları yalnızca şunlardır: `every day at 09:00`, `every weekday at 09:00`, `every Monday at 09:00`, `every month on day 1 at 09:00` (gün 1-28).
 
@@ -125,6 +126,8 @@ Desen hep tırnak içindedir. Telefon gibi elle yazılmış alanların biçimi d
   Add    ortalama: Tutar / count
 ```
 
+**Yinelenen satırları atma:** hazır fiil yoktur; `Count by` ile bütün sütunlar yazılır (`Count by Ad, Telefon, Şehir`), sonra `Only` ile `count` atılır.
+
 Görev klasöründeki `lib/` içinde başka kütüphaneler olabilir; yazmadan önce bak. Aynı adımlar birkaç görevde geçiyorsa yeni bir
 `.lib` öner:
 
@@ -148,7 +151,9 @@ sürücüsüne bağlanır; olmayan bir sürücü adı uydurma, gerekiyorsa kişi
 
 - İşleçler: `is`, `is not`, `over`, `under`, `before`, `after`, `contains`, `is empty`, `is not empty`.
 - Veya: `şehir is Aydın or şehir is İzmir` (iki yanı da tam koşul). Ve: alt alta iki `Keep`.
-- `over`, `under`, `before`, `after` sınırı içermez. "100 ve üzeri": `Remove Tutar under 100`.
+- `over`, `under`, `before`, `after` sınırı içermez. "100 ve üzeri": `Remove Tutar under 100`. `Choose` içinde "500 ve üstü büyük, 100 ve üstü orta" için
+  küçükten başla: önce `"küçük"  when Tutar under 100`, sonra `"orta"  when Tutar under 500`, en sonda `"büyük"  otherwise`. `499.99` gibi yaklaşık sınır yazma.
+  `otherwise` boş değeri de alır; sütunda boş hücre varsa ilk seçenek `"bilinmiyor"  when Tutar is empty` olsun.
 - Koşulun sağı sabit değerdir. İki sütunu karşılaştırmak için önce farkı `Add` ile hesapla.
 - Tarih: `31.12.2026`, `today`, `30 days ago`; ay ve yıl birimi yok (5 yıl: `before 1825 days ago`, yaklaşık olduğunu söyle; 3 yıl 1095 gün).
   Aralık ayı: `Keep Tarih after 30.11.2026` ve `Keep Tarih before 01.01.2027`; yılı varsaydığını söyle. `before today` bugünü içermez.

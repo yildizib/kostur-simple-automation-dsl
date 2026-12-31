@@ -51,7 +51,7 @@ En yeni oturum üstte. Geçerli kararların listesi: [MEMORY.md](MEMORY.md).
 **AI skill dosyası sınandı**
 
 - Projeyi bilmeyen iki ajan aynı 7 yeni isteği yalnızca skill dosyasına bakarak yazdı; sonuçlar ayrı bir hesapla karşılaştırıldı: sonnet 7/7, haiku 6/7.
-- Haiku'nun tek yanlışı dosyadaki "ortalama yoktur" cümlesinden geldi; ortalama tarifi eklendi. Dosyanın son hâli yeniden sınanmadı.
+- Haiku'nun tek yanlışı dosyadaki "ortalama yoktur" cümlesinden geldi; ortalama tarifi eklendi.
 - Sınama bir yorumlayıcı hatası da buldu: `Rewrite ... with ""` sütunun tamamını boşaltıyordu.
 
 **Sonradan onay ve zamanlama**
@@ -63,6 +63,11 @@ En yeni oturum üstte. Geçerli kararların listesi: [MEMORY.md](MEMORY.md).
   çalışmayı oturum açılınca bir kez yaptı; yeniden zamanlama geçmiş saati telafi etmedi; kaldırınca dosya kalmadı.
 - macOS'ta kayıt kuruldu, kaldırıldı; `launchctl kickstart` ile başlatılınca hazırlık doğru çalıştı. **Saatinde kendiliğinden başlamadı:** aynı anda kurulan,
   yalnızca `touch` çalıştıran iki deneme kaydı da başlamadı, yani neden Koştur değil o bilgisayarın `launchd`'si. Oturum 26 gündür açıktı.
+
+**AI skill dosyası ikinci kez sınandı**
+
+- Haiku, 5 yeni istekte 4/5: `Ask me` satırını `Do`'nun önüne yazdı, `kontrol` bunu K103 ile yakaladı. "500 ve üstü" için de `499.99` yazdı.
+- Kılavuza bölüm sırası, `Choose` ile "ve üstü" tarifi ve yinelenen satırları atma tarifi eklendi. Başka bir haiku ajanı 4 yeni görevde 4/4 doğru yazdı.
 
 **Yayın hazırlığı ve tanıtım sayfası**
 
