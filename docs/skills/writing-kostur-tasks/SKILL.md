@@ -1,13 +1,13 @@
 ---
 name: writing-kostur-tasks
-description: Use when writing, editing, explaining or fixing a Koştur automation task (.task file), when a user describes a recurring Excel, CSV or e-mail job to automate with Koştur, or when `kostur kontrol` reports an error ("sütunu yok", "izin yok", "diye bir fiil yok"). Koştur görevi yazma, düzeltme, açıklama.
+description: Use when writing, editing, explaining or fixing a Koştur automation task (.task file), or a Koştur library (.lib file), when a user describes a recurring Excel, CSV, e-mail or data masking job to automate with Koştur, or when `kostur kontrol` reports an error ("sütunu yok", "izin yok", "diye bir adım yok", "tanınmıyor"). Koştur görevi yazma, düzeltme, açıklama.
 ---
 
 # Koştur görevi yazma
 
 Koştur'da görevi AI yazar, programlama bilmeyen biri okuyup onaylar. Doğru çalışan ama kişinin
-okuyunca anlayamadığı görev başarısızdır. Dil aşağıdakinden ibarettir: burada olmayan bir fiil ya da
-kalıp dilde de yoktur.
+okuyunca anlayamadığı görev başarısızdır. Çekirdek aşağıdakinden ibarettir: burada ya da import edilen
+bir kütüphanede olmayan adım dilde yoktur.
 
 ## Çalışma sırası
 
@@ -24,6 +24,7 @@ kalıp dilde de yoktur.
 ```task
 Weekly collection follow-up
 
+Import   excel, email
 When     every Monday at 09:00
 Use      faturalar.xlsx, musteriler.xlsx, tahsilat.xlsx, Email
 
@@ -45,33 +46,66 @@ Do
   Open   geciken faturalar
   Keep   durum is acil or durum is uyarı
   Total  Tutar by Müşteri, E-posta
-  Add    mesaj: "Sayın {Müşteri}, 30 günden fazla gecikmiş {Tutar} TL ödemeniz var."
-  Email  mesaj to E-posta, once per Müşteri every 7 days
+  Email  once per Müşteri every 7 days
+    to       E-posta
+    subject  "Ödeme hatırlatması"
+    body     "Sayın {Müşteri}, 30 günden fazla gecikmiş {Tutar} TL ödemeniz var."
 
 Ask me   before Email
 Problem  E-posta is empty: skip and tell me
 ```
 
 Bölümler bu sırayla yazılır. `Use` okunan ve yazılan her dosyayı, gerekiyorsa `Email` kelimesini içerir.
-`When` ve `Problem` isteğe bağlıdır. `Email` varsa `Ask me before Email` zorunludur.
+`When` ve `Problem` isteğe bağlıdır. Kütüphanenin içinden gönderilen e-posta da `Use` ve `Ask me` satırında yazmalıdır. `Email` varsa `Ask me before Email` zorunludur.
 `Problem` için tek kalıp şablondakidir. `When` 0.1'de okunur ama zamanlayıcı yoktur.
 
 ## Fiiller
 
 | Kalıp | Not |
 |---|---|
-| `Open <dosya ya da verilen ad>` | ilk adım; o anki tablonun yerine geçer |
-| `Call it <ad>` | sonra `Open <ad>` ile dönülür |
-| `Match with <dosya ya da ad> by <sütun>` | sütun iki tabloda aynı adda olmalı; diğer tabloda anahtar tekrar edemez |
-| `Keep <koşul>` / `Remove <koşul>` | satır süzer |
-| `Add <yeni ad>: <hesap ya da "metin">` | var olan sütun adı kullanılamaz |
-| `Choose <yeni ad>` + seçenek satırları | ilk uyan kazanır; `otherwise` sonda ve zorunlu |
-| `Sort by <sütun>[, highest first]` | |
-| `Total <sütun> by <sütun>, ...` | yalnızca `by` sütunları ve toplam kalır |
-| `Count by <sütun>, ...` | sonuç sütunu `count` |
+| `Open <file \| given-name>` | ilk adım; o anki tablonun yerine geçer |
+| `Call it <given-name>` | sonra `Open <given-name>` ile dönülür |
+| `Match with <file \| given-name> by <column>` | sütun iki tabloda aynı adda olmalı; diğer tabloda anahtar tekrar edemez |
+| `Keep <condition>` / `Remove <condition>` | satır süzer |
+| `Add <new-column>: <expression \| "template">` | var olan sütun adı kullanılamaz |
+| `Choose <new-column>` + seçenek satırları | ilk uyan kazanır; `otherwise` sonda ve zorunlu |
+| `Sort by <column>[, highest first]` | |
+| `Total <column> by <column>, ...` | yalnızca `by` sütunları ve toplam kalır |
+| `Count by <column>, ...` | sonuç sütunu `count` |
 | `Show` | ekrana yazar |
-| `Save as <dosya>` | `.xlsx` / `.csv`; okunan dosyaya yazamaz |
-| `Email <metin sütunu> to <adres sütunu>[, once per <sütun>[ every <n> days]]` | her satıra bir e-posta; konu görevin adıdır |
+| `Save as <file>` | `.xlsx` / `.csv`; okunan dosyaya yazamaz |
+| `Only <column>, ...` | yalnızca bu sütunlar kalır |
+
+## Kütüphaneler
+
+`Import` olmadan dosya bile açılamaz. Kütüphane adımı, altındaki `alan  değer` satırlarıyla yazılır; bütün alanlar zorunludur.
+
+| Import | Getirdiği |
+|---|---|
+| `excel` | `.xlsx` |
+| `csv` | `.csv` |
+| `email` | `Email [once per <column> [every <n> days]]` alanlar: `to`, `subject`, `body`; tablodaki her satıra bir e-posta |
+| `maskeleme` | `Mask` alanlar: `from`, `first`, `last`, `into`; baştaki ve sondaki karakterler dışında hepsi `*` |
+| `regex` | `Rewrite` (`from`, `pattern`, `with`, `into`), `Extract` (`from`, `pattern`, `into`) |
+
+Görev klasöründeki `lib/` içinde başka kütüphaneler olabilir; yazmadan önce bak. Aynı adımlar birkaç görevde geçiyorsa yeni bir
+`.lib` öner:
+
+```lib
+Library tahsilat
+
+Step     Overdue
+  due    column
+  days   number
+  late   new column
+Do
+  Keep   due before today
+  Add    late: today - due
+  Keep   late over days
+```
+
+Parametre tipleri: `text`, `number`, `date`, `yes/no`, `column`, `new column`, `pattern`. `Do` yerine `Native` yalnızca kurulu bir Python
+sürücüsüne bağlanır; olmayan bir sürücü adı uydurma, gerekiyorsa kişiye söyle.
 
 ## Koşul ve değerler
 
@@ -85,7 +119,7 @@ Bölümler bu sırayla yazılır. `Use` okunan ve yazılan her dosyayı, gerekiy
 - Metin: `"Sayın {Müşteri}"`; tırnak için `""`, yeni satır için `\n`.
 - Adında `by`, `to`, `is`, `or`, virgül ya da iki nokta geçen sütun: `[Paid by]`. Hesapta parantezli adlar da: `[Tutar (TL)]`.
 - Dosyalar görevle aynı klasörde ya da alt klasöründe olur; mutlak yol ve `..` yazılamaz.
-- Boş hücre yalnızca `is empty` ve `is not <değer>` koşullarına uyar. Boş değerle yapılan hesap ve metin boş olur.
+- Boş hücre yalnızca `is empty` ve `is not <literal>` koşullarına uyar. Boş değerle yapılan hesap ve metin boş olur.
 - `#` ile başlayan satır yorumdur.
 
 ## Kişiye sunmadan önce bak
@@ -98,12 +132,13 @@ Kontrol komutu bunları yakalayamaz, çünkü görev hatasız çalışır:
 | Tekrar çalışınca aynı kişiye yeniden yazar mı? | `once per` ekle |
 | Bir kişi birden çok satırda mı? | önce `Total` ile birleştir |
 | `Total` sonrasında gereken sütun kaldı mı? | `E-posta` sütununu `by` listesine yaz |
+| Paylaşılan dosyada kişisel veri kaldı mı? | `Mask` asıl sütunu silmez; `Only` ile at. Maskelemede `Rewrite` kullanma, desen tutmazsa veri açık kalır |
 | Boş ya da eşleşmeyen satır ne olacak? | varsayımını kişiye söyle |
 
 ## Dilde karşılığı yoksa
 
-Döngü, değişken, `If`, `and`, ortalama, en büyük/en küçük, "geçen ay", ek dosya, dosya taşıma, PDF okuma, web isteği ve
-kütüphane (`Import`, `Apply`) 0.1'de yoktur. Böyle bir istek gelirse eksik kısmı kişiye söyle ve kalan
+Döngü, değişken, `If`, `and`, ortalama, en büyük/en küçük, "geçen ay", ek dosya, dosya taşıma, PDF okuma ve web isteği
+0.1'de yoktur. Böyle bir istek gelirse eksik kısmı kişiye söyle ve kalan
 kısmı yaz. "Geçen ay" için iki sabit tarih kullanılabilir; her ay değiştirilmesi gerektiğini belirt.
 
 Uzun bir işi tek dosyada büyütmek yerine küçük görevlere böl.

@@ -1,610 +1,756 @@
-# Koştur Dil Spesifikasyonu
+# Koştur Language Specification
 
-Sürüm: **0.1 (taslak)** · Tarih: 2026-12-31
+Version: **0.1 (draft)** · Date: 2026-12-31 · Turkish translation: [spec_tr.md](spec_tr.md)
 
-Bu belge bağlayıcıdır. Parser, kontrol, motor ve testler buna göre yazılır. Başka bir belgeyle çelişirse
-bu belge geçerlidir. Kod bir durumda bu belgeden ayrılmak zorunda kalırsa önce belge değiştirilir.
+This document is normative. The parser, checker, engine and tests follow it. If another document, including the
+Turkish translation, disagrees with it, this one wins. If the implementation has to deviate, change this document first.
 
-**Okuma anahtarı:** "Hata" görevi durdurur ve kodu vardır (`K...`). "Uyarı" (`U...`) ve "bildirim" (`B...`)
-durdurmaz. "Uygulamaya bağlı" denen yerlerde seçim uygulayanındır.
+**Conventions:** an *error* (`K...`) stops the task. A *warning* (`U...`) or *notice* (`B...`) does not.
+"Implementation-defined" leaves the choice to the implementer. User-facing messages are in Turkish.
 
-İçindekiler: 1 Kaynak metin · 2 Satırlar ve bölümler · 3 Adlar, metinler, sabitler · 4 Gramer · 5 AST ·
-6 Değerler ve tipler · 7 Tablo okuma · 8 Koşullar · 9 Hesaplar ve şablonlar · 10 Kontrol · 11 Fiiller ·
-12 Çalıştırma ve etkiler · 13 E-posta · 14 Komutlar · 15 Tanı kodları · 16 Genişletme · 17 Uyum testleri
+Contents: 0 Layers · 1 Source text · 2 Lines and sections · 3 Names, strings, literals · 4 Grammar · 5 AST ·
+6 Values and types · 7 Reading tables · 8 Conditions · 9 Expressions and templates · 10 Checking · 11 Verbs ·
+12 Execution and effects · 13 Send steps · 14 Commands · 15 Diagnostic codes · 16 Libraries · 17 Conformance tests ·
+18 Standard libraries
 
 ---
 
-## 1. Kaynak metin
+## 0. Layers
 
-1. Dosya UTF-8'dir; baştaki BOM atlanır. Çözülemeyen dosya hatadır (K101).
-2. Satır sonu LF ya da CRLF olabilir. Satır numarası 1'den başlar.
-3. Metin önce Unicode NFC'ye çevrilir. Excel başlıkları, hücre metinleri ve dosya adları da
-   karşılaştırmadan önce NFC'ye çevrilir. (macOS dosya adlarında `ö` iki karakter olabilir.)
-4. "Boşluk", boşluk ve sekme karakteridir. Tırnak ve köşeli parantez dışında art arda boşluklar tek
-   boşluk sayılır, satır sonundaki boşluk atılır.
-5. Dil kelimelerinde büyük/küçük harf önemlidir: `Keep` geçerli, `keep` geçersizdir.
-
-## 2. Satırlar ve bölümler
-
-Her satır, sırayla ilk uyan türdendir:
-
-| Tür | Tanımı |
-|---|---|
-| boş | yalnızca boşluk |
-| yorum | boşluk olmayan ilk karakter `#` |
-| ad | dosyadaki ilk boş olmayan, yorum olmayan satır |
-| bölüm | satır başında bölüm kelimesi, ardından boşluk ya da satır sonu |
-| seçenek | `Do` içinde, girintili ve `"` ile başlıyor |
-| adım | `Do` içinde, girintili |
-| diğer | hata K104 |
-
-- Ad satırı bir bölüm kelimesiyle başlıyorsa görev adı eksiktir (K102).
-- Bölüm kelimeleri: `When`, `Use`, `Do`, `Ask me`, `Problem`. Bu sırayla yazılırlar (K103).
-  `Problem` dışındakiler en çok bir kez geçer (K103). `Do` zorunludur ve en az bir adım içerir (K105).
-- `Do` satırında başka bir şey yazmaz. Diğer bölümlerin içeriği aynı satırdadır ve boş olamaz (K104).
-- Girintinin miktarı önemsizdir; yalnızca var ya da yok olması önemlidir.
-- Seçenek satırı yalnızca bir `Choose` adımına ya da onun başka bir seçeneğine bitişik gelebilir;
-  aradaki boş satır ve yorumlar sayılmaz (K104).
-
-## 3. Adlar, metinler, sabitler
-
-### 3.1 Kapalı bölge
-
-`"..."` ve `[...]` kapalı bölgedir. Kelime ve işaret aranırken kapalı bölgelerin içine bakılmaz.
-Kapanmayan bölge K106'dır. Köşeli parantez yalnızca bir adın başında bölge açar.
-
-### 3.2 Ad
-
-Sütun, dosya ve verilen adlar aynı biçimde yazılır:
-
-- **Çıplak ad:** ayrılmış kelime ve işaret içermeyen metin. `Son Ödeme`, `E-posta`, `rapor.xlsx`.
-- **Parantezli ad:** `[Paid by]`. İçinde `]` dışında her şey olabilir. Baştaki ve sondaki boşluk atılır.
-
-Çıplak adda ayrı kelime olarak bulunamayanlar:
-`is or by to when otherwise with over under before after contains every`.
-Bulunamayan işaretler: `, : " [ ] { }`. Hesapta ayrıca `( )` ve iki yanı boşluklu `+ - * /`.
-
-- Ad boş olamaz (K107). Ad eşleşmesi birebirdir, büyük/küçük harf önemlidir.
-- **Dosya adı**, `.xlsx` ya da `.csv` ile biter (büyük/küçük harf önemsiz). `.` içeren ama böyle
-  bitmeyen ad K401'dir. Diğer adlar "verilen ad"dır ve `.` içeremez.
-- Dosya yolu görev dosyasının klasörüne göredir. Alt klasör `/` ile yazılır. Mutlak yol ve `..` hatadır (K402).
-
-### 3.3 Metin
-
-```
-metin = '"' { herhangi bir karakter, '"' hariç | '""' } '"'
-```
-
-- `""` tırnak, `\n` yeni satır, `\\` ters bölü demektir. Başka bir `\x` K108'dir.
-- `Add` ve `Choose` içindeki metin **şablondur** (bölüm 9.2). Koşuldaki metin düz metindir; `{` özel değildir.
-
-### 3.4 Sabitler
-
-Tırnaksız bir değer sırayla denenir:
-
-| Sıra | Biçim (tamamı uymalı) | Tip |
+| Layer | Contains | Written in |
 |---|---|---|
-| 1 | `yes`, `evet`, `no`, `hayır` (katlanmış karşılaştırma, 6.3) | Mantık |
-| 2 | `today` ya da `<n> days ago`, n ≥ 0 tam sayı | Tarih |
-| 3 | `G.A.YYYY` ya da `YYYY-AA-GG`; gün ve ay ilk biçimde 1-2 hane | Tarih |
-| 4 | `-?(0\|[1-9][0-9]*)(\.[0-9]+)?` | Sayı |
-| 5 | `-?[0-9.]*,[0-9]+` ya da `-?[0-9]{1,3}(\.[0-9]{3}){2,}` | hata K109 (Türkçe sayı biçimi) |
-| 6 | diğer | Metin |
+| Core | grammar, types, conditions, expressions, table verbs, permissions, approval, `once per`, `Import` | Python |
+| Library | new step words (`Step`) and file types (`File`) | this language, `.lib` files |
+| Driver | the lowest-level work the language cannot express (`Native`) | Python |
 
-- 3. biçime uyup takvimde olmayan tarih (`31.02.2026`) K110'dur.
-- Tam üç ondalıklı sayı (`1.250`) kabul edilir ve 1,25 demektir; U03 uyarısı verilir.
-- Sıfırla başlayan rakam dizisi (`001`) 4'e uymaz, metindir.
-- Tırnaklı değer her zaman Metin'dir. Koşulda boş metin `""` hatadır, `is empty` önerilir (K111).
-- Her sabit, yazıldığı ham metni de saklar (8.2'de gerekir).
+- The core does **not** know Excel, CSV or e-mail. They are standard libraries (section 18) and need `Import`.
+- The core never touches the file system, network, clock or terminal directly; it receives them through an
+  **environment** object. It uses no threads and no subprocesses. The same core can therefore run on the command line, in
+  tests, and on WebAssembly (Python in the browser); only the environment and the drivers change.
 
-## 4. Gramer
+## 1. Source text
 
-EBNF: `[ ]` isteğe bağlı, `{ }` sıfır ya da daha çok, `|` seçenek. Kelimeler arasında en az bir boşluk vardır.
+1. Files are UTF-8; a leading BOM is skipped. An undecodable file is K101.
+2. Lines end with LF or CRLF. Line numbers start at 1.
+3. Text is first normalised to Unicode NFC. Table headers, cell texts and file names are also normalised to NFC before
+   any comparison. (On macOS, `ö` in a file name may be two characters.)
+4. *Whitespace* is space and tab. Outside quotes and brackets, a run of whitespace counts as one space, and trailing
+   whitespace is dropped.
+5. Language words are case-sensitive: `Keep` is valid, `keep` is not.
+
+## 2. Lines and sections
+
+This section covers task files (`.task`). For library files (`.lib`) see section 16.
+
+Each line is of the first kind that matches:
+
+| Kind | Definition |
+|---|---|
+| blank | whitespace only |
+| comment | first non-whitespace character is `#` |
+| title | the first line that is neither blank nor a comment |
+| section | a section word at column 0, followed by whitespace or end of line |
+| case | inside `Do`, indented, starts with `"` |
+| field | inside `Do`, indented, starts with a lowercase letter |
+| step | inside `Do`, indented |
+| other | error K104 |
+
+- If the title line starts with a section word, the title is missing (K102).
+- Section words: `Import`, `When`, `Use`, `Do`, `Ask me`, `Problem`, in this order (K103). All but `Problem` appear at
+  most once (K103). `Do` is required and has at least one step (K105).
+- `Library`, `Step`, `File` and `Native` are only valid in `.lib` files; in a task they are K202.
+- Nothing else is written on the `Do` line. The other sections have their content on the same line, and it cannot be empty (K104).
+- The amount of indentation is irrelevant; only its presence matters.
+- A case line belongs to a `Choose` step, a field line to a step word that is not a core verb. Only blank lines, comments and
+  lines of the same kind may come between. An orphan line is K104; if it is a verb written in lowercase (`keep`), the
+  correct spelling is suggested.
+
+## 3. Names, strings, literals
+
+### 3.1 Opaque regions
+
+`"..."` and `[...]` are opaque: keywords and symbols are never searched for inside them. An unclosed region is K106.
+A square bracket opens a region only at the start of a name.
+
+### 3.2 Names
+
+Column names, file names and given names share one form:
+
+- **Bare name:** text without reserved words or symbols. `Son Ödeme`, `E-posta`, `rapor.xlsx`.
+- **Bracketed name:** `[Paid by]`. May contain anything except `]`. Leading and trailing whitespace is dropped.
+
+These cannot appear in a bare name as whole words:
+`is or by to when otherwise with over under before after contains every`.
+Nor can these symbols: `, : " [ ] { }`. In expressions also `( )` and `+ - * /` surrounded by whitespace.
+
+- A name cannot be empty (K107). Names match exactly and case-sensitively.
+- A **file name** ends with `.` and 1-5 ASCII letters or digits. Any other name is a *given name* and cannot contain `.` (K107).
+  The extension must be defined by an imported library, else K401 (extensions are case-insensitive).
+- A **step word** has the form `[A-Z][A-Za-z]*`; **field and library names** `[a-z][a-z0-9-]*`.
+- File paths are relative to the task file's folder. Subfolders use `/`. Absolute paths and `..` are errors (K402).
+
+### 3.3 Strings
+
+```
+string = '"' { any character except '"' | '""' } '"'
+```
+
+- `""` is a quote, `\n` a newline, `\\` a backslash. Any other `\x` is K108.
+- Strings in `Add`, `Choose` and send fields are **templates** (9.2). Strings in conditions are plain; `{` is not special there.
+
+### 3.4 Literals
+
+An unquoted value is tried in this order:
+
+| Order | Form (must match entirely) | Type |
+|---|---|---|
+| 1 | `yes`, `evet`, `no`, `hayır` (folded comparison, 6.3) | Bool |
+| 2 | `today`, or `<n> days ago` with integer n ≥ 0 | Date |
+| 3 | `D.M.YYYY` (1-2 digit day and month) or `YYYY-MM-DD` | Date |
+| 4 | `-?(0\|[1-9][0-9]*)(\.[0-9]+)?` | Number |
+| 5 | `-?[0-9.]*,[0-9]+` or `-?[0-9]{1,3}(\.[0-9]{3}){2,}` | error K109 (Turkish number format) |
+| 6 | anything else | Text |
+
+- Text that fits form 3 but is not a calendar date (`31.02.2026`) is K110. So is `<n> days ago` with n above 100000.
+- A number with exactly three decimals (`1.250`) is accepted and means 1.25; warning U03 is given.
+- A digit string with a leading zero (`001`) does not match 4 and is Text.
+- A quoted value is always Text. An empty string `""` in a condition is an error; `is empty` is suggested (K111).
+- Every literal also keeps its raw text (needed in 8.2).
+
+## 4. Grammar
+
+EBNF: `[ ]` optional, `{ }` zero or more, `|` alternative. Words are separated by at least one whitespace.
 
 ```ebnf
-gorev         = ad-satiri , [ when ] , [ use ] , do , [ askme ] , { problem } ;
-when          = "When" , satir-sonuna-kadar ;
-use           = "Use" , kaynak , { "," , kaynak } ;
-kaynak        = "Email" | dosya ;
-do            = "Do" , adim , { adim } ;
-askme         = "Ask me" , "before" , etki , { "," , etki } ;
-etki          = "Email" | "Save" ;
-problem       = "Problem" , sutun , "is empty: skip and tell me" ;
+task          = title-line , [ import ] , [ when ] , [ use ] , do , [ ask-me ] , { problem } ;
+import        = "Import" , library-name , { "," , library-name } ;
+when          = "When" , rest-of-line ;
+use           = "Use" , resource , { "," , resource } ;
+resource      = step-word | file ;
+do            = "Do" , step , { step } ;
+ask-me        = "Ask me" , "before" , effect , { "," , effect } ;
+effect        = step-word | "Save" ;
+problem       = "Problem" , column , "is empty: skip and tell me" ;
 
-adim          = open | call | match | keep | remove | add | choose
-              | sort | total | count | show | save | email ;
+step          = open | call | match | keep | remove | add | choose
+              | sort | total | count | show | save | only | word ;
 
-open          = "Open" , tablo ;
-call          = "Call" , "it" , verilen-ad ;
-match         = "Match" , "with" , tablo , "by" , sutun ;
-keep          = "Keep" , kosul ;
-remove        = "Remove" , kosul ;
-add           = "Add" , sutun , ":" , ( metin | hesap ) ;
-choose        = "Choose" , sutun , { durum } , varsayilan ;
-durum         = metin , "when" , kosul ;
-varsayilan    = metin , "otherwise" ;
-sort          = "Sort" , "by" , sutun , [ "," , "highest first" ] ;
-total         = "Total" , sutun , "by" , sutunlar ;
-count         = "Count" , "by" , sutunlar ;
+open          = "Open" , table ;
+call          = "Call" , "it" , given-name ;
+match         = "Match" , "with" , table , "by" , column ;
+keep          = "Keep" , condition ;
+remove        = "Remove" , condition ;
+add           = "Add" , column , ":" , ( string | expression ) ;
+choose        = "Choose" , column , { case } , default ;
+case          = string , "when" , condition ;
+default       = string , "otherwise" ;
+sort          = "Sort" , "by" , column , [ "," , "highest first" ] ;
+total         = "Total" , column , "by" , columns ;
+count         = "Count" , "by" , columns ;
 show          = "Show" ;
-save          = "Save" , "as" , dosya ;
-email         = "Email" , sutun , "to" , sutun , [ "," , "once per" , sutun , [ aralik ] ] ;
-aralik        = "every" , pozitif-tamsayi , "days" ;
+save          = "Save" , "as" , file ;
+only          = "Only" , columns ;
+word          = step-word , [ "once per" , column , [ interval ] ] , { field } ;
+field         = field-name , ( string | expression ) ;
+interval      = "every" , positive-integer , "days" ;
 
-kosul         = karsilastirma , { "or" , karsilastirma } ;
-karsilastirma = sutun , ( "is empty" | "is not empty" | islec , sabit ) ;
-islec         = "is" | "is not" | "over" | "under" | "before" | "after" | "contains" ;
+condition     = comparison , { "or" , comparison } ;
+comparison    = column , ( "is empty" | "is not empty" | operator , literal ) ;
+operator      = "is" | "is not" | "over" | "under" | "before" | "after" | "contains" ;
 
-hesap         = terim , { ( "+" | "-" ) , terim } ;
-terim         = carpan , { ( "*" | "/" ) , carpan } ;
-carpan        = sabit | sutun | "(" , hesap , ")" ;
+expression    = term , { ( "+" | "-" ) , term } ;
+term          = factor , { ( "*" | "/" ) , factor } ;
+factor        = literal | column | "(" , expression , ")" ;
 
-tablo         = dosya | verilen-ad ;
-sutunlar      = sutun , { "," , sutun } ;
+table         = file | given-name ;
+columns       = column , { "," , column } ;
 ```
 
-### 4.1 Belirsizlikleri çözen kurallar
+### 4.1 Disambiguation
 
-1. Adımın ilk kelimesi fiildir. Bilinmeyen fiil K201, ayrılmış kelime K202, kalıba uymayan satır K203'tür.
-   K203 mesajı doğru kalıbı gösterir.
-2. Ayırıcı kelimeler kapalı bölge dışında, **soldan ilk** geçtikleri yerde ve bütün kelime olarak aranır.
-3. Koşul önce ` or ` ile bölünür. Her parçada soldan ilk işleç kelimesi
-   (`is over under before after contains`) sütunu değerden ayırır.
-4. `is` bulunduğunda kalan metin sırayla denenir: tam olarak `not empty`, tam olarak `empty`,
-   `not <değer>`, `<değer>`. Yani `ad is empty shop`, "empty shop" değeriyle karşılaştırmadır.
-5. Değer boşsa ya da tırnaklı metnin yanında başka bir şey varsa K203'tür. Tırnaksız değerde virgül varsa ve K109'a uymuyorsa K112'dir (tırnak önerilir).
-6. Hesapta `(` ve `)` her yerde, `+ - * /` yalnızca iki yanı boşluksa işarettir. Aralarında kalan metnin
-   tamamı bir işlenendir: 3.4'ün 1-5. sırasına uyarsa sabit, uymazsa sütundur. `[2026]` her zaman sütundur.
-   Hesapta tırnaklı metin K203'tür.
-7. Hesapta tek başına eksi yoktur; `-5` sabittir, `-Tutar` yerine `0 - Tutar` yazılır.
+1. If the first word of a step is not a core verb, the line is parsed as `word`; the checker decides whether it is defined.
+   A line that does not fit its core verb's pattern is K203, and the message shows the correct pattern. An undefined word gets
+   only K201, never a pattern error. If a standard library defines the word, the `Import` line is suggested.
+2. Separator words are searched for outside opaque regions, as whole words, at their **leftmost** occurrence.
+3. A condition is first split at ` or `. In each part the leftmost operator word
+   (`is over under before after contains`) separates the column from the value.
+4. After `is`, the rest is tried in order: exactly `not empty`, exactly `empty`, `not <value>`, `<value>`.
+   So `ad is empty shop` compares with the value "empty shop".
+5. A missing value, or anything next to a quoted string, is K203. An unquoted value containing a comma that is not K109, or
+   one of the whole words `and is over under before after contains`, is K112 (quotes are suggested). So `Keep a is x and b is y` is an error,
+   not a comparison with the text "x and b is y".
+6. In expressions `(` and `)` are symbols everywhere, `+ - * /` only when surrounded by whitespace. The whole text between symbols is
+   one operand: a literal if it matches forms 1-5 of 3.4, otherwise a column. `[2026]` is always a column.
+   A quoted string inside an expression is K203. On a field line the first word is the field name and the rest is the value; a
+   field name may be a reserved word (`to`).
+7. There is no unary minus; `-5` is a literal, and `-Tutar` is written `0 - Tutar`.
 
 ## 5. AST
 
-Parser yalnızca metinden bu ağacı üretir; dosya açmaz, sütunun varlığına bakmaz.
-Her düğüm kaynak satır numarasını (`satir`) taşır.
+The parser builds this tree from text alone. It opens no files and does not check whether columns exist.
+Every node carries its source file and line number.
 
 ```
-Gorev(ad, zaman: metin?, kaynaklar: [Kaynak], adimlar: [Adim], onaylar: {Email, Save}, sorunlar: [Sorun])
-Kaynak(tur: dosya | email, ad)
-Sorun(sutun)
+Task(title, imports: [name], when: text?, uses: [Resource], steps: [Step], approvals: [name], problems: [Problem])
+Resource(kind: file | step, name)
+Problem(column)
 
-Open(kaynak: Tablo)             Call(ad)
-Match(kaynak: Tablo, anahtar)   Keep(kosul)            Remove(kosul)
-Add(ad, ifade: Ifade)           Choose(ad, durumlar: [(Sablon, Kosul)], varsayilan: Sablon)
-Sort(sutun, azalan: bool)       Total(sutun, gruplar)  Count(gruplar)
-Show()                          Save(dosya)
-Email(metin, adres, anahtar: sutun?, gun: tamsayı?)
+Open(source: TableRef)          Call(name)
+Match(source: TableRef, key)    Keep(condition)        Remove(condition)
+Add(name, value: Expr)          Choose(name, cases: [(Template, Condition)], default: Template)
+Sort(column, descending: bool)  Total(column, groups)  Count(groups)
+Show()                          Save(file)             Only(columns)
+Word(name, args: [Arg], once_per: column?, every_days: int?)
+Invalid()
 
-Tablo(tur: dosya | ad, ad)
-Kosul(secenekler: [Karsilastirma])                       en az bir
-Karsilastirma(sutun, islec, sabit?)
-Ifade = Sablon(parcalar: [metin | Alan(sutun)]) | Islem(isaret, sol, sag) | Alan(sutun) | Sabit(tip, deger, ham)
+Library(name, imports, steps: [StepDef], files: [FileDef])
+StepDef(name, params: [(name, type)], body: [Step] | Native(job, driver, result: type?))
+FileDef(extension, reader: driver?, writer: driver?)
+
+TableRef(kind: file | name, name)
+Arg(name, value: Expr | Quoted(raw), raw)
+Condition(any_of: [Comparison])                          at least one
+Comparison(column, operator, literal?)
+Expr = Template(parts: [text | Field(column)]) | BinOp(op, left, right) | Field(column) | Literal(type, value, raw)
 ```
 
-Sol birleşme: `a - b - c` = `(a - b) - c`. Parantez AST'de ayrı düğüm değildir.
+A quoted field value stays `Quoted`, because only the parameter type (16.4) says whether it is a template, plain text or a pattern; its K108
+errors are reported when the word is bound to its definition. Names remember whether they were written in brackets (needed in 16.5).
 
-Parser hatada durmaz: hatalı satırı atlar, sonrakiyle sürer. Bir satır için en çok bir yazım hatası verilir.
-Atlanan adımın yerine `Hatali(satir)` düğümü konur.
+Operators associate to the left: `a - b - c` = `(a - b) - c`. Parentheses have no node of their own.
 
-## 6. Değerler ve tipler
+The parser does not stop at an error: it skips the bad line and continues. At most one syntax error is reported per line.
+A skipped step is replaced by an `Invalid` node.
 
-### 6.1 Tipler
+## 6. Values and types
 
-| Tip | İçerik |
+### 6.1 Types
+
+| Type | Content |
 |---|---|
-| Sayı | ondalık sayı; 28 anlamlı basamak, yarım çifte yuvarlanır. İkili kayan nokta kullanılmaz |
-| Tarih | saati olmayan takvim günü |
-| Mantık | evet / hayır |
-| Metin | en az bir karakter, NFC, baş ve son boşluğu atılmış |
-| Boş | tek değer; boş metin de Boş'tur |
+| Number | decimal; 28 significant digits, round half to even. Binary floating point is not used |
+| Date | calendar day without time |
+| Bool | yes / no |
+| Text | at least one character, NFC, leading and trailing whitespace removed |
+| Empty | a single value; empty text is Empty too |
 
-`today`, komut başladığında yerel saate göre bir kez alınır ve bütün çalışma boyunca sabittir. Testler için dışarıdan verilebilir.
+`today` is taken once, in local time, when the command starts, and is fixed for the whole run. Tests can supply it.
 
-### 6.2 Sütun tipi
+### 6.2 Column types
 
-Sütun tipi, boş olmayan hücrelerinin tipidir. Hepsi boşsa `boş`, birden çok tip varsa `karışık`.
-`bilinmiyor`, yalnızca hatadan sonra kontrolün kullandığı tiptir (10.3).
+A column's type is the type of its non-empty cells. If all are empty it is `empty`; with more than one type it is `mixed`.
+`unknown` is used only by the checker after an error (10.3).
 
-**Kod sütunu kuralı:** Bir sütunda yalnızca Sayı ve rakam dizisi metinler (`001` gibi, 7.3) varsa ve en az
-bir rakam dizisi bulunuyorsa sütunun tamamı Metin olur; Sayı hücreleri ham yazımlarına döner
-(sayı hücresinde kanonik metin, 6.4). Böylece `001, 002, 123` karışık değil, Metin'dir.
+**Code column rule:** if a column contains only Numbers and digit-string Texts (such as `001`, 7.3), and at least one digit string,
+the whole column becomes Text; Number cells return to their raw spelling (canonical text, 6.4, for numeric cells). So
+`001, 002, 123` is Text, not mixed.
 
-### 6.3 Katlama
+### 6.3 Folding
 
-`katla(s)`: `İ`, `I`, `ı` harflerini `i` yapar, sonra küçük harfe çevirir. `is`, `is not` ve `contains`
-Metin karşılaştırırken iki yanı da katlar. Gruplama, `Match` ve `once per` katlamaz.
+`fold(s)`: maps `İ`, `I`, `ı` to `i`, then lowercases. `is`, `is not` and `contains` fold both sides when comparing Text.
+Grouping, `Match` and `once per` do not fold.
 
-### 6.4 Gösterim
+### 6.4 Rendering
 
-| Tip | Ekranda, şablonda ve `contains` içinde | Kanonik metin (anahtar ve CSV) |
+| Type | On screen, in templates and in `contains` | Canonical text (keys and CSV) |
 |---|---|---|
-| Sayı | binlik nokta, ondalık virgül, 2 hane (yarım yukarı); tam sayıysa ondalıksız: `12.500,50`, `700` | tam hassasiyet, binliksiz, ondalık virgül: `12500,5` |
-| Tarih | `31.12.2026` | aynı |
-| Mantık | `evet`, `hayır` | aynı |
-| Metin | kendisi | aynı |
-| Boş | boş metin | boş metin |
+| Number | dot for thousands, decimal comma, 2 places (half up); no decimals if whole: `12.500,50`, `700` | full precision, no thousands separator, decimal comma: `12500,5` |
+| Date | `31.12.2026` | same |
+| Bool | `evet`, `hayır` | same |
+| Text | itself | same |
+| Empty | empty text | empty text |
 
-"Tam sayı" denetimi yuvarlamadan sonra yapılır: 4,999 `5` görünür. `-0` yerine `0` yazılır.
+Whether a number is whole is decided after rounding: 4.999 is shown as `5`. `-0` is written `0`.
 
-## 7. Tablo okuma
+## 7. Reading tables
 
-### 7.1 Dosya
+### 7.1 From source to grid
 
-- **XLSX:** ilk sayfa. Gizli satır ve sütunlar da okunur. Birleştirilmiş hücrede değer sol üsttedir, diğerleri Boş'tur.
-- **CSV:** ayırıcı `;`, tırnaklama RFC 4180. Kodlama UTF-8 (BOM olabilir); çözülemezse Windows-1254.
-- Dosya yoksa K403, açılamıyor ya da bozuksa K404.
-- Hesaplanmış değeri saklanmamış formül hücresi K407, hata hücresi (`#N/A`, `#REF!` ...) K408'dir.
-  Sessizce Boş sayılmazlar. Bu iki hata, kullanılmayan sütunda da verilir.
+- The imported `File` definition for the extension is looked up (else K401) and its `read` driver is called.
+- The driver returns a raw **grid**: the real row number and the list of cells. A raw cell is empty, text, number, bool, date or
+  time. Finding the header and converting cells (7.2, 7.3) is format-independent and belongs to the core.
+- A missing file is K403 (checked by the core). If the driver cannot read the file it reports K404 or a more specific 4xx code.
 
-### 7.2 Başlık
+### 7.2 Header
 
-1. Tamamen boş satırlar atılır. Satır kalmazsa K405.
-2. Kalan ilk 10 satırdan, dolu hücrelerinin hepsi ham olarak metin olanlar adaydır. En çok dolu hücresi
-   olan aday başlıktır; eşitlikte üstteki. Aday yoksa K405.
-3. Başlıktan önceki satırlar atılır, sonrakiler veridir. Veri satırı olmaması hata değildir.
-4. Başlık metni NFC'ye çevrilir, içindeki satır sonu ve art arda boşluklar tek boşluk olur, baş ve son boşluk atılır.
-5. Aynı başlık iki kez geçerse K406. Başlığı boş olan sütun okunmaz; verisi varsa B07 bildirilir.
-6. Başlığında `]`, `{` ya da `}` bulunan sütuna görevden erişilemez.
+1. Completely empty rows are dropped. If no row is left: K405.
+2. Among the first 10 remaining rows, those whose non-empty cells are all raw text are candidates. The candidate with the most
+   non-empty cells is the header; on a tie, the uppermost. With no candidate: K405.
+3. Rows above the header are dropped, rows below are data. Having no data rows is not an error.
+4. Header text is normalised to NFC; line breaks and whitespace runs become one space; leading and trailing whitespace is dropped.
+5. A repeated header is K406. A column without a header is not read; if it holds data, notice B07 is given.
+6. A column whose header contains `]`, `{` or `}` cannot be referenced from a task.
 
-### 7.3 Hücre dönüşümü
+### 7.3 Cell conversion
 
-- Mantık hücresi Mantık'tır. Tarih hücresi Tarih'tir, saat kısmı atılır. Yalnızca saat içeren hücre `SS:DD` metnidir.
-- Sayı hücresi 15 anlamlı basamağa yuvarlanıp Sayı olur (Excel'in gösterdiği hassasiyet).
-- Metin hücresi ve her CSV hücresi: NFC, baş ve son boşluk atılır, sonra sırayla denenir:
+- A bool cell is Bool. A date cell is Date; its time part is dropped. A time-only cell is Text `HH:MM`.
+- A numeric cell is rounded to 15 significant digits and becomes Number.
+- A text cell (in CSV every cell is text) is normalised to NFC, trimmed, and tried in this order:
 
-| Sıra | Biçim (tamamı uymalı) | Sonuç |
+| Order | Form (must match entirely) | Result |
 |---|---|---|
-| 1 | boş | Boş |
-| 2 | `yes`, `evet`, `no`, `hayır` (katlanmış) | Mantık |
-| 3 | geçerli `G.A.YYYY` ya da `YYYY-AA-GG` | Tarih |
-| 4 | `0[0-9]+` ya da 15'ten çok rakam | Metin (rakam dizisi) |
-| 5 | `-?[1-9][0-9]{0,2}(\.[0-9]{3})+(,[0-9]+)?` | Sayı; nokta binlik, virgül ondalık |
-| 6 | `-?[0-9]+(,[0-9]+)?` | Sayı; virgül ondalık |
-| 7 | `-?[0-9]+\.[0-9]+` | Sayı; nokta ondalık |
-| 8 | diğer | Metin |
+| 1 | empty | Empty |
+| 2 | `yes`, `evet`, `no`, `hayır` (folded) | Bool |
+| 3 | valid `D.M.YYYY` or `YYYY-MM-DD` | Date |
+| 4 | `0[0-9]+`, or more than 15 digits | Text (digit string) |
+| 5 | `-?[1-9][0-9]{0,2}(\.[0-9]{3})+(,[0-9]+)?` | Number; dot for thousands, decimal comma |
+| 6 | `-?[0-9]+(,[0-9]+)?` | Number; decimal comma |
+| 7 | `-?[0-9]+\.[0-9]+` | Number; decimal dot |
+| 8 | anything else | Text |
 
-Sonuç: `1.250` bin iki yüz elli, `0.250` ve `1.25` ondalıktır. Görev dosyasındaki sabitlerin kuralı
-farklıdır (3.4): orada nokta her zaman ondalıktır.
+So `1.250` is one thousand two hundred and fifty, while `0.250` and `1.25` are decimals. Literals in a task file follow a different rule
+(3.4): there the dot is always the decimal point.
 
-### 7.4 Satır kimliği
+### 7.4 Row identity
 
-Her satır, geldiği dosya ve o dosyadaki gerçek satır numaralarının kümesini taşır. Süzme ve sıralama
-kimliği korur, `Total` ve `Count` gruptaki kimlikleri birleştirir, `Match` sol satırın kimliğini korur.
-Hata mesajları ve `debug --izle` bunu kullanır. Görev içinden erişilemez.
+Every row carries the file it came from and the set of its real row numbers there. Filtering and sorting keep the identity, `Total` and
+`Count` merge the identities of a group, `Match` keeps the left row's identity. Error messages and `debug --izle` use it. Tasks cannot access it.
 
-## 8. Koşullar
+## 8. Conditions
 
-### 8.1 İşleçler
+### 8.1 Operators
 
-| İşleç | İzin verilen sütun tipi | Sabitin tipi | Doğru olduğu durum |
+| Operator | Allowed column type | Literal type | True when |
 |---|---|---|---|
-| `is` | karışık dışında hepsi | sütunla aynı | eşit |
-| `is not` | karışık dışında hepsi | sütunla aynı | eşit değil **ya da hücre Boş** |
-| `over`, `under` | Sayı | Sayı | `>`, `<` |
-| `before`, `after` | Tarih | Tarih | `<`, `>` |
-| `contains` | hepsi | herhangi biri | katlanmış gösterim, sabitin katlanmış ham metnini içeriyor |
-| `is empty`, `is not empty` | hepsi | yok | hücre Boş, Boş değil |
+| `is` | all but mixed | same as column | equal |
+| `is not` | all but mixed | same as column | not equal, **or the cell is Empty** |
+| `over`, `under` | Number | Number | `>`, `<` |
+| `before`, `after` | Date | Date | `<`, `>` |
+| `contains` | all | any | the folded rendering contains the literal's folded raw text |
+| `is empty`, `is not empty` | all | none | the cell is Empty, is not Empty |
 
-- Boş hücre `is empty` ve `is not <sabit>` dışında her koşulda yanlıştır.
-- `boş` tipli sütun her işleçle kullanılabilir; tip hatası vermez.
-- `or`: seçeneklerden en az biri doğruysa doğrudur. Hepsinin tipi kontrol edilir.
-- Yanlış tip K303, karışık sütun K304'tür. K304 mesajı her tipten bir örnek satır gösterir.
+- An Empty cell makes every condition false except `is empty` and `is not <literal>`.
+- A column of type `empty` may be used with every operator without a type error.
+- `or` is true if at least one alternative is true. The types of all alternatives are checked.
+- A wrong type is K303, a mixed column K304. The K304 message shows one example row per type.
 
-### 8.2 Metin sütununda çıplak sabit
+### 8.2 Unquoted literal on a Text column
 
-Sütun Metin ise tırnaksız sabitin tipi yok sayılır ve ham yazımı kullanılır.
-`Müşteri Kodu is 123`, Metin sütununda "123" ile karşılaştırır. Tersi yoktur: Sayı sütununda `"123"` K303'tür.
+If the column is Text, the type of an unquoted literal is ignored and its raw text is used.
+`Müşteri Kodu is 123` compares a Text column with "123". There is no reverse: `"123"` on a Number column is K303.
 
-## 9. Hesaplar ve şablonlar
+## 9. Expressions and templates
 
-### 9.1 Hesap
+### 9.1 Expressions
 
-| Sol | İşlem | Sağ | Sonuç |
+| Left | Operator | Right | Result |
 |---|---|---|---|
-| Sayı | `+ - * /` | Sayı | Sayı |
-| Tarih | `-` | Tarih | Sayı (gün; sol sağdan sonraysa artı) |
-| `boş` | herhangi | herhangi | `boş` |
+| Number | `+ - * /` | Number | Number |
+| Date | `-` | Date | Number (days; positive if left is later) |
+| `empty` | any | any | `empty` |
 
-- Başka her birleşim K305, karışık sütun K304'tür.
-- İşlenenlerden biri Boş ise sonuç Boş'tur; bu, sıfıra bölmeden önce gelir.
-- Sıfıra bölme K501'dir ve kaynak satırı söyler.
-- Tek bir sütun ya da sabit de hesaptır: `Add kopya: Tutar`.
+- Any other combination is K305; a mixed column is K304.
+- If an operand is Empty, the result is Empty. This takes precedence over division by zero.
+- Division by zero is K501 and names the source row.
+- A single column or literal is also an expression: `Add kopya: Tutar`.
 
-### 9.2 Şablon
+### 9.2 Templates
 
-- `{Ad}` o satırdaki değerin gösterimiyle (6.4) değişir. Adın başındaki ve sonundaki boşluk atılır; `{[Ad]}` da geçerlidir.
-- `{{` ve `}}` süslü parantezin kendisidir. Kapanmayan ya da boş `{` ve tek başına `}` K108'dir.
-- Alanlardan biri Boş ise sonuç Boş'tur. Sonucun tipi Metin'dir.
+- `{Name}` is replaced by the rendering (6.4) of the value in that row. Whitespace around the name is dropped; `{[Name]}` is valid too.
+- `{{` and `}}` are literal braces. An unclosed or empty `{`, or a lone `}`, is K108.
+- If any field is Empty, the result is Empty. The result type is Text.
 
-## 10. Kontrol
+## 10. Checking
 
-### 10.1 Sıra
+### 10.1 Order
 
-1. Parse. 2. Bölüm ve izin kuralları. 3. Kaynak dosyaları okuma. 4. Adım adım şema.
+1. Parse. 2. Load libraries (16.2). 3. Section and permission rules. 4. Read source files. 5. Schema, step by step.
 
-Bütün aşamalar çalışır ve bulunanların hepsi satır, sonra kod sırasıyla listelenir. En az bir hata varsa
-`dene`, `debug` ve `calistir` başlamaz. Kontrol yalnızca okur.
+All stages run, and everything found is listed in line order, then code order. With at least one error `dene`, `debug` and
+`calistir` do not start. Checking only reads.
 
-### 10.2 Bölüm ve izin kuralları
+### 10.2 Section and permission rules
 
-| Kural | Kod |
+| Rule | Code |
 |---|---|
-| İlk adım `Open` olmalı | K204 |
-| Kullanılan her dosya `Use` içinde olmalı | K310 |
-| `Email` adımı varsa `Use` içinde `Email` olmalı | K310 |
-| `Email` adımı varsa `Ask me before Email` olmalı | K311 |
-| `Save` hedefi, görevin `Open` ya da `Match` ile okuduğu bir dosya olamaz (sıradan bağımsız) | K312 |
-| Aynı hedefe iki `Save` olamaz; `giden.csv` hedef olamaz | K313 |
-| `Problem` var ama `Email` yok | K203 |
-| `Use` içindeki kaynak hiç kullanılmıyor | U01 |
-| `When` ve `Email` var, `once per` yok | U02 |
+| The first step must be `Open`, or a `Step` whose body starts with `Open` | K204 |
+| Every file used must be in `Use` | K310 |
+| Every send step used (`Native send`) must be in `Use` | K310 |
+| Every send step used needs `Ask me before <step>` | K311 |
+| A `Save` target cannot be a file the task reads with `Open` or `Match` (regardless of order) | K312 |
+| Two `Save` steps cannot share a target; a file that a driver in use declares as reserved (`giden.csv` for `outbox`) cannot be a target | K313 |
+| Two send steps cannot have the same identity (13.3) | K309 |
+| `Problem` present but no send step | K203 |
+| A name in `Use` or `Ask me` is never used; an imported library is never used | U01 |
+| `When` and a send step present, no `once per` | U02 |
 
-Dosyalar, sembolik bağları çözülmüş mutlak yola göre karşılaştırılır. Büyük/küçük harf ayırmayan dosya
-sisteminde `Rapor.xlsx` ile `rapor.xlsx` aynı dosyadır.
+These rules apply **after** `Step` bodies are expanded: everything a library reads, writes or sends must be named in the task's own
+`Use` and `Ask me` lines. A library cannot grant permission.
 
-### 10.3 Şema
+Files are compared by absolute path with symbolic links resolved. On a case-insensitive file system `Rapor.xlsx` and `rapor.xlsx` are the same file.
 
-Şema, sıralı (sütun, tip) listesidir. Her fiil, giriş şemasını denetler ve çıkış şemasını verir (bölüm 11).
+### 10.3 Schema
 
-- Olmayan sütun K301'dir. Mesaj benzer bir ad (varsa) önerir ve var olan sütunları sayar. Başlık bulunuyor ama
-  parantez gerektiriyorsa (`Tutar (TL)`) parantezli yazılışı önerilir.
-- `Hatali` düğümünden ya da şeması bulunamayan bir adımdan sonra şema `bilinmiyor` olur. Bu durumda sütun ve
-  tip hatası verilmez. Şeması bilinen bir `Open` ile normale döner.
-- `Add` ya da `Choose` içindeki ifade hatalıysa sütun yine eklenir, tipi `bilinmiyor` olur.
-- `bilinmiyor` tipli sütun her yerde kabul edilir.
-- Tipler süzmeden sonra yeniden hesaplanmaz: `karışık` sütun, `Keep` ile düzelse bile karışıktır.
+A schema is an ordered list of (column, type). Each verb checks its input schema and yields an output schema (section 11).
 
-## 11. Fiiller
+- A missing column is K301. The message suggests a similar name, if any, and lists the existing columns. If the header exists but needs
+  brackets (`Tutar (TL)`), the bracketed spelling is suggested.
+- After an `Invalid` node, or a step whose schema cannot be determined, the schema is `unknown`. Column and type errors are then
+  suppressed. An `Open` with a known schema restores normal checking.
+- If the expression in `Add` or `Choose` is wrong, the column is still added, with type `unknown`.
+- A column of type `unknown` is accepted everywhere.
+- Types are not recomputed after filtering: a `mixed` column stays mixed even if `Keep` would have cleaned it.
 
-Gösterim: `S` giriş şeması, `T` giriş tablosu.
+## 11. Verbs
+
+Notation: `S` input schema, `T` input table.
 
 ### 11.1 Open
 
-- **Kontrol:** verilen ad daha önceki bir `Call` ile tanımlı olmalı (K302). Dosya için bölüm 7.
-- **Şema:** kaynağın şeması. **Sonuç:** kaynağın tablosu; `T` bırakılır.
-- Aynı dosya bir çalışmada bir kez okunur, her `Open` aynı içeriği görür.
+- **Check:** a given name must have been defined by an earlier `Call` (K302). For files, section 7.
+- **Schema:** that of the source. **Result:** the source table; `T` is dropped. The file type is determined by the `File` definition.
+- A file is read once per run; every `Open` sees the same content.
 
 ### 11.2 Call
 
-- **Kontrol:** ad görevde ilk kez veriliyor olmalı (K306). **Şema ve sonuç:** `S`, `T`; ad `T`'ye bağlanır.
+- **Check:** the name is given for the first time in the task (K306). **Schema and result:** `S`, `T`; the name is bound to `T`.
 
 ### 11.3 Match
 
-`R` diğer tablo, `k` anahtar.
+`R` is the other table, `k` the key.
 
-- **Kontrol:** `k` iki şemada da olmalı (K301). Tipleri aynı olmalı ya da biri Sayı diğeri Metin olmalı; değilse K303. Karışık K304.
-- **Şema:** `S` + `R`'nin `S`'de bulunmayan sütunları, `R` sırasıyla. İki tarafta da olan başka sütunlarda `S` korunur, B03 bildirilir.
-- **Sonuç:** `T`'nin her satırı bir kez, aynı sırayla. `R`'de anahtarı eşit satır varsa değerleri eklenir, yoksa Boş ve B02.
-- Eşitlik birebirdir. Bir taraf Sayı, diğeri Metin ise iki taraf da kanonik metinle karşılaştırılır.
-- Boş anahtar hiçbir şeyle eşleşmez. `R`'de Boş olmayan bir anahtar iki kez geçerse K502.
+- **Check:** `k` is in both schemas (K301). The types must be equal, or one Number and the other Text; otherwise K303. Mixed is K304.
+- **Schema:** `S` + the columns of `R` not in `S`, in `R`'s order. For other columns present on both sides `S` wins and B03 is given.
+- **Result:** each row of `T` once, in the same order. If `R` has a row with an equal key its values are added, otherwise Empty and B02.
+- Equality is exact. If one side is Number and the other Text, both are compared by canonical text.
+- An Empty key matches nothing. A non-empty key occurring twice in `R` is K502.
 
 ### 11.4 Keep, Remove
 
-- **Kontrol:** bölüm 8. **Şema:** `S`. **Sonuç:** `Keep` koşulu doğru, `Remove` yanlış olan satırları sırasıyla bırakır.
+- **Check:** section 8. **Schema:** `S`. **Result:** `Keep` leaves rows where the condition is true, `Remove` where it is false, in order.
 
 ### 11.5 Add
 
-- **Kontrol:** ad `S`'de olmamalı (K307); ifade bölüm 9. **Şema:** `S` + (ad, ifadenin tipi). **Sonuç:** her satıra ifadenin değeri.
+- **Check:** the name is not in `S` (K307); expression per section 9. **Schema:** `S` + (name, type of the expression). **Result:** the value for each row.
 
 ### 11.6 Choose
 
-- **Kontrol:** ad `S`'de olmamalı (K307); her koşul bölüm 8, her metin 9.2. `otherwise` yoksa, sonda değilse ya da birden çoksa K205.
-- **Şema:** `S` + (ad, Metin). **Sonuç:** yukarıdan aşağıya doğru olan ilk durumun metni, yoksa varsayılan.
+- **Check:** the name is not in `S` (K307); each condition per section 8, each string per 9.2. `otherwise` missing, not last or repeated is K205.
+- **Schema:** `S` + (name, Text). **Result:** the string of the first true case from the top, else the default.
 
 ### 11.7 Sort
 
-- **Kontrol:** sütun var, karışık değil (K304). **Şema:** `S`.
-- **Sonuç:** kararlı sıralama; eşitler iki yönde de giriş sırasını korur. Boş her iki yönde sondadır.
-- Sayı ve Tarih doğal sırada, `hayır` < `evet`. Metin harf büyüklüğüne bakmadan Türkçe alfabeyle sıralanır:
-  `a b c ç d e f g ğ h ı i j k l m n o ö p q r s ş t u ü v w x y z`. Burada `I` küçülünce `ı`, `İ` küçülünce `i` olur.
-  Rakamlar harflerden önce gelir; diğer karakterler Unicode sırasıyla en başta.
+- **Check:** the column exists and is not mixed (K304). **Schema:** `S`.
+- **Result:** stable sort; equal rows keep their input order in both directions. Empty is last in both directions.
+- Number and Date use natural order, `hayır` < `evet`. Text is sorted case-insensitively by the Turkish alphabet:
+  `a b c ç d e f g ğ h ı i j k l m n o ö p q r s ş t u ü v w x y z`. Here `I` lowercases to `ı` and `İ` to `i`.
+  Digits come before letters; other characters come first, in Unicode order.
 
 ### 11.8 Total
 
-- **Kontrol:** toplanan sütun Sayı ya da `boş` (K303, K304). Toplanan sütun gruplarda olamaz, gruplar tekrar edemez (K308).
-- **Şema:** gruplar yazılış sırasıyla + (toplanan sütun, Sayı).
-- **Sonuç:** her farklı grup değeri için bir satır, ilk görülme sırasıyla. Boş hücre toplama katılmaz; hepsi Boş ise toplam 0'dır.
-- Grup eşitliği tip ve değer olarak birebirdir. Boş kendi grubunu oluşturur.
+- **Check:** the summed column is Number or `empty` (K303, K304). It cannot be among the groups, and groups cannot repeat (K308).
+- **Schema:** the groups in written order + (summed column, Number).
+- **Result:** one row per distinct group value, in order of first appearance. Empty cells are not added; if all are Empty the total is 0.
+- Group equality is exact in type and value. Empty forms its own group.
 
 ### 11.9 Count
 
-- **Kontrol:** gruplar var ve tekrar etmiyor; aralarında `count` yok (K308). **Şema:** gruplar + (`count`, Sayı). **Sonuç:** gruptaki satır sayısı.
+- **Check:** the groups exist and do not repeat, and `count` is not among them (K308). **Schema:** groups + (`count`, Number). **Result:** the number of rows per group.
 
 ### 11.10 Show
 
-- **Şema ve sonuç:** `S`, `T`. Tabloyu ekrana yazar. Etki sayılmaz, onay istemez. Gösterilen satır sınırı uygulamaya bağlıdır, ama gizlenen satır sayısı yazılır.
+- **Schema and result:** `S`, `T`. Prints the table. Not an effect, needs no approval. The row limit is implementation-defined, but the number of hidden rows is printed.
 
 ### 11.11 Save
 
-- **Kontrol:** 10.2. **Şema ve sonuç:** `S`, `T`. **Etki:** `T`'nin o anki hâlini yazma (12.3).
+- **Check:** 10.2; the extension must have a `write` driver (K401). **Schema and result:** `S`, `T`. **Effect:** writes `T` as it is at that point (12.3).
 
-### 11.12 Email
+### 11.12 Library step
 
-- **Kontrol:** metin ve adres sütunları Metin ya da `boş` olmalı (K303, K304). Anahtar ve her `Problem` sütunu `S`'de olmalı (K301). `every` sayısı en az 1 (K203).
-- **Şema:** `S`. **Sonuç:** 13. bölümdeki elemelerden kalan satırlar. **Etki:** e-posta (bölüm 13).
+A `Word` node is bound to the `Step` definition with its name.
 
-## 12. Çalıştırma ve etkiler
+- **Check:** the word is defined (K201). Every parameter is given exactly once: extra or repeated is K207, missing K208.
+  Values follow 16.4. `once per` is only allowed on `send` steps (K203); the `every` number is at least 1 (K203).
+- **With a `Do` body:** 16.5. **`Native calculate`:** 16.6. **`Native send`:** section 13.
 
-### 12.1 İki aşama
+### 11.13 Only
 
-1. **Hesap:** Bütün adımlar bellekte, sırayla yürütülür. `Save` ve `Email` kuyruğa etki ekler.
-   Hata olursa kuyruk atılır; hiçbir şey yazılmaz.
-2. **Etki:** Yalnızca `calistir` komutunda, kuyruk sırasıyla uygulanır.
+- **Check:** the columns exist (K301) and do not repeat (K308). **Schema:** just the listed columns, in written order. **Result:** the same rows.
+- Later steps cannot access a dropped column. This is how personal data is removed from a file to be shared.
 
-`dene` ve `debug` etkileri gösterir ama uygulamaz; gönderim geçmişini okur, değiştirmez.
+## 12. Execution and effects
 
-### 12.2 Onay
+### 12.1 Two phases
 
-- Etki uygulanmadan hemen önce, etkinin türü ve kayıt sayısıyla sorulur. Yalnızca `e` ya da `evet` onaydır.
-- `Email` her zaman sorar. `Save`, `Ask me` içinde yazıyorsa ya da hedef dosya zaten varsa sorar.
-- Uçbirim yoksa cevap hayırdır. Reddedilen etki atlanır ve B06 bildirilir; sonraki etkiler sürer.
-- Kaydı kalmayan `Email` sorulmaz.
+1. **Compute:** all steps run in memory, in order. `Save` and send steps add effects to a queue.
+   On an error the queue is discarded; nothing is written.
+2. **Effects:** only in `calistir`, applied in queue order.
+
+`dene` and `debug` show the effects without applying them; they read the send history but do not change it.
+
+### 12.2 Approval
+
+- Asked immediately before each effect, naming its kind and number of records. Only `e` or `evet` approves.
+- Sending always asks. `Save` asks if it is named in `Ask me` or the target file already exists.
+- Without a terminal the answer is no. A refused effect is skipped with notice B06; later effects continue.
+- A send step with no remaining records does not ask.
 
 ### 12.3 Save
 
-- Önce aynı klasörde geçici dosyaya yazılır, sonra adı değiştirilir. Yarım dosya kalmaz.
-- **XLSX:** tek sayfa, ilk satır başlık. Sayı sayı, Tarih tarih (`GG.AA.YYYY` biçimiyle), Mantık `evet`/`hayır` metni,
-  Boş boş hücre. Metin her zaman metin hücresidir; `=` ile başlasa bile formül olmaz.
-- **CSV:** UTF-8 (BOM'lu), `;`, CRLF, kanonik metin (6.4).
-- Yazma başarısızsa (dosya Excel'de açık olabilir) K503; kalan etkiler uygulanmaz ve tamamlananlar listelenir.
+- The `write` driver writes to a temporary path in the same folder; the core then renames it. No partial file is left behind.
+- The driver receives typed values. Text is never written as a formula, even if it starts with `=`.
+- If writing or sending fails, K503 (the file may be open in Excel); the remaining effects are not applied and the completed ones are listed.
 
-## 13. E-posta
+## 13. Send steps
 
-`Email` adımı satırları şu sırayla eler:
+Steps defined with `Native send`, such as `Email`. The rules below belong to the core; a library cannot change them.
 
-1. Her `Problem` sütunu için, o sütunu Boş olan satır atlanır (B01).
-2. Metni Boş olan satır atlanır (B01).
-3. Adresi Boş satır kaldıysa K504.
-4. Adres geçersizse satır atlanır (B04). Geçerli adres: tam bir `@`, iki yanı dolu; boşluk, virgül, noktalı virgül ve denetim karakteri yok.
-5. `once per` varsa: anahtarı Boş olan satır atlanır (B01). Kalanlarda aynı anahtar iki kez varsa K505.
-6. `once per` varsa: geçmişte bulunan satır atlanır, toplu olarak B05 bildirilir. `every n days` varsa yalnızca
-   son gönderimden bu yana `n` günden az geçmişse atlanır.
+### 13.1 Checking
 
-Kalan her satır bir e-postadır: alıcı adres, konu görevin adı, gövde metin sütunu.
+- Each field is an expression evaluated per row. Its type must fit the parameter type (K303, K304). A column of another type cannot be
+  given to a `text` field; use a template: `"{Tutar}"`.
+- The `once per` column and every `Problem` column must be in the input schema of the send step (K301).
 
-**Gönderim (0.1):** görev klasöründeki `giden.csv` dosyasının sonuna `tarih;adres;konu;metin` eklenir. Dosya yeniyse başlık satırı yazılır.
+### 13.2 Eliminating rows
 
-**Geçmiş:** görev klasöründe `.kostur/gonderilen.json`. Kayıt anahtarı (görev adı, metin sütunu, `once per` sütunu, anahtarın
-kanonik metni), değeri son gönderim tarihidir. Her gönderimden hemen sonra yazılır. Dosya bozuksa K506 ile durulur; boş sayılmaz,
-çünkü herkese yeniden e-posta giderdi. Görev adı değişirse geçmiş sıfırdan başlar.
+1. For each `Problem` column, rows where it is Empty are skipped (B01).
+2. If a remaining row has an Empty field: K504. The message names the row and the column that caused it, and suggests a `Problem` line.
+3. If the driver's `validate` finds a row invalid (such as a bad address), the row is skipped (B04).
+4. With `once per`: rows with an Empty key are skipped (B01). If a key occurs twice among the rest: K505.
+5. With `once per`: rows found in the history are skipped and reported together as B05. With `every n days` only if fewer than `n` days
+   have passed since the last send.
 
-## 14. Komutlar
+The output schema is `S`, the result the remaining rows. One send per remaining row enters the queue.
 
-| Komut | Davranış |
+### 13.3 History
+
+- `.kostur/gonderilen.json` in the task folder. The **identity** of a send step is: task title, step word, the written form of the first
+  field, and the `once per` column. A record maps the identity plus the key's canonical text to the date of the last send.
+- It is written immediately after each send. Without `once per` no history is kept.
+- A corrupt file stops with K506; it is not treated as empty, because everyone would be sent to again.
+- If the task title changes, the history starts over.
+
+## 14. Commands
+
+| Command | Behaviour |
 |---|---|
-| `kostur kontrol <görev>` | bölüm 10; sorun yoksa bunu söyler |
-| `kostur acikla <görev>` | yalnızca parse eder, her adımı bir Türkçe cümleyle yazar; Excel gerekmez |
-| `kostur dene <görev>` | kontrol + hesap; her adımın satır sayısı, etkiler, bildirimler |
-| `kostur debug <görev> [--izle <değer>]` | `dene` gibi; her adımdan sonra tabloyu ve elenen satır sayısını gösterip bekler |
-| `kostur calistir <görev>` | kontrol + hesap + etki |
-| `kostur sutunlar <dosya>` | satır sayısı, sütunlar, tipler, boş hücre sayısı |
+| `kostur kontrol <task>` | section 10; says so if nothing is wrong |
+| `kostur kontrol <x.lib>` | checks a library on its own: syntax, imports, drivers, parameters (16.7) |
+| `kostur acikla <task>` | parses, loads the libraries and describes each step in one Turkish sentence; expands `Step` bodies, indented. Needs no data files |
+| `kostur dene <task>` | check + compute; row count of each step, effects, notices; `Step` bodies are shown indented |
+| `kostur debug <task> [--izle <value>]` | like `dene`; after each step shows the table and the number of dropped rows, and waits |
+| `kostur calistir <task>` | check + compute + effects |
+| `kostur sutunlar <file>` | row count, columns, types, number of empty cells; knows the file types of the standard libraries |
 
-- `--izle <değer>`: herhangi bir hücresinin gösterimi değere (katlanmış) eşit olan kaynak satırları izler; her adımda durduğunu,
-  elendiğini ya da bir gruba katıldığını söyler. Değer hiç bulunmazsa bunu yazar.
-- `debug`, uçbirim yoksa beklemeden bütün adımları yazar.
-- Çıkış kodu: 0 başarı (uyarı, bildirim ve reddedilen onay dahil), 1 görev hatası, 2 yanlış komut kullanımı.
-- Sonuçlar standart çıktıya, hatalar standart hataya yazılır.
+- `--izle <value>` follows the source rows having any cell whose rendering equals the value (folded); at each step it says whether the row
+  stayed, was dropped or joined a group. If the value is never found, it says so.
+- Without a terminal `debug` prints all steps without waiting.
+- Exit code: 0 success (including warnings, notices and refused approvals), 1 task error, 2 wrong command usage.
+- Results go to standard output, errors to standard error.
 
-## 15. Tanı kodları
+## 15. Diagnostic codes
 
-Biçim: `Satır <n>: <mesaj> [<kod>]`. Hangi durumda hangi kodun verildiği bağlayıcıdır; mesajın kelimeleri değişebilir,
-ama satırı, sorunlu metni ve (varsa) çözümü içermelidir.
+Format: `Satır <n>: <message> [<code>]`. If the error is inside a `Step` body, the call line in the task comes first, then the place in the library:
+`Satır 12 (tahsilat.lib, satır 8): ...`. Which situation yields which code is normative; the wording may change, but a message must
+contain the line, the offending text and, where there is one, the fix.
 
-| Kod | Durum |
+| Code | Situation |
 |---|---|
-| **1xx** | **Yazım** |
-| K101 | dosya UTF-8 değil |
-| K102 | görev adı eksik |
-| K103 | bölüm sırası yanlış ya da bölüm tekrar ediyor |
-| K104 | satır anlaşılmadı ya da bölümün içeriği eksik |
-| K105 | `Do` yok ya da boş |
-| K106 | tırnak ya da köşeli parantez kapanmamış |
-| K107 | ad boş |
-| K108 | metinde geçersiz `\` ya da `{ }` |
-| K109 | Türkçe sayı biçimi; noktalı yazılış önerilir |
-| K110 | takvimde olmayan tarih |
-| K111 | koşulda boş metin |
-| K112 | virgüllü değer tırnak istiyor |
-| **2xx** | **Adım kalıbı** |
-| K201 | bilinmeyen fiil |
-| K202 | ayrılmış kelime, henüz desteklenmiyor |
-| K203 | kalıba uymuyor |
-| K204 | ilk adım `Open` değil |
-| K205 | `Choose` için `otherwise` eksik, yanlış yerde ya da tekrar ediyor |
-| **3xx** | **Anlam, izin ve onay** |
-| K301 | sütun yok |
-| K302 | verilen ad tanımlı değil |
-| K303 | tip uyuşmuyor |
-| K304 | karışık tipli sütun |
-| K305 | bu tiplerle hesap yapılamaz |
-| K306 | verilen ad ikinci kez kullanılıyor |
-| K307 | sütun zaten var |
-| K308 | grup listesi geçersiz |
-| K310 | `Use` içinde izin yok |
-| K311 | `Ask me before Email` eksik |
-| K312 | `Save` kaynak dosyaya yazıyor |
-| K313 | `Save` hedefi tekrar ediyor ya da ayrılmış |
-| **4xx** | **Dosya** |
-| K401 | desteklenmeyen dosya türü |
-| K402 | izin verilmeyen yol |
-| K403 | dosya bulunamadı |
-| K404 | dosya açılamadı |
-| K405 | başlık satırı bulunamadı |
-| K406 | aynı başlık iki kez |
-| K407 | formülün hesaplanmış değeri yok; Excel'de açıp kaydedin |
-| K408 | hücrede Excel hatası |
-| **5xx** | **Çalışma** |
-| K501 | sıfıra bölme |
-| K502 | `Match` anahtarı diğer tabloda tekrar ediyor |
-| K503 | dosya yazılamadı |
-| K504 | adres boş, `Problem` satırı yok |
-| K505 | `once per` anahtarı aynı çalışmada tekrar ediyor; `Total` önerilir |
-| K506 | gönderim geçmişi okunamadı |
-| **Uyarı** | |
-| U01 | `Use` içinde kullanılmayan kaynak |
-| U02 | zamanlanmış e-postada `once per` yok |
-| U03 | üç ondalıklı sayı binlik sanılmış olabilir |
-| **Bildirim** | |
-| B01 | boş değer yüzünden satır atlandı |
-| B02 | `Match` karşılığı bulunamadı |
-| B03 | `Match` ortak sütunu getirmedi |
-| B04 | geçersiz adres, satır atlandı |
-| B05 | daha önce gönderilmiş, atlandı |
-| B06 | onay verilmedi, etki uygulanmadı |
-| B07 | başlıksız sütun okunmadı |
+| **1xx** | **Syntax** |
+| K101 | file is not UTF-8 |
+| K102 | task title missing |
+| K103 | section out of order or repeated |
+| K104 | line not understood, or section content missing |
+| K105 | `Do` missing or empty |
+| K106 | quote or square bracket not closed |
+| K107 | invalid or empty name |
+| K108 | invalid `\` or `{ }` in a string |
+| K109 | Turkish number format; the dotted spelling is suggested |
+| K110 | not a calendar date |
+| K111 | empty string in a condition |
+| K112 | value with a comma, `and` or an operator word needs quotes |
+| **2xx** | **Step pattern** |
+| K201 | unknown verb or step; `Import` is suggested where it applies |
+| K202 | word only valid in `.lib` files |
+| K203 | does not fit the pattern |
+| K204 | the task does not start with `Open` |
+| K205 | `otherwise` missing, misplaced or repeated in `Choose` |
+| K207 | the step has no such field, or the field is repeated |
+| K208 | field missing |
+| K209 | invalid `pattern` |
+| **3xx** | **Meaning, permission, approval** |
+| K301 | no such column |
+| K302 | given name not defined |
+| K303 | type mismatch |
+| K304 | column of mixed type |
+| K305 | these types cannot be calculated with |
+| K306 | given name used a second time |
+| K307 | column already exists |
+| K308 | invalid column list |
+| K309 | two send steps with the same identity |
+| K310 | no permission in `Use` |
+| K311 | `Ask me before` missing for a send step |
+| K312 | `Save` writes to a source file |
+| K313 | `Save` target repeated or reserved |
+| **4xx** | **Files** |
+| K401 | no library knows this file type, or writing is not supported |
+| K402 | path not allowed |
+| K403 | file not found |
+| K404 | file cannot be opened |
+| K405 | header row not found |
+| K406 | repeated header |
+| K407 | formula without a computed value; open and save it in Excel |
+| K408 | Excel error in a cell |
+| **5xx** | **Runtime** |
+| K501 | division by zero |
+| K502 | `Match` key repeated in the other table |
+| K503 | file could not be written, or sending failed |
+| K504 | send field is empty and there is no `Problem` line |
+| K505 | `once per` key repeated within one run; `Total` is suggested |
+| K506 | send history unreadable |
+| K507 | `calculate` driver failed or returned the wrong type |
+| **6xx** | **Libraries** |
+| K601 | library not found |
+| K602 | syntax error in a library file |
+| K603 | cycle: an import or a `Step` leads back to itself |
+| K604 | the same step word or file type is defined twice |
+| K605 | driver not installed |
+| K606 | driver does not do this job, or its parameters do not fit |
+| K607 | two libraries with the same name |
+| K608 | invalid parameter definition |
+| **Warnings** | |
+| U01 | unused name in `Use` or `Ask me`, or unused library |
+| U02 | scheduled sending without `once per` |
+| U03 | a number with three decimals may have been meant as thousands |
+| **Notices** | |
+| B01 | row skipped because of an empty value |
+| B02 | no counterpart found in `Match` |
+| B03 | `Match` did not bring a shared column |
+| B04 | driver found the value invalid, row skipped |
+| B05 | already sent, skipped |
+| B06 | not approved, effect not applied |
+| B07 | column without a header not read |
 
-## 16. Genişletme
+## 16. Libraries
 
-- Yeni fiil bir kayıtla eklenir: ad, parse, kontrol, çalıştır, açıkla ve gerektirdiği izin ile onay. Çekirdek fiil adlarını sabit olarak bilmez;
-  10.2'deki izin ve onay kuralları fiilin bildirimine dayanır.
-- Fiil adı, büyük harfle başlayan tek ASCII kelimedir; var olan bir fiil, bölüm ya da ayrılmış kelime olamaz.
-- Fiil dosyaya ya da ağa doğrudan yazamaz; yalnızca kuyruğa etki ekler.
-- Ayrılmış kelimeler: `Import`, `Library`, `Recipe`, `Needs`, `Apply`. Adım ya da bölüm başında K202'dir. Anlamları 0.2'de tanımlanacaktır.
-- 0.1'de geçerli bir görev, 0.x sürümlerinde aynı anlamla geçerli kalır.
+A library is a reusable piece of automation. It defines two things: **`Step`** (a new step word) and **`File`** (a new file type).
 
-## 17. Uyum testleri
+### 16.1 File and grammar
 
-Uygulama en az bu tabloları test olarak içerir.
+The file is `<name>.lib`; encoding and line rules are those of section 1. The name on the `Library` line equals the file name (K602).
+`Library`, `Import`, `Step`, `File`, `Do` and `Native` are written at column 0, parameters and steps indented.
 
-### 17.1 Görev sabitleri (3.4)
+```ebnf
+library       = "Library" , library-name , [ import ] , definition , { definition } ;
+definition    = step-def | file-def ;
+step-def      = "Step" , step-word , { parameter } , ( do | native-job ) ;
+parameter     = field-name , type ;
+type          = "text" | "number" | "date" | "yes/no" | "column" | "new column" | "pattern" ;
+native-job    = "Native" , ( "send with" , driver
+                           | "calculate with" , driver , "," , "gives" , result-type ) ;
+result-type   = "text" | "number" | "date" | "yes/no" ;
+file-def      = "File" , "." , extension , "Native" , file-job , { "," , file-job } ;
+file-job      = ( "read" | "write" ) , "with" , driver ;
+```
 
-| Yazılış | Sonuç |
+Every syntax error in a `.lib` file is K602; its message also gives the original code.
+
+### 16.2 Finding and loading
+
+- `Import x` looks for `lib/x.lib` in the task folder, then in the standard library folder. Found in both: K607;
+  neither silently hides the other. Found in neither: K601.
+- Libraries may import each other. A cycle is K603. A library is loaded once per run.
+- Across **all** loaded libraries, step words and extensions must be unique, and a core verb cannot be redefined (K604).
+
+### 16.3 Visibility
+
+A file can use only the steps and file types of the libraries **it imports itself**; a library can also use its own `Step`s.
+Indirect imports are not visible. `Use` and `Ask me` are the exception: they may name a send step that arrives indirectly.
+
+### 16.4 Parameters
+
+| Type | Written at the call | Note |
+|---|---|---|
+| `text`, `number`, `date`, `yes/no` | a literal for steps with a `Do` body; an expression per row for `Native` steps | wrong type is K303 |
+| `column` | a column of the input schema | missing is K301; this is how to pass a value that varies by row |
+| `new column` | a name not in the input schema | existing is K307 |
+| `pattern` | a raw quoted string; only `""` means a quote, `\` and `{}` are not special | constant; K209 if the driver rejects it. Only for `Native` steps, or to be passed on to one |
+
+- In a step with a `Do` body a string literal is plain text, not a `{}` template. If a template is needed, the task builds a column with `Add` and passes it as `column`.
+- Parameter names are unique within a `Step`. In a step with a `Do` body a parameter name cannot be a reserved word of 3.2 or a literal of
+  forms 1-2 of 3.4. `send` steps cannot have `column` or `new column` parameters. Violations are K608.
+
+### 16.5 Steps with a `Do` body
+
+- A call means the same as expanding the body in its place: the input table enters the first step of the body, and the table of the last step is the result.
+- In the body, a bare name, a bare condition value or a `{name}` that is **exactly** a parameter name stands for the parameter's value.
+  The parameter always wins; a real column of the same name is reached with `[name]`.
+- If the body starts with `Open` the input table is dropped; such a step can be the first step of a task.
+- A name given with `Call it` is visible only inside that call, and outside names are not visible inside.
+- Columns added in the body remain after the call. To avoid clashes with the caller's columns, use a `new column` parameter.
+- A `Step` cannot call itself directly or indirectly (K603). Every task therefore terminates.
+
+### 16.6 Drivers (`Native`)
+
+| Job | Signature | Meaning |
+|---|---|---|
+| `read` | `read(source) -> [(row_number, [raw cell])]` | 7.1 |
+| `write` | `write(target, columns, rows)` | 12.3 |
+| `send` | `validate(fields) -> error text or none`, `send(fields, context)` | once per row; `context` holds the task folder, title and `today` |
+| `calculate` | `check(constants) -> error text or none`, `calculate(fields) -> value` | `check` once while checking, `calculate` once per row; no side effects |
+
+- A driver is a Python object registered by name; it declares its jobs and the names and types of its parameters. They are compared with
+  the `.lib` file at load time (K605, K606).
+- Registration is through the `kostur.drivers` entry point of an installed Python package. **A `.lib` file cannot contain Python code, a module path or a URL.**
+  An installed driver is trusted code; the language does not restrict it.
+- `read`, `calculate`, `check` and `validate` change nothing, because they are also called during `dene`. `write` and `send` are only called in the effects phase.
+- A `calculate` step has exactly one `new column` parameter; the result is written there with the `gives` type. If any other parameter is Empty
+  the driver is not called and the result is Empty. For a `column` parameter the driver receives that row's value. An error or a wrong type is K507.
+
+### 16.7 Checking a library on its own
+
+The input schema is taken as `unknown`. Syntax, imports, drivers, parameters, literal types and step words are checked.
+
+### 16.8 Not in 0.1
+
+Optional parameters, table parameters, version numbers and downloading libraries do not exist. Once there is a scheduler, a library that
+changes after approval will have to send the task back for approval.
+
+A task valid in 0.1 stays valid, with the same meaning, in all 0.x versions.
+
+## 17. Conformance tests
+
+An implementation includes at least these tables as tests.
+
+### 17.1 Task literals (3.4)
+
+| Written | Result |
 |---|---|
-| `1250.50` | Sayı 1250.50 |
-| `-5` | Sayı -5 |
-| `1.250` | Sayı 1.250 |
+| `1250.50` | Number 1250.50 |
+| `-5` | Number -5 |
+| `1.250` | Number 1.250 |
 | `1.250,50` | K109 |
 | `1,5` | K109 |
 | `1.250.000` | K109 |
-| `001` | Metin 001 |
-| `31.12.2026` | Tarih 2026-12-31 |
-| `2026-12-31` | Tarih 2026-12-31 |
+| `001` | Text 001 |
+| `31.12.2026` | Date 2026-12-31 |
+| `2026-12-31` | Date 2026-12-31 |
 | `31.02.2026` | K110 |
-| `HAYIR` | Mantık hayır |
-| `Aydın` | Metin Aydın |
+| `HAYIR` | Bool no |
+| `Aydın` | Text Aydın |
 
-### 17.2 Hücre metinleri (7.3)
+### 17.2 Cell texts (7.3)
 
-| Hücre | Sonuç |
+| Cell | Result |
 |---|---|
-| `1.250,50` | Sayı 1250.50 |
-| `1.250` | Sayı 1250 |
-| `1.25` | Sayı 1.25 |
-| `0.250` | Sayı 0.250 |
-| `0,5` | Sayı 0.5 |
-| `1250` | Sayı 1250 |
-| `0` | Sayı 0 |
-| `001` | Metin 001 |
-| `05321234567` | Metin 05321234567 |
-| `1234567890123456` | Metin 1234567890123456 |
-| `5.1.2026` | Tarih 2026-01-05 |
-| `31.02.2026` | Metin 31.02.2026 |
-| `Evet` | Mantık evet |
-| `F-201` | Metin F-201 |
+| `1.250,50` | Number 1250.50 |
+| `1.250` | Number 1250 |
+| `1.25` | Number 1.25 |
+| `0.250` | Number 0.250 |
+| `0,5` | Number 0.5 |
+| `1250` | Number 1250 |
+| `0` | Number 0 |
+| `001` | Text 001 |
+| `05321234567` | Text 05321234567 |
+| `1234567890123456` | Text 1234567890123456 |
+| `5.1.2026` | Date 2026-01-05 |
+| `31.02.2026` | Text 31.02.2026 |
+| `Evet` | Bool yes |
+| `F-201` | Text F-201 |
 
-### 17.3 Koşul ayrıştırma (4.1)
+### 17.3 Parsing conditions (4.1)
 
-| Koşul | Sütun | İşleç | Değer |
+| Condition | Column | Operator | Value |
 |---|---|---|---|
 | `Son Ödeme before today` | Son Ödeme | before | today |
 | `şehir is not empty` | şehir | is not empty | - |
@@ -615,24 +761,131 @@ Uygulama en az bu tabloları test olarak içerir.
 | `E-posta contains @firma` | E-posta | contains | @firma |
 | `not is "a or b"` | not | is | a or b |
 
-### 17.4 Davranış
+### 17.4 Behaviour
 
-`today` = 31.12.2026. `ornekler/` içindeki iki Excel dosyası kullanılır.
+`today` = 2026-12-31. The task is example 3 in [ornekler.md](ornekler.md); the Excel files are in `ornekler/`.
 
-| Durum | Beklenen |
+| Situation | Expected |
 |---|---|
-| `tahsilat.task`, `dene` | satır sayıları 7, 6, 5, 5, 5, 5, 5, 5, 5, 5, 3, 3, 5, 3, 3, 3, 2; iki taslak: demir@example.com 12.500,50 TL, ayse@example.com 4.800 TL; B02 M5; bir B01 |
-| aynı görev, `dene` | klasörde hiçbir dosya oluşmaz ya da değişmez |
-| aynı görev iki kez `calistir`, onaylı | ikincide e-posta yok, B05 2 kayıt |
-| 7 gün sonra yeniden | iki e-posta |
-| `Save as faturalar.xlsx` | K312, dosya değişmez |
-| üç ayrı satırda yazım, sütun ve tip hatası | üçü birden listelenir |
-| son satırda yazım hatası | hiçbir adım yürütülmez |
-| önce `Save`, sonra sıfıra bölme | K501, dosya yazılmaz |
-| `once per Müşteri`, aynı müşteri iki satırda | K505, e-posta yok |
-| şehri Boş satır, `Keep şehir is not Aydın` | satır kalır |
-| `001, 002, 123` sütunu, `Keep Kod is 123` | bir satır |
-| `=1+1` metni, `Save` xlsx | hücre metindir |
-| `Total` sonrası düşen sütunu kullanmak | K301 |
-| `Apply x` | K202 |
-| çekirdeğe dokunmadan kaydedilen deneme fiili | görevde çalışır |
+| weekly collection, `dene` | row counts 7, 6, 5, 5, 5, 5, 5, 5, 5, 5, 3, 3, 2; two drafts: demir@example.com 12.500,50 TL, ayse@example.com 4.800 TL; B02 for M5; one B01 |
+| same task, `dene` | no file in the folder is created or changed |
+| same task, `calistir` twice, approved | nothing sent the second time, B05 with 2 records |
+| again 7 days later | two sends |
+| `Save as faturalar.xlsx` | K312, file unchanged |
+| syntax, column and type errors on three different lines | all three listed together |
+| typo on the last line | no step is executed |
+| `Save`, then a division by zero | K501, no file written |
+| `once per Müşteri`, same customer on two rows | K505, nothing sent |
+| row with Empty city, `Keep şehir is not Aydın` | row stays |
+| column `001, 002, 123`, `Keep Kod is 123` | one row |
+| text `=1+1`, `Save` to xlsx | the cell is text |
+| using a column dropped by `Total` | K301 |
+
+### 17.5 Libraries
+
+| Situation | Expected |
+|---|---|
+| `Open a.xlsx` without `Import excel` | K401, `Import excel` suggested |
+| `Email` without `Import email` | K201, `Import email` suggested |
+| the core package on its own | contains no `xlsx`, `csv` or `email`; its tests run with in-memory test drivers |
+| calling `Overdue` vs. writing its body by hand | the same table |
+| `Email` inside a library, missing from the task's `Use` | K310 |
+| imports `a` → `b` → `a` | K603 |
+| `Step Email` in two libraries | K604 |
+| `Step Keep` | K604 |
+| `lib/email.lib` in the task folder | K607 |
+| driver not installed | K605 |
+| field missing; field name wrong | K208; K207 |
+| type error in a body | the message has both the task line and the `.lib` line |
+| parameter `days` and a real column `days` | `days` is the parameter, `[days]` the column |
+| `Mask`, value no longer than `first + last` | all `*` |
+| `pattern "\d{4}"` | passed raw; no K108 |
+| `pattern "("` | K209 while checking |
+| `Save` after `Only` | the dropped columns are not in the file |
+
+## 18. Standard libraries
+
+They ship with Koştur but are not part of the core; they need `Import`. Each listing is the complete `.lib` file.
+
+### 18.1 csv
+
+```lib
+Library csv
+
+File     .csv
+Native   read with csv, write with csv
+```
+
+- **Read:** separator `;`, quoting per RFC 4180. UTF-8 (BOM allowed), falling back to Windows-1254. Every cell is text.
+- **Write:** UTF-8 with BOM, `;`, CRLF, canonical text (6.4).
+
+### 18.2 excel
+
+```lib
+Library excel
+
+File     .xlsx
+Native   read with xlsx, write with xlsx
+```
+
+- **Read:** the first sheet. Hidden rows and columns are read too. In a merged range the value is in the top-left cell, the others are empty.
+  A formula without a stored value is K407, an error cell (`#N/A`, `#REF!` ...) K408, even in an unused column.
+- **Write:** one sheet, header in the first row. Number as number, Date as date (format `DD.MM.YYYY`), Bool as the text `evet`/`hayır`, Empty as an empty cell, Text as a text cell.
+
+### 18.3 email
+
+```lib
+Library email
+
+Step     Email
+  to       text
+  subject  text
+  body     text
+Native   send with outbox
+```
+
+- In 0.1 the `outbox` driver does not really send: it appends `tarih;adres;konu;metin` to `giden.csv` in the task folder, writing a header if the file is new.
+  For real sending, only the `Native` line will be bound to another driver (such as `smtp`); tasks do not change.
+- `validate`: the address has exactly one `@` with text on both sides, and no whitespace, comma, semicolon or control character. The subject has no line break.
+
+### 18.4 regex
+
+```lib
+Library regex
+
+Step     Rewrite
+  from     column
+  pattern  pattern
+  with     text
+  into     new column
+Native   calculate with regex-replace, gives text
+
+Step     Extract
+  from     column
+  pattern  pattern
+  into     new column
+Native   calculate with regex-extract, gives text
+```
+
+- The syntax is that of Python's `re` module. The canonical text (6.4) of `from` is searched.
+- `Rewrite` replaces every match with `with`, which is plain text without group references. **If nothing matches, the text stays as it is.**
+- `Extract` gives the first match: the first group if the pattern has one, otherwise the whole match. With no match, Empty.
+- Do not show patterns to everyday users; wrap them in a `Step` with a meaningful name.
+
+### 18.5 maskeleme
+
+```lib
+Library maskeleme
+
+Step     Mask
+  from     column
+  first    number
+  last     number
+  into     new column
+Native   calculate with mask, gives text
+```
+
+- The first `first` and last `last` characters of the canonical text stay, every character between becomes `*`. If the text is not longer than
+  `first + last`, **all** of it becomes `*`. A negative or fractional number is K507.
+- It does not depend on a pattern, so data in an unexpected format is hidden too.
+- The original column stays in the table. Drop it with `Only` before saving.

@@ -14,6 +14,7 @@
 ```task
 Unpaid total by customer
 
+Import   excel
 Use      faturalar.xlsx, borclar.xlsx
 
 Do
@@ -31,6 +32,7 @@ Do
 ```task
 Late invoice reminders
 
+Import   excel, email
 When     every weekday at 09:00
 Use      faturalar.xlsx, musteriler.xlsx, Email
 
@@ -39,8 +41,10 @@ Do
   Keep   Ödendi is no
   Keep   Son Ödeme before today
   Match  with musteriler.xlsx by Müşteri Kodu
-  Add    mesaj: "Sayın {Müşteri}, {Fatura No} numaralı {Tutar} TL faturanızın vadesi geçti."
-  Email  mesaj to E-posta, once per Fatura No
+  Email  once per Fatura No
+    to       E-posta
+    subject  "Ödeme hatırlatması: {Fatura No}"
+    body     "Sayın {Müşteri}, {Fatura No} numaralı {Tutar} TL faturanızın vadesi geçti."
 
 Ask me   before Email
 Problem  E-posta is empty: skip and tell me
@@ -53,6 +57,7 @@ Problem  E-posta is empty: skip and tell me
 ```task
 Weekly collection follow-up
 
+Import   excel, email
 When     every Monday at 09:00
 Use      faturalar.xlsx, musteriler.xlsx, tahsilat.xlsx, Email
 
@@ -75,8 +80,10 @@ Do
   Open   geciken faturalar
   Keep   durum is acil or durum is uyarı
   Total  Tutar by Müşteri, E-posta
-  Add    mesaj: "Sayın {Müşteri}, 30 günden fazla gecikmiş {Tutar} TL ödemeniz var."
-  Email  mesaj to E-posta, once per Müşteri every 7 days
+  Email  once per Müşteri every 7 days
+    to       E-posta
+    subject  "Ödeme hatırlatması"
+    body     "Sayın {Müşteri}, 30 günden fazla gecikmiş {Tutar} TL ödemeniz var."
 
 Ask me   before Email
 Problem  E-posta is empty: skip and tell me
@@ -88,3 +95,62 @@ Dikkat edilecek üç yer:
 - Mesaj "30 günden fazla gecikmiş" diyor, çünkü `Keep` daha yeni gecikmeleri eledi. "Toplam gecikmiş
   borcunuz" yazsaydı görev hatasız çalışır ama müşteriye yanlış bilgi giderdi.
 - Müşteri kartı bulunmayan fatura rapora girer, e-postası atlanır ve bildirilir.
+
+## 4. Kendi parçanı yazıp yeniden kullanmak
+
+"Vadesi şu kadar gün geçmiş olanlar" birçok görevde lazım. Bir kez `lib/tahsilat.lib` içine yazılır:
+
+```lib
+Library tahsilat
+
+Step     Overdue
+  due    column
+  days   number
+  late   new column
+Do
+  Keep   due before today
+  Add    late: today - due
+  Keep   late over days
+```
+
+Görev yalnızca kullanır:
+
+```task
+Invoices over 60 days late
+
+Import   excel, tahsilat
+Use      faturalar.xlsx, cok-gecikenler.xlsx
+
+Do
+  Open   faturalar.xlsx
+  Keep   Ödendi is no
+  Overdue
+    due    Son Ödeme
+    days   60
+    late   gecikme
+  Sort   by gecikme, highest first
+  Save   as cok-gecikenler.xlsx
+```
+
+## 5. Maskeleyip paylaşmak
+
+> "Müşteri listesini dışarıya vereceğim, e-postalar görünmesin."
+
+```task
+Masked customer list
+
+Import   excel, maskeleme
+Use      musteriler.xlsx, paylasim.xlsx
+
+Do
+  Open   musteriler.xlsx
+  Mask
+    from   E-posta
+    first  2
+    last   4
+    into   maskeli e-posta
+  Only   Müşteri Kodu, Temsilci, maskeli e-posta
+  Save   as paylasim.xlsx
+```
+
+`Only` satırı olmasaydı asıl `E-posta` sütunu da dosyada kalırdı.

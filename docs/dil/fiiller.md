@@ -1,7 +1,7 @@
 # Fiil referansı
 
-13 fiil vardır. Her biri o anki tabloyu alır, yeni bir tablo bırakır.
-Genel kurallar: [tanim.md](tanim.md) · Kesin davranış: [spec.md](spec.md), bölüm 11
+Çekirdekte 13 fiil vardır. Her biri o anki tabloyu alır, yeni bir tablo bırakır.
+Genel kurallar: [tanim.md](tanim.md) · Kesin davranış: [spec_tr.md](spec_tr.md), bölüm 11
 
 | Fiil | İşi | Excel'deki benzeri |
 |---|---|---|
@@ -17,35 +17,35 @@ Genel kurallar: [tanim.md](tanim.md) · Kesin davranış: [spec.md](spec.md), b�
 | [Count](#count) | gruplayıp sayar | özet tablo |
 | [Show](#show) | tabloyu ekranda gösterir | - |
 | [Save](#save) | yeni dosyaya kaydeder | farklı kaydet |
-| [Email](#email) | her satır için e-posta hazırlar | adres mektup birleştirme |
+| [Only](#only) | yalnızca sayılan sütunları bırakır | sütun silmek |
 
 ## Open
 
 ```
-Open <dosya>
-Open <verilen ad>
+Open <file>
+Open <given-name>
 ```
 
 - O anki tablonun yerine geçer. `Do` içindeki ilk adım `Open` olmalıdır.
-- `.xlsx` ve `.csv` açılır. Dosya `Use` satırında yazmalıdır.
+- Dosya türünü kütüphane tanıtır: `.xlsx` için `Import excel`, `.csv` için `Import csv`. Dosya `Use` satırında yazmalıdır.
 - `Call it` ile verilen adlar `Use` içine yazılmaz.
 
 ## Call
 
 ```
-Call it <ad>
+Call it <given-name>
 ```
 
-- O anki tabloya ad verir, tablo değişmez. Sonra `Open <ad>` ile oradan devam edilir.
+- O anki tabloya ad verir, tablo değişmez. Sonra `Open <given-name>` ile oradan devam edilir.
 - Aynı ad iki kez verilemez.
 
 ## Match
 
 ```
-Match with <dosya ya da ad> by <sütun>
+Match with <file | given-name> by <column>
 ```
 
-- `<sütun>` iki tabloda da aynı adla bulunmalıdır. Diğer tablonun geri kalan sütunları eklenir.
+- `<column>` iki tabloda da aynı adla bulunmalıdır. Diğer tablonun geri kalan sütunları eklenir.
 - Satır sayısı değişmez. Karşılığı olmayan satırın yeni sütunları boş kalır ve bildirilir.
 - Diğer tabloda anahtar iki kez geçiyorsa hatadır, çünkü hangisinin alınacağı belli değildir.
 - İki tabloda da bulunan başka bir sütun varsa ilk tablodaki korunur ve bu bildirilir.
@@ -54,8 +54,8 @@ Match with <dosya ya da ad> by <sütun>
 ## Keep ve Remove
 
 ```
-Keep <koşul>
-Remove <koşul>
+Keep <condition>
+Remove <condition>
 ```
 
 ```
@@ -71,8 +71,8 @@ Remove Tutar under 100
 ## Add
 
 ```
-Add <yeni sütun>: <hesap>
-Add <yeni sütun>: "<metin>"
+Add <new-column>: <expression>
+Add <new-column>: "<template>"
 ```
 
 ```
@@ -86,9 +86,9 @@ Add mesaj: "Sayın {Müşteri}, {Tutar} TL ödemeniz gecikti."
 ## Choose
 
 ```
-Choose <yeni sütun>
-  "<metin>" when <koşul>
-  "<metin>" otherwise
+Choose <new-column>
+  "<template>" when <condition>
+  "<template>" otherwise
 ```
 
 - Seçenekler yukarıdan aşağıya denenir, ilk uyan kazanır. En dar koşul en üste yazılır.
@@ -97,8 +97,8 @@ Choose <yeni sütun>
 ## Sort
 
 ```
-Sort by <sütun>
-Sort by <sütun>, highest first
+Sort by <column>
+Sort by <column>, highest first
 ```
 
 - Varsayılan küçükten büyüğedir; tarihlerde `highest first` en yeniyi başa alır.
@@ -107,18 +107,18 @@ Sort by <sütun>, highest first
 ## Total
 
 ```
-Total <sayı sütunu> by <sütun>, <sütun>
+Total <number-column> by <column>, <column>
 ```
 
 - Her grup için bir satır kalır. Sonuçta **yalnızca `by` sütunları ve toplam** bulunur.
-  Sonraki adımda gereken her sütun (örneğin `E-posta`) `by` listesine yazılır.
+  Sonraki adımda gereken her sütun (örneğin e-posta gönderecekseniz `E-posta`) `by` listesine yazılır.
 - Toplam, toplanan sütunla aynı adı taşır. Boş hücreler toplama katılmaz.
 - Anahtarı boş olan satırlar kendi grubunu oluşturur.
 
 ## Count
 
 ```
-Count by <sütun>, <sütun>
+Count by <column>, <column>
 ```
 
 - Her grup için bir satır kalır. Sonuç sütununun adı `count` olur.
@@ -134,25 +134,22 @@ Show
 ## Save
 
 ```
-Save as <dosya>
+Save as <file>
 ```
 
-- `.xlsx` ya da `.csv` yazar. Dosya `Use` satırında olmalıdır.
+- Dosya türü import edilmiş, dosya `Use` satırında yazılmış olmalıdır.
 - Görevin okuduğu bir dosyaya yazamaz. Var olan başka bir dosyanın üzerine yazacaksa sorar.
 - Kaydedilen dosya aynı görevde yeniden açılamaz; bunun için `Call it` kullanın.
 
-## Email
+## Only
 
 ```
-Email <metin sütunu> to <adres sütunu>
-Email <metin sütunu> to <adres sütunu>, once per <sütun>
-Email <metin sütunu> to <adres sütunu>, once per <sütun> every <n> days
+Only <column>, <column>, ...
 ```
 
-- Tablodaki **her satır** için bir e-posta hazırlanır. `Use` içinde `Email`, sonda `Ask me before Email` gerekir.
-- `once per <sütun>`: aynı değere bir daha gönderilmez. `every 7 days` eklenirse 7 gün sonra yeniden gönderilir.
-  Zamanlanmış bir görevde bu olmazsa aynı kişi her çalışmada e-posta alır.
-- Aynı çalıştırmada aynı değer iki satırda varsa görev durur. Satırları önce `Total` ile birleştirin.
-- Metni ya da `once per` değeri boş olan ve adresi geçersiz olan satır atlanır ve bildirilir. Adresi boş satır varsa `Problem` satırı gerekir, yoksa görev durur.
-- 0.1'de konu satırı yoktur; konu olarak görevin adı kullanılır.
-- 0.1'de gerçek gönderim yoktur, `giden.csv` dosyasına yazılır.
+- Yalnızca yazılan sütunlar kalır, yazıldıkları sırayla. Diğerleri atılır.
+- Paylaşılacak dosyadan kişisel bilgileri çıkarmak için `Save`'den önce kullanın.
+
+## Email, Mask ve diğerleri
+
+Bunlar çekirdek fiil değil, kütüphaneden gelen adımlardır: [kutuphaneler.md](kutuphaneler.md)

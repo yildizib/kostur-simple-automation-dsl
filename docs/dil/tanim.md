@@ -1,12 +1,13 @@
 # Koştur dil tanımı
 
-Sürüm 0.1 (taslak). Dili insan için anlatır. Bağlayıcı kurallar [spec.md](spec.md) içindedir; çelişirse o geçerlidir.
+Sürüm 0.1 (taslak). Dili insan için anlatır. Bağlayıcı kurallar [spec.md](spec.md) içindedir (Türkçesi: [spec_tr.md](spec_tr.md)); çelişirse `spec.md` geçerlidir.
 Fiillerin ayrıntısı: [fiiller.md](fiiller.md) · Hatalar: [hatalar.md](hatalar.md) · Örnekler: [ornekler.md](ornekler.md)
 
 ## 1. Dil ne işe yarar?
 
 Koştur, AI'ın yazdığı ve programlama bilmeyen birinin okuyup onayladığı bir otomasyon dilidir.
-Tablolarla çalışır: Excel ya da CSV açar, satırları süzer, hesaplar, birleştirir, kaydeder, e-posta hazırlar.
+Tablolarla çalışır: açar, satırları süzer, hesaplar, birleştirir, kaydeder. Excel, CSV, e-posta ve maskeleme gibi
+işleri kütüphaneler getirir: [kutuphaneler.md](kutuphaneler.md).
 
 Üç temel fikir:
 
@@ -23,6 +24,7 @@ Uzantı `.task`, kodlama UTF-8. Bir dosya bir görevdir.
 ```task
 Late invoice reminders
 
+Import   excel, email
 When     every weekday at 09:00
 Use      faturalar.xlsx, musteriler.xlsx, Email
 
@@ -31,8 +33,10 @@ Do
   Keep   Ödendi is no
   Keep   Son Ödeme before today
   Match  with musteriler.xlsx by Müşteri Kodu
-  Add    mesaj: "Sayın {Müşteri}, {Tutar} TL ödemeniz gecikti."
-  Email  mesaj to E-posta, once per Fatura No
+  Email  once per Fatura No
+    to       E-posta
+    subject  "Ödeme hatırlatması"
+    body     "Sayın {Müşteri}, {Tutar} TL ödemeniz gecikti."
 
 Ask me   before Email
 Problem  E-posta is empty: skip and tell me
@@ -41,20 +45,21 @@ Problem  E-posta is empty: skip and tell me
 | Bölüm | Kişinin sorusu | Zorunlu mu? |
 |---|---|---|
 | ilk satır | Bu görevin adı ne? | evet |
+| `Import` | Hangi hazır parçaları kullanıyor? | dosya, e-posta ya da başka bir parça varsa |
 | `When` | Ne zaman çalışacak? | hayır; 0.1'de okunur ama zamanlayıcı yoktur |
 | `Use` | Nelere dokunabilir? | dosya ya da e-posta kullanılıyorsa |
 | `Do` | Ne yapacak? | evet |
 | `Ask me` | Bana nerede soracak? | `Email` varsa |
-| `Problem` | E-posta adımında bir bilgi boşsa? | hayır |
+| `Problem` | Gönderirken bir bilgi boşsa? | hayır |
 
 - Bölümler yukarıdaki sırayla yazılır. `Problem` birden çok kez, diğerleri en çok bir kez geçer.
 - `Use`, okunan ve yazılan bütün dosyaları ve gerekiyorsa `Email` kelimesini içerir.
 - `Ask me before` ardından `Email`, `Save` ya da ikisi virgülle yazılır.
-- `Problem` için tek kalıp vardır: `<sütun> is empty: skip and tell me`.
+- `Problem` için tek kalıp vardır: `<column> is empty: skip and tell me`.
 
 ## 3. Yazım kuralları
 
-- Satır başına bir adım. Bölüm adları satır başında, adımlar girintili yazılır.
+- Satır başına bir adım. Kütüphaneden gelen adımların bilgileri altına `alan  değer` olarak yazılır. Bölüm adları satır başında, adımlar girintili yazılır.
 - Fiiller ve bölüm adları büyük harfle başlar (`Keep`), diğer dil kelimeleri küçüktür (`before`).
 - Kelimeler arasındaki fazladan boşluk önemsizdir; hizalamak serbesttir.
 - `#` ile başlayan satır yorumdur. Adımın sonuna yorum yazılamaz.
@@ -74,9 +79,9 @@ Problem  E-posta is empty: skip and tell me
 - `{Sütun}` yerine o satırdaki değer gelir. Süslü parantezin kendisi için `{{` ve `}}` yazılır.
 - Sayılar metinde `12.500,50`, tarihler `31.12.2026`, evet/hayır ise `evet` / `hayır` görünür.
 
-### Ayrılmış kelimeler
+### Kütüphane kelimeleri
 
-`Import`, `Library`, `Recipe`, `Needs`, `Apply`: ileride kütüphaneler için. 0.1'de kullanılamaz.
+`Library`, `Step`, `File` ve `Native` yalnızca `.lib` dosyalarında kullanılır.
 
 ## 4. Değerler
 
@@ -113,7 +118,7 @@ Tip yazılmaz, veriden anlaşılır.
 - Bir koşulun sağı sabit bir değerdir, başka bir sütun olamaz. İki sütunu karşılaştırmak için önce farkı
   `Add` ile hesaplayın.
 
-**Boş hücreler:** Boş hücre `is empty` ve `is not <değer>` koşullarına uyar, diğerlerine uymaz.
+**Boş hücreler:** Boş hücre `is empty` ve `is not <literal>` koşullarına uyar, diğerlerine uymaz.
 
 ## 6. Hesaplar
 
@@ -129,9 +134,9 @@ Tip yazılmaz, veriden anlaşılır.
 ## 7. Çalışma kuralları
 
 1. **Kontrol önce gelir.** Yazım, sütun, tip ve izin hatalarının hepsi iş başlamadan listelenir.
-2. **Önce hesap, sonra etki.** `Save` ve `Email`, bütün adımlar başarıyla hesaplandıktan sonra sırayla
+2. **Önce hesap, sonra etki.** `Save` ve gönderimler, bütün adımlar başarıyla hesaplandıktan sonra sırayla
    uygulanır. Hesapta hata çıkarsa hiçbir dosya yazılmaz.
-3. **İzin:** `Use` satırında olmayan dosyaya ya da e-postaya erişilemez.
+3. **İzin:** `Use` satırında olmayan dosyaya ya da e-postaya erişilemez. Kütüphane kendine izin veremez.
 4. **Onay:** `Email` onaysız çalışmaz. `Save`, var olan bir dosyanın üzerine yazacaksa her zaman sorar.
    Onay sorulamıyorsa cevap "hayır" sayılır.
 5. **Kaynak korunur:** `Save`, görevin açtığı ya da eşleştirdiği bir dosyaya yazamaz.
@@ -141,11 +146,11 @@ Tip yazılmaz, veriden anlaşılır.
 
 ## 8. Tabloyu okuma
 
-- Excel'de ilk sayfa, CSV'de noktalı virgülle ayrılmış veri okunur.
+- Excel için `Import excel`, CSV için `Import csv` gerekir. Excel'de ilk sayfa, CSV'de noktalı virgülle ayrılmış veri okunur.
 - Başlık satırı, ilk 10 satır içinde hücrelerinin hepsi metin olan en dolu satırdır. Üstteki
   "2026 Fatura Listesi" gibi başlıklar atlanır.
 - Tamamen boş satırlar atlanır. Aynı adda iki sütun hatadır.
 
 ## 9. Gramer
 
-Tam gramer, AST, tip kuralları ve hata kodları: [spec.md](spec.md).
+Tam gramer, AST, tip kuralları ve hata kodları: [spec_tr.md](spec_tr.md).

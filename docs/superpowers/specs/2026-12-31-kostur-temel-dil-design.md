@@ -1,215 +1,75 @@
-# Koştur: temel dil ve yorumlayıcı tasarımı
+# Koştur: yorumlayıcı tasarımı
 
-Durum: onay bekliyor · Tarih: 2026-12-31 · Kapsam: 1. bölüm (temel dil)
+Tarih: 2026-12-31 · Dil kuralları: [docs/dil/spec.md](../../dil/spec.md) (bağlayıcı). Bu belge yalnızca yorumlayıcının nasıl kurulacağını anlatır.
 
 ## Amaç
 
-AI'ın yazdığı, programlama bilmeyen birinin okuyup onayladığı bir otomasyon dili.
-Günlük Excel, dosya ve e-posta işleri bu dille tarif edilir.
-
-İki bölüm hâlinde ilerlenir:
-
-1. **Temel dil ve yorumlayıcısı** (bu belge).
-2. **Bu dille yazılan kütüphaneler.** Birbirini import eder, birleşip büyük otomasyonları kurar.
-   Ayrı bir belgesi olacak; buradaki "2. bölüme hazırlık" kısmı yalnızca zemini hazırlar.
+AI'ın yazdığı, programlama bilmeyen birinin okuyup onayladığı otomasyon dili. Parçalar kütüphane olarak yeniden kullanılır.
 
 ## Hedefler
 
 - Bütün yazım, sütun, tip ve izin hataları hiçbir adım çalışmadan, satır numarasıyla topluca görünür.
-- Yeni bir fiil, çekirdek değişmeden tek bir Python dosyasıyla eklenir.
+- Yeni bir iş (dosya türü, gönderim, hesap) çekirdek değişmeden, bir `.lib` dosyası ve gerekirse bir sürücüyle eklenir.
 - Kişi bir satırın nerede elendiğini `debug` ile kendisi bulabilir.
-- Mevcut `tahsilat.task` değişmeden çalışır.
+- `tahsilat.task` işi yeni yazımla aynı sonucu verir (spec 17.4).
 
-**Hedef değil (bu bölümde):** kütüphaneler, gerçek e-posta, zamanlayıcı, `AI read`, `Check`, `Append`, native derleme.
+**Hedef değil (0.1):** gerçek e-posta, zamanlayıcı, `AI read`, kütüphane indirme, tarayıcı sürümü.
 
-**Olmaması gereken:** Kullanıcının değişken, döngü ya da fonksiyon öğrenmesi. Sessiz veri kaybı ya da sessiz varsayım.
+**Olmaması gereken:** kullanıcının değişken, döngü ya da fonksiyon öğrenmesi; sessiz veri kaybı ya da sessiz varsayım.
 
 ## Yaklaşımlar
 
 | Yaklaşım | Artısı | Eksisi |
 |---|---|---|
-| **Genişletilebilir otomasyon dili (seçilen)** | okunur kalır, fiil fiil büyür | her şey yazılamaz |
+| **Küçük çekirdek + dilde yazılmış kütüphane + Python sürücü (seçilen)** | çekirdek sabit kalır, kelimeler import ile gelir | iki dosya türü ve bir yükleyici gerekir |
+| Her şey çekirdekte, fiil başına bir Python dosyası | en az kod | her yeni iş Python ister, dilde yeniden kullanım olmaz |
 | Genel amaçlı dil | her şey yazılabilir | "herkes okuyunca anlasın" hedefi zayıflar |
-| Java ya da LLVM'e derleme | tek dosya program | dil hâlâ değişiyor; hız kazancı hissedilmez |
-
-"Derleyici" burada ön uç demek: parser ve kontrol. Çalıştıran kısım Python yorumlayıcısı.
-AST ayrı durduğu için ileride başka bir arka uç eklenebilir.
 
 ## Yapı
 
 ```
-metin ─▶ parser ─▶ AST ─▶ kontrol ─┬─▶ acikla
-                                   ├─▶ debug
-                                   ├─▶ dene
-                                   └─▶ calistir
+.task ─▶ parser ─▶ AST ─▶ yükleyici ─▶ kontrol ─▶ motor ─▶ etkiler
+                            ▲  .lib       │         │
+                            └─ sürücüler   └─ acikla └─ dene, debug
 ```
 
 ```
 kostur/
-  parser.py      metin → AST; dosya açmaz
-  ast.py         Görev, Adım, Koşul, İfade
-  ifade.py       koşul ve hesapların parse, kontrol ve hesabı
-  degerler.py    tipler, veri okuma ve gösterme kuralları
-  tablo.py       xlsx ve csv okuma/yazma, başlık satırını bulma
-  kontrol.py     sütun, tip ve izin kontrolü
-  motor.py       adımları yürütür, dış etkileri biriktirir
-  hatalar.py     Hata(satır, mesaj, öneri)
-  cli.py         komutlar
-  fiiller/       her fiil bir dosya: open.py, keep.py, email.py ...
-testler/
-ornekler/        tahsilat.task ve iki Excel dosyası
+  ast.py         düğümler (spec 5)
+  errors.py      Diagnostic(kod, satır, mesaj), toplayıcı
+  values.py      tipler, sabitler, hücreler, gösterim, katlama (spec 3.4, 6, 7.3)
+  text.py        satırlar, kapalı bölge, ad ve metin okuma (spec 1-3)
+  expr.py        koşul, hesap, şablon: parse (spec 4.1, 9)
+  parser.py      .task ve .lib → AST; dosya açmaz
+  table.py       Table, Row kimliği, başlık bulma (spec 7)
+  library.py     Import, tanımların birleşmesi, sürücü eşleme (spec 16)
+  check.py       izin ve şema kontrolü (spec 10)
+  engine.py      adımlar, etki kuyruğu, geçmiş (spec 11-13)
+  env.py         ortam arayüzü; test için bellekteki sürümü
+  drivers.py     sürücü arayüzü ve kayıt (`kostur.drivers`)
+  cli.py         komutlar ve gerçek ortam
+kostur_std/      standart kütüphaneler: *.lib ve sürücüleri (csv, xlsx, outbox, regex, mask)
+tests/
+ornekler/        görevler ve iki Excel dosyası
 ```
 
-### Fiil sözleşmesi
-
-Her fiil dosyası şu dört işi verir. Çekirdek, `fiiller/` klasöründekileri kendisi bulur.
-
-| Parça | Görevi |
-|---|---|
-| `parse(satır)` | metni fiilin AST düğümüne çevirir |
-| `kontrol(düğüm, şema)` | hataları bildirir, adımdan sonraki sütun ve tipleri döndürür |
-| `calistir(düğüm, tablo, bağlam)` | yeni tablo döndürür; dış etkiyi doğrudan yapmaz, bağlama ekler |
-| `acikla(düğüm)` | adımın Türkçe cümlesi |
-
-Fiil ayrıca izin ya da onay gerektirip gerektirmediğini bildirir (`Save`, `Email`).
-
-## Dil
-
-Bağlayıcı kaynak [docs/dil/spec.md](../../dil/spec.md); aşağısı özettir, çelişirse `spec.md` geçerlidir.
-
-### İskelet
-
-```
-Görev adı
-When     every Monday at 09:00          isteğe bağlı, şimdilik yalnızca okunur
-Use      a.xlsx, b.xlsx, Email          dokunulabilecek her şey
-Do
-  ...adımlar...
-Ask me   before Email, Save             Email varsa "before Email" zorunlu
-Problem  E-posta is empty: skip and tell me
-```
-
-`#` ile başlayan satır yorumdur. İlk yorum olmayan satır görevin adıdır.
-
-### Fiiller
-
-```
-Open   <dosya ya da verilen ad>
-Call   it <ad>
-Match  with <dosya ya da ad> by <sütun>
-Keep   <koşul>
-Remove <koşul>
-Add    <ad>: <ifade>
-Choose <ad>
-         "<metin>" when <koşul>
-         "<metin>" otherwise            zorunlu, sonda
-Sort   by <sütun>[, highest first]
-Total  <sütun> by <sütun>, ...
-Count  by <sütun>, ...                  sonuç sütunu: count
-Show
-Save   as <dosya>
-Email  <sütun> to <sütun>[, once per <sütun>[ every <n> days]]
-```
-
-### Koşul ve ifade
-
-```
-koşul   = karşılaştırma { "or" karşılaştırma }        "ve" için alt alta iki Keep
-karşılaştırma = sütun işleç değer | sütun "is empty" | sütun "is not empty"
-işleç   = is | is not | over | under | before | after | contains
-ifade   = "metin {sütun}" | hesap
-hesap   = + - * / ve parantez; işlecin iki yanında boşluk olur
-```
-
-- İşleçteki boşluk kuralı sayesinde `E-posta` çıkarma sayılmaz.
-- Sütun adı boşluk içerebilir (`Son Ödeme`). Adın içinde dilin kelimesi geçiyorsa
-  (`Paid by`) köşeli parantezle yazılır: `[Paid by]`. Böylece parser Excel'i açmadan çalışır.
-
-### Değerler
-
-| Tip | Görev dosyasında | Excel ve CSV'de |
-|---|---|---|
-| Sayı | `1250.50`; ondalık yalnızca nokta | `1.250,50`, `1.250` (bin iki yüz elli) ve `1.25` okunur |
-| Tarih | `31.12.2026`, `2026-12-31`, `today`, `30 days ago` | Excel tarihi ve aynı biçimler |
-| Evet/hayır | `yes`, `no`, `evet`, `hayır` | `evet`, `hayır`, `yes`, `no` |
-| Metin | `Aydın`, `"Aydın"` | diğer her şey |
-| Boş | `is empty` | boş hücre |
-
-- Görevde `1.250,50` yazılırsa hata verilir ve `1250.50` önerilir.
-- `is` ve `contains` büyük/küçük harfe bakmaz; `I`, `İ`, `ı`, `i` aynı sayılır.
-  `Match` ve gruplama ise değeri birebir karşılaştırır.
-- `is not Aydın`, şehri boş olan satırları tutar. Diğer karşılaştırmalarda boş hücre eşleşmez.
-- Metindeki `{sütun}` boşsa metin de boş olur; `Email` o satırı atlar ve bildirir.
-- Hesaptaki bir değer boşsa sonuç da boş olur. Sıfıra bölme satırı söyleyen bir hatadır.
-
-## Kontrol
-
-`kontrol`, Excel dosyalarını okur ve sütun ile tipleri adım adım izler. Buldukları:
-
-- bilinmeyen fiil ve kalıp hatası, doğru yazılışıyla
-- olmayan sütun, benzer ad önerisiyle
-- uyuşmayan tipler (tarihi sayıyla karşılaştırmak gibi); bir sütunda karışık tip varsa örnek satırıyla
-- `Use` içinde olmayan dosya ya da e-posta
-- eksik `Ask me before Email`
-- görevin okuduğu dosyaya yazan `Save`
-
-Bir adım hatalıysa kontrol sürer, ama o hatanın yol açtığı ikinci hatalar gösterilmez.
-
-## Çalıştırma ve güvenlik
-
-- **Önce hesap, sonra etki.** Bütün adımlar bellekte hesaplanır. `Save` ve `Email` ancak hepsi
-  başarılıysa, sırayla uygulanır. Yarıda kalan bir görev dosya yazmaz.
-- **`dene` ve `debug` dosya yazmaz, e-posta göndermez.**
-- **`Save`**, görevin okuduğu bir dosyaya asla yazmaz. Var olan başka bir dosyanın üzerine
-  yazacaksa, `Ask me` içinde olmasa da sorar.
-- **`once per`** aynı çalıştırmada aynı anahtarı iki satırda görürse hiçbir etki başlamadan durur
-  ve `Total` ile birleştirmeyi önerir.
-- **E-posta** şimdilik `giden.csv` dosyasına yazılır. Gönderim geçmişi görevin yanındaki
-  `.kostur/gonderilen.json` dosyasında durur.
-- Onay sorulamıyorsa (terminal yoksa) cevap "hayır" sayılır.
-
-## Komutlar
-
-| Komut | İşi |
-|---|---|
-| `kostur kontrol gorev.task` | hataları topluca listeler |
-| `kostur acikla gorev.task` | görevi Türkçe anlatır |
-| `kostur dene gorev.task` | gerçek veriyle, etkisiz çalıştırır |
-| `kostur debug gorev.task` | her adımdan sonra durur, tabloyu ve elenen satır sayısını gösterir |
-| `kostur debug gorev.task --izle F-103` | bu değeri taşıyan satırları izler, hangi adımda elendiğini söyler |
-| `kostur calistir gorev.task` | onay sorarak çalıştırır |
-| `kostur sutunlar dosya.xlsx` | sütunları ve tipleri gösterir |
-
-`dene`, `debug` ve `calistir` önce `kontrol` yapar; hata varsa başlamaz. Hata çıkış kodu 1'dir.
-Komut adında Türkçe harf yoktur ki her klavyede yazılabilsin. Görev uzantısı `.task` kalır.
-
-Satır izleme için her satır, geldiği kaynak satırları gizlice taşır. `Total` ve `Count` bunları birleştirir.
-
-## 2. bölüme hazırlık
-
-- `Import`, `Library`, `Recipe`, `Needs` ve `Apply` kelimeleri şimdiden ayrılmıştır; kullanılırsa
-  "henüz desteklenmiyor" hatası verir.
-- Kontrol ve motor bir adım listesi alır, yalnızca bütün görevi değil. `Apply` aynı parçayı kullanabilir.
-- Çağrı için önerilen yol tek sabit fiildir: `Apply gecikenler, days: 30`. Kesin karar 2. bölümde.
+Bağımlılık yönü tektir: `kostur_std` çekirdeği kullanır, çekirdek `kostur_std` paketini tanımaz. Bunu bir test denetler.
+`openpyxl` yalnızca `kostur_std` içindedir.
 
 ## Teknik
 
-Python 3.11+, proje içinde `.venv`. Dış bağımlılık `openpyxl`, geliştirme için `pytest`.
-Parser elle yazılır; anlaşılır Türkçe hata vermek böyle daha kolay.
+Python 3.11+, proje içinde `.venv`, `openpyxl`, geliştirme için `pytest`. Parser elle yazılır. Kod İngilizce, kullanıcı mesajları Türkçe.
 
 ## Aşamalar
 
-1. İskelet, parser ve AST
-2. Fiil kaydı ve kontrol
-3. `dene` ve `calistir`, 13 fiil, güvenlik kuralları
-4. `debug` ve `acikla`
+1. Çekirdek: metin, değerler, parser ve AST
+2. Çekirdek: tablo fiilleri ve kontrol, bellekteki tablolarla
+3. `Import`, `Step`, `File`, `Native`
+4. `csv` ve `excel` kütüphaneleri
+5. `email`, `dene` ve `calistir`, onay ve geçmiş
+6. `regex`, `maskeleme`, `debug`, `acikla`, uçtan uca örnek
 
-## Bitti sayılması için
-
-- `tahsilat.task` değişmeden çalışır ve prototiple aynı tabloları ve e-posta taslaklarını üretir.
-- Üç ayrı satırı bozuk bir görevde `kontrol` üç hatayı birden gösterir.
-- Bilinen üç sorunun (geç hata, kaynağın üzerine yazma, çift e-posta) her birinin testi vardır.
-- Testte, çekirdeğe dokunmadan yeni bir fiil eklenip kullanılır.
+Her aşama, spec 17'deki ilgili tabloların testleriyle biter.
 
 ## Uygulayana bırakılan
 

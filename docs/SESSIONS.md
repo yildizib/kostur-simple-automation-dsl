@@ -1,0 +1,27 @@
+# Oturum notları
+
+En yeni oturum üstte. Geçerli kararların listesi: [MEMORY.md](MEMORY.md).
+
+## 2026-12-31: dilin tasarımı ve belgeleri
+
+**Yapılanlar**
+
+- `tarif.py` prototipi incelendi. Bilinen üç sorun: hatalar geç görülüyor, `Save` kaynak dosyanın üzerine yazabiliyor,
+  `once per` aynı çalıştırmadaki tekrarı kaçırıyor.
+- Dil belgeleri yazıldı: tanım, fiiller, kütüphaneler, hatalar, örnekler ve AI skill dosyası.
+- Bağlayıcı spec İngilizce yazıldı (`spec.md`), Türkçesi `spec_tr.md` oldu.
+- Tasarım kütüphaneli yapıya göre yenilendi.
+
+**Yolda değişenler**
+
+- Excel, CSV ve e-posta çekirdekten çıktı, kütüphane oldu. `Email x to y` satırı alanlı biçime döndü.
+- `Type/Effect/Format/Recipe` modeli `Step` ve `File` olarak sadeleşti; `Apply` kaldırıldı.
+- Maskeleme ve regex için `Mask`, `Rewrite`, `Extract` kütüphaneleri, `pattern` parametre tipi ve `Only` fiili eklendi.
+
+- Bölgeye göre değişen sayı ve tarih yazımı için `Format` tanımı eklendi (`tr`, `en-us`).
+- `Keep a is x and b is y` artık hata (K112); eskiden sessizce metinle karşılaştırılırdı.
+- Gramer, AST ve sözdizimi kalıpları bütün belgelerde İngilizce oldu.
+
+**Denenmeyenler**
+
+- AI skill dosyası ayrı bir AI ile sınanmadı.
