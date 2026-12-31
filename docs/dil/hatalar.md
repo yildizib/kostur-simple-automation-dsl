@@ -1,0 +1,46 @@
+# Hata rehberi
+
+Hata mesajını hem kişi hem AI okur. Bu yüzden her mesaj satırı, sorunu ve mümkünse çözümü söyler:
+
+```
+Satır 9: 'Müsteri' sütunu yok. 'Müşteri' mi demek istediniz? Olanlar: Müşteri, Tutar, E-posta
+```
+
+Her mesajın sonunda bir kod bulunur (`[K301]`). Bütün kodlar: [spec.md](spec.md), bölüm 15.
+Aşağıda en sık görülenler var.
+
+## İş başlamadan bulunanlar (`kontrol`)
+
+| Mesaj | Nedeni | Çözümü |
+|---|---|---|
+| `'Delete' diye bir fiil yok.` | 13 fiilin dışında bir kelime | listeden bir fiil seçin |
+| `Total şöyle yazılır: Total <sütun> by <sütun>` | kalıba uymayan satır | gösterilen kalıbı kullanın |
+| `'X' sütunu yok.` | ad yanlış ya da `Total` sonrası sütun düştü | `kostur sutunlar` ile adı alın; `by` listesine ekleyin |
+| `'X' sütununda tarih var, ama sayı ile karşılaştırılıyor.` | yanlış işleç ya da değer | tarihte `before`/`after`, sayıda `over`/`under` |
+| `'X' sütununda karışık tipler var.` | Excel'de sayı ile metin bir arada | söylenen satırı Excel'de düzeltin |
+| `'1.250,50' görevde böyle yazılmaz. 1250.50 yazın.` | Türkçe sayı biçimi | ondalık için nokta |
+| `'X' için izin yok. Use satırına ekleyin.` | dosya ya da `Email` izinli değil | kişi onaylarsa `Use` içine ekleyin |
+| `Email için onay satırı gerekli.` | `Ask me` eksik | `Ask me before Email` |
+| `'X' görevin okuduğu dosya, üzerine yazılamaz.` | `Save` kaynağa yazıyor | başka bir dosya adı verin |
+| `'X' sütunu zaten var.` | `Add` ya da `Choose` var olan adı kullanıyor | yeni bir ad verin |
+| `Choose son satırı otherwise olmalı.` | varsayılan değer yok | `"..." otherwise` ekleyin |
+| `'Apply' henüz desteklenmiyor.` | ayrılmış kelime | 0.1'de kütüphane yok |
+
+## Hesap sırasında bulunanlar
+
+Bunlar veriye bağlıdır. Hiçbir dosya yazılmadan ve e-posta hazırlanmadan görev durur.
+
+| Mesaj | Çözümü |
+|---|---|
+| `musteriler.xlsx içinde 'M2' iki kez geçiyor.` | Excel'deki çift kaydı düzeltin |
+| `'Müşteri' için 'Demir Ltd' iki satırda var.` (`once per`) | önce `Total ... by Müşteri, E-posta` ile birleştirin |
+| `Bazı satırlarda 'E-posta' boş.` | `Problem E-posta is empty: skip and tell me` |
+| `17. satırda sıfıra bölünüyor.` | önce `Remove <sütun> is 0` |
+
+## Bildirimler
+
+Görevi durdurmaz, sonda `!` ile listelenir:
+
+- `musteriler.xlsx içinde bulunamadı: M5`
+- `'E-posta' boş, atlandı: <kayıt>`
+- `2 kayda daha önce gönderilmiş, tekrar gönderilmedi`
