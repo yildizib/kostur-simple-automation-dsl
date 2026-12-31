@@ -15,7 +15,7 @@ Out of scope: Yeni dil özelliği; `Join`, `word` ve ek sonraki epic'lerdedir.
 
 ## Decisions
 
-- Geliştirme araçları `ruff`, `pytest-cov` ve `pip-audit`; yalnızca `dev` bağımlılığıdır, kullanıcıya kurulmaz.
+- Geliştirme araçları `ruff`, `pytest-cov`, `build`, `setuptools` ve `pip-audit`; yalnızca `dev` bağımlılığıdır, kullanıcıya kurulmaz.
 - `screen` geçerli değil: Koştur bir komut satırı aracıdır, ekranı yoktur.
 - `format` yalnızca denetler: `ruff` boşluklara, boş satırlara ve 140 sütun sınırına bakar, kodu değiştirmez; otomatik biçimlendirme neredeyse bütün dosyaları değiştirirdi. İlk karar "geçerli değil" idi (2027-01-01'de değişti): devflow 0.3.1, geçerli olmayan bir kontrolü olan görev kanıtını push sırasında kabul etmiyor.
 - `functional` ve `end_to_end` ayrıdır: ilki örnek görevleri kaynak koddan, ikincisi kurulu paketi temiz ortamda çalıştırır.
