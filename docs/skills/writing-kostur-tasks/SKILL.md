@@ -87,6 +87,7 @@ Bölümler bu sırayla yazılır. `Use` okunan ve yazılan her dosyayı, gerekiy
 | `email` | `Email [once per <column> [every <n> days]]` alanlar: `to`, `subject`, `body`; tablodaki her satıra bir e-posta |
 | `maskeleme` | `Mask` alanlar: `from`, `first`, `last`, `into`; baştaki ve sondaki karakterler dışında hepsi `*` |
 | `regex` | `Rewrite` (`from`, `pattern`, `with`, `into`), `Extract` (`from`, `pattern`, `into`) |
+| `tr`, `en-us` | verideki sayı, tarih, evet/hayır biçimi; yazılmazsa `tr`. Görevdeki sabitleri değiştirmez; en çok biri import edilir |
 
 Görev klasöründeki `lib/` içinde başka kütüphaneler olabilir; yazmadan önce bak. Aynı adımlar birkaç görevde geçiyorsa yeni bir
 `.lib` öner:
