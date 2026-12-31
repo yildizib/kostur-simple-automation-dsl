@@ -1,0 +1,115 @@
+# Koştur
+
+**Türkçe** · [English](#english)
+
+Koştur, tekrar eden ofis işleri için okunabilir bir otomasyon dilidir. **Görevi yapay zekâ yazar, programlama bilmeyen biri okuyup onaylar.**
+
+Excel ve CSV dosyalarını süzer, birleştirir, toplar; rapor kaydeder, onayınızı alarak e-posta gönderir.
+
+## Nasıl görünür?
+
+```
+Unpaid total by customer
+
+Import   excel
+Use      faturalar.xlsx, borclar.xlsx
+
+Do
+  Open   faturalar.xlsx
+  Keep   Ödendi is no
+  Total  Tutar by Müşteri Kodu
+  Sort   by Tutar, highest first
+  Save   as borclar.xlsx
+```
+
+Faturaları açar, ödenmemişleri bırakır, müşteri başına toplar, büyükten küçüğe sıralar ve kaydeder.
+
+## Neden güvenli?
+
+- **Dokunabildiği her şey yazılıdır.** `Use` satırında olmayan dosyaya ya da e-postaya erişemez.
+- **Önce denersiniz.** `dene` sonucu gösterir, hiçbir şeyi değiştirmez.
+- **E-posta sormadan gitmez.** Var olan bir dosyanın üzerine yazmadan önce de sorar.
+- **Aynı kişiye iki kez yazmaz.** `once per` kullanan görevler kime gönderildiğini hatırlar.
+
+## Kurulum
+
+Python 3.11 ya da üstü gerekir.
+
+```
+git clone https://github.com/yildizib/kostur-simple-automation-dsl.git
+cd kostur-simple-automation-dsl
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/kostur dene samples/temel/borc-raporu.task
+```
+
+## Komutlar
+
+| Komut | Ne yapar? |
+|---|---|
+| `kostur kontrol` | görevdeki hataları bulur |
+| `kostur acikla` | görevi Türkçe cümlelerle anlatır |
+| `kostur dene` | hiçbir şeyi değiştirmeden dener |
+| `kostur calistir` | çalıştırır, gerektiğinde sorar |
+| `kostur hazirla`, `kostur onayla` | şimdi hazırlar, onayı sonra alır |
+| `kostur zamanla` | hazırlığı `When` satırındaki saatte yaptırır |
+
+## Durum
+
+Sürüm 0.1, geliştirme sürüyor. macOS ve Linux'ta çalışır; Windows henüz desteklenmiyor. Zamanlama Linux'ta gerçek `systemd` ile denendi, macOS'ta
+kendiliğinden başlama henüz doğrulanmadı. Gerçek bir posta sunucusuyla gönderim de henüz denenmedi.
+
+Devamı: [belgeler](docs/README.md) · [dilin tanımı](docs/dil/tanim.md) · [örnekler](samples/README.md) · [AI için skill dosyası](docs/skills/writing-kostur-tasks/SKILL.md)
+
+---
+
+## English
+
+Koştur (Turkish for "make it run") is a readable automation language for repetitive office work. **AI writes the task; someone who does not program reads
+and approves it.**
+
+It filters, joins and totals Excel and CSV files, saves reports, and sends e-mail once you approve. The keywords are English; column names and data can be in
+any language. Command names and messages are in Turkish for now.
+
+The example above opens the invoices, keeps the unpaid ones, totals them per customer, sorts them from highest to lowest and saves the result.
+
+### Why it is safe
+
+- **Everything it can touch is written down.** A file or e-mail that is not on the `Use` line is out of reach.
+- **You try it first.** `dene` shows the result and changes nothing.
+- **No e-mail goes out without asking.** It also asks before it overwrites a file.
+- **It does not write to the same person twice.** Tasks with `once per` remember who was sent to.
+
+### Install
+
+Requires Python 3.11 or later.
+
+```
+git clone https://github.com/yildizib/kostur-simple-automation-dsl.git
+cd kostur-simple-automation-dsl
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/kostur dene samples/temel/borc-raporu.task
+```
+
+### Commands
+
+| Command | What it does |
+|---|---|
+| `kostur kontrol` | checks a task for errors |
+| `kostur acikla` | explains a task in Turkish sentences |
+| `kostur dene` | dry run, changes nothing |
+| `kostur calistir` | runs the task and asks where needed |
+| `kostur hazirla`, `kostur onayla` | prepare now, approve later |
+| `kostur zamanla` | prepares the task at the time on its `When` line |
+
+### Status
+
+Version 0.1, in development. Works on macOS and Linux; Windows is not supported yet. Scheduling was tried with a real `systemd` on Linux; on macOS, starting
+on schedule is not confirmed yet. Sending through a real mail server has not been tried yet either.
+
+More: [language specification](docs/dil/spec.md) (English) · [samples](samples/README.md) (Turkish)
+
+## Lisans / License
+
+[Apache License 2.0](LICENSE) · Copyright 2026 ibrahim YILDIZ
