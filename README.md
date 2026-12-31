@@ -35,7 +35,13 @@ Faturaları açar, ödenmemişleri bırakır, müşteri başına toplar, büyük
 
 ## Kurulum
 
-Python 3.11 ya da üstü gerekir.
+Python 3.11 ya da üstü gerekir. Tek satırla (macOS, Linux):
+
+```
+curl -fsSL https://raw.githubusercontent.com/yildizib/kostur-simple-automation-dsl/develop/install.sh | sh
+```
+
+Örneklerle birlikte, kaynak koddan:
 
 ```
 git clone https://github.com/yildizib/kostur-simple-automation-dsl.git
@@ -84,7 +90,13 @@ The example above opens the invoices, keeps the unpaid ones, totals them per cus
 
 ### Install
 
-Requires Python 3.11 or later.
+Requires Python 3.11 or later. In one line (macOS, Linux):
+
+```
+curl -fsSL https://raw.githubusercontent.com/yildizib/kostur-simple-automation-dsl/develop/install.sh | sh
+```
+
+From source, with the samples:
 
 ```
 git clone https://github.com/yildizib/kostur-simple-automation-dsl.git

@@ -55,6 +55,12 @@ jobs:
             clean/bin/kostur kontrol "$task"
           done
           clean/bin/kostur dene samples/temel/borc-raporu.task
+      - name: Try the install script
+        run: |
+          sh install.sh
+          ~/.local/bin/kostur kontrol samples/temel/borc-raporu.task
+        env:
+          KOSTUR_SOURCE: ${{ github.workspace }}
       - uses: actions/upload-artifact@v7
         with:
           name: kostur-package
