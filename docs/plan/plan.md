@@ -26,8 +26,14 @@ Goal: Kişi `Join` ile bir müşterinin bütün kalemlerini tek metinde görür 
 Out of scope: Seçilebilir ayırıcı, en büyük ve en küçük değer, ortalama.
 Notes: Karar 0001. Sıra: iki spec, belgeler, AI kılavuzu, kod, örnek.
 
-### E03 word-documents
+### E08 english-interface
 status: planned | depends: E02
+Goal: A person reads the messages, the commands and the sample tasks of Koştur in English, and what was set up with 0.1.0 keeps working.
+Out of scope: A choice of language for the messages; the keywords of the language, which are English already; the Turkish `Format` and the reading of Turkish data.
+Notes: Decided by the developer on 2027-01-01. The commands get English names; the old names (`dene`, `calistir`, `onayla` and the others) keep working for a while, so that installed schedules do not break. It comes before E03, so that later messages and samples are written in English from the start.
+
+### E03 word-documents
+status: planned | depends: E08
 Goal: Kişi bir Word şablonu verir; `dene` her müşteri için hangi belgenin hazırlandığını gösterir ve belgeler doğru doldurulur.
 Out of scope: Word'den tablo okuma, PDF üretme, belgede satırları çoğalan tablo ve resim.
 Notes: Kararlar 0002 ve 0004. Şablon müşteri türüne göre seçilebilir. Belge bu epic'te yalnızca testlerde ve örnekte görülür, gönderim E04'tedir.
@@ -56,3 +62,5 @@ Out of scope: OCR sonucunu kontrol edilmeden göndermek; el yazısı.
 Notes: Kullanılacak OCR aracı epic açılmadan önce kararlaştırılır.
 
 ## Change log
+
+- 2027-01-01: E03, E08: The developer decided that messages, commands and samples become English, before E03 adds new ones
