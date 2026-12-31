@@ -51,5 +51,5 @@ The rules of the language are not repeated here, they are in [dil/spec.md](dil/s
 | A release goes out with a pull request `develop` → `main`; it is not merged before CI passes. The first release is 0.1.0 | `main` should always show a version that was tried |
 | A release is published on GitHub Releases, not on PyPI | publishing on PyPI cannot be undone and needs a separate decision |
 | The default branch on GitHub is `develop`, the published version is on `main` | daily work is on `develop`; the install addresses point to `main` |
-| Everything written is English, except the Turkish part of `README.md`; messages, commands and samples follow in E08, before E03 | the developer decided it on 2027-01-01; E03 adds new messages and samples, which should be English from the start |
-| The old command names keep working for a while after E08 | installed schedules and users of 0.1.0 should not break |
+| Everything written is English, except the Turkish part of `README.md`; messages, commands, names and samples follow in E08, before E03 | the developer decided it on 2027-01-01; E03 adds new messages and samples, which should be English from the start |
+| E08 replaces the Turkish names (commands, settings, libraries, files) at once; the old names stop working | the developer decided it on 2027-01-01: no support for old names is needed; the release note tells users of 0.1.0 what to change |

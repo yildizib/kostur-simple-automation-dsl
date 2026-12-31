@@ -8,7 +8,7 @@ Must have:
 - All items of a customer are joined into one text, without a limit to their number.
 - For every row, the document of that customer is produced from a Word template.
 - After approval the document is attached to the e-mail of the same customer; it is not sent without approval or a second time.
-- Tasks written for 0.1.0 run without a change.
+- Tasks written for 0.1.0 run without a change, apart from the names that E08 makes English.
 - An amount is written in words; IBAN, TCKN and VKN are checked.
 - A `.txt` file is read and written.
 - The table in a PDF that contains text, and an e-invoice XML file, open as a table.
@@ -28,9 +28,9 @@ Notes: Decision 0001. Order: the two specs, documents, AI guide, code, sample.
 
 ### E08 english-interface
 status: planned | depends: E02
-Goal: A person reads the messages, the commands and the sample tasks of Koştur in English, and what was set up with 0.1.0 keeps working.
-Out of scope: A choice of language for the messages; the keywords of the language, which are English already; the Turkish `Format` and the reading of Turkish data.
-Notes: Decided by the developer on 2027-01-01. The commands get English names; the old names (`dene`, `calistir`, `onayla` and the others) keep working for a while, so that installed schedules do not break. It comes before E03, so that later messages and samples are written in English from the start.
+Goal: A person meets only English in Koştur: messages, commands, settings, library names, sample tasks and the project page.
+Out of scope: Support for the old names; a choice of language for the messages; the keywords of the language, which are English already; the Turkish `Format` and the reading of Turkish data; the Turkish part of `README.md` and of the project page, where only the names change.
+Notes: Decided by the developer on 2027-01-01. The old names (`dene`, `calistir`, `onayla` and the others) stop working at once, without a transition. Besides the commands this covers `eposta.toml`, `giden.csv`, `KOSTUR_SMTP_SIFRE`, the library `maskeleme`, the file names in `docs/dil/` and the commands and outputs on the branch `gh-pages`. The library `turkce` of E05 gets an English name from the start. The release note says what a user of 0.1.0 has to do: schedule again, rename the settings and the imports. It comes before E03, so that later messages and samples are written in English from the start.
 
 ### E03 word-documents
 status: planned | depends: E08
@@ -65,3 +65,4 @@ Notes: Which OCR tool is used is decided before the epic is opened.
 
 - 2027-01-01: E03, E08: The developer decided that messages, commands and samples become English, before E03 adds new ones
 - 2027-01-01: 0.2.0, E02, E03, E04, E05, E06, E07: Translate the plan into English; the content does not change
+- 2027-01-01: E08: The developer decided that E08 replaces the Turkish names at once, without support for the old ones, and covers settings, library and file names and the project page too
