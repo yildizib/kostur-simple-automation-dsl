@@ -95,6 +95,12 @@ En yeni oturum üstte. Geçerli kararların listesi: [MEMORY.md](MEMORY.md).
 - Tanıtım sayfası `gh-pages` dalında: https://ibrahimyildiz.dev/kostur-simple-automation-dsl/. Elle yazılmış HTML, CSS ve JavaScript; derleme adımı yok, yazı tipleri dalın içinde.
 - Sayfadaki komutlar ve örnek çıktılar `develop`'a bağlıdır: `samples/` ya da komut adı değişirse sayfa da güncellenmeli.
 
+- Sitenin açılışında beş görev sekmeli olarak kendi kendine ilerler; kişi araya girince durur. Tablolar (`tasks.js`) yorumlayıcının adım çıktılarından alındı.
+
+**`launchd` ikinci deneme**
+
+- `kickstart` ile hazırlık ve ardından onay doğru çalıştı. Takvimli çalışma (20:55) yine başlamadı (`runs = 1`, yalnızca elle başlatma). Bilgisayar yeniden başlatılmamıştı; geçici kayıt silindi.
+
 **Sürüm 0.1.0 planı (onaylandı)**
 
 `launchd` denemesinden sonra: `develop` → `main` sürüm PR'ı, CI geçerse birleştirme, `main` ana dal, `v0.1.0` etiketi ve paketli GitHub Release, sitedeki ve README'deki adreslerin `main`'e çevrilmesi.
