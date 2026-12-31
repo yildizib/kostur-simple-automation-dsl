@@ -10,7 +10,7 @@ Out of scope: Testleri hızlandırmak ya da yeniden düzenlemek.
 Documents: `AGENTS.md`
 
 ## T02 code-checks
-status: planned | issue: | branch: | pr: | depends: T01
+status: in_progress | issue: github#6 | branch: feature/E01-T02-code-checks | pr: | depends: T01
 Goal: Hatalı, kullanılmayan ya da güvenlik açığı bilinen kod ve bağımlılık birleştirmeden önce görülür.
 - [ ] E01-T02-C1: `lint`, `unused_imports` ve `compile` komutları bugünkü kodda hatasız biter.
 - [ ] E01-T02-C2: Kullanılmayan bir import eklenen dosyada `unused_imports` komutu hata koduyla biter.

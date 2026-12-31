@@ -19,8 +19,8 @@ checks:
   architecture: .venv/bin/python checks/run_tests.py tests/test_core_rules.py
   functional:
   end_to_end:
-  coverage:
-  dependency_scan:
+  coverage: .venv/bin/python checks/run_coverage.py {threshold} {changed_files}
+  dependency_scan: .venv/bin/pip-audit --progress-spinner off .
 
 # A check that does not exist in this project moves from above to here, with the reason:
 #   screen: a command-line tool has no screens
