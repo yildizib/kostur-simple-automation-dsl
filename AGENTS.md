@@ -29,4 +29,5 @@ Koştur is a readable automation language: AI writes the task, a person who does
 - Talk to the developer in Turkish. Grammar, AST and code names stay English, in Turkish documents too.
 - Tests: `.venv/bin/pytest`; devflow runs `.venv/bin/python checks/run_tests.py`, which writes one `passed`, `failed` or `skipped` line per test. A test never sends e-mail.
 - The scripts behind the checks of `.devflow/config.yml` are in `checks/`; `sh checks/setup.sh` prepares `.venv`.
-- Wait for the developer's yes before every commit.
+- Steps that `devflow rights show` names as granted need no question: commit, push, the pull request of a task, the next task of an approved epic. Ask before the plan and the acceptance of an epic, a release, a changed check command, and a decision about the language that no document answers.
+- Merge a task only when the CI of its last commit is green: push the branch, run the CI on it with `gh workflow run CI --ref <branch>`, then `devflow task finish`.
