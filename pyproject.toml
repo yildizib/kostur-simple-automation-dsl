@@ -29,7 +29,7 @@ mask = "kostur_libs.maskeleme.driver:DRIVER"
 
 [tool.setuptools]
 packages = [
-    "kostur", "kostur.verbs",
+    "kostur", "kostur.verbs", "kostur.scheduler",
     "kostur_libs", "kostur_libs.csv", "kostur_libs.excel", "kostur_libs.email", "kostur_libs.smtp", "kostur_libs.regex", "kostur_libs.maskeleme",
 ]
 

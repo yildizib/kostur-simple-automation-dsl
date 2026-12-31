@@ -38,3 +38,9 @@ Dilin kuralları burada tekrarlanmaz, [dil/spec.md](dil/spec.md) içindedir.
 | Sunucu ve gönderen `eposta.toml` dosyasında, şifre yalnızca Anahtar Zinciri'nde ya da ortam değişkeninde | şifre görev, kütüphane dosyalarına ve git'e girmesin |
 | Taslak ve gerçek gönderimin geçmişi ayrı | taslağı yazılan kişi "gönderildi" sanılıp gerçek gönderimde atlanmasın |
 | Sürücü hazırlığı (`prepare`) ilk sorudan önce yapılır | ayar eksikse yarım iş kalmasın |
+| Zamanlanan çalışma yalnızca hazırlar (`hazirla`), hiçbir zaman göndermez; onay sonra `onayla` ile verilir | başında kimse yokken e-posta gitmesin |
+| Onaylanan, hazırlıkta saklanan içeriktir; görev ya da `lib/` dosyası değiştiyse onay reddedilir (K510) | kişi gördüğünden başka bir şeyi onaylamasın |
+| Her kayıttan sonra bekleyen dosyası yeniden yazılır, gönderilen kayıt önce geçmişe girer | yarıda kesilen onay aynı e-postayı iki kez göndermesin |
+| `When` dört kalıptır, ayın günü en çok 28 | kişi okuyunca anlasın; bazı aylar sessizce atlanmasın |
+| Her sistem kendi zamanlayıcısını kullanır: macOS `launchd`, Linux `systemd`; ortak arayüzün arkasında birer modül. `cron` ve sürekli açık süreç yok | `cron` uykuda kaçanı telafi etmez, açık süreç kapanınca hiçbir şey çalışmaz; ek program kurulmaz |
+| Windows sonraya bırakıldı | bildirim ve kilit için ayrı kod ve deneyecek bir Windows bilgisayar gerekir; arayüze tek modül olarak eklenir |

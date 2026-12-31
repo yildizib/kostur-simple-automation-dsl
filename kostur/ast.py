@@ -192,10 +192,20 @@ class Reference:
 
 
 @dataclass(frozen=True)
+class When:
+    """The `When` line (spec 4, 5). `days` is "day", "weekday", a lowercase day name or "month"; `day` only for "month"."""
+    days: str
+    day: int | None
+    hour: int
+    minute: int
+    line: int
+
+
+@dataclass(frozen=True)
 class Task:
     title: str
     imports: tuple
-    when: str | None
+    when: When | None
     uses: tuple
     steps: tuple
     approvals: tuple

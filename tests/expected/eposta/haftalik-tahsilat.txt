@@ -4,7 +4,7 @@ Hata yok.
 === acikla
 Weekly collection follow-up
 
-Ne zaman: every Monday at 09:00 (zamanlayıcı henüz yok; elle çalıştırılır)
+Ne zaman: her pazartesi 09:00 (kurmak için: kostur zamanla)
 Kullanabildikleri: faturalar.xlsx, musteriler.xlsx, tahsilat.xlsx, Email
 
 Adımlar:
@@ -20,7 +20,7 @@ Adımlar:
   - 'geciken faturalar' tablosuna dönülür.
   - Yalnızca şu satırlar kalır: durum değeri acil veya durum değeri uyarı.
   - Her Müşteri, E-posta için 'Tutar' toplanır; yalnızca bu sütunlar kalır.
-  - Her satır için bir Email gönderilir (to: E-posta; subject: "Ödeme hatırlatması"; body: "Sayın {Müşteri}, 30 günden fazla gecikmiş {Tutar} TL ödemeniz var."). Aynı 'Müşteri' için 7 günde en çok bir kez.
+  - Her satır için bir Email gönderilir (to: E-posta; subject: "Ödeme hatırlatması"; body: "Sayın {Müşteri}, 30 günden fazla gecikmiş {Tutar} TL ödemeniz var."). Aynı 'E-posta' için 7 günde en çok bir kez.
 
 Önce size sorulur: Email
 'E-posta' boş olan satır gönderimde atlanır ve bildirilir.
@@ -38,7 +38,7 @@ Adımlar:
  23. satır  'geciken faturalar' tablosuna dönülür.  → 5 satır
  24. satır  Yalnızca şu satırlar kalır: durum değeri acil veya durum değeri uyarı.  → 3 satır
  25. satır  Her Müşteri, E-posta için 'Tutar' toplanır; yalnızca bu sütunlar kalır.  → 3 satır
- 26. satır  Her satır için bir Email gönderilir (to: E-posta; subject: "Ödeme hatırlatması"; body: "Sayın {Müşteri}, 30 günden fazla gecikmiş {Tutar} TL ödemeniz var."). Aynı 'Müşteri' için 7 günde en çok bir kez.  → 2 satır
+ 26. satır  Her satır için bir Email gönderilir (to: E-posta; subject: "Ödeme hatırlatması"; body: "Sayın {Müşteri}, 30 günden fazla gecikmiş {Tutar} TL ödemeniz var."). Aynı 'E-posta' için 7 günde en çok bir kez.  → 2 satır
 
 Çalıştırılsaydı:
 - tahsilat.xlsx dosyasına 5 satır yazılacak

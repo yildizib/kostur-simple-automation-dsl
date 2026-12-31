@@ -42,6 +42,16 @@ KOSTUR_UPDATE=1 .venv/bin/pytest tests/test_samples.py
 git diff tests/expected
 ```
 
+## Sonradan onaylamak
+
+```
+.venv/bin/kostur hazirla     samples/eposta/haftalik-tahsilat.task
+.venv/bin/kostur bekleyenler samples/eposta
+.venv/bin/kostur onayla      samples/eposta/haftalik-tahsilat.task
+```
+
+`kostur zamanla` aynı hazırlığı `When` satırındaki saatte yaptırır. Hazırlık e-posta göndermez; ayrıntısı [tanim.md](../docs/dil/tanim.md), bölüm 9.
+
 ## Gerçek gönderim
 
 1. `samples/eposta/eposta.toml.ornek` dosyasını aynı klasöre `eposta.toml` adıyla kopyalayıp kendi sunucunuzu yazın. Bu dosya git'e girmez.

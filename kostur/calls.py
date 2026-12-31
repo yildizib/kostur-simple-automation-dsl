@@ -1,9 +1,10 @@
 """Bound library steps, with the same check/run/explain contract as a core verb (spec 11.12, 13)."""
+from .ast import Template
 from .drivers import Fields
 from .effects import Message, SendEffect
 from .errors import Fault
 from .evaluate import check_expression, describe, evaluate
-from .history import identity_of
+from .history import identity_of, sent_notice
 from .program import Calculate, Send
 from .schema import EMPTY, MIXED, TURKISH, UNKNOWN
 from .values import canonical, key_text, kind_of
@@ -26,11 +27,11 @@ def _check_values(step, schema):
             raise Fault("K303", f"'{name}' alanı {TURKISH[wanted]} ister, '{describe(value)}' {TURKISH[found]}.{hint}")
 
 
-def _fields(step, row, ctx):
+def _fields(step, row, ctx, written={}):
     values = {}
     for name, value in step.values.items():
         kind = step.types[name]
-        values[name] = value if kind == "pattern" else row.values[value] if kind == "column" else evaluate(value, row, ctx)
+        values[name] = written[name] if name in written else value if kind == "pattern" else row.values[value] if kind == "column" else evaluate(value, row, ctx)
     return Fields(values, lambda v: canonical(v, ctx.fmt))
 
 
@@ -43,8 +44,12 @@ class CalculateStep:
         return schema.adding(step.target, step.result)
 
     def run(self, step, table, ctx):
+        # Text written in the task goes to the driver as written: `with ""` deletes, it is not an empty cell.
+        written = {name: "".join(value.parts) for name, value in step.values.items()
+                   if isinstance(value, Template) and all(isinstance(part, str) for part in value.parts)}
+
         def value(row):
-            fields = _fields(step, row, ctx)
+            fields = _fields(step, row, ctx, written)
             if None in fields.values():
                 return None
             try:
@@ -93,7 +98,7 @@ class SendStep:
             ready.append((row, fields))
         messages = self._once_per(step, ready, ctx) if step.once_per else [(r, f, None) for r, f in ready]
         ctx.effects.append(SendEffect(step.word, step.driver, tuple(Message(f, k, r.place()) for r, f, k in messages),
-                                      identity_of(ctx.title, step), ctx.place(step.line)))
+                                      identity_of(ctx.title, step), ctx.place(step.line), step.every_days))
         return table.with_rows(row for row, _, _ in messages)
 
     @staticmethod
@@ -133,13 +138,12 @@ class SendStep:
             if row.values[step.once_per] is None:
                 continue
             key = key_text(row.values[step.once_per])
-            last = ctx.history.last(identity_of(ctx.title, step), key)
-            if last and (step.every_days is None or (ctx.today - last).days < step.every_days):
+            if ctx.history.already_sent(identity_of(ctx.title, step), key, ctx.today, step.every_days):
                 sent_before.append(key)
             else:
                 result.append((row, fields, key))
         if sent_before:
-            ctx.add("B05", f"Daha önce gönderildi, atlandı: {len(sent_before)} kayıt ({', '.join(sent_before[:5])})")
+            ctx.add("B05", sent_notice(sent_before))
         return result
 
     def explain(self, step):

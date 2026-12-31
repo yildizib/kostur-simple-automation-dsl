@@ -78,7 +78,7 @@ def parse_name(src):
     word = next((w for w in text.split(" ") if w in RESERVED), None)
     if word or re.search(r"[,:\[\]{}]", text):
         what = f"'{word}' kelimesi" if word else "özel bir işaret"
-        hint = "" if "]" in text or "[" in text else f" Sütunun adı buysa [{text}] yazın."
+        hint = " Metin ya da desense tırnak içine yazın." if "]" in text or "[" in text else f" Sütunun adı buysa [{text}] yazın."
         raise SyntaxFault("K107", f"'{text}' adının içinde {what} var.{hint}")
     return Name.of(text)
 

@@ -60,6 +60,9 @@ Each line is of the first kind that matches:
   most once (K103). `Do` is required and has at least one step (K105).
 - `Library`, `Step`, `File`, `Format` and `Native` are only valid in `.lib` files; in a task they are K202.
 - Nothing else is written on the `Do` line. The other sections have their content on the same line, and it cannot be empty (K104).
+- A `When` line that does not follow the grammar is K113; the message lists the four forms: `every day at 09:00`, `every weekday at 09:00`,
+  `every Monday at 09:00`, `every month on day 1 at 09:00`. `weekday` is Monday to Friday. Day names are compared folded. The hour is 0-23 with one
+  or two digits, the minute always two digits. Days 29-31 are K113, because some months would be skipped.
 - The amount of indentation is irrelevant; only its presence matters.
 - A case line belongs to a `Choose` step, a field line to a step word that is not a core verb. Only blank lines, comments and
   lines of the same kind may come between. An orphan line is K104; if it is a verb written in lowercase (`keep`), the
@@ -124,7 +127,10 @@ EBNF: `[ ]` optional, `{ }` zero or more, `|` alternative. Words are separated b
 ```ebnf
 task          = title-line , [ import ] , [ when ] , [ use ] , do , [ ask-me ] , { problem } ;
 import        = "Import" , library-name , { "," , library-name } ;
-when          = "When" , rest-of-line ;
+when          = "When" , "every" , ( "day" | "weekday" | day-name | "month" , "on" , "day" , day ) , "at" , time ;
+day-name      = "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday" | "Sunday" ;
+day           = 1 .. 28 ;
+time          = hour , ":" , minute ;
 use           = "Use" , resource , { "," , resource } ;
 resource      = step-word | file ;
 do            = "Do" , step , { step } ;
@@ -191,7 +197,8 @@ The parser builds this tree from text alone. It opens no files and does not chec
 Every node carries its source file and line number.
 
 ```
-Task(title, imports: [name], when: text?, uses: [Resource], steps: [Step], approvals: [name], problems: [Problem])
+Task(title, imports: [name], when: When?, uses: [Resource], steps: [Step], approvals: [name], problems: [Problem])
+When(days: day | weekday | monday .. sunday | month, day: int?, hour: int, minute: int)
 Resource(kind: file | step, name)
 Problem(column)
 
@@ -499,6 +506,36 @@ A `Word` node is bound to the `Step` definition with its name.
 - If writing or sending fails, K503 (the file may be open in Excel); the remaining effects are not applied and the completed ones are listed.
 - If the receiving side rejects just one record, the driver reports B04: that record is skipped, is not written to the history, and sending continues.
 
+### 12.4 Waiting effects
+
+A task can be prepared while nobody is there and approved later.
+
+**Preparing** (`hazirla`)
+
+- Compute runs as in 12.1. Then, in queue order: a `Save` that would not ask (12.2) is written; every other effect **waits**. Nothing is asked,
+  nothing is sent, `prepare` (16.6) is not called and the send history does not change. A send step without records does not wait.
+- What waits is stored complete: for a send step the word, driver name, identity, `every n days`, and for each record its fields, key and origin; for a `Save`
+  the file name, row count and the bytes to write. Approval therefore applies what was computed, even if the data files have changed since.
+- The file is `.kostur/bekleyen/<task file name>.json`. It also holds the date, the notices and the **digest**: SHA-256 over the task file and the `lib/`
+  files it loaded. It is written on every preparation and **replaces** the previous one, even if nothing waits or the preparation failed; a failure is stored
+  with its messages.
+
+**Approving** (`onayla`)
+
+- An unreadable waiting file is K511. If the digest differs from the present files, K510: the user would approve something that no longer matches the task.
+  In both cases nothing is applied and the file stays.
+- Records found in the send history are dropped first and reported as B05, by the rule of 13.2 and today's date.
+- `prepare` is called as in 12.2. Then for each effect the date of preparation and the **whole** content are shown (every record with all fields; for a `Save` the
+  file, the row count and whether it exists), and approval is asked.
+- After each record the waiting file is rewritten without it, also after B04; a sent record enters the history first. After K503 the remaining records
+  still wait.
+- If the answer is not yes, a second question asks whether to delete the effect. Only `e` or `evet` deletes it; otherwise it keeps waiting.
+- When the command ends, records dropped as B05 have left the waiting file.
+- Without an answer to a question (no terminal) nothing is applied or deleted and the file stays as it is.
+
+**One at a time:** `calistir`, `hazirla` and `onayla` hold a lock on the task folder (`.kostur/kilit`) that the system releases when the process ends. If it is taken: K512,
+nothing is done.
+
 ## 13. Send steps
 
 Steps defined with `Native send`, such as `Email`. The rules below belong to the core; a library cannot change them.
@@ -539,6 +576,11 @@ The output schema is `S`, the result the remaining rows. One send per remaining 
 | `kostur dene <task>` | check + compute; row count of each step, effects, notices; `Step` bodies are shown indented |
 | `kostur debug <task> [--izle <value>]` | like `dene`; after each step shows the table and the number of dropped rows, and waits |
 | `kostur calistir <task>` | check + compute + effects |
+| `kostur hazirla <task> [--bildir]` | check + compute; writes what needs no approval, stores the rest (12.4). `--bildir` also shows a system notification |
+| `kostur onayla <task>` | shows the waiting effects, asks, applies them (12.4) |
+| `kostur bekleyenler [<folder>]` | for each task prepared in the folder: date, what waits, or the stored failure. Default: current folder |
+| `kostur zamanla <task>` | the system runs `hazirla --bildir` at the time in `When` (14.1) |
+| `kostur zamanla --kaldir <task>`, `kostur zamanla --liste` | removes the schedule; lists the schedules |
 | `kostur sutunlar <file> [--format <library>]` | row count, columns, types, number of empty cells; knows the file types of the standard libraries |
 
 - `--izle <value>` follows the source rows having any cell whose rendering equals the value (folded); at each step it says whether the row
@@ -546,6 +588,19 @@ The output schema is `S`, the result the remaining rows. One send per remaining 
 - Without a terminal `debug` prints all steps without waiting.
 - Exit code: 0 success (including warnings, notices and refused approvals), 1 task error, 2 wrong command usage.
 - Results go to standard output, errors to standard error.
+
+### 14.1 Schedule
+
+- The schedule belongs to the scheduler of the system, for this user only; no Koştur process stays open. macOS: a `launchd` agent. Linux: a `systemd`
+  user timer. On any other system, or on Linux without a `systemd` user session, `zamanla` says so and exits with 1; all other commands work.
+- A scheduled run only **prepares**. It never sends and never asks.
+- `zamanla` requires a task without errors (section 10) that has a `When` line. Scheduling the same file again replaces the schedule.
+- If the computer sleeps at that time, the run happens when it wakes. If it is off or the user is not logged in: on macOS the run is missed; on Linux
+  it happens once at the next login, however many were missed. Scheduling a task never makes up for a time before it was scheduled.
+- The notification gives the task title and how many effects wait, or that the preparation failed or could not start (K512, task file missing). It contains no data from the table.
+- `zamanla` warns on macOS if the task is in Desktop, Documents, Downloads or iCloud Drive (the system may refuse access to a background run), and on
+  Linux if `notify-send` is missing (no notification; `bekleyenler` shows the result).
+- `--kaldir` also works when the task file no longer exists.
 
 ## 15. Diagnostic codes
 
@@ -568,6 +623,7 @@ contain the line, the offending text and, where there is one, the fix.
 | K110 | not a calendar date |
 | K111 | empty string in a condition |
 | K112 | value with a comma, `and` or an operator word needs quotes |
+| K113 | `When` not understood; the valid forms are listed |
 | **2xx** | **Step pattern** |
 | K201 | unknown verb or step; `Import` is suggested where it applies |
 | K202 | word only valid in `.lib` files |
@@ -603,11 +659,14 @@ contain the line, the offending text and, where there is one, the fix.
 | **5xx** | **Runtime** |
 | K501 | division by zero |
 | K502 | `Match` key repeated in the other table |
-| K503 | file could not be written, or sending failed |
+| K503 | file could not be written, sending failed, or the schedule could not be installed |
 | K504 | send field is empty and there is no `Problem` line |
 | K505 | `once per` key repeated within one run; `Total` is suggested |
 | K506 | send history unreadable |
 | K507 | `calculate` driver failed or returned the wrong type |
+| K510 | task or library changed after the preparation; prepare again |
+| K511 | waiting file unreadable |
+| K512 | another `kostur` is working in this folder |
 | **6xx** | **Libraries** |
 | K601 | library not found |
 | K602 | syntax error in a library file |
@@ -710,7 +769,7 @@ Indirect imports are not visible. `Use` and `Ask me` are the exception: they may
   An installed driver is trusted code; the language does not restrict it.
 - `read`, `calculate`, `check` and `validate` change nothing, because they are also called during `dene`. `write` and `send` are only called in the effects phase.
 - A `calculate` step has exactly one `new column` parameter; the result is written there with the `gives` type. If any other parameter is Empty
-  the driver is not called and the result is Empty. For a `column` parameter the driver receives that row's value. An error or a wrong type is K507.
+  the driver is not called and the result is Empty. A text without `{...}` written in the task is given to the driver exactly as written, so `""` is an empty text here, not Empty. For a `column` parameter the driver receives that row's value. An error or a wrong type is K507.
 
 ### 16.7 Checking a library on its own
 
@@ -914,7 +973,7 @@ Native   calculate with regex-extract, gives text
 ```
 
 - The syntax is that of Python's `re` module. The canonical text (6.4) of `from` is searched.
-- `Rewrite` replaces every match with `with`, which is plain text without group references. **If nothing matches, the text stays as it is.**
+- `Rewrite` replaces every match with `with`, which is plain text without group references. **If nothing matches, the text stays as it is.** `with ""` deletes the matches.
 - `Extract` gives the first match: the first group if the pattern has one, otherwise the whole match. With no match, Empty.
 - Do not show patterns to everyday users; wrap them in a `Step` with a meaningful name.
 

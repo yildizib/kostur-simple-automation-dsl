@@ -7,8 +7,14 @@ from .library_parser import parse_library
 from .lines import LIBRARY_ONLY, LOWER_NAME, SECTIONS, STEP_WORD, LineReport, content, head_of, names, read_lines
 from .steps import StepReader
 from .text import Src, is_file_name, parse_file, parse_name
+from .values import fold
 
 __all__ = ["parse_task", "parse_library"]
+
+WHEN_FORMS = ("every day at 09:00", "every weekday at 09:00", "every Monday at 09:00", "every month on day 1 at 09:00")
+WHEN = re.compile(r"every (?:month on day (?P<day>0?[1-9]|1\d|2[0-8])|(?P<days>\w+)) at "
+                  r"(?P<hour>[01]?\d|2[0-3]):(?P<minute>[0-5]\d)", re.ASCII)
+DAY_NAMES = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
 
 
 def parse_task(data, file=""):
@@ -92,7 +98,7 @@ class _TaskParser:
         if word == "Import":
             self.imports += names(rest, LOWER_NAME, number, "kütüphane adı")
         elif word == "When":
-            self.when = re.sub(r"[ \t]+", " ", rest)
+            self.when = _when(rest, number)
         elif word == "Use":
             self.uses += [self._resource(part, number) for part in Src.of(rest).split(",")]
         elif word == "Ask me":
@@ -117,3 +123,14 @@ class _TaskParser:
         if not m:
             raise SyntaxFault("K104", "Şöyle yazılır: Problem <column> is empty: skip and tell me")
         return ast.Problem(parse_name(src[:m.end(1)].strip()), number)
+
+
+def _when(rest, number):
+    """The `When` line (spec 4). Anything else is K113."""
+    text = " ".join(rest.split())
+    m = WHEN.fullmatch(text)
+    if m and m["day"]:
+        return ast.When("month", int(m["day"]), int(m["hour"]), int(m["minute"]), line=number)
+    if m and (m["days"] in ("day", "weekday") or fold(m["days"]) in DAY_NAMES):
+        return ast.When(fold(m["days"]), None, int(m["hour"]), int(m["minute"]), line=number)
+    raise SyntaxFault("K113", f"When satırı anlaşılmadı: '{text}'. Geçerli biçimler: {', '.join(WHEN_FORMS)}.")

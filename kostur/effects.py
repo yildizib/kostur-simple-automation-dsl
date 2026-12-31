@@ -9,8 +9,21 @@ class SaveEffect:
     table: Any
     place: tuple  # (line, where)
 
+    def count(self):
+        return len(self.table.rows)
+
     def title(self):
-        return f"{self.file} dosyasına {len(self.table.rows)} satır yazılacak"
+        return f"{self.file} dosyasına {self.count()} satır yazılacak"
+
+
+@dataclass(frozen=True)
+class StoredSave(SaveEffect):
+    """A `Save` prepared earlier: the bytes are already made, there is no table (spec 12.4)."""
+    row_count: int
+    data: bytes
+
+    def count(self):
+        return self.row_count
 
 
 @dataclass(frozen=True)
@@ -27,6 +40,7 @@ class SendEffect:
     messages: tuple
     identity: str
     place: tuple
+    every_days: int | None = None
 
     def title(self):
         if self.driver.drafts:

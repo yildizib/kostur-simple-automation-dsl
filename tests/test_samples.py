@@ -54,7 +54,7 @@ def copy_sample(source, folder):
 
 
 def contents(folder):
-    return {p.relative_to(folder): p.read_bytes() for p in folder.rglob("*") if p.is_file()}
+    return {p.relative_to(folder): p.read_bytes() for p in folder.rglob("*") if p.is_file() and p.name != "kilit"}
 
 
 @pytest.mark.parametrize("path", TASKS, ids=lambda p: str(p.relative_to(SAMPLES)))

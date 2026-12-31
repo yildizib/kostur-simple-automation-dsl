@@ -4,7 +4,9 @@ import unicodedata
 import pytest
 
 from kostur import ast
+from kostur.explain import explain
 from kostur.parser import parse_library, parse_task
+from kostur.program import Program
 from kostur.values import Format
 from tests.spec_tables import ROOT
 
@@ -31,14 +33,14 @@ def test_weekly_task():
     assert found == []
     assert task.title == "Weekly collection follow-up"
     assert [i.name for i in task.imports] == ["excel", "email"]
-    assert task.when == "every Monday at 09:00"
+    assert task.when == ast.When("monday", None, 9, 0, line=4)
     assert [(u.kind, u.name) for u in task.uses][-2:] == [("file", "tahsilat.xlsx"), ("step", "Email")]
     assert len(task.steps) == 13
     assert [a.name for a in task.approvals] == ["Email"]
     assert [p.column for p in task.problems] == ["E-posta"]
     choose, email = task.steps[5], task.steps[12]
     assert isinstance(choose, ast.Choose) and len(choose.cases) == 2
-    assert (email.name, email.once_per, email.every_days) == ("Email", "Müşteri", 7)
+    assert (email.name, email.once_per, email.every_days) == ("Email", "E-posta", 7)
     assert [a.name for a in email.args] == ["to", "subject", "body"]
     assert email.args[1].value == ast.Quoted("Ödeme hatırlatması")
 
@@ -75,6 +77,7 @@ def test_invalid_step_keeps_its_place():
     ("T\nDo\n  keep a is b", [(3, "K104")]),
     ("T\nDo\n  Step X", [(3, "K202")]),
     ("T\nFormat\nDo\n  Show", [(2, "K202")]),
+    ("T\nWhen\nDo\n  Show", [(2, "K104")]),
     ("T\nDo\n  Show\nAsk me Save", [(4, "K104")]),
     ("T\nDo\n  Show\nProblem a is empty", [(4, "K104")]),
     ("T\nDo\n  Show\n  \"x\" otherwise", [(4, "K104")]),
@@ -85,6 +88,43 @@ def test_sections(text, expected):
 
 def test_lowercase_verb_gets_a_hint():
     assert "Keep" in parse_task(do("keep a is b"))[1][0].message
+
+
+@pytest.mark.parametrize("text, when", [
+    ("every day at 09:00", ast.When("day", None, 9, 0, line=2)),
+    ("every weekday at 9:05", ast.When("weekday", None, 9, 5, line=2)),
+    ("every Monday at 09:00", ast.When("monday", None, 9, 0, line=2)),
+    ("every sunday at 23:59", ast.When("sunday", None, 23, 59, line=2)),
+    ("every month on day 1 at 08:00", ast.When("month", 1, 8, 0, line=2)),
+    ("every   month on day 28 at 0:00", ast.When("month", 28, 0, 0, line=2)),
+])
+def test_when(text, when):
+    task, found = parse_task(f"T\nWhen {text}\nDo\n  Show")
+    assert found == []
+    assert task.when == when
+
+
+@pytest.mark.parametrize("text", [
+    "every Monday", "at 09:00", "every Monday at 25:00", "every Monday at 09:60", "every Monday at 9",
+    "every Monday at 9:5", "every month on day 29 at 08:00", "every month on day 0 at 08:00",
+    "every month at 08:00", "every Day at 09:00", "every Pazartesi at 09:00", "every Monday at 09:00 sharp", "new email in Inbox",
+])
+def test_when_not_understood(text):
+    task, found = parse_task(f"T\nWhen {text}\nDo\n  Show")
+    assert [(d.line, d.code) for d in found] == [(2, "K113")]
+    assert text in found[0].message
+    assert task.when is None
+
+
+@pytest.mark.parametrize("text, sentence", [
+    ("every day at 09:00", "Ne zaman: her gün 09:00 (kurmak için: kostur zamanla)"),
+    ("every weekday at 09:00", "Ne zaman: her hafta içi 09:00 (kurmak için: kostur zamanla)"),
+    ("every Monday at 09:00", "Ne zaman: her pazartesi 09:00 (kurmak için: kostur zamanla)"),
+    ("every month on day 1 at 08:00", "Ne zaman: her ayın 1. günü 08:00 (kurmak için: kostur zamanla)"),
+])
+def test_when_explained(text, sentence):
+    task, _ = parse_task(f"T\nWhen {text}\nDo\n  Show")
+    assert sentence in explain(Program(task, (), {}, None)).splitlines()
 
 
 def test_verbs():

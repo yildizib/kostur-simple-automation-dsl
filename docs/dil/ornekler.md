@@ -80,7 +80,7 @@ Do
   Open   geciken faturalar
   Keep   durum is acil or durum is uyarı
   Total  Tutar by Müşteri, E-posta
-  Email  once per Müşteri every 7 days
+  Email  once per E-posta every 7 days
     to       E-posta
     subject  "Ödeme hatırlatması"
     body     "Sayın {Müşteri}, 30 günden fazla gecikmiş {Tutar} TL ödemeniz var."

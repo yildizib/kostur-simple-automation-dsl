@@ -16,6 +16,7 @@ Aşağıda en sık görülenler var.
 | `'Delete' diye bir adım yok.` | çekirdekte ya da import edilen kütüphanelerde olmayan kelime | listeden bir fiil seçin |
 | `'Email' tanınmıyor. Import email ekleyin.` | kütüphane import edilmemiş | `Import` satırına ekleyin |
 | `'.xlsx' tanınmıyor. Import excel ekleyin.` | dosya türünün kütüphanesi yok | `Import` satırına ekleyin |
+| `When satırı anlaşılmadı: ...` | zaman, dört kalıptan birine uymuyor | iletideki kalıplardan birini yazın, örneğin `every Monday at 09:00` |
 | `Email için 'subject' eksik.` | alan yazılmamış | eksik alanı adımın altına ekleyin |
 | `Total şöyle yazılır: Total <column> by <column>` | kalıba uymayan satır | gösterilen kalıbı kullanın |
 | `'X' sütunu yok.` | ad yanlış ya da `Total` sonrası sütun düştü | `kostur sutunlar` ile adı alın; `by` listesine ekleyin |
@@ -49,6 +50,17 @@ Bunlar veriye bağlıdır. Hiçbir dosya yazılmadan ve e-posta hazırlanmadan g
 | `Email gönderilemez: ayar dosyası yok. ...` | hiçbir şey yapılmadı | görev klasörüne `eposta.toml` koyun: [kutuphaneler.md](kutuphaneler.md) |
 | `Email gönderilemez: ... için şifre bulunamadı. ...` | hiçbir şey yapılmadı | iletideki komutla şifreyi Anahtar Zinciri'ne ekleyin |
 | `Email durdu: ... bağlantı koptu, ulaşıp ulaşmadığı bilinmiyor ...` | önceki kayıtlar gönderildi | yeniden çalıştırmadan önce son kişiye ulaşıp ulaşmadığına bakın |
+
+## Sonradan onay ve zamanlama
+
+Bu hataların hiçbirinde onay bekleyen içerik uygulanmaz.
+
+| Kod | Ne oldu? | Çözümü |
+|---|---|---|
+| K510 | görev ya da kullandığı kütüphane hazırlıktan sonra değişti | `kostur hazirla` ile yeniden hazırlayın |
+| K511 | bekleyenleri saklayan dosya okunamıyor | `kostur hazirla` ile yeniden hazırlayın |
+| K512 | aynı klasörde başka bir `kostur` çalışıyor | bitmesini bekleyin; açık kalmış bir onay sorusu olabilir |
+| K503 (`zamanla`) | sistem zamanlamayı kabul etmedi | iletideki nedeni giderip yeniden deneyin |
 
 ## Bildirimler
 

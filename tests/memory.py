@@ -3,6 +3,7 @@ import json
 import re
 from datetime import date
 
+from kostur import approval
 from kostur.compiler import Host, compile_task, compute_task
 from kostur.drivers import Driver
 from kostur.env import MemoryEnvironment
@@ -92,6 +93,13 @@ class World:
             return False, [d.code for d in compiled.report.sorted()], None
         runner = EffectRunner(compiled.program, ctx, self.env)
         return runner.apply(ctx.effects), [d.code for d in compiled.report.sorted()], runner
+
+    def prepare(self, text, name="t.task"):
+        return approval.prepare(name, text.encode(), self.host)
+
+    def approve(self, text, name="t.task"):
+        """(runner, good); raises what `onayla` would report."""
+        return approval.approve(name, text.encode(), self.host)
 
     def rows(self, file):
         return json.loads(self.env.files[file])

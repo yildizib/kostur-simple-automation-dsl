@@ -172,6 +172,13 @@ def test_rewrite_and_extract():
     assert calculate('Extract\n  from m\n  pattern "SP-\\d+"\n  into y', "regex", ("a SP-10",)) == ["SP-10"]
 
 
+def test_empty_text_written_in_the_task_reaches_the_driver():
+    """`with ""` deletes; an empty cell still gives an empty result."""
+    delete = 'Rewrite\n  from m\n  pattern " "\n  with ""\n  into y'
+    assert calculate(delete, "regex", ("0533 222 33 44", "0532", "")) == ["05332223344", "0532", None]
+    assert calculate('Rewrite\n  from m\n  pattern "-"\n  with " "\n  into y', "regex", ("a-b",)) == ["a b"]
+
+
 def test_bad_pattern_is_found_while_checking():
     assert calculate('Extract\n  from m\n  pattern "("\n  into y', "regex") == ["K209"]
 

@@ -5,6 +5,15 @@ import tempfile
 from datetime import date
 from pathlib import Path
 
+from .errors import Fault
+
+try:
+    import fcntl
+except ImportError:  # Windows, WebAssembly: no lock
+    fcntl = None
+
+TAKEN = "Bu klasörde başka bir kostur çalışıyor. O bitince yeniden deneyin; hiçbir şey yapılmadı."
+
 
 class MemoryEnvironment:
     """Files in a dict, a fixed day, scripted answers. For tests and embedding."""
@@ -12,6 +21,7 @@ class MemoryEnvironment:
     def __init__(self, files=None, today=date(2026, 12, 31), answers=()):
         self.files, self._today, self.answers = dict(files or {}), today, list(answers)
         self.asked, self.shown = [], []
+        self.taken = False  # a test sets this to play another kostur
 
     def today(self):
         return self._today
@@ -21,6 +31,16 @@ class MemoryEnvironment:
 
     def identity(self, path):
         return path
+
+    def names(self, folder):
+        return sorted(path[len(folder) + 1:] for path in self.files if path.startswith(folder + "/"))
+
+    def lock(self):
+        if self.taken:
+            raise Fault("K512", TAKEN)
+
+    def unlock(self):
+        pass
 
     def read_bytes(self, path):
         return self.files[path]
@@ -42,6 +62,7 @@ class LocalEnvironment:
 
     def __init__(self, folder):
         self.folder = Path(folder)
+        self._lock = None
         self._ignores_case = self._probe_case()
 
     def _probe_case(self):
@@ -57,6 +78,30 @@ class LocalEnvironment:
     def identity(self, path):
         real = os.path.realpath(self.folder / path)
         return real.casefold() if self._ignores_case else real
+
+    def names(self, folder):
+        found = self.folder / folder
+        return sorted(p.name for p in found.iterdir() if p.is_file()) if found.is_dir() else []
+
+    def lock(self):
+        """Held until `unlock` or the end of the process (spec 12.4)."""
+        if fcntl is None:
+            return
+        try:
+            (self.folder / ".kostur").mkdir(exist_ok=True)
+            self._lock = open(self.folder / ".kostur" / "kilit", "a")
+        except OSError:
+            return  # a read-only folder: no history or waiting file can be written there either
+        try:
+            fcntl.flock(self._lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            self.unlock()
+            raise Fault("K512", TAKEN) from None
+
+    def unlock(self):
+        if self._lock is not None:
+            self._lock.close()
+            self._lock = None
 
     def read_bytes(self, path):
         return (self.folder / path).read_bytes()

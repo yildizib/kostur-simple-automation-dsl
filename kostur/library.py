@@ -24,6 +24,7 @@ class Libraries:
         self.folder, self.standard, self.drivers, self.report = folder, standard, drivers, report
         self.loaded, self.loading = {}, []
         self.words, self.file_types = {}, {}
+        self.files = set()  # lib/ files that were read
         self.broken = False  # an error was reported
         self.unresolved = False  # an import is missing, so unknown words may come from it
 
@@ -83,6 +84,8 @@ class Libraries:
         if own is None and shipped is None:
             self._fail(line, "K601", f"'{name}' kütüphanesi bulunamadı. Hazır olanlar: {', '.join(self.standard.names())}. "
                                      f"Kendi kütüphaneniz {path} dosyasında olmalı.")
+        if own is not None:
+            self.files.add(path)
         return own if own is not None else shipped
 
     def _read(self, name, data, line):

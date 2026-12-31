@@ -4,7 +4,7 @@ Hata yok.
 === acikla
 Late invoice reminders
 
-Ne zaman: every weekday at 09:00 (zamanlayıcı henüz yok; elle çalıştırılır)
+Ne zaman: her hafta içi 09:00 (kurmak için: kostur zamanla)
 Kullanabildikleri: faturalar.xlsx, musteriler.xlsx, Email
 
 Adımlar:

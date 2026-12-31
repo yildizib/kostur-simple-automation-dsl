@@ -48,7 +48,23 @@ En yeni oturum üstte. Geçerli kararların listesi: [MEMORY.md](MEMORY.md).
 - `tests/test_samples.py` her örneğin çıktısını ve yazdığı dosyaları `tests/expected/` ile karşılaştırır.
 - Her fiilin ve hazır kütüphanenin bir örneği olması zorunlu; bu denetim `Remove` ve `tr` eksiğini buldu, `stok-degeri.task` eklendi.
 
-**Sıradaki (karar bekliyor):** zamanlayıcı, WebAssembly denemesi.
+**AI skill dosyası sınandı**
+
+- Projeyi bilmeyen iki ajan aynı 7 yeni isteği yalnızca skill dosyasına bakarak yazdı; sonuçlar ayrı bir hesapla karşılaştırıldı: sonnet 7/7, haiku 6/7.
+- Haiku'nun tek yanlışı dosyadaki "ortalama yoktur" cümlesinden geldi; ortalama tarifi eklendi. Dosyanın son hâli yeniden sınanmadı.
+- Sınama bir yorumlayıcı hatası da buldu: `Rewrite ... with ""` sütunun tamamını boşaltıyordu.
+
+**Sonradan onay ve zamanlama**
+
+- `hazirla`, `onayla`, `bekleyenler` (`kostur/pending.py`, `kostur/approval.py`) ve `zamanla` (`kostur/scheduler/`: `launchd.py`, `systemd.py`) yazıldı; `When` dört kalıba bağlandı.
+- Onay iki kayıt arasında `SIGKILL` ile kesildi; ikinci onay yalnızca kalan kaydı işledi.
+- 664 test macOS'ta geçiyor; Linux'ta 663'ü geçiyor, macOS'a özgü 1 test atlanıyor.
+- Linux gerçek `systemd` ile denendi (Debian kapsayıcısı): saatinde hazırladı; boşluk, `%`, `$`, tırnak ve Türkçe harf içeren klasörde çalıştı; kaçan
+  çalışmayı oturum açılınca bir kez yaptı; yeniden zamanlama geçmiş saati telafi etmedi; kaldırınca dosya kalmadı.
+- macOS'ta kayıt kuruldu, kaldırıldı; `launchctl kickstart` ile başlatılınca hazırlık doğru çalıştı. **Saatinde kendiliğinden başlamadı:** aynı anda kurulan,
+  yalnızca `touch` çalıştıran iki deneme kaydı da başlamadı, yani neden Koştur değil o bilgisayarın `launchd`'si. Oturum 26 gündür açıktı.
+
+**Sıradaki (karar bekliyor):** oturum yeniden açıldıktan sonra `launchd` denemesini yinelemek, Windows zamanlayıcısı, gerçek bir posta sunucusuyla tek ileti, WebAssembly denemesi.
 
 **Bilinen sınırlar**
 
@@ -56,4 +72,4 @@ En yeni oturum üstte. Geçerli kararların listesi: [MEMORY.md](MEMORY.md).
 
 **Denenmeyenler**
 
-- AI skill dosyası ayrı bir AI ile sınanmadı.
+- macOS'ta takvimle kendiliğinden başlama doğrulanmadı. Bildirimlerin ekranda göründüğü iki sistemde de doğrulanmadı.

@@ -16,6 +16,10 @@ class SmtpServer:
         threading.Thread(target=self._serve, daemon=True).start()
 
     def close(self):
+        try:
+            self.socket.shutdown(socket.SHUT_RDWR)  # on Linux close() alone keeps listening while accept() waits
+        except OSError:
+            pass
         self.socket.close()
 
     def _serve(self):
