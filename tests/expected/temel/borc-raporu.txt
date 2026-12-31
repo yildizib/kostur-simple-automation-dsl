@@ -1,0 +1,39 @@
+=== kontrol
+Hata yok.
+
+=== acikla
+Unpaid total by customer
+
+Kullanabildikleri: faturalar.xlsx, borclar.xlsx
+
+Adımlar:
+  - faturalar.xlsx açılır.
+  - Yalnızca şu satırlar kalır: Ödendi değeri hayır.
+  - Her Müşteri Kodu için 'Tutar' toplanır; yalnızca bu sütunlar kalır.
+  - 'Tutar' sütununa göre büyükten küçüğe sıralanır.
+  - Tablo borclar.xlsx dosyasına kaydedilir.
+
+=== dene
+  7. satır  faturalar.xlsx açılır.  → 7 satır
+  8. satır  Yalnızca şu satırlar kalır: Ödendi değeri hayır.  → 6 satır
+  9. satır  Her Müşteri Kodu için 'Tutar' toplanır; yalnızca bu sütunlar kalır.  → 4 satır
+ 10. satır  'Tutar' sütununa göre büyükten küçüğe sıralanır.  → 4 satır
+ 11. satır  Tablo borclar.xlsx dosyasına kaydedilir.  → 4 satır
+
+Çalıştırılsaydı:
+- borclar.xlsx dosyasına 4 satır yazılacak
+
+Bu bir denemeydi; hiçbir şey değişmedi.
+
+=== calistir
+
+Yapılanlar:
+- borclar.xlsx yazıldı (4 satır)
+
+=== borclar.xlsx
+[Sheet]
+'Müşteri Kodu' (General) | 'Tutar' (General)
+'M1' (General) | 15500.5 (General)
+'M2' (General) | 6300 (General)
+'M5' (General) | 2200 (General)
+'M4' (General) | 700 (General)

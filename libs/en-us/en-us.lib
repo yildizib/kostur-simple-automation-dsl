@@ -1,0 +1,8 @@
+Library en-us
+
+Format
+  decimal    "."
+  thousands  ","
+  date       "MM/DD/YYYY"
+  yes        "yes"
+  no         "no"

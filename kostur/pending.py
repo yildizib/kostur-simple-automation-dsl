@@ -1,0 +1,142 @@
+"""The waiting file of a prepared task (spec 12.4)."""
+import base64
+import hashlib
+import json
+from dataclasses import asdict, dataclass
+from datetime import date
+from decimal import Decimal
+
+from .drivers import Fields
+from .effects import Message, SendEffect, StoredSave
+from .errors import Fault
+from .values import Format, canonical
+
+FOLDER = ".kostur/bekleyen"
+
+
+def path_of(name):
+    return f"{FOLDER}/{name}.json"
+
+
+@dataclass(frozen=True)
+class Waiting:
+    day: date
+    title: str
+    digest: str
+    libs: tuple  # the lib/ files the task loaded
+    fmt: Format
+    notices: tuple  # texts
+    failure: tuple  # texts; empty if the preparation worked
+    effects: tuple  # StoredSave and SendEffect
+
+
+def digest(env, task, libs):
+    """SHA-256 over the task file and the library files it loaded (spec 12.4)."""
+    parts = [task]
+    for path in libs:
+        parts += [path.encode(), env.read_bytes(path) if env.exists(path) else b"missing"]
+    total = hashlib.sha256()
+    for part in parts:
+        total.update(hashlib.sha256(part).digest())
+    return total.hexdigest()
+
+
+def names(env):
+    return [name[:-len(".json")] for name in env.names(FOLDER) if name.endswith(".json")]
+
+
+def write(env, name, waiting):
+    data = json.dumps(_encode(waiting), ensure_ascii=False, indent=1).encode("utf-8")
+    try:
+        env.write_bytes(path_of(name), data)
+    except OSError as error:
+        raise Fault("K503", f"{path_of(name)} yazılamadı: {error}") from error
+
+
+def read(env, name, drivers):
+    """The waiting file, or None if the task was never prepared. K511 if it cannot be read."""
+    path = path_of(name)
+    if not env.exists(path):
+        return None
+    try:
+        return _decode(json.loads(env.read_bytes(path).decode("utf-8")), drivers)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, ArithmeticError):
+        raise Fault("K511", f"Bekleyen dosya okunamıyor: {path}. Görevi yeniden hazırlayın (hazirla); eskisinin yerine geçer.") from None
+
+
+def summary(waiting):
+    """Lines for `bekleyenler`; no table data."""
+    if waiting.failure:
+        return ["Hazırlık başarısız oldu:"] + [f"  {text}" for text in waiting.failure]
+    if not waiting.effects:
+        return ["Onay bekleyen bir şey yok."]
+    return [f"- {effect.title()}" for effect in waiting.effects]
+
+
+def _encode(waiting):
+    return {"day": waiting.day.isoformat(), "title": waiting.title, "digest": waiting.digest, "libs": list(waiting.libs),
+            "format": asdict(waiting.fmt), "notices": list(waiting.notices), "failure": list(waiting.failure),
+            "effects": [_encode_effect(effect) for effect in waiting.effects]}
+
+
+def _encode_effect(effect):
+    common = {"place": list(effect.place)}
+    if isinstance(effect, StoredSave):
+        return {"kind": "save", "file": effect.file, "count": effect.row_count, **common,
+                "data": base64.b64encode(effect.data).decode("ascii")}
+    messages = [{"fields": {name: _encode_value(value) for name, value in m.fields.items()}, "key": m.key, "origin": m.origin}
+                for m in effect.messages]
+    return {"kind": "send", "word": effect.word, "driver": effect.driver.name, "identity": effect.identity,
+            "every_days": effect.every_days, **common, "messages": messages}
+
+
+def _encode_value(value):
+    if isinstance(value, bool):
+        return ["yes/no", value]
+    if isinstance(value, Decimal):
+        return ["number", str(value)]
+    if isinstance(value, date):
+        return ["date", value.isoformat()]
+    return ["text", value]
+
+
+def _decode_value(kind, value):
+    if kind == "yes/no" and isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        if kind == "text":
+            return value
+        if kind == "number":
+            return Decimal(value)
+        if kind == "date":
+            return date.fromisoformat(value)
+    raise ValueError(kind)
+
+
+def _decode(data, drivers):
+    fmt = Format(**data["format"])
+    return Waiting(date.fromisoformat(data["day"]), _text(data["title"]), _text(data["digest"]), tuple(map(_text, data["libs"])), fmt,
+                   tuple(map(_text, data["notices"])), tuple(map(_text, data["failure"])),
+                   tuple(_decode_effect(effect, fmt, drivers) for effect in data["effects"]))
+
+
+def _text(value):
+    if not isinstance(value, str):
+        raise ValueError(value)
+    return value
+
+
+def _decode_effect(data, fmt, drivers):
+    line, where = data["place"]
+    place = (int(line), _text(where))
+    if data["kind"] == "save":
+        return StoredSave(_text(data["file"]), None, place, int(data["count"]), base64.b64decode(data["data"], validate=True))
+    name = _text(data["driver"])
+    if name not in drivers:
+        raise Fault("K605", f"'{name}' sürücüsü kurulu değil.")
+    messages = tuple(Message(Fields({field: _decode_value(*value) for field, value in m["fields"].items()},
+                                    lambda value: canonical(value, fmt)),
+                             None if m["key"] is None else _text(m["key"]), _text(m["origin"]))
+                     for m in data["messages"])
+    every = data["every_days"]
+    return SendEffect(_text(data["word"]), drivers[name], messages, _text(data["identity"]), place, None if every is None else int(every))

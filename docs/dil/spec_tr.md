@@ -60,6 +60,9 @@ Her satır, sırayla ilk uyan türdendir:
   `Problem` dışındakiler en çok bir kez geçer (K103). `Do` zorunludur ve en az bir adım içerir (K105).
 - `Library`, `Step`, `File`, `Format` ve `Native` yalnızca `.lib` dosyasında kullanılır; görevde K202'dir.
 - `Do` satırında başka bir şey yazmaz. Diğer bölümlerin içeriği aynı satırdadır ve boş olamaz (K104).
+- Gramere uymayan `When` satırı K113'tür; mesaj dört kalıbı yazar: `every day at 09:00`, `every weekday at 09:00`,
+  `every Monday at 09:00`, `every month on day 1 at 09:00`. `weekday` pazartesiden cumaya kadardır. Gün adları katlanarak karşılaştırılır. Saat 0-23,
+  bir ya da iki basamaklı; dakika hep iki basamaklıdır. 29-31. günler K113'tür, çünkü bazı aylar atlanırdı.
 - Girintinin miktarı önemsizdir; yalnızca var ya da yok olması önemlidir.
 - Seçenek satırı bir `Choose` adımına, alan satırı çekirdekte olmayan bir adım kelimesine ait olur. Araya yalnızca
   boş satır, yorum ve aynı türden satır girebilir. Sahipsiz satır K104'tür; küçük harfle yazılmış bir fiilse
@@ -124,7 +127,10 @@ EBNF: `[ ]` isteğe bağlı, `{ }` sıfır ya da daha çok, `|` seçenek. Kelime
 ```ebnf
 task          = title-line , [ import ] , [ when ] , [ use ] , do , [ ask-me ] , { problem } ;
 import        = "Import" , library-name , { "," , library-name } ;
-when          = "When" , rest-of-line ;
+when          = "When" , "every" , ( "day" | "weekday" | day-name | "month" , "on" , "day" , day ) , "at" , time ;
+day-name      = "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday" | "Sunday" ;
+day           = 1 .. 28 ;
+time          = hour , ":" , minute ;
 use           = "Use" , resource , { "," , resource } ;
 resource      = step-word | file ;
 do            = "Do" , step , { step } ;
@@ -191,7 +197,8 @@ Parser yalnızca metinden bu ağacı üretir; dosya açmaz, sütunun varlığın
 Her düğüm kaynak dosyasını ve satır numarasını taşır.
 
 ```
-Task(title, imports: [name], when: text?, uses: [Resource], steps: [Step], approvals: [name], problems: [Problem])
+Task(title, imports: [name], when: When?, uses: [Resource], steps: [Step], approvals: [name], problems: [Problem])
+When(days: day | weekday | monday .. sunday | month, day: int?, hour: int, minute: int)
 Resource(kind: file | step, name)
 Problem(column)
 
@@ -501,6 +508,36 @@ Gösterim: `S` giriş şeması, `T` giriş tablosu.
 - Yazma ya da gönderme başarısızsa K503; kalan etkiler uygulanmaz ve tamamlananlar listelenir.
 - Karşı taraf yalnızca bir kaydı reddederse sürücü B04 bildirir: o kayıt atlanır, geçmişe yazılmaz, gönderim sürer.
 
+### 12.4 Bekleyen etkiler
+
+Görev, başında kimse yokken hazırlanıp sonra onaylanabilir.
+
+**Hazırlama** (`hazirla`)
+
+- Hesap 12.1'deki gibi yapılır. Sonra kuyruk sırasıyla: soru sormayacak `Save` (12.2) yazılır; diğer bütün etkiler **bekler**. Soru sorulmaz,
+  gönderim yapılmaz, `prepare` (16.6) çağrılmaz, gönderim geçmişi değişmez. Kaydı olmayan gönderim adımı beklemez.
+- Bekleyen her şey eksiksiz saklanır: gönderimde adım kelimesi, sürücü adı, kimlik, `every n days` ve her kaydın alanları, anahtarı ve kaynağı; `Save`
+  için dosya adı, satır sayısı ve yazılacak baytlar. Bu yüzden onay, veri dosyaları sonradan değişse de hesaplanmış olanı uygular.
+- Dosya `.kostur/bekleyen/<görev dosyasının adı>.json`. İçinde tarih, bildirimler ve **özet** de vardır: görev dosyası ile yüklediği `lib/` dosyalarının
+  SHA-256 özeti. Her hazırlıkta yazılır ve öncekinin **yerine geçer**; bekleyen bir şey olmasa ya da hazırlık başarısız olsa da. Başarısızlık,
+  mesajlarıyla saklanır.
+
+**Onaylama** (`onayla`)
+
+- Okunamayan bekleyen dosyası K511'dir. Özet, bugünkü dosyalarınkinden farklıysa K510: kişi artık göreve uymayan bir şeyi onaylamış olurdu.
+  İki durumda da hiçbir şey uygulanmaz, dosya kalır.
+- Gönderim geçmişinde bulunan kayıtlar önce çıkarılır ve 13.2'deki kurala ve bugünün tarihine göre B05 ile bildirilir.
+- `prepare` 12.2'deki gibi çağrılır. Sonra her etki için hazırlık tarihi ve içeriğin **tamamı** gösterilir (her kayıt bütün alanlarıyla; `Save` için
+  dosya, satır sayısı ve dosyanın var olup olmadığı), onay sorulur.
+- Her kayıttan sonra bekleyen dosyası o kayıt olmadan yeniden yazılır, B04'te de; gönderilen kayıt önce geçmişe girer. K503'ten sonra kalan
+  kayıtlar beklemeyi sürdürür.
+- Cevap evet değilse ikinci bir soru etkinin silinip silinmeyeceğini sorar. Yalnızca `e` ya da `evet` siler; yoksa beklemeyi sürdürür.
+- Komut bitince B05 ile çıkarılan kayıtlar bekleyen dosyasından da çıkmış olur.
+- Bir soruya cevap alınamazsa (uçbirim yoksa) hiçbir şey uygulanmaz, silinmez ve dosya olduğu gibi kalır.
+
+**Aynı anda bir tane:** `calistir`, `hazirla` ve `onayla` görev klasörünü kilitler (`.kostur/kilit`); süreç bitince kilidi sistem bırakır. Kilit alınmışsa K512,
+hiçbir şey yapılmaz.
+
 ## 13. Gönderim adımları
 
 `Native send` ile tanımlanan adımlardır (`Email` gibi). Aşağıdaki kurallar çekirdektedir; kütüphane değiştiremez.
@@ -541,6 +578,11 @@ Gösterim: `S` giriş şeması, `T` giriş tablosu.
 | `kostur dene <task>` | kontrol + hesap; her adımın satır sayısı, etkiler, bildirimler; `Step` gövdesi girintili gösterilir |
 | `kostur debug <task> [--izle <value>]` | `dene` gibi; her adımdan sonra tabloyu ve elenen satır sayısını gösterip bekler |
 | `kostur calistir <task>` | kontrol + hesap + etki |
+| `kostur hazirla <task> [--bildir]` | kontrol + hesap; onay istemeyeni yazar, kalanı saklar (12.4). `--bildir` ayrıca sistem bildirimi gösterir |
+| `kostur onayla <task>` | bekleyen etkileri gösterir, sorar, uygular (12.4) |
+| `kostur bekleyenler [<folder>]` | klasörde hazırlanan her görev için tarih, bekleyenler ya da saklanan hata. Varsayılan: bulunulan klasör |
+| `kostur zamanla <task>` | sistem, `When` zamanında `hazirla --bildir` çalıştırır (14.1) |
+| `kostur zamanla --kaldir <task>`, `kostur zamanla --liste` | zamanlamayı kaldırır; zamanlamaları listeler |
 | `kostur sutunlar <file> [--format <library>]` | satır sayısı, sütunlar, tipler, boş hücre sayısı; standart kütüphanelerin türlerini tanır |
 
 - `--izle <value>`: herhangi bir hücresinin gösterimi değere (katlanmış) eşit olan kaynak satırları izler; her adımda durduğunu,
@@ -548,6 +590,20 @@ Gösterim: `S` giriş şeması, `T` giriş tablosu.
 - `debug`, uçbirim yoksa beklemeden bütün adımları yazar.
 - Çıkış kodu: 0 başarı (uyarı, bildirim ve reddedilen onay dahil), 1 görev hatası, 2 yanlış komut kullanımı.
 - Sonuçlar standart çıktıya, hatalar standart hataya yazılır.
+
+### 14.1 Zamanlama
+
+- Zamanlama, sistemin kendi zamanlayıcısında ve yalnızca bu kullanıcı içindir; açık kalan bir Koştur süreci yoktur. macOS: `launchd` kaydı. Linux:
+  `systemd` kullanıcı zamanlayıcısı. Başka sistemde ya da `systemd` kullanıcı oturumu olmayan Linux'ta `zamanla` bunu söyler ve 1 ile çıkar; diğer
+  bütün komutlar çalışır.
+- Zamanlanmış çalışma yalnızca **hazırlar**. Hiçbir zaman göndermez, soru sormaz.
+- `zamanla`, hatasız (bölüm 10) ve `When` satırı olan bir görev ister. Aynı dosya yeniden zamanlanırsa eskisinin yerine geçer.
+- O saatte bilgisayar uykudaysa çalışma uyanınca yapılır. Kapalıysa ya da kullanıcı oturum açmamışsa: macOS'ta o çalışma kaçırılır; Linux'ta, kaç
+  tane kaçmış olursa olsun, sonraki oturum açılışında bir kez yapılır. Zamanlamak, kurulmadan önceki bir saati hiçbir zaman telafi etmez.
+- Bildirim görev adını ve kaç etkinin beklediğini ya da hazırlığın başarısız olduğunu veya başlayamadığını (K512, görev dosyası yok) söyler. Tablodan veri içermez.
+- `zamanla`, macOS'ta görev Masaüstü, Belgeler, İndirilenler ya da iCloud Drive içindeyse uyarır (sistem arka plan çalışmasına erişim vermeyebilir);
+  Linux'ta `notify-send` yoksa uyarır (bildirim çıkmaz, sonucu `bekleyenler` gösterir).
+- `--kaldir`, görev dosyası artık yoksa da çalışır.
 
 ## 15. Tanı kodları
 
@@ -570,6 +626,7 @@ ama satırı, sorunlu metni ve (varsa) çözümü içermelidir.
 | K110 | takvimde olmayan tarih |
 | K111 | koşulda boş metin |
 | K112 | virgül, `and` ya da işleç kelimesi içeren değer tırnak istiyor |
+| K113 | `When` anlaşılmadı; geçerli kalıplar yazılır |
 | **2xx** | **Adım kalıbı** |
 | K201 | bilinmeyen fiil ya da adım; gerekirse `Import` önerilir |
 | K202 | yalnızca `.lib` dosyasında kullanılan kelime |
@@ -605,11 +662,14 @@ ama satırı, sorunlu metni ve (varsa) çözümü içermelidir.
 | **5xx** | **Çalışma** |
 | K501 | sıfıra bölme |
 | K502 | `Match` anahtarı diğer tabloda tekrar ediyor |
-| K503 | dosya yazılamadı ya da gönderim başarısız |
+| K503 | dosya yazılamadı, gönderim başarısız ya da zamanlama kurulamadı |
 | K504 | gönderim alanı boş, `Problem` satırı yok |
 | K505 | `once per` anahtarı aynı çalışmada tekrar ediyor; `Total` önerilir |
 | K506 | gönderim geçmişi okunamadı |
 | K507 | `calculate` sürücüsü hata verdi ya da yanlış tip döndürdü |
+| K510 | görev ya da kütüphane hazırlıktan sonra değişti; yeniden hazırlayın |
+| K511 | bekleyen dosyası okunamıyor |
+| K512 | bu klasörde başka bir `kostur` çalışıyor |
 | **6xx** | **Kütüphane** |
 | K601 | kütüphane bulunamadı |
 | K602 | kütüphane dosyasında yazım hatası |
@@ -712,7 +772,7 @@ Bir dosya yalnızca **kendi import ettiği** kütüphanelerin adımlarını ve d
   Kurulu sürücü güvenilir koddur; dil onu sınırlamaz.
 - `read`, `calculate`, `check` ve `validate` hiçbir şeyi değiştirmez, çünkü `dene` sırasında da çağrılır. `write` ve `send` yalnızca etki aşamasında çağrılır.
 - `calculate` adımında tam bir `new column` parametresi olur; sonuç, `gives` tipiyle oraya yazılır. Diğer parametrelerden biri Boş ise sürücü
-  çağrılmaz, sonuç Boş olur. `column` parametresinde sürücü o satırdaki değeri alır. Hata ya da yanlış tip K507'dir.
+  çağrılmaz, sonuç Boş olur. Görevde yazılan, içinde `{...}` olmayan metin sürücüye aynen verilir; burada `""` Boş değil, boş metindir. `column` parametresinde sürücü o satırdaki değeri alır. Hata ya da yanlış tip K507'dir.
 
 ### 16.7 Kütüphaneyi tek başına kontrol
 
@@ -916,7 +976,7 @@ Native   calculate with regex-extract, gives text
 ```
 
 - Söz dizimi Python `re` modülününkidir. `from` değeri kanonik metniyle (6.4) aranır.
-- `Rewrite` bütün eşleşmeleri `with` metniyle değiştirir; `with` düz metindir, grup göndermesi yoktur. **Eşleşme yoksa metin aynen kalır.**
+- `Rewrite` bütün eşleşmeleri `with` metniyle değiştirir; `with` düz metindir, grup göndermesi yoktur. **Eşleşme yoksa metin aynen kalır.** `with ""` eşleşmeleri siler.
 - `Extract` ilk eşleşmeyi verir: desende grup varsa ilk grubu, yoksa tamamını. Eşleşme yoksa Boş.
 - Desenleri günlük kullanıcıya göstermeyin; anlamlı adı olan bir `Step` içine sarın.
 

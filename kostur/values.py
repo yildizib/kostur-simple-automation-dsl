@@ -1,0 +1,185 @@
+"""Values, literals, cell texts and rendering (spec 3.4, 6, 7.3).
+
+Number is Decimal, Date is date, Bool is bool, Text is str, Empty is None.
+"""
+import re
+from dataclasses import dataclass
+from datetime import date, timedelta
+from decimal import ROUND_HALF_EVEN, ROUND_HALF_UP, Context, Decimal
+from enum import Enum
+
+from .errors import SyntaxFault
+
+NUMBERS = Context(prec=28, rounding=ROUND_HALF_EVEN)
+_MAX_DAYS_AGO = 100_000
+
+
+class Kind(Enum):
+    NUMBER = "number"
+    DATE = "date"
+    BOOL = "yes/no"
+    TEXT = "text"
+    EMPTY = "empty"
+
+
+@dataclass(frozen=True)
+class RelativeDay:
+    """`today` or `<n> days ago`; resolved when the run fixes its date."""
+    days: int
+
+    def resolve(self, today):
+        return today - timedelta(days=self.days)
+
+
+@dataclass(frozen=True)
+class Format:
+    """How a region writes numbers, dates and yes/no in data (spec 16.9)."""
+    decimal: str = ","
+    thousands: str = "."
+    date: str = "DD.MM.YYYY"
+    yes: str = "evet"
+    no: str = "hayır"
+
+    @property
+    def date_order(self):
+        return re.split(r"[./-]", self.date)
+
+    @property
+    def date_separator(self):
+        return re.search(r"[./-]", self.date)[0]
+
+
+TR = Format()
+
+
+def kind_of(value):
+    if value is None:
+        return Kind.EMPTY
+    if isinstance(value, bool):
+        return Kind.BOOL
+    if isinstance(value, Decimal):
+        return Kind.NUMBER
+    if isinstance(value, (date, RelativeDay)):
+        return Kind.DATE
+    if isinstance(value, str):
+        return Kind.TEXT
+    raise TypeError(f"not a Koştur value: {value!r}")
+
+
+def fold(text):
+    return text.translate(_FOLD).lower()
+
+
+_FOLD = str.maketrans("İIı", "iii")
+_BOOLS = {"yes": True, "evet": True, "no": False, "hayir": False}
+
+
+def _calendar_day(text, fmt=TR):
+    """The date, None if the text has no date form; ValueError if it is not a calendar day."""
+    if m := re.fullmatch(r"([0-9]{4})-([0-9]{2})-([0-9]{2})", text):
+        return date(*map(int, m.groups()))
+    digits = {"DD": "[0-9]{1,2}", "MM": "[0-9]{1,2}", "YYYY": "[0-9]{4}"}
+    pattern = re.escape(fmt.date_separator).join(f"(?P<{part}>{digits[part]})" for part in fmt.date_order)
+    if m := re.fullmatch(pattern, text):
+        return date(int(m["YYYY"]), int(m["MM"]), int(m["DD"]))
+    return None
+
+
+def _number(text):
+    return NUMBERS.create_decimal(text)
+
+
+def parse_literal(raw):
+    """An unquoted literal in a task file (spec 3.4)."""
+    if (known := _BOOLS.get(fold(raw))) is not None:
+        return known
+    if raw == "today":
+        return RelativeDay(0)
+    if m := re.fullmatch(r"([0-9]+) days ago", raw):
+        if len(m[1]) > 9 or int(m[1]) > _MAX_DAYS_AGO:
+            raise SyntaxFault("K110", f"'{raw}' takvimin dışına çıkıyor.")
+        return RelativeDay(int(m[1]))
+    try:
+        if (day := _calendar_day(raw)) is not None:
+            return day
+    except ValueError:
+        raise SyntaxFault("K110", f"'{raw}' takvimde olmayan bir tarih.") from None
+    if re.fullmatch(r"-?(0|[1-9][0-9]*)(\.[0-9]+)?", raw):
+        return _number(raw)
+    if re.fullmatch(r"-?[0-9.]*,[0-9]+|-?[0-9]{1,3}(\.[0-9]{3}){2,}", raw):
+        fixed = raw.replace(".", "").replace(",", ".")
+        fixed = re.sub(r"^(-?)\.", r"\g<1>0.", fixed)
+        raise SyntaxFault("K109", f"'{raw}' yerine '{fixed}' yazın; görevde ondalık işareti noktadır.")
+    return raw
+
+
+def looks_like_thousands(raw):
+    """`1.250` means 1.25 in a task, but may have been meant as 1250 (U03)."""
+    return re.fullmatch(r"-?(0|[1-9][0-9]*)\.[0-9]{3}", raw) is not None
+
+
+def read_text_cell(raw, fmt=TR):
+    """A text cell of a data file (spec 7.3); NFC is applied by the caller."""
+    text = raw.strip()
+    if not text:
+        return None
+    words = {"yes": True, "no": False, fold(fmt.yes): True, fold(fmt.no): False}
+    if (known := words.get(fold(text))) is not None:
+        return known
+    try:
+        if (day := _calendar_day(text, fmt)) is not None:
+            return day
+    except ValueError:
+        return text
+    if re.fullmatch(r"0[0-9]+|[0-9]{16,}", text):
+        return text
+    thousands, decimal = re.escape(fmt.thousands), re.escape(fmt.decimal)
+    if thousands and re.fullmatch(rf"-?[1-9][0-9]{{0,2}}({thousands}[0-9]{{3}})+({decimal}[0-9]+)?", text):
+        return _number(text.replace(fmt.thousands, "").replace(fmt.decimal, "."))
+    if re.fullmatch(rf"-?[0-9]+({decimal}[0-9]+)?", text):
+        return _number(text.replace(fmt.decimal, "."))
+    if re.fullmatch(r"-?[0-9]+\.[0-9]+", text):
+        return _number(text)
+    return text
+
+
+def _plain(number):
+    text = format(number, "f")
+    if "." in text:
+        text = text.rstrip("0").rstrip(".")
+    return "0" if text in ("-0", "") else text
+
+
+def render(value, fmt=TR):
+    """On screen, in templates and in `contains` (spec 6.4)."""
+    if not isinstance(value, Decimal):
+        return canonical(value, fmt)
+    wide = Context(prec=max(30, value.adjusted() + 5), rounding=ROUND_HALF_UP)
+    rounded = value.quantize(Decimal("0.01"), context=wide)
+    if rounded == rounded.to_integral_value():
+        text = f"{int(rounded):,}"
+    else:
+        text = f"{rounded:,.2f}"
+    return text.translate(str.maketrans({",": fmt.thousands, ".": fmt.decimal}))
+
+
+def canonical(value, fmt=TR):
+    """Full precision text, for files and text comparison (spec 6.4)."""
+    if value is None:
+        return ""
+    if isinstance(value, bool):
+        return fmt.yes if value else fmt.no
+    if isinstance(value, Decimal):
+        return _plain(value).replace(".", fmt.decimal)
+    if isinstance(value, date):
+        parts = {"DD": f"{value.day:02}", "MM": f"{value.month:02}", "YYYY": f"{value.year:04}"}
+        return fmt.date_separator.join(parts[part] for part in fmt.date_order)
+    return value
+
+
+def key_text(value):
+    """`once per` key in the history; does not depend on the Format (spec 13.3)."""
+    return canonical(value, _KEYS)
+
+
+_KEYS = Format(decimal=".", thousands="", date="YYYY-MM-DD", yes="yes", no="no")

@@ -1,0 +1,34 @@
+=== kontrol
+Hata yok.
+
+=== acikla
+Invoice count by payment state
+
+Kullanabildikleri: faturalar.xlsx
+
+Adımlar:
+  - faturalar.xlsx açılır.
+  - Her Ödendi için satır sayısı 'count' sütununa yazılır.
+  - Tablo ekranda gösterilir.
+
+=== dene
+  7. satır  faturalar.xlsx açılır.  → 7 satır
+  8. satır  Her Ödendi için satır sayısı 'count' sütununa yazılır.  → 2 satır
+Ödendi  count
+------  -----
+hayır       6
+evet        1
+  9. satır  Tablo ekranda gösterilir.  → 2 satır
+
+Çalıştırılsaydı:
+(dosya yazılmayacak, bir şey gönderilmeyecek)
+
+Bu bir denemeydi; hiçbir şey değişmedi.
+
+=== calistir
+Ödendi  count
+------  -----
+hayır       6
+evet        1
+
+Hiçbir dosya yazılmadı, hiçbir şey gönderilmedi.

@@ -1,0 +1,14 @@
+Masked customer list
+
+Import   excel, maskeleme
+Use      musteriler.xlsx, paylasim.xlsx
+
+Do
+  Open   musteriler.xlsx
+  Mask
+    from   E-posta
+    first  2
+    last   4
+    into   maskeli e-posta
+  Only   Müşteri Kodu, Temsilci, maskeli e-posta
+  Save   as paylasim.xlsx

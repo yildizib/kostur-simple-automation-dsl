@@ -1,0 +1,60 @@
+"""`xlsx` driver (spec 18.2)."""
+import io
+import warnings
+from datetime import date
+from decimal import Decimal
+
+import openpyxl
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
+
+from kostur.drivers import Driver, DriverFault
+
+
+def _first_sheet(data, values):
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")  # unsupported decorations, such as data validation
+        return openpyxl.load_workbook(io.BytesIO(data), data_only=values).worksheets[0]
+
+
+def read(source):
+    data = source.read_bytes()
+    try:
+        values, formulas = _first_sheet(data, True), _first_sheet(data, False)
+    except Exception as error:
+        raise DriverFault("K404", f"{source.name} açılamıyor; geçerli bir .xlsx dosyası değil ya da parola korumalı.") from error
+    grid = []
+    for row, written in zip(values.iter_rows(), formulas.iter_rows()):
+        for cell, formula in zip(row, written):
+            if cell.data_type == "e":
+                raise DriverFault("K408", f"{source.name} {cell.coordinate} hücresinde Excel hatası var: {cell.value}")
+            # "str" without a value is a formula whose result is an empty text
+            if formula.data_type == "f" and cell.value is None and cell.data_type != "str":
+                raise DriverFault("K407", f"{source.name} {cell.coordinate} hücresindeki formülün sonucu yok; dosyayı Excel'de açıp kaydedin.")
+        grid.append((row[0].row, [cell.value for cell in row]))
+    return grid
+
+
+def write(target, columns, rows):
+    book = openpyxl.Workbook()
+    sheet = book.active
+    for number, values in enumerate([columns] + rows, 1):
+        for position, value in enumerate(values, 1):
+            if value is not None:
+                _fill(sheet.cell(number, position), value, target)
+    out = io.BytesIO()
+    book.save(out)
+    target.write_bytes(out.getvalue())
+
+
+def _fill(cell, value, target):
+    if isinstance(value, Decimal):
+        cell.value = value
+    elif isinstance(value, date):
+        cell.value = value
+        cell.number_format = "DD.MM.YYYY"
+    else:
+        cell.value = ILLEGAL_CHARACTERS_RE.sub("", target.text(value))
+        cell.data_type = "s"  # never a formula, even if it starts with "="
+
+
+DRIVER = Driver("xlsx", read=read, write=write)

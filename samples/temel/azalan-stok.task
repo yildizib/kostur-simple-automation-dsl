@@ -1,0 +1,10 @@
+Products running low
+
+Import   csv
+Use      stok.csv, azalan.csv
+
+Do
+  Open   stok.csv
+  Keep   Stok under 100 or Stok is empty
+  Sort   by Ürün
+  Save   as azalan.csv

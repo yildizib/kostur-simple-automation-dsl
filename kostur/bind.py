@@ -1,0 +1,225 @@
+"""Binds step words to library definitions and expands `Do` bodies (spec 11.12, 16.4, 16.5)."""
+import dataclasses
+from dataclasses import dataclass
+from typing import Any
+
+from . import ast
+from .errors import Fault
+from .expr import parse_plain, parse_template
+from .program import Calculate, Group, Send
+from .schema import TURKISH
+from .values import kind_of, parse_literal
+
+_CONSTANTS = ("text", "number", "date", "yes/no")
+
+
+@dataclass(frozen=True)
+class Bound:
+    """The value a parameter stands for inside a body."""
+    type: str
+    value: Any  # Name for columns, Literal for constants, raw text for a pattern
+
+
+class Binder:
+    def __init__(self, libraries, report):
+        self.libraries, self.report = libraries, report
+        self.used = set()  # library names used by the task itself
+        self.calls = []  # definitions being expanded
+
+    def steps(self, steps, scope, bindings=None):
+        return tuple(self._step(step, scope, bindings or {}) for step in steps)
+
+    def _step(self, step, scope, bindings):
+        try:
+            if isinstance(step, ast.Word):
+                return self._word(step, scope, bindings)
+            step = _substitute(step, bindings)
+            self._file_type(step, scope)
+            return step
+        except Fault as fault:
+            self.report.fault(step.line, fault)
+            return ast.Invalid(line=step.line)
+
+    def _use(self, scope, library):
+        if not scope.file:
+            self.used.add(library)
+
+    def _file_type(self, step, scope):
+        if isinstance(step, ast.Save):
+            file, job = step.file, "write"
+        elif isinstance(step, (ast.Open, ast.Match)) and step.source.kind == "file":
+            file, job = step.source.name, "read"
+        else:
+            return
+        extension = file.rsplit(".", 1)[1].lower()
+        if extension not in scope.files:
+            if self.libraries.unresolved:
+                return
+            library = self.libraries.suggestion(extension=extension)
+            hint = f"'Import {library}' yazın." if library else "Bu türü tanımlayan bir kütüphane import edin."
+            raise Fault("K401", f".{extension} dosya türü tanınmıyor. {hint}")
+        self._use(scope, scope.files[extension])
+        definition = self.libraries.file_types[extension][0]
+        if not (definition.writer if job == "write" else definition.reader):
+            raise Fault("K401", f".{extension} dosyası {'yazılamaz' if job == 'write' else 'okunamaz'}; kütüphanesi bunu desteklemiyor.")
+
+    # Library words
+
+    def _word(self, step, scope, bindings):
+        if step.name not in scope.steps:
+            if self.libraries.unresolved:
+                return ast.Invalid(line=step.line)
+            library = self.libraries.suggestion(word=step.name)
+            hint = f" 'Import {library}' yazın." if library else ""
+            raise Fault("K201", f"'{step.name}' bilinen bir adım değil.{hint}")
+        definition, own = scope.steps[step.name]
+        self._use(scope, scope.owners.get(step.name))
+        if step.fault:
+            raise Fault(step.fault.code, step.fault.message)
+        native = definition.body if isinstance(definition.body, ast.Native) else None
+        if step.once_per is not None and not (native and native.job == "send"):
+            raise Fault("K203", f"'once per' yalnızca gönderim adımlarında kullanılır; '{step.name}' bir şey göndermiyor.")
+        if step.broken:
+            return ast.Invalid(line=step.line)
+        values = self._arguments(step, definition, bindings, native)
+        if values is None:
+            return ast.Invalid(line=step.line)
+        if native is None:
+            return self._expand(step, definition, own, values)
+        driver = self.libraries.drivers.get(native.driver)
+        if driver is None:
+            return ast.Invalid(line=step.line)
+        types = {p.name: p.type for p in definition.params}
+        if native.job == "send":
+            once_per = _name(step.once_per, bindings) if step.once_per else None
+            return Send(step.name, driver, types, values, once_per, step.every_days, line=step.line)
+        target = next(p.name for p in definition.params if p.type == "new column")
+        name = values.pop(target)
+        types.pop(target)
+        self._check_constants(step, driver, types, values)
+        return Calculate(step.name, driver, types, values, name, native.result, line=step.line)
+
+    def _expand(self, step, definition, own, values):
+        if definition.name in self.calls:
+            raise Fault("K603", f"'{definition.name}' adımı kendini çağırıyor.")
+        bindings = {p.name: Bound(p.type, values[p.name]) for p in definition.params}
+        self.calls.append(definition.name)
+        with self.report.enter(own.file, step.line):
+            body = self.steps(definition.body, own, bindings)
+        self.calls.pop()
+        return Group(step.name, own.file, body,
+                     tuple(b.value for b in bindings.values() if b.type == "column"),
+                     tuple(b.value for b in bindings.values() if b.type == "new column"), line=step.line)
+
+    def _check_constants(self, step, driver, types, values):
+        constants = {n: v for n, v in values.items() if types[n] == "pattern"}
+        if driver.check and constants and None not in constants.values():
+            problem = driver.check(constants)
+            if problem:
+                raise Fault("K209", f"Desen geçersiz: {problem}")
+
+    def _arguments(self, step, definition, bindings, native):
+        """Parameter values by name, or None after reporting."""
+        types, values, good = {p.name: p.type for p in definition.params}, {}, True
+        for arg in step.args:
+            try:
+                if arg.name not in types:
+                    raise Fault("K207", f"'{step.name}' adımının '{arg.name}' alanı yok. Alanları: {', '.join(types)}.")
+                if arg.name in values:
+                    raise Fault("K207", f"'{arg.name}' alanı iki kez yazılmış.")
+                values[arg.name] = None
+                values[arg.name] = _argument(arg, types[arg.name], bindings, native is not None)
+            except Fault as fault:
+                self.report.fault(arg.line, fault)
+                good = False
+        missing = [name for name in types if name not in values]
+        if missing:
+            raise Fault("K208", f"'{step.name}' adımında eksik alan var: {', '.join(missing)}.")
+        return {name: values[name] for name in types} if good else None
+
+
+def _argument(arg, wanted, bindings, native):
+    value = arg.value
+    if wanted in ("column", "new column"):
+        if not isinstance(value, ast.Field):
+            raise Fault("K303", f"'{arg.name}' alanına bir sütun adı yazılır, '{arg.raw}' değil.")
+        return _name(value.column, bindings)
+    passed = _binding(value.column, bindings) if isinstance(value, ast.Field) else None
+    if wanted == "pattern":
+        if passed and passed.type == "pattern":
+            return passed.value
+        if not isinstance(value, ast.Quoted):
+            raise Fault("K303", f"'{arg.name}' alanına tırnak içinde bir desen yazılır.")
+        return value.raw.replace('""', '"')
+    if native:
+        value = parse_template(value.raw) if isinstance(value, ast.Quoted) else value
+        return _expression(value, bindings)
+    if passed:
+        literal = passed.value if passed.type in _CONSTANTS else None
+    elif isinstance(value, ast.Quoted):
+        text = parse_plain(value.raw)
+        literal = ast.Literal(text, text, quoted=True)
+    else:
+        literal = ast.Literal(parse_literal(arg.raw), arg.raw)
+    if literal is None or kind_of(literal.value).value != wanted:
+        raise Fault("K303", f"'{arg.name}' alanına sabit bir {TURKISH[wanted]} değeri yazılır, '{arg.raw}' değil.")
+    return literal
+
+
+# Substitution of parameters (spec 16.5)
+
+def _binding(name, bindings):
+    return None if name.bracketed else bindings.get(name)
+
+
+def _name(name, bindings):
+    found = _binding(name, bindings)
+    if found is None:
+        return name
+    if found.type not in ("column", "new column"):
+        raise Fault("K303", f"'{name}' parametresi bir sütun değil ({found.type}); burada sütun adı gerekir.")
+    return found.value
+
+
+def _expression(expr, bindings):
+    if isinstance(expr, ast.Field):
+        found = _binding(expr.column, bindings)
+        if found is None:
+            return expr
+        if found.type == "pattern":
+            raise Fault("K303", f"'{expr.column}' bir desendir, hesapta kullanılamaz.")
+        return found.value if found.type in _CONSTANTS else ast.Field(found.value)
+    if isinstance(expr, ast.BinOp):
+        return ast.BinOp(expr.op, _expression(expr.left, bindings), _expression(expr.right, bindings))
+    if isinstance(expr, ast.Template):
+        return ast.Template(tuple(p if isinstance(p, str) else _expression(p, bindings) for p in expr.parts))
+    return expr
+
+
+def _comparison(part, bindings):
+    literal = part.literal
+    if literal and not literal.quoted and literal.raw in bindings:
+        found = bindings[literal.raw]
+        if found.type not in _CONSTANTS:
+            raise Fault("K303", f"Koşulun sağına sabit bir değer yazılır; '{literal.raw}' parametresi {found.type}.")
+        literal = found.value
+    return ast.Comparison(_name(part.column, bindings), part.operator, literal)
+
+
+def _substitute(node, bindings):
+    if not bindings:
+        return node
+    if isinstance(node, ast.Condition):
+        return ast.Condition(tuple(_comparison(p, bindings) for p in node.any_of))
+    if isinstance(node, (ast.Field, ast.BinOp, ast.Template, ast.Literal)):
+        return _expression(node, bindings)
+    if isinstance(node, ast.Name):
+        return _name(node, bindings)
+    if isinstance(node, tuple):
+        return tuple(_substitute(item, bindings) for item in node)
+    if isinstance(node, (ast.Call, ast.Save, ast.TableRef)):
+        return node
+    if isinstance(node, ast.Step):
+        return dataclasses.replace(node, **{f.name: _substitute(getattr(node, f.name), bindings)
+                                            for f in dataclasses.fields(node) if f.name != "line"})
+    return node

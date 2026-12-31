@@ -33,7 +33,18 @@ Dilin kuralları burada tekrarlanmaz, [dil/spec.md](dil/spec.md) içindedir.
 | Standart kütüphaneler `libs/<ad>/` içinde, `.lib` dosyası ve sürücüsü yan yana; yalnızca bir göreve ait olanlar görevin yanındaki `lib/` klasöründe | bir kütüphanenin her şeyi tek yerde; eklemek ve çıkarmak kolay |
 | csv ayırıcısı okurken dosyadan bulunur; yazarken ondalık virgülse `;`, noktaysa `,` | Excel de bölgeye göre böyle yapıyor; görev ayırıcıyla uğraşmaz |
 | Çalıştırılabilir örnekler `samples/<kategori>/` içinde, her biri kendi verisiyle; testler hepsini çalıştırır | örnekler dil değişince sessizce bozulmasın |
+| Örneklerin beklenen sonuçları `tests/expected/` içinde; yenilemek ayrı komut ister (`KOSTUR_UPDATE=1`) | dil ya da spec değişince sonucun sessizce değişmesi testte görünsün |
 | `Import email` taslak yazar, `Import smtp` gerçekten gönderir | gerçek gönderim görevi okuyanın gözü önünde, `Import` satırında olsun |
 | Sunucu ve gönderen `eposta.toml` dosyasında, şifre yalnızca Anahtar Zinciri'nde ya da ortam değişkeninde | şifre görev, kütüphane dosyalarına ve git'e girmesin |
 | Taslak ve gerçek gönderimin geçmişi ayrı | taslağı yazılan kişi "gönderildi" sanılıp gerçek gönderimde atlanmasın |
 | Sürücü hazırlığı (`prepare`) ilk sorudan önce yapılır | ayar eksikse yarım iş kalmasın |
+| Zamanlanan çalışma yalnızca hazırlar (`hazirla`), hiçbir zaman göndermez; onay sonra `onayla` ile verilir | başında kimse yokken e-posta gitmesin |
+| Onaylanan, hazırlıkta saklanan içeriktir; görev ya da `lib/` dosyası değiştiyse onay reddedilir (K510) | kişi gördüğünden başka bir şeyi onaylamasın |
+| Her kayıttan sonra bekleyen dosyası yeniden yazılır, gönderilen kayıt önce geçmişe girer | yarıda kesilen onay aynı e-postayı iki kez göndermesin |
+| `When` dört kalıptır, ayın günü en çok 28 | kişi okuyunca anlasın; bazı aylar sessizce atlanmasın |
+| Her sistem kendi zamanlayıcısını kullanır: macOS `launchd`, Linux `systemd`; ortak arayüzün arkasında birer modül. `cron` ve sürekli açık süreç yok | `cron` uykuda kaçanı telafi etmez, açık süreç kapanınca hiçbir şey çalışmaz; ek program kurulmaz |
+| Windows sonraya bırakıldı | bildirim ve kilit için ayrı kod ve deneyecek bir Windows bilgisayar gerekir; arayüze tek modül olarak eklenir |
+| GitHub CI yalnızca Linux'ta, en eski ve en yeni Python ile bütün testler; hepsi geçerse paket oluşturulur ve temiz ortamda denenir. PyPI'a yayımlamaz | bozuk sürüm paketlenmesin; yayımlamak geri alınamaz, ayrı karar ister |
+| Kurulum betiği yalnızca kullanıcının klasörüne kurar (`~/.local`), başkasının `kostur` dosyasını değiştirmez | yönetici izni gerekmesin, kaldırması iki yolu silmek olsun |
+| Tanıtım sayfası ayrı ve kaynak kodsuz `gh-pages` dalında, dış servis kullanmaz | site kodu dille karışmasın; ziyaretçi verisi üçüncü tarafa gitmesin |
+| Sürüm, `develop` → `main` PR'ı ile çıkar; CI geçmeden birleştirilmez. İlk sürüm 0.1.0 | `main` her zaman denenmiş sürümü göstersin |

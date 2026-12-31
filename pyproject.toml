@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kostur"
+version = "0.1.0"
+description = "Readable automation language"
+requires-python = ">=3.11"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dependencies = ["openpyxl>=3.1"]  # only libs/excel uses it
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+kostur = "kostur.cli:main"
+
+[project.entry-points."kostur.libraries"]
+standard = "kostur_libs:LIBRARIES"
+
+[project.entry-points."kostur.drivers"]
+csv = "kostur_libs.csv.driver:DRIVER"
+xlsx = "kostur_libs.excel.driver:DRIVER"
+outbox = "kostur_libs.email.driver:DRIVER"
+regex-replace = "kostur_libs.regex.driver:REPLACE"
+regex-extract = "kostur_libs.regex.driver:EXTRACT"
+smtp = "kostur_libs.smtp.driver:DRIVER"
+mask = "kostur_libs.maskeleme.driver:DRIVER"
+
+[tool.setuptools]
+packages = [
+    "kostur", "kostur.verbs", "kostur.scheduler",
+    "kostur_libs", "kostur_libs.csv", "kostur_libs.excel", "kostur_libs.email", "kostur_libs.smtp", "kostur_libs.regex", "kostur_libs.maskeleme",
+]
+
+[tool.setuptools.package-dir]
+kostur_libs = "libs"
+
+[tool.setuptools.package-data]
+kostur_libs = ["*/*.lib"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

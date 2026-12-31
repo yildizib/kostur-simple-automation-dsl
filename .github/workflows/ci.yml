@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m pytest -q
+
+  package:
+    name: Build the Python package
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: python -m pip install build twine
+      - run: python -m build
+      - run: python -m twine check --strict dist/*
+      # From a clean environment outside the repository, so that a file missing from the package is noticed.
+      - name: Try the built package
+        run: |
+          python -m venv "$RUNNER_TEMP/clean"
+          "$RUNNER_TEMP/clean/bin/pip" install dist/*.whl
+          cp -r samples "$RUNNER_TEMP/samples"
+          cd "$RUNNER_TEMP"
+          for task in samples/*/*.task; do
+            echo "== $task"
+            clean/bin/kostur kontrol "$task"
+          done
+          clean/bin/kostur dene samples/temel/borc-raporu.task
+      - name: Try the install script
+        run: |
+          sh install.sh
+          ~/.local/bin/kostur kontrol samples/temel/borc-raporu.task
+        env:
+          KOSTUR_SOURCE: ${{ github.workspace }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: kostur-package
+          path: dist/
+          if-no-files-found: error

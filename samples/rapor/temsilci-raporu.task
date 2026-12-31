@@ -1,0 +1,14 @@
+Overdue total by representative
+
+Import   excel
+Use      faturalar.xlsx, musteriler.xlsx, temsilci-raporu.xlsx
+
+Do
+  Open   faturalar.xlsx
+  Keep   Ödendi is no
+  Keep   Son Ödeme before today
+  Match  with musteriler.xlsx by Müşteri Kodu
+  Total  Tutar by Temsilci
+  Sort   by Tutar, highest first
+  Show
+  Save   as temsilci-raporu.xlsx

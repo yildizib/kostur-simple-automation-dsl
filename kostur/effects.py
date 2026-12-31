@@ -1,0 +1,48 @@
+"""What a task does to the outside world; built by the engine, applied by runner.py (spec 12, 13)."""
+from dataclasses import dataclass
+from typing import Any
+
+
+@dataclass(frozen=True)
+class SaveEffect:
+    file: str
+    table: Any
+    place: tuple  # (line, where)
+
+    def count(self):
+        return len(self.table.rows)
+
+    def title(self):
+        return f"{self.file} dosyasına {self.count()} satır yazılacak"
+
+
+@dataclass(frozen=True)
+class StoredSave(SaveEffect):
+    """A `Save` prepared earlier: the bytes are already made, there is no table (spec 12.4)."""
+    row_count: int
+    data: bytes
+
+    def count(self):
+        return self.row_count
+
+
+@dataclass(frozen=True)
+class Message:
+    fields: Any
+    key: str | None
+    origin: str
+
+
+@dataclass(frozen=True)
+class SendEffect:
+    word: str
+    driver: Any
+    messages: tuple
+    identity: str
+    place: tuple
+    every_days: int | None = None
+
+    def title(self):
+        if self.driver.drafts:
+            return f"{self.word}: {len(self.messages)} taslak yazılacak"
+        return f"{self.word}: {len(self.messages)} kayıt gönderilecek"

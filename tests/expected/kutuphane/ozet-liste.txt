@@ -1,0 +1,46 @@
+=== kontrol
+Hata yok.
+
+=== acikla
+Collection list from two libraries
+
+Kullanabildikleri: faturalar.xlsx, liste.xlsx
+
+Adımlar:
+  - faturalar.xlsx açılır.
+  - Collect adımı (rapor.lib):
+      - Yalnızca şu satırlar kalır: Ödendi değeri hayır.
+      - Overdue adımı (tahsilat.lib):
+          - Yalnızca şu satırlar kalır: Son Ödeme, bugünden önce.
+          - 'gecikme' sütunu eklenir: today - Son Ödeme.
+          - Yalnızca şu satırlar kalır: gecikme, 30 değerinden büyük.
+      - 'gecikme' sütununa göre büyükten küçüğe sıralanır.
+  - Tablo liste.xlsx dosyasına kaydedilir.
+
+=== dene
+  7. satır  faturalar.xlsx açılır.  → 7 satır
+  8. satır  Collect adımı (rapor.lib):
+     10. satır  Yalnızca şu satırlar kalır: Ödendi değeri hayır.  → 6 satır
+     11. satır  Overdue adımı (tahsilat.lib):
+          8. satır  Yalnızca şu satırlar kalır: Son Ödeme, bugünden önce.  → 5 satır
+          9. satır  'gecikme' sütunu eklenir: today - Son Ödeme.  → 5 satır
+         10. satır  Yalnızca şu satırlar kalır: gecikme, 30 değerinden büyük.  → 3 satır
+     15. satır  'gecikme' sütununa göre büyükten küçüğe sıralanır.  → 3 satır
+ 12. satır  Tablo liste.xlsx dosyasına kaydedilir.  → 3 satır
+
+Çalıştırılsaydı:
+- liste.xlsx dosyasına 3 satır yazılacak
+
+Bu bir denemeydi; hiçbir şey değişmedi.
+
+=== calistir
+
+Yapılanlar:
+- liste.xlsx yazıldı (3 satır)
+
+=== liste.xlsx
+[Sheet]
+'Fatura No' (General) | 'Müşteri Kodu' (General) | 'Tutar' (General) | 'Son Ödeme' (General) | 'Ödendi' (General) | 'gecikme' (General)
+'F-201' (General) | 'M1' (General) | 12500.5 (General) | datetime.datetime(2026, 10, 17, 0, 0) (DD.MM.YYYY) | 'hayır' (General) | 75 (General)
+'F-203' (General) | 'M2' (General) | 4800 (General) | datetime.datetime(2026, 11, 21, 0, 0) (DD.MM.YYYY) | 'hayır' (General) | 40 (General)
+'F-206' (General) | 'M5' (General) | 2200 (General) | datetime.datetime(2026, 11, 26, 0, 0) (DD.MM.YYYY) | 'hayır' (General) | 35 (General)

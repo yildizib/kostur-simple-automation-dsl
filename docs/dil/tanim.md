@@ -46,7 +46,7 @@ Problem  E-posta is empty: skip and tell me
 |---|---|---|
 | ilk satır | Bu görevin adı ne? | evet |
 | `Import` | Hangi hazır parçaları kullanıyor? | dosya, e-posta ya da başka bir parça varsa |
-| `When` | Ne zaman çalışacak? | hayır; 0.1'de okunur ama zamanlayıcı yoktur |
+| `When` | Ne zaman çalışacak? | hayır; zamanlamayı `kostur zamanla` kurar (bölüm 9) |
 | `Use` | Nelere dokunabilir? | dosya ya da e-posta kullanılıyorsa |
 | `Do` | Ne yapacak? | evet |
 | `Ask me` | Bana nerede soracak? | `Email` varsa |
@@ -56,6 +56,8 @@ Problem  E-posta is empty: skip and tell me
 - `Use`, okunan ve yazılan bütün dosyaları ve gerekiyorsa `Email` kelimesini içerir.
 - `Ask me before` ardından `Email`, `Save` ya da ikisi virgülle yazılır.
 - `Problem` için tek kalıp vardır: `<column> is empty: skip and tell me`.
+- `When` dört biçimde yazılır: `every day at 09:00`, `every weekday at 09:00` (pazartesi-cuma), `every Monday at 09:00`,
+  `every month on day 1 at 09:00`. Ayın günü en çok 28 olabilir, çünkü 29-31 her ayda yoktur.
 
 ## 3. Yazım kuralları
 
@@ -153,6 +155,28 @@ Tip yazılmaz, veriden anlaşılır.
   "2026 Fatura Listesi" gibi başlıklar atlanır.
 - Tamamen boş satırlar atlanır. Aynı adda iki sütun hatadır.
 
-## 9. Gramer
+## 9. Zamanlama ve sonradan onay
+
+Görev siz bilgisayarın başında değilken hazırlanabilir, onayı sonra verirsiniz:
+
+| Komut | Ne yapar? |
+|---|---|
+| `kostur hazirla gorev.task` | hesaplar, soru istemeyen dosyaları yazar, kalan her şeyi onayınız için saklar |
+| `kostur bekleyenler` | klasörde bekleyenleri ya da başarısız olan hazırlığı gösterir |
+| `kostur onayla gorev.task` | saklanan içeriğin tamamını gösterir, sorar, evet derseniz uygular |
+| `kostur zamanla gorev.task` | hazırlığı `When` satırındaki zamanda kendiliğinden yaptırır (macOS ve Linux) |
+| `kostur zamanla --liste`, `kostur zamanla --kaldir gorev.task` | zamanlamaları listeler, birini kaldırır |
+
+- **Zamanlanan görev hiçbir zaman kendiliğinden göndermez.** Yalnızca hazırlar ve bir bildirim gösterir. Bildirimde müşteri bilgisi yazmaz.
+- Onayladığınız şey hazırlanmış olandır; Excel dosyası sonradan değişse de saklanan içerik gönderilir. Bu yüzden `onayla` hazırlık tarihini gösterir.
+- Görev ya da kullandığı `lib/` dosyası sonradan değiştiyse `onayla` uygulamaz, yeniden hazırlamanızı ister.
+- Yeni hazırlık öncekinin yerine geçer; onaylanmamış eski içerik birikmez.
+- "Hayır" derseniz silinip silinmeyeceği ayrıca sorulur. Silmezseniz beklemeyi sürdürür.
+- O saatte bilgisayar uykudaysa hazırlık uyanınca yapılır. **Bilgisayar kapalıysa ya da oturum açık değilse** macOS'ta o çalışma
+  kaçırılır, Linux'ta sonraki oturum açılışında bir kez yapılır.
+- Görev Masaüstü, Belgeler, İndirilenler ya da iCloud Drive içindeyse macOS arka planda erişime izin vermeyebilir; `zamanla` bunu söyler.
+- Linux'ta `systemd` gerekir; masaüstü dağıtımlarının çoğunda vardır. Bildirim için `notify-send` kurulu olmalıdır.
+
+## 10. Gramer
 
 Tam gramer, AST, tip kuralları ve hata kodları: [spec_tr.md](spec_tr.md).

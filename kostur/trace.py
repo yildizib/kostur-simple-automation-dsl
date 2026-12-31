@@ -1,0 +1,75 @@
+"""What `dene` and `debug` print after each step (spec 14)."""
+from . import ast
+from .effects import SaveEffect
+from .explain import sentence
+from .table import format_table
+from .values import fold, render
+
+
+class Trace:
+    """One line per step with the row count."""
+
+    def __init__(self, show):
+        self.show = show
+
+    def __call__(self, depth, step, before, after):
+        self.show(self.line(depth, step, after))
+
+    @staticmethod
+    def line(depth, step, after):
+        text = f"{'    ' * depth}{step.line:>3}. satır  {sentence(step)}"
+        return text if after is None else f"{text}  → {len(after.rows)} satır"
+
+
+class DebugTrace(Trace):
+    """The table after each step, optionally following some rows, then a pause."""
+
+    def __init__(self, show, fmt, pause, watched=None):
+        super().__init__(show)
+        self.fmt, self.pause = fmt, pause
+        self.watched, self.followed = watched, set()
+
+    def __call__(self, depth, step, before, after):
+        super().__call__(depth, step, before, after)
+        if after is None:
+            return
+        if isinstance(step, (ast.Keep, ast.Remove)):
+            self.show(f"     Elenen: {len(before.rows) - len(after.rows)} satır")
+        if self.watched is not None:
+            self._follow(step, before, after)
+        self.show(format_table(after, self.fmt) + "\n")
+        self.pause()
+
+    def _follow(self, step, before, after):
+        if isinstance(step, (ast.Open, ast.Match)):
+            self.followed |= {origin for row in after.rows for origin in row.origin
+                              if any(fold(render(value, self.fmt)) == fold(self.watched) for value in row.values.values())}
+        for origin in sorted(self.followed):
+            old = next((row for row in before.rows if origin in row.origin), None)
+            new = next((row for row in after.rows if origin in row.origin), None)
+            if new is None and old is None:
+                continue
+            if new is None:
+                state = "açılan tabloda yok" if isinstance(step, ast.Open) else "elendi"
+            elif len(new.origin) > 1 and (old is None or old.origin != new.origin):
+                state = f"{len(new.origin)} satırlık gruba katıldı"
+            else:
+                state = "duruyor"
+            self.show(f"     İzlenen {origin[0]} {origin[1]}. satır: {state}")
+
+    def finish(self):
+        if self.watched is not None and not self.followed:
+            self.show(f"İzlenen değer hiçbir satırda bulunamadı: {self.watched}")
+
+
+def describe_effects(effects):
+    """Lines for the queued effects, as `dene` shows them."""
+    lines = []
+    for effect in effects:
+        lines.append(f"- {effect.title()}")
+        if not isinstance(effect, SaveEffect):
+            for message in effect.messages:
+                lines += [f"    {name}: {value}" for name, value in message.fields.items()] + [""]
+    return "\n".join(lines).rstrip() or "(dosya yazılmayacak, bir şey gönderilmeyecek)"
+
+
