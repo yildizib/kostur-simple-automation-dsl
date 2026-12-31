@@ -27,5 +27,6 @@ Koştur is a readable automation language: AI writes the task, a person who does
 - Order of work: decision, then documents, then code. `docs/dil/spec.md` is binding, `docs/dil/spec_tr.md` is its translation; change both together.
 - Decisions with their reasons: `docs/MEMORY.md` and `docs/architecture/adr/`. Code style: `docs/coding-standards.md`.
 - Talk to the developer in Turkish. Grammar, AST and code names stay English, in Turkish documents too.
-- Tests: `.venv/bin/pytest`. A test never sends e-mail.
+- Tests: `.venv/bin/pytest`; devflow runs `.venv/bin/python checks/run_tests.py`, which writes one `passed`, `failed` or `skipped` line per test. A test never sends e-mail.
+- The scripts behind the checks of `.devflow/config.yml` are in `checks/`; `sh checks/setup.sh` prepares `.venv`.
 - Wait for the developer's yes before every commit.

@@ -258,7 +258,6 @@ def test_failing_replace_leaves_no_temporary_file(tmp_path, calls, monkeypatch):
 @pytest.mark.parametrize("failing", ["daemon-reload", "enable"])
 def test_a_failing_command_leaves_nothing(tmp_path, calls, failing):
     task = make_task(tmp_path)
-    timer = timer_of(task)
     calls.fail[failing] = (1, "Failed to connect to bus")
     with pytest.raises(Fault) as caught:
         systemd.schedule(task, "Başlık", when("day"))

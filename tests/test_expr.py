@@ -3,7 +3,7 @@ from decimal import Decimal
 
 import pytest
 
-from kostur.ast import BinOp, Comparison, Field, Literal, Template
+from kostur.ast import BinOp, Field, Literal, Template
 from kostur.errors import SyntaxFault
 from kostur.expr import parse_condition, parse_expression, parse_plain, parse_template
 from kostur.text import Src, parse_columns, parse_file, parse_name, parse_table
