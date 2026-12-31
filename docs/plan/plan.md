@@ -15,7 +15,7 @@ Must have:
 - Taranmış belgeden okunan değerler, kullanılmadan önce kişinin kontrolüne sunulur.
 
 ### E01 skeleton
-status: planned | depends: none
+status: in_progress | depends: none
 Goal: Var olan akış (Excel oku, topla, e-posta taslağı yaz) kurulu paketle baştan sona çalışır ve devflow her kontrolü kendi komutuyla yapar.
 Out of scope: Yeni dil özelliği; `Join`, `word` ve ek sonraki epic'lerdedir.
 Notes: Kontrol komutları `.devflow/config.yml` dosyasına girer. Geliştirme bağımlılığı olarak `ruff`, `pytest-cov` ve `pip-audit` önerilir.
