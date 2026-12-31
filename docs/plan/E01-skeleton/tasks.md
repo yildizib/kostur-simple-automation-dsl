@@ -7,7 +7,7 @@ Goal: devflow testleri kendi komutuyla çalıştırır ve her testin sonucunu te
 - [x] E01-T01-C2: Bir test başarısızsa ya da hiç test bulunamazsa komut hata koduyla biter.
 - [x] E01-T01-C3: `kostur` paketi `kostur_libs` paketini hiçbir yerde import etmez; `architecture` kontrolü bunu denetler.
 Out of scope: Testleri hızlandırmak ya da yeniden düzenlemek.
-Documents: `AGENTS.md` içindeki test komutu
+Documents: `AGENTS.md`
 
 ## T02 code-checks
 status: planned | issue: | branch: | pr: | depends: T01
@@ -26,4 +26,4 @@ Goal: Kullanıcının kuracağı paket, kaynak kod olmadan temiz bir ortamda ça
 - [ ] E01-T03-C2 [epic]: Paket temiz ortama kurulur; Excel'den okuyup müşteri başına toplayan ve taslak e-posta yazan görev beklenen `giden.csv` dosyasını üretir.
 - [ ] E01-T03-C3: `functional` komutu bütün örnek görevleri çalıştırır ve her birinin sonucunu ayrı satırda yazar.
 Out of scope: PyPI yayını; sürümde derlenmiş dosya dağıtmak.
-Documents: `docs/README.md` içindeki geliştirici komutları
+Documents: `docs/README.md`
