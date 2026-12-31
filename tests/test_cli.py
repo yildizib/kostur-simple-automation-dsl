@@ -2,16 +2,18 @@
 import shutil
 import subprocess
 import sys
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
 
+import openpyxl
 import pytest
 
 from kostur import cli, env, scheduler
 from kostur.errors import Fault
 from kostur.scheduler import common
 from tests.spec_tables import ROOT
+from tests.written import readable
 
 SAMPLES = ROOT / "samples"
 
@@ -139,21 +141,44 @@ def test_failed_write_leaves_nothing_behind(tmp_path):
     assert [p.name for p in tmp_path.iterdir()] == ["a.csv"]
 
 
-def test_prepare_then_approve_equals_a_normal_run(folder, tmp_path, monkeypatch, capsys):
+def write_excel_files_later(monkeypatch):
+    """From now on an Excel file says that it was written three hours later."""
+    class Later(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime.now(tz) + timedelta(hours=3)
+    monkeypatch.setattr("openpyxl.writer.excel.datetime", SimpleNamespace(datetime=Later, timezone=timezone))
+
+
+def test_e02_t01_c1_prepare_then_approve_equals_a_normal_run(folder, tmp_path, monkeypatch, capsys):
     other = tmp_path / "other"
     shutil.copytree(folder, other)
     job = "haftalik-tahsilat.task"
     answer(monkeypatch, "e")
     assert cli.main(["calistir", str(other / job)]) == 0
+    write_excel_files_later(monkeypatch)
     assert cli.main(["hazirla", str(folder / job)]) == 0
     assert not (folder / "giden.csv").exists() and "2 taslak" in capsys.readouterr().out.split("Hazırlandı:")[1]
     assert cli.main(["bekleyenler", str(folder)]) == 0
     assert job in capsys.readouterr().out
     assert cli.main(["onayla", str(folder / job)]) == 0
     assert (folder / "giden.csv").read_bytes() == (other / "giden.csv").read_bytes()
-    assert (folder / "tahsilat.xlsx").read_bytes() == (other / "tahsilat.xlsx").read_bytes()
+    ours, theirs = folder / "tahsilat.xlsx", other / "tahsilat.xlsx"
+    assert ours.read_bytes() != theirs.read_bytes()  # the time in the file
+    assert readable(ours) == readable(theirs)
     assert cli.main(["bekleyenler", str(folder)]) == 0
     assert "Onay bekleyen bir şey yok." in capsys.readouterr().out
+
+
+def test_e02_t01_c2_one_different_cell_is_found(folder, tmp_path):
+    ours, theirs = folder / "faturalar.xlsx", tmp_path / "other.xlsx"
+    book = openpyxl.load_workbook(ours)
+    book.save(theirs)
+    assert readable(ours) == readable(theirs)
+    cell = book.active["A2"]
+    cell.value = f"{cell.value}x"
+    book.save(theirs)
+    assert readable(ours) != readable(theirs)
 
 
 def test_approving_without_preparation_or_after_a_change(folder, capsys):
