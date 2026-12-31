@@ -6,7 +6,7 @@ The rules of the language are not repeated here, they are in [dil/spec.md](dil/s
 ## Way of working
 
 - Order: first the decision, then the documents, then the code.
-- `spec.md` is binding, `spec_tr.md` is its Turkish translation. Section numbers and diagnostic codes stay the same.
+- `spec.md` is binding and has no translation.
 - We talk in Turkish. Documents, plans, commit messages, issues and pull requests are in English; the only exception is the Turkish part of `README.md`.
 - Grammar, AST, type names, syntax patterns and code identifiers are English everywhere. The compiler uses the names of `spec.md` exactly.
 - Session notes go into `SESSIONS.md`, decisions into this file.

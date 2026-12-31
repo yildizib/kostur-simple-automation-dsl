@@ -97,7 +97,7 @@ def test_masked_samples_do_not_leak(tmp_path, monkeypatch, capsys):
     assert "0532***4567" in (folder / "paylasim.csv").read_text("utf-8-sig")
 
 
-def test_examples_document_matches_the_samples():
+def test_e02_t03_c2_examples_document_matches_the_samples():
     text = (ROOT / "docs/dil/ornekler.md").read_text("utf-8")
     shipped = {p.read_text("utf-8") for p in SAMPLES.rglob("*.*") if p.suffix in (".task", ".lib")}
     blocks = re.findall(r"```(?:task|lib)\n(.*?)```", text, re.S)

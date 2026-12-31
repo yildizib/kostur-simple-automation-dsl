@@ -1,48 +1,48 @@
-# Örnekler
+# Samples
 
-Her klasör kendi verisiyle gelir, tek başına çalışır. Proje kökünden:
+Every folder comes with its own data and runs by itself. From the project root:
 
 ```
 .venv/bin/kostur acikla samples/temel/borc-raporu.task
 .venv/bin/kostur dene   samples/temel/borc-raporu.task
 ```
 
-`dene` hiçbir şeyi değiştirmez. `calistir` dosya yazar. `Import email` kullanan görevler e-posta göndermez, onayınızı alıp `giden.csv` dosyasına taslak ekler. `Import smtp` kullanan `gercek-gonderim.task` ise gerçekten gönderir.
+`dene` changes nothing. `calistir` writes files. Tasks that use `Import email` do not send e-mail; they take your approval and add a draft to the file `giden.csv`. `gercek-gonderim.task`, which uses `Import smtp`, really sends.
 
-| Klasör | Görev | Ne gösterir |
+| Folder | Task | What it shows |
 |---|---|---|
-| `temel` | `borc-raporu.task` | süz, topla, sırala, kaydet |
-| | `odeme-durumu.task` | `Count` ve `Show`; dosya yazmaz |
-| | `azalan-stok.task` | csv, boş hücreler, başı sıfırlı kodlar |
-| | `stok-degeri.task` | `Remove`, çarpma, `Import tr` ile bölge biçimini açıkça yazmak |
-| `rapor` | `temsilci-raporu.task` | iki dosyayı `Match` ile birleştirme |
-| | `aciliyet.task` | `Add`, `Choose`, tabloya ad verip geri dönme |
-| `eposta` | `hatirlatma.task` | her fatura için bir kez e-posta |
-| | `haftalik-tahsilat.task` | rapor ve e-posta bir arada; haftada en çok bir kez |
-| | `gercek-gonderim.task` | aynı hatırlatma, `Import smtp` ile gerçek gönderim (ayar ister) |
-| `kutuphane` | `cok-gecikenler.task` | kendi `Step`'ini yazıp kullanmak (`lib/tahsilat.lib`) |
-| | `ozet-liste.task` | başka kütüphaneyi kullanan kütüphane (`lib/rapor.lib`) |
-| `gizlilik` | `maskeli-liste.task` | `Mask` ve `Only` ile kişisel veriyi çıkarmak |
-| | `telefon-gizle.task` | deseni anlamlı adlı bir adımın arkasına saklamak (`lib/gizle.lib`) |
-| `bolge` | `abd-siparisleri.task` | ABD sayı ve tarih biçimi, virgüllü csv (`Import en-us`) |
+| `temel` | `borc-raporu.task` | filter, total, sort, save |
+| | `odeme-durumu.task` | `Count` and `Show`; writes no file |
+| | `azalan-stok.task` | csv, empty cells, codes that begin with zero |
+| | `stok-degeri.task` | `Remove`, multiplication, writing the regional format openly with `Import tr` |
+| `rapor` | `temsilci-raporu.task` | combining two files with `Match` |
+| | `aciliyet.task` | `Add`, `Choose`, naming a table and returning to it |
+| `eposta` | `hatirlatma.task` | one e-mail for every invoice, once |
+| | `haftalik-tahsilat.task` | report and e-mail together; at most once a week |
+| | `gercek-gonderim.task` | the same reminder, really sent with `Import smtp` (needs settings) |
+| `kutuphane` | `cok-gecikenler.task` | writing and using your own `Step` (`lib/tahsilat.lib`) |
+| | `ozet-liste.task` | a library that uses another library (`lib/rapor.lib`) |
+| `gizlilik` | `maskeli-liste.task` | taking personal data out with `Mask` and `Only` |
+| | `telefon-gizle.task` | hiding a pattern behind a step with a meaningful name (`lib/gizle.lib`) |
+| `bolge` | `abd-siparisleri.task` | US number and date format, csv with commas (`Import en-us`) |
 
-## Hepsini birden denemek
+## Trying them all at once
 
 ```
 .venv/bin/pytest tests/test_samples.py
 ```
 
-Bütün örnekler geçici bir klasörde kontrol edilir, denenir ve çalıştırılır; ekran çıktısı ve yazılan dosyalar `tests/expected/` içindekilerle
-karşılaştırılır. Tarih hep 31.12.2026 sayılır, e-posta gönderilmez. Her çekirdek fiil ve her hazır kütüphane en az bir örnekte geçmek zorundadır.
+All the samples are checked, tried and run in a temporary folder; the screen output and the written files are compared with those in `tests/expected/`.
+The date always counts as 31.12.2026, and no e-mail is sent. Every core verb and every ready library must appear in at least one sample.
 
-Dilde bilerek bir şey değiştirdiyseniz ya da yeni örnek eklediyseniz beklenen sonuçları yenileyin ve **farkı okuyun**:
+If you changed something in the language on purpose, or added a new sample, renew the expected results and **read the difference**:
 
 ```
 KOSTUR_UPDATE=1 .venv/bin/pytest tests/test_samples.py
 git diff tests/expected
 ```
 
-## Sonradan onaylamak
+## Approving later
 
 ```
 .venv/bin/kostur hazirla     samples/eposta/haftalik-tahsilat.task
@@ -50,16 +50,16 @@ git diff tests/expected
 .venv/bin/kostur onayla      samples/eposta/haftalik-tahsilat.task
 ```
 
-`kostur zamanla` aynı hazırlığı `When` satırındaki saatte yaptırır. Hazırlık e-posta göndermez; ayrıntısı [tanim.md](../docs/dil/tanim.md), bölüm 9.
+`kostur zamanla` has the same preparation done at the time on the `When` line. The preparation sends no e-mail; details in [tanim.md](../docs/dil/tanim.md), section 9.
 
-## Gerçek gönderim
+## Real sending
 
-1. `samples/eposta/eposta.toml.ornek` dosyasını aynı klasöre `eposta.toml` adıyla kopyalayıp kendi sunucunuzu yazın. Bu dosya git'e girmez.
-2. Şifreyi Anahtar Zinciri'ne ekleyin; komut şifreyi sorar, ekranda göstermez:
+1. Copy the file `samples/eposta/eposta.toml.ornek` into the same folder under the name `eposta.toml` and write your own server. This file does not go into git.
+2. Add the password to the Keychain; the command asks for the password and does not show it on the screen:
    `security add-generic-password -s kostur-smtp.example.com -a rapor@example.com -w`
-   (`kostur-` sonrasına `sunucu`, `-a` sonrasına `kullanici` değerini yazın.)
-3. Önce `dene`, sonra `calistir`. Onay sorusunda "gerçek gönderim" yazar.
+   (write the value of `sunucu` after `kostur-` and the value of `kullanici` after `-a`.)
+3. First `dene`, then `calistir`. The approval question says `gerçek gönderim` (real sending).
 
-Örnek adresler gerçek değildir; denemek için `musteriler.xlsx` içine kendi adresinizi yazın.
+The sample addresses are not real; to try it, write your own address into `musteriler.xlsx`.
 
-Fatura tarihleri 31.12.2026'ya göre hazırlandı; başka bir gün denerseniz geciken sayısı değişir.
+The invoice dates were prepared for 31.12.2026; if you try on another day, the count of late ones changes.
