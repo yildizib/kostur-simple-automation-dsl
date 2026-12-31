@@ -21,3 +21,5 @@ Out of scope: Yeni dil özelliği; `Join`, `word` ve ek sonraki epic'lerdedir.
 - `functional` ve `end_to_end` ayrıdır: ilki örnek görevleri kaynak koddan, ikincisi kurulu paketi temiz ortamda çalıştırır.
 
 ## Change log
+
+- 2027-01-01: T04: The epic criteria E01-C1 and E01-C2 had no test with their ID; the coding standards stay as they are

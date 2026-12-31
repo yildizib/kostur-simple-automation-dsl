@@ -27,3 +27,11 @@ Goal: Kullanıcının kuracağı paket, kaynak kod olmadan temiz bir ortamda ça
 - [x] E01-T03-C3: `functional` komutu bütün örnek görevleri çalıştırır ve her birinin sonucunu ayrı satırda yazar.
 Out of scope: PyPI yayını; sürümde derlenmiş dosya dağıtmak.
 Documents: `docs/README.md`
+
+## T04 epic-proof
+status: planned | issue: | branch: | pr: | depends: T03
+Goal: E01'in kendi maddelerinin her birini bir test kanıtlar.
+- [ ] E01-T04-C1: `.devflow/config.yml` içindeki bir kontrolün ne komutu ne gerekçesi varsa test başarısız olur.
+- [ ] E01-T04-C2 [epic]: Kurulu paket testi `E01-C1` maddesinin kanıtı olarak görünür.
+Out of scope: `docs/coding-standards.md`; Koştur'un davranışı.
+Documents: `AGENTS.md`
