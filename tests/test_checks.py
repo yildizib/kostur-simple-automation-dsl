@@ -45,6 +45,29 @@ def run_tests(folder, source):
     return done.returncode, [line for line in done.stdout.splitlines() if not line.startswith(" ")]
 
 
+CHECKS = ("format", "lint", "unused_imports", "compile", "build", "tests", "architecture", "functional", "screen", "end_to_end",
+          "coverage", "dependency_scan")
+
+
+def undecided(config):
+    """The checks of devflow that have neither a command nor the reason why they do not apply."""
+    sections = re.findall(r"^(?:checks|not_applicable):\n((?:  .*\n|\n)*)", config, re.M)
+    decided = re.findall(r"^  (\w+): *[^\s#]", "".join(sections), re.M)
+    return [name for name in CHECKS if name not in decided]
+
+
+def test_e01_c2_every_check_has_a_command_or_a_reason():
+    assert undecided(CONFIG) == []
+
+
+@pytest.mark.parametrize("name", CHECKS)
+def test_e01_t04_c1_a_check_without_both_is_found(name):
+    for left in (f"  {name}:", f"  {name}: # later", ""):
+        config, changed = re.subn(rf"^  {name}: .+$", left, CONFIG, flags=re.M)
+        assert changed == 1
+        assert undecided(config) == [name]
+
+
 def test_e01_t01_c1_one_line_per_test(tmp_path):
     source = """
 import pytest
