@@ -20,7 +20,7 @@ Out of scope: Kodu otomatik biçimlendirmek; tip denetleyicisi.
 Documents: `docs/coding-standards.md`
 
 ## T03 installed-package
-status: verified | issue: github#8 | branch: feature/E01-T03-installed-package | pr: | depends: T02
+status: completed | issue: github#8 | branch: feature/E01-T03-installed-package | pr: #9 (0730d88) | depends: T02
 Goal: Kullanıcının kuracağı paket, kaynak kod olmadan temiz bir ortamda çalışır.
 - [x] E01-T03-C1: `build` komutu wheel dosyasını üretir ve bütün standart kütüphanelerin `.lib` dosyaları içindedir.
 - [ ] E01-T03-C2 [epic]: Paket temiz ortama kurulur; Excel'den okuyup müşteri başına toplayan ve taslak e-posta yazan görev beklenen `giden.csv` dosyasını üretir.
