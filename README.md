@@ -1,5 +1,7 @@
 # Koştur
 
+[![CI](https://github.com/yildizib/kostur-simple-automation-dsl/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/yildizib/kostur-simple-automation-dsl/actions/workflows/ci.yml)
+
 **Türkçe** · [English](#english)
 
 Koştur, tekrar eden ofis işleri için okunabilir bir otomasyon dilidir. **Görevi yapay zekâ yazar, programlama bilmeyen biri okuyup onaylar.**
