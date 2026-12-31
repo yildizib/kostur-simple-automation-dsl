@@ -44,9 +44,10 @@ TURKISH_WORD = re.compile(r"\b(ve|veya|bir|bu|ile|yok|olarak|olan|olur|gibi|daha
 
 
 def project_documents():
+    """All documents but the proofs: devflow writes those, from the criteria of tasks.md and the names of the tests."""
     folders = [ROOT / name for name in ("docs", "libs", "samples")]
     paths = [*ROOT.glob("*.md"), *(path for folder in folders for path in folder.rglob("*.md"))]
-    return sorted(path.relative_to(ROOT).as_posix() for path in paths)
+    return sorted(path.relative_to(ROOT).as_posix() for path in paths if path.parent.name != "proofs")
 
 
 def stays_turkish(name):
@@ -59,7 +60,7 @@ def turkish_lines(text):
         return "\n" * match[0].count("\n")
 
     prose = re.sub(r"^(`{3,}).*?^\1`*[ \t]*$", blank, text, flags=re.M | re.S)
-    prose = re.sub(r"(`+)(?!`)[^`]+?\1", blank, prose)
+    prose = re.sub(r"(`+)(?!`)(?:(?!\n\n)[^`])+?\1", blank, prose)
     prose = re.sub(r"\]\([^)\s]*\)|https?://\S+", "]", prose)
     for name in TURKISH_NAMES:
         prose = prose.replace(name, "")
@@ -85,7 +86,8 @@ def test_e02_t02_c1_document_is_english(name):
     ("Dosya yok.", ["1: Dosya yok."]),
     ("```\nGörev durur.\n```\nBu bir deneme.", ["4: Bu bir deneme."]),
     ("Koştur writes `Müşteri` and `dosya yok`, see [the list](dil/tanım.md).", []),
-])
+    ("A lone ` stays.\n\nGörev durur.\n\nAnother ` here.", ["3: Görev durur."]),
+], ids=["letters", "words", "after-code", "names", "lone-backtick"])
 def test_e02_t02_c1_turkish_prose_is_found(text, found):
     assert turkish_lines(text) == found
 
