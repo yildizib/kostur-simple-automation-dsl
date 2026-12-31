@@ -1,0 +1,60 @@
+=== kontrol
+Hata yok.
+
+=== acikla
+Overdue invoices by urgency
+
+Kullanabildikleri: faturalar.xlsx, aciliyet.xlsx
+
+Adımlar:
+  - faturalar.xlsx açılır.
+  - Yalnızca şu satırlar kalır: Ödendi değeri hayır.
+  - Yalnızca şu satırlar kalır: Son Ödeme, bugünden önce.
+  - 'gecikme' sütunu eklenir: today - Son Ödeme.
+  - 'durum' sütunu seçilir: gecikme, 60 değerinden büyük ise "acil"; gecikme, 30 değerinden büyük ise "uyarı"; hiçbiri değilse "hatırlatma".
+  - Bu tabloya 'gecikenler' adı verilir.
+  - Tablo aciliyet.xlsx dosyasına kaydedilir.
+  - 'gecikenler' tablosuna dönülür.
+  - Her durum için satır sayısı 'count' sütununa yazılır.
+  - Tablo ekranda gösterilir.
+
+=== dene
+  7. satır  faturalar.xlsx açılır.  → 7 satır
+  8. satır  Yalnızca şu satırlar kalır: Ödendi değeri hayır.  → 6 satır
+  9. satır  Yalnızca şu satırlar kalır: Son Ödeme, bugünden önce.  → 5 satır
+ 10. satır  'gecikme' sütunu eklenir: today - Son Ödeme.  → 5 satır
+ 11. satır  'durum' sütunu seçilir: gecikme, 60 değerinden büyük ise "acil"; gecikme, 30 değerinden büyük ise "uyarı"; hiçbiri değilse "hatırlatma".  → 5 satır
+ 15. satır  Bu tabloya 'gecikenler' adı verilir.  → 5 satır
+ 16. satır  Tablo aciliyet.xlsx dosyasına kaydedilir.  → 5 satır
+ 18. satır  'gecikenler' tablosuna dönülür.  → 5 satır
+ 19. satır  Her durum için satır sayısı 'count' sütununa yazılır.  → 3 satır
+durum       count
+----------  -----
+acil            1
+hatırlatma      2
+uyarı           2
+ 20. satır  Tablo ekranda gösterilir.  → 3 satır
+
+Çalıştırılsaydı:
+- aciliyet.xlsx dosyasına 5 satır yazılacak
+
+Bu bir denemeydi; hiçbir şey değişmedi.
+
+=== calistir
+durum       count
+----------  -----
+acil            1
+hatırlatma      2
+uyarı           2
+
+Yapılanlar:
+- aciliyet.xlsx yazıldı (5 satır)
+
+=== aciliyet.xlsx
+[Sheet]
+'Fatura No' (General) | 'Müşteri Kodu' (General) | 'Tutar' (General) | 'Son Ödeme' (General) | 'Ödendi' (General) | 'gecikme' (General) | 'durum' (General)
+'F-201' (General) | 'M1' (General) | 12500.5 (General) | datetime.datetime(2026, 10, 17, 0, 0) (DD.MM.YYYY) | 'hayır' (General) | 75 (General) | 'acil' (General)
+'F-202' (General) | 'M1' (General) | 3000 (General) | datetime.datetime(2026, 12, 11, 0, 0) (DD.MM.YYYY) | 'hayır' (General) | 20 (General) | 'hatırlatma' (General)
+'F-203' (General) | 'M2' (General) | 4800 (General) | datetime.datetime(2026, 11, 21, 0, 0) (DD.MM.YYYY) | 'hayır' (General) | 40 (General) | 'uyarı' (General)
+'F-205' (General) | 'M4' (General) | 700 (General) | datetime.datetime(2026, 12, 19, 0, 0) (DD.MM.YYYY) | 'hayır' (General) | 12 (General) | 'hatırlatma' (General)
+'F-206' (General) | 'M5' (General) | 2200 (General) | datetime.datetime(2026, 11, 26, 0, 0) (DD.MM.YYYY) | 'hayır' (General) | 35 (General) | 'uyarı' (General)

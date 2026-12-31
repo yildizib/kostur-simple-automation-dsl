@@ -1,0 +1,35 @@
+=== kontrol
+Hata yok.
+
+=== acikla
+Products running low
+
+Kullanabildikleri: stok.csv, azalan.csv
+
+Adımlar:
+  - stok.csv açılır.
+  - Yalnızca şu satırlar kalır: Stok, 100 değerinden küçük veya Stok boş.
+  - 'Ürün' sütununa göre küçükten büyüğe sıralanır.
+  - Tablo azalan.csv dosyasına kaydedilir.
+
+=== dene
+  7. satır  stok.csv açılır.  → 4 satır
+  8. satır  Yalnızca şu satırlar kalır: Stok, 100 değerinden küçük veya Stok boş.  → 3 satır
+  9. satır  'Ürün' sütununa göre küçükten büyüğe sıralanır.  → 3 satır
+ 10. satır  Tablo azalan.csv dosyasına kaydedilir.  → 3 satır
+
+Çalıştırılsaydı:
+- azalan.csv dosyasına 3 satır yazılacak
+
+Bu bir denemeydi; hiçbir şey değişmedi.
+
+=== calistir
+
+Yapılanlar:
+- azalan.csv yazıldı (3 satır)
+
+=== azalan.csv
+Ürün Kodu;Ürün;Stok;Birim Fiyat
+120;Çekiç;;349,5
+003;Matkap;12;2499,9
+002;Somun;80;0,3

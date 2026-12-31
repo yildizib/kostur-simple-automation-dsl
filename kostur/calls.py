@@ -1,0 +1,150 @@
+"""Bound library steps, with the same check/run/explain contract as a core verb (spec 11.12, 13)."""
+from .drivers import Fields
+from .effects import Message, SendEffect
+from .errors import Fault
+from .evaluate import check_expression, describe, evaluate
+from .history import identity_of
+from .program import Calculate, Send
+from .schema import EMPTY, MIXED, TURKISH, UNKNOWN
+from .values import canonical, key_text, kind_of
+from .verbs.add import add_column
+
+
+def _check_values(step, schema):
+    for name, value in step.values.items():
+        wanted = step.types[name]
+        if wanted == "pattern":
+            continue
+        if wanted == "column":
+            schema.type(value)
+            continue
+        found = check_expression(value, schema)
+        if found == MIXED:
+            schema.unmixed(value.column)
+        if found not in (wanted, EMPTY, UNKNOWN):
+            hint = f' Metin içinde yazın: "{{{describe(value)}}}"' if wanted == "text" else ""
+            raise Fault("K303", f"'{name}' alanı {TURKISH[wanted]} ister, '{describe(value)}' {TURKISH[found]}.{hint}")
+
+
+def _fields(step, row, ctx):
+    values = {}
+    for name, value in step.values.items():
+        kind = step.types[name]
+        values[name] = value if kind == "pattern" else row.values[value] if kind == "column" else evaluate(value, row, ctx)
+    return Fields(values, lambda v: canonical(v, ctx.fmt))
+
+
+class CalculateStep:
+    node = Calculate
+
+    def check(self, step, schema, ctx):
+        _check_values(step, schema)
+        schema.must_be_new(step.target)
+        return schema.adding(step.target, step.result)
+
+    def run(self, step, table, ctx):
+        def value(row):
+            fields = _fields(step, row, ctx)
+            if None in fields.values():
+                return None
+            try:
+                result = step.driver.calculate(fields)
+            except Fault as fault:
+                raise Fault("K507", f"{step.word}: {fault.message} ({row.place()})") from None
+            except Exception as error:
+                raise Fault("K507", f"{step.word} hesaplanamadı: {error} ({row.place()})") from error
+            if isinstance(result, str):
+                result = result.strip() or None
+            try:
+                right = result is None or kind_of(result).value == step.result
+            except TypeError:
+                right = False
+            if not right:
+                raise Fault("K507", f"{step.word} {TURKISH[step.result]} yerine başka bir değer üretti ({row.place()}).")
+            return result
+        return add_column(table, step.target, value)
+
+    def explain(self, step):
+        given = ", ".join(f"{n}: {v if isinstance(v, str) else describe(v)}" for n, v in step.values.items())
+        return f"'{step.target}' sütunu {step.word} ile hesaplanır ({given})."
+
+
+class SendStep:
+    node = Send
+
+    def check(self, step, schema, ctx):
+        _check_values(step, schema)
+        if step.once_per:
+            schema.type(step.once_per)
+        for problem in ctx.problems:
+            schema.type(problem.column)
+        return schema
+
+    def run(self, step, table, ctx):
+        rows = self._without_empty(table.rows, [p.column for p in ctx.problems], ctx)
+        ready = []
+        for row in rows:
+            fields = _fields(step, row, ctx)
+            if empty := [n for n, v in fields.items() if v is None]:
+                raise Fault("K504", self._empty_message(step, empty[0], row))
+            if step.driver.validate and (problem := step.driver.validate(fields)):
+                ctx.add("B04", f"Atlandı, {problem} ({row.place()})")
+                continue
+            ready.append((row, fields))
+        messages = self._once_per(step, ready, ctx) if step.once_per else [(r, f, None) for r, f in ready]
+        ctx.effects.append(SendEffect(step.word, step.driver, tuple(Message(f, k, r.place()) for r, f, k in messages),
+                                      identity_of(ctx.title, step), ctx.place(step.line)))
+        return table.with_rows(row for row, _, _ in messages)
+
+    @staticmethod
+    def _without_empty(rows, columns, ctx):
+        for column in columns:
+            skipped = [r for r in rows if r.values[column] is None]
+            for row in skipped:
+                ctx.add("B01", f"'{column}' boş, atlandı ({row.place()})")
+            rows = [r for r in rows if r.values[column] is not None]
+        return rows
+
+    @staticmethod
+    def _empty_message(step, name, row):
+        def columns(expr):
+            if hasattr(expr, "column"):
+                return [expr.column]
+            return [c for part in (getattr(expr, "parts", None) or [getattr(expr, "left", None), getattr(expr, "right", None)])
+                    for c in columns(part)] if hasattr(expr, "parts") or hasattr(expr, "left") else []
+        cause = next((c for c in columns(step.values[name]) if row.values[c] is None), None)
+        if cause is None:
+            return f"'{name}' alanı boş kaldı ({row.place()})."
+        return f"'{name}' alanı boş, çünkü '{cause}' boş ({row.place()}). Atlamak için: Problem {cause} is empty: skip and tell me"
+
+    def _once_per(self, step, ready, ctx):
+        found, result, sent_before = {}, [], []
+        for row, fields in ready:
+            value = row.values[step.once_per]
+            if value is None:
+                ctx.add("B01", f"'{step.once_per}' boş, atlandı ({row.place()})")
+                continue
+            key = key_text(value)
+            if key in found:
+                raise Fault("K505", f"'{step.once_per}' değeri {key} iki satırda var ({found[key].place()}; {row.place()}). "
+                                    f"Önce tek satırda birleştirin: Total <column> by {step.once_per}, ...")
+            found[key] = row
+        for row, fields in ready:
+            if row.values[step.once_per] is None:
+                continue
+            key = key_text(row.values[step.once_per])
+            last = ctx.history.last(identity_of(ctx.title, step), key)
+            if last and (step.every_days is None or (ctx.today - last).days < step.every_days):
+                sent_before.append(key)
+            else:
+                result.append((row, fields, key))
+        if sent_before:
+            ctx.add("B05", f"Daha önce gönderildi, atlandı: {len(sent_before)} kayıt ({', '.join(sent_before[:5])})")
+        return result
+
+    def explain(self, step):
+        limit = ""
+        if step.once_per:
+            limit = f" Aynı '{step.once_per}' için " + (f"{step.every_days} günde en çok bir kez." if step.every_days else "yalnızca bir kez.")
+        fields = "; ".join(f"{n}: {describe(v)}" for n, v in step.values.items())
+        return f"Her satır için bir {step.word} gönderilir ({fields}).{limit}"

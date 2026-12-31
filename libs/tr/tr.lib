@@ -1,0 +1,8 @@
+Library tr
+
+Format
+  decimal    ","
+  thousands  "."
+  date       "DD.MM.YYYY"
+  yes        "evet"
+  no         "hayır"

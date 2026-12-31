@@ -1,0 +1,244 @@
+"""Syntax tree (spec 5). Built from text alone."""
+from dataclasses import dataclass
+from typing import Any
+
+from .values import Format
+
+
+class Name(str):
+    """A name that remembers whether it was written in brackets (spec 16.5)."""
+    bracketed = False
+
+    @classmethod
+    def of(cls, text, bracketed=False):
+        name = cls(text)
+        name.bracketed = bracketed
+        return name
+
+
+# Expressions and conditions
+
+@dataclass(frozen=True)
+class Field:
+    column: Name
+
+
+@dataclass(frozen=True)
+class Literal:
+    value: Any
+    raw: str
+    quoted: bool = False
+
+
+@dataclass(frozen=True)
+class BinOp:
+    op: str
+    left: Any
+    right: Any
+
+
+@dataclass(frozen=True)
+class Template:
+    parts: tuple
+
+
+@dataclass(frozen=True)
+class Quoted:
+    """A quoted field value; the parameter type decides what it means."""
+    raw: str
+
+
+@dataclass(frozen=True)
+class Comparison:
+    column: Name
+    operator: str
+    literal: Literal | None = None
+
+
+@dataclass(frozen=True)
+class Condition:
+    any_of: tuple
+
+
+@dataclass(frozen=True)
+class TableRef:
+    kind: str  # "file" | "name"
+    name: Name
+
+
+@dataclass(frozen=True)
+class Arg:
+    name: str
+    value: Any
+    raw: str
+    line: int
+
+
+# Steps
+
+@dataclass(frozen=True, kw_only=True)
+class Step:
+    line: int
+
+
+@dataclass(frozen=True)
+class Open(Step):
+    source: TableRef
+
+
+@dataclass(frozen=True)
+class Call(Step):
+    name: Name
+
+
+@dataclass(frozen=True)
+class Match(Step):
+    source: TableRef
+    key: Name
+
+
+@dataclass(frozen=True)
+class Keep(Step):
+    condition: Condition
+
+
+@dataclass(frozen=True)
+class Remove(Step):
+    condition: Condition
+
+
+@dataclass(frozen=True)
+class Add(Step):
+    name: Name
+    value: Any
+
+
+@dataclass(frozen=True)
+class Choose(Step):
+    name: Name
+    cases: tuple
+    default: Template
+
+
+@dataclass(frozen=True)
+class Sort(Step):
+    column: Name
+    descending: bool
+
+
+@dataclass(frozen=True)
+class Total(Step):
+    column: Name
+    groups: tuple
+
+
+@dataclass(frozen=True)
+class Count(Step):
+    groups: tuple
+
+
+@dataclass(frozen=True)
+class Show(Step):
+    pass
+
+
+@dataclass(frozen=True)
+class Save(Step):
+    file: Name
+
+
+@dataclass(frozen=True)
+class Only(Step):
+    columns: tuple
+
+
+@dataclass(frozen=True)
+class Word(Step):
+    """A library step. `fault` is a pattern error, reported only if the word is defined (spec 4.1);
+    `broken` means a field line was dropped."""
+    name: str
+    args: tuple = ()
+    once_per: Name | None = None
+    every_days: int | None = None
+    fault: Any = None
+    broken: bool = False
+
+
+@dataclass(frozen=True)
+class Invalid(Step):
+    pass
+
+
+# Files
+
+@dataclass(frozen=True)
+class Resource:
+    kind: str  # "file" | "step"
+    name: str
+    line: int
+
+
+@dataclass(frozen=True)
+class Problem:
+    column: Name
+    line: int
+
+
+@dataclass(frozen=True)
+class Reference:
+    """An imported library or an approved effect, with its line."""
+    name: str
+    line: int
+
+
+@dataclass(frozen=True)
+class Task:
+    title: str
+    imports: tuple
+    when: str | None
+    uses: tuple
+    steps: tuple
+    approvals: tuple
+    problems: tuple
+    file: str = ""
+
+
+@dataclass(frozen=True)
+class Native:
+    job: str  # "send" | "calculate"
+    driver: str
+    result: str | None
+    line: int
+
+
+@dataclass(frozen=True)
+class Param:
+    name: str
+    type: str
+    line: int
+
+
+@dataclass(frozen=True)
+class StepDef:
+    name: str
+    params: tuple
+    body: Any  # tuple of steps | Native
+    line: int
+
+
+@dataclass(frozen=True)
+class FileDef:
+    extension: str
+    reader: str | None
+    writer: str | None
+    line: int
+
+
+@dataclass(frozen=True)
+class Library:
+    name: str
+    imports: tuple
+    steps: tuple
+    files: tuple
+    format: Format | None = None
+    file: str = ""

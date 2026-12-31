@@ -1,0 +1,32 @@
+Weekly collection follow-up
+
+Import   excel, email
+When     every Monday at 09:00
+Use      faturalar.xlsx, musteriler.xlsx, tahsilat.xlsx, Email
+
+Do
+  Open   faturalar.xlsx
+  Keep   Ödendi is no
+  Keep   Son Ödeme before today
+  Add    gecikme: today - Son Ödeme
+  Match  with musteriler.xlsx by Müşteri Kodu
+  Choose durum
+    "acil"        when gecikme over 60
+    "uyarı"       when gecikme over 30
+    "hatırlatma"  otherwise
+  Call   it geciken faturalar
+
+  Sort   by gecikme, highest first
+  Save   as tahsilat.xlsx
+
+  # yalnızca 30 günü geçenlere yazılır
+  Open   geciken faturalar
+  Keep   durum is acil or durum is uyarı
+  Total  Tutar by Müşteri, E-posta
+  Email  once per Müşteri every 7 days
+    to       E-posta
+    subject  "Ödeme hatırlatması"
+    body     "Sayın {Müşteri}, 30 günden fazla gecikmiş {Tutar} TL ödemeniz var."
+
+Ask me   before Email
+Problem  E-posta is empty: skip and tell me

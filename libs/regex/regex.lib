@@ -1,0 +1,14 @@
+Library regex
+
+Step     Rewrite
+  from     column
+  pattern  pattern
+  with     text
+  into     new column
+Native   calculate with regex-replace, gives text
+
+Step     Extract
+  from     column
+  pattern  pattern
+  into     new column
+Native   calculate with regex-extract, gives text

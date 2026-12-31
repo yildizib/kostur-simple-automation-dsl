@@ -33,6 +33,7 @@ Dilin kuralları burada tekrarlanmaz, [dil/spec.md](dil/spec.md) içindedir.
 | Standart kütüphaneler `libs/<ad>/` içinde, `.lib` dosyası ve sürücüsü yan yana; yalnızca bir göreve ait olanlar görevin yanındaki `lib/` klasöründe | bir kütüphanenin her şeyi tek yerde; eklemek ve çıkarmak kolay |
 | csv ayırıcısı okurken dosyadan bulunur; yazarken ondalık virgülse `;`, noktaysa `,` | Excel de bölgeye göre böyle yapıyor; görev ayırıcıyla uğraşmaz |
 | Çalıştırılabilir örnekler `samples/<kategori>/` içinde, her biri kendi verisiyle; testler hepsini çalıştırır | örnekler dil değişince sessizce bozulmasın |
+| Örneklerin beklenen sonuçları `tests/expected/` içinde; yenilemek ayrı komut ister (`KOSTUR_UPDATE=1`) | dil ya da spec değişince sonucun sessizce değişmesi testte görünsün |
 | `Import email` taslak yazar, `Import smtp` gerçekten gönderir | gerçek gönderim görevi okuyanın gözü önünde, `Import` satırında olsun |
 | Sunucu ve gönderen `eposta.toml` dosyasında, şifre yalnızca Anahtar Zinciri'nde ya da ortam değişkeninde | şifre görev, kütüphane dosyalarına ve git'e girmesin |
 | Taslak ve gerçek gönderimin geçmişi ayrı | taslağı yazılan kişi "gönderildi" sanılıp gerçek gönderimde atlanmasın |

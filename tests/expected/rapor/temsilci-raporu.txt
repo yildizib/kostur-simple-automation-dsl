@@ -1,0 +1,58 @@
+=== kontrol
+Hata yok.
+
+=== acikla
+Overdue total by representative
+
+Kullanabildikleri: faturalar.xlsx, musteriler.xlsx, temsilci-raporu.xlsx
+
+Adımlar:
+  - faturalar.xlsx açılır.
+  - Yalnızca şu satırlar kalır: Ödendi değeri hayır.
+  - Yalnızca şu satırlar kalır: Son Ödeme, bugünden önce.
+  - 'Müşteri Kodu' değeri aynı olan satırın bilgileri musteriler.xlsx içinden eklenir.
+  - Her Temsilci için 'Tutar' toplanır; yalnızca bu sütunlar kalır.
+  - 'Tutar' sütununa göre büyükten küçüğe sıralanır.
+  - Tablo ekranda gösterilir.
+  - Tablo temsilci-raporu.xlsx dosyasına kaydedilir.
+
+=== dene
+  7. satır  faturalar.xlsx açılır.  → 7 satır
+  8. satır  Yalnızca şu satırlar kalır: Ödendi değeri hayır.  → 6 satır
+  9. satır  Yalnızca şu satırlar kalır: Son Ödeme, bugünden önce.  → 5 satır
+ 10. satır  'Müşteri Kodu' değeri aynı olan satırın bilgileri musteriler.xlsx içinden eklenir.  → 5 satır
+ 11. satır  Her Temsilci için 'Tutar' toplanır; yalnızca bu sütunlar kalır.  → 3 satır
+ 12. satır  'Tutar' sütununa göre büyükten küçüğe sıralanır.  → 3 satır
+Temsilci      Tutar
+--------  ---------
+Selin     20.300,50
+              2.200
+Murat           700
+ 13. satır  Tablo ekranda gösterilir.  → 3 satır
+ 14. satır  Tablo temsilci-raporu.xlsx dosyasına kaydedilir.  → 3 satır
+
+Çalıştırılsaydı:
+- temsilci-raporu.xlsx dosyasına 3 satır yazılacak
+
+Bildirimler:
+Satır 10: musteriler.xlsx içinde karşılığı yok: M5 [B02]
+
+Bu bir denemeydi; hiçbir şey değişmedi.
+
+=== calistir
+Temsilci      Tutar
+--------  ---------
+Selin     20.300,50
+              2.200
+Murat           700
+Satır 10: musteriler.xlsx içinde karşılığı yok: M5 [B02]
+
+Yapılanlar:
+- temsilci-raporu.xlsx yazıldı (3 satır)
+
+=== temsilci-raporu.xlsx
+[Sheet]
+'Temsilci' (General) | 'Tutar' (General)
+'Selin' (General) | 20300.5 (General)
+None (General) | 2200 (General)
+'Murat' (General) | 700 (General)

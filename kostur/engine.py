@@ -1,0 +1,57 @@
+"""Computes every step in memory and queues effects (spec 12.1). Touches nothing outside."""
+from .check import STEP_OF
+from .errors import Fault
+from .history import History
+from .program import Group
+from .table import Table
+
+
+class RunContext:
+    """What a step may use while it runs."""
+
+    def __init__(self, program, sources, report, folder, today, show):
+        self.title, self.problems, self.fmt = program.task.title, program.task.problems, program.fmt
+        self.sources, self.report, self.today, self.show = sources, report, today, show
+        self.history = History(folder)
+        self.names, self.effects, self.line = {}, [], 0
+
+    def add(self, code, message):
+        self.report.add(self.line, code, message)
+
+    def source_table(self, file):
+        return self.sources.table(file)
+
+    def place(self, line):
+        """(line, where) in the form of a Diagnostic."""
+        frames = self.report.frames
+        return (frames[0][1], f"{frames[-1][0]}, satır {line}") if frames else (line, "")
+
+
+class Stopped(Exception):
+    """A task error at run time; it is already in the report."""
+
+
+def compute(steps, table, ctx, observe=None, depth=0):
+    """The last table. `observe(depth, step, before, after)` is called after each step."""
+    for step in steps:
+        ctx.line = step.line
+        before = table
+        if isinstance(step, Group):
+            if observe:
+                observe(depth, step, before, None)
+            outer, ctx.names = ctx.names, {}
+            with ctx.report.enter(step.file, step.line):
+                table = compute(step.steps, table, ctx, observe, depth + 1)
+            ctx.names = outer
+            continue
+        try:
+            table = STEP_OF[type(step)].run(step, table, ctx)
+        except Fault as fault:
+            ctx.report.fault(step.line, fault)
+            raise Stopped from fault
+        if observe:
+            observe(depth, step, before, table)
+    return table
+
+
+EMPTY_TABLE = Table((), ())

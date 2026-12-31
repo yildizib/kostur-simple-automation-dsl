@@ -1,0 +1,161 @@
+"""Reads the step lines of a `Do` block (spec 2, 4)."""
+import re
+from dataclasses import dataclass, field, replace
+
+from . import ast
+from .errors import SyntaxFault
+from .expr import parse_condition, parse_expression, parse_template
+from .lines import LIBRARY_ONLY, LOWER_NAME, SECTIONS, STEP_WORD, head_of
+from .text import Src, after, parse_name, usage_fault
+from .verbs import CORE_VERBS
+
+
+def _once_per(src, name):
+    """(column, days) of a library step's own line."""
+    usage = f"{name} once per <column> every <n> days; alanlar alt satırlara girintili yazılır"
+    if not src:
+        return None, None
+    rest = after(src, "once per", usage)
+    every = rest.find("every")
+    if not every:
+        return parse_name(rest), None
+    column, interval = rest.cut(every)
+    m = re.fullmatch(r"([0-9]{1,6}) days", interval.text)
+    if not m or not int(m[1]):
+        raise usage_fault(usage)
+    return parse_name(column), int(m[1])
+
+
+@dataclass
+class _Block:
+    """A step whose indented lines are still being read."""
+    kind: str  # "choose" | "word" | "skip"
+    index: int
+    line: int
+    node: object = None
+    items: list = field(default_factory=list)
+    default: object = None
+    broken: bool = False
+
+
+class StepReader:
+    def __init__(self, report):
+        self.report, self.steps, self.block, self.seen = report, [], None, False
+
+    def feed(self, line):
+        self.seen = True
+        first = line.text[0]
+        kind = "case" if first == '"' else "field" if first.islower() else "step"
+        try:
+            if kind == "step":
+                self._close()
+                self._step(line)
+            elif self.block and self.block.kind == "skip":
+                pass
+            elif kind == "case" and self.block and self.block.kind == "choose":
+                self._case(line)
+            elif kind == "field" and self.block and self.block.kind == "word":
+                self._field(line)
+            else:
+                self._close()
+                raise self._orphan(line, kind)
+        except SyntaxFault as fault:
+            self.report.fault(line.number, fault)
+            if self.block:
+                self.block.broken = True
+
+    def finish(self):
+        self._close()
+        return tuple(self.steps)
+
+    def _orphan(self, line, kind):
+        word = line.text.split()[0].capitalize()
+        if kind == "field" and word in CORE_VERBS:
+            return SyntaxFault("K104", f"Adım büyük harfle başlar: '{word}' yazın.")
+        owner = "Choose" if kind == "case" else "bir kütüphane adımı"
+        return SyntaxFault("K104", f"Bu satır yalnızca {owner} altında olabilir: {line.text}")
+
+    def _step(self, line):
+        m = re.match(rf"({STEP_WORD})(?:[ \t]+|$)", line.text)
+        try:
+            if not m:
+                raise SyntaxFault("K104", f"Bu satır anlaşılmadı: {line.text}")
+            if m[1] in LIBRARY_ONLY:
+                raise SyntaxFault("K202", f"'{m[1]}' yalnızca .lib dosyasında kullanılır.")
+            if head_of(line, SECTIONS):
+                raise SyntaxFault("K104", f"'{m[1]}' satır başında, girintisiz yazılır.")
+            src = Src.of(line.text[m.end():])
+            self._verb(m[1], src, line.number)
+            self.report.notes(line.number, src)
+        except SyntaxFault:
+            # The lines below belong to the bad step; do not report them as well.
+            self.block = _Block("skip", len(self.steps), line.number)
+            self.steps.append(ast.Invalid(line=line.number))
+            raise
+
+    def _verb(self, word, src, number):
+        if word == "Choose":
+            if not src:
+                raise usage_fault(CORE_VERBS[word].usage)
+            name = parse_name(src)
+            self.block = _Block("choose", len(self.steps), number, name)
+            self.steps.append(ast.Invalid(line=number))
+        elif word in CORE_VERBS:
+            verb = CORE_VERBS[word]
+            if not src and verb.needs_rest:
+                raise usage_fault(verb.usage)
+            self.steps.append(verb.parse(src, number))
+        else:
+            once_per = every_days = fault = None
+            try:
+                once_per, every_days = _once_per(src, word)
+            except SyntaxFault as found:
+                fault = self.report.diagnostic(number, found.code, found.message)
+            node = ast.Word(word, (), once_per, every_days, fault, line=number)
+            self.block = _Block("word", len(self.steps), number, node)
+            self.steps.append(node)
+
+    def _case(self, line):
+        block, src = self.block, Src.of(line.text)
+        usage = usage_fault('"<template>" when <condition>  ya da  "<template>" otherwise')
+        found = src.find("when", "otherwise")
+        if not found:
+            raise usage
+        left, rest = src.cut(found)
+        if left.quoted is None:
+            raise usage
+        template = parse_template(left.quoted)
+        if block.default is not None:
+            raise SyntaxFault("K205", "'otherwise' satırı bir kez ve en sonda yazılır.")
+        if found[0] == "otherwise":
+            if rest:
+                raise usage
+            block.default = template
+        else:
+            block.items.append((template, parse_condition(rest)))
+        self.report.notes(line.number, src)
+
+    def _field(self, line):
+        m = re.match(rf"({LOWER_NAME})(?:[ \t]+|$)", line.text)
+        if not m:
+            raise SyntaxFault("K107", f"Alan adı küçük ASCII harflerle yazılır: {line.text}")
+        src = Src.of(line.text[m.end():])
+        if not src:
+            raise SyntaxFault("K203", f"'{m[1]}' alanının değeri eksik.")
+        if src.text.startswith('"') and src.quoted is None:
+            raise SyntaxFault("K203", f"Tırnaklı metnin yanında fazladan yazı var: {src.text}")
+        value = parse_expression(src) if src.quoted is None else ast.Quoted(src.quoted)
+        self.block.items.append(ast.Arg(m[1], value, src.text, line.number))
+        self.report.notes(line.number, src)
+
+    def _close(self):
+        block, self.block = self.block, None
+        if not block or block.kind == "skip":
+            return
+        if block.kind == "word":
+            self.steps[block.index] = replace(block.node, args=tuple(block.items), broken=block.broken)
+        elif not block.broken:
+            if block.default is None:
+                self.report.add(block.line, "K205", 'Choose adımının son satırı "<template>" otherwise olmalı.')
+            else:
+                self.steps[block.index] = ast.Choose(block.node, tuple(block.items), block.default, line=block.line)

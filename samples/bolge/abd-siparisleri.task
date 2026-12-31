@@ -1,0 +1,11 @@
+Unpaid orders in US format
+
+Import   csv, en-us
+Use      orders.csv, unpaid.csv
+
+Do
+  Open   orders.csv
+  Keep   Paid is no
+  Keep   Date before 31.12.2026
+  Add    note: "{Order}: {Amount} USD, {Date}"
+  Save   as unpaid.csv

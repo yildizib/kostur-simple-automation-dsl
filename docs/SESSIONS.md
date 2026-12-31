@@ -32,7 +32,7 @@ En yeni oturum üstte. Geçerli kararların listesi: [MEMORY.md](MEMORY.md).
 
 - Parser modüllere bölündü, her çekirdek fiil kendi dosyasına taşındı (`kostur/verbs/`).
 - Kütüphane yükleme, kontrol, motor, onay, gönderim geçmişi ve komutlar yazıldı; standart kütüphaneler `libs/<ad>/` içinde (Python paketi `kostur_libs`).
-- `samples/`: altı kategoride 13 görev ve 3 kütüphane; testler hepsini çalıştırır.
+- `samples/`: altı kategoride 14 görev ve 3 kütüphane; testler hepsini çalıştırır.
 - Haftalık tahsilat örneği spec 17.4'teki satır sayılarını ve iki taslağı aynen verdi.
 - 12.000 bozulmuş görevle yapılan denemede çökme çıkmadı. 50.000 satırlık csv görevi yaklaşık 1 saniye sürdü.
 - csv ayırıcısı artık dosyadan bulunuyor (`;`, sekme, `,`); yazarken bölge biçimine uyuyor.
@@ -42,6 +42,11 @@ En yeni oturum üstte. Geçerli kararların listesi: [MEMORY.md](MEMORY.md).
 - `libs/smtp/` yazıldı; ayarlar `eposta.toml` dosyasında, şifre Anahtar Zinciri'nde ya da `KOSTUR_SMTP_SIFRE` içinde.
 - Sürücü sözleşmesine `prepare` ve `drafts` eklendi (spec 16.6); taslak ve gerçek gönderim geçmişi ayrıldı.
 - Testler bu bilgisayarda açılan TLS'li küçük bir sunucuyla yapılır. Gerçek bir posta sunucusuyla ve gerçek Anahtar Zinciri kaydıyla henüz denenmedi.
+
+**Örneklerin toplu testi**
+
+- `tests/test_samples.py` her örneğin çıktısını ve yazdığı dosyaları `tests/expected/` ile karşılaştırır.
+- Her fiilin ve hazır kütüphanenin bir örneği olması zorunlu; bu denetim `Remove` ve `tr` eksiğini buldu, `stok-degeri.task` eklendi.
 
 **Sıradaki (karar bekliyor):** zamanlayıcı, WebAssembly denemesi.
 

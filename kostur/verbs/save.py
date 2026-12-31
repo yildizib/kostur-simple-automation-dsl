@@ -1,0 +1,22 @@
+from .. import ast
+from ..effects import SaveEffect
+from ..text import after, parse_file
+from .base import Verb
+
+
+class Save(Verb):
+    """Which files may be written is a permission rule, see check.py."""
+    name, usage, node = "Save", "Save as <file>", ast.Save
+
+    def parse(self, src, line):
+        return ast.Save(parse_file(after(src, "as", self.usage)), line=line)
+
+    def check(self, step, schema, ctx):
+        return schema
+
+    def run(self, step, table, ctx):
+        ctx.effects.append(SaveEffect(step.file, table, ctx.place(step.line)))
+        return table
+
+    def explain(self, step):
+        return f"Tablo {step.file} dosyasına kaydedilir."

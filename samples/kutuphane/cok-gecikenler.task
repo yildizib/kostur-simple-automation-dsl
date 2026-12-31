@@ -1,0 +1,14 @@
+Invoices over 60 days late
+
+Import   excel, tahsilat
+Use      faturalar.xlsx, cok-gecikenler.xlsx
+
+Do
+  Open   faturalar.xlsx
+  Keep   Ödendi is no
+  Overdue
+    due    Son Ödeme
+    days   60
+    late   gecikme
+  Sort   by gecikme, highest first
+  Save   as cok-gecikenler.xlsx

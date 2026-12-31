@@ -1,0 +1,61 @@
+from .. import ast
+from ..errors import Fault
+from ..schema import EMPTY, NUMBER, TEXT, TURKISH, UNKNOWN, Schema
+from ..table import Row, Table, group_key
+from ..text import after, cut_at_by, parse_name, parse_table
+from ..values import canonical, kind_of
+from .base import Verb
+from .open import table_of, table_schema
+
+
+class Match(Verb):
+    name, usage, node = "Match", "Match with <file | given-name> by <column>", ast.Match
+
+    def parse(self, src, line):
+        table, key = cut_at_by(after(src, "with", self.usage), self.usage)
+        return ast.Match(parse_table(table), parse_name(key), line=line)
+
+    def check(self, step, schema, ctx):
+        other = table_schema(step.source, ctx)
+        left, right = schema.unmixed(step.key), self._other_key(step, other)
+        if left != right and not {left, right} & {EMPTY, UNKNOWN} and {left, right} != {NUMBER, TEXT}:
+            raise Fault("K303", f"'{step.key}' bir tabloda {TURKISH[left]}, diğerinde {TURKISH[right]}.")
+        shared = [c for c in other.types if c in schema and c != step.key]
+        if shared:
+            ctx.add("B03", f"İki tabloda da var, {step.source.name} tarafındaki alınmadı: {', '.join(shared)}.")
+        new = {c: t for c, t in other.types.items() if c not in schema}
+        return Schema({**schema.types, **new}, schema.known and other.known, {**other.examples, **schema.examples})
+
+    @staticmethod
+    def _other_key(step, other):
+        try:
+            return other.unmixed(step.key)
+        except Fault as fault:
+            raise Fault(fault.code, f"{step.source.name}: {fault.message}") from None
+
+    def run(self, step, table, ctx):
+        other, key = table_of(step.source, ctx), step.key
+        kinds = {kind_of(r.values[key]) for t in (table, other) for r in t.rows if r.values[key] is not None}
+        as_key = group_key if len(kinds) < 2 else lambda value: canonical(value, ctx.fmt)
+        found = {}
+        for row in other.rows:
+            if (value := row.values[key]) is None:
+                continue
+            if as_key(value) in found:
+                raise Fault("K502", f"{step.source.name} içinde '{key}' değeri {canonical(value, ctx.fmt)} birden çok satırda: "
+                                    f"{found[as_key(value)].place()}, {row.place()}.")
+            found[as_key(value)] = row
+        new = [c for c in other.columns if c not in table.columns]
+        rows, missing = [], []
+        for row in table.rows:
+            value = row.values[key]
+            match = found.get(as_key(value)) if value is not None else None
+            if match is None:
+                missing.append(canonical(value, ctx.fmt) or f"boş ({row.place()})")
+            rows.append(Row({**row.values, **{c: match.values[c] if match else None for c in new}}, row.origin))
+        if missing:
+            ctx.add("B02", f"{step.source.name} içinde karşılığı yok: {', '.join(dict.fromkeys(missing))}")
+        return Table(table.columns + tuple(new), tuple(rows))
+
+    def explain(self, step):
+        return f"'{step.key}' değeri aynı olan satırın bilgileri {step.source.name} içinden eklenir."

@@ -1,0 +1,31 @@
+from .. import ast
+from ..evaluate import check_condition, check_expression, describe, evaluate, explain_condition, holds
+from ..schema import TEXT, UNKNOWN
+from .add import add_column
+from .base import Verb
+
+
+class Choose(Verb):
+    """Its case lines are collected by the step reader, which builds the node."""
+    name, usage, node = "Choose", "Choose <new-column>", ast.Choose
+
+    def check(self, step, schema, ctx):
+        schema.must_be_new(step.name)
+
+        def cases():
+            for template, condition in step.cases:
+                check_condition(condition, schema)
+                check_expression(template, schema)
+            check_expression(step.default, schema)
+            return TEXT
+        return schema.adding(step.name, ctx.attempt(cases, UNKNOWN))
+
+    def run(self, step, table, ctx):
+        def value(row):
+            chosen = next((t for t, condition in step.cases if holds(condition, row, ctx)), step.default)
+            return evaluate(chosen, row, ctx)
+        return add_column(table, step.name, value)
+
+    def explain(self, step):
+        cases = "; ".join(f"{explain_condition(c)} ise {describe(t)}" for t, c in step.cases)
+        return f"'{step.name}' sütunu seçilir: {cases + '; ' if cases else ''}hiçbiri değilse {describe(step.default)}."
