@@ -67,7 +67,7 @@ En yeni oturum üstte. Geçerli kararların listesi: [MEMORY.md](MEMORY.md).
 **Yayın hazırlığı ve tanıtım sayfası**
 
 - `README.md` (Türkçe, İngilizce), Apache 2.0 lisansı, GitHub CI ve `install.sh` eklendi. `curl` kurulumu, yeniden çalıştırma ve `uv tool install` temiz bir ev dizininde denendi.
-- Tanıtım sayfası `gh-pages` dalında: https://yildizib.github.io/kostur-simple-automation-dsl/. Elle yazılmış HTML, CSS ve JavaScript; derleme adımı yok, yazı tipleri dalın içinde.
+- Tanıtım sayfası `gh-pages` dalında: https://ibrahimyildiz.dev/kostur-simple-automation-dsl/. Elle yazılmış HTML, CSS ve JavaScript; derleme adımı yok, yazı tipleri dalın içinde.
 - Sayfadaki komutlar ve örnek çıktılar `develop`'a bağlıdır: `samples/` ya da komut adı değişirse sayfa da güncellenmeli.
 
 **Sıradaki (karar bekliyor):** oturum yeniden açıldıktan sonra `launchd` denemesini yinelemek, Windows zamanlayıcısı, gerçek bir posta sunucusuyla tek ileti, WebAssembly denemesi.
