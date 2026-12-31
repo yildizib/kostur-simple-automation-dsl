@@ -1,6 +1,6 @@
 # Koştur belgeleri
 
-> Durum: 0.1 taslağı. Belgeler koddan önce yazıldı; `kostur` komutları henüz yok.
+> Durum: 0.1 taslağı. Parser hazır (1. aşama); kontrol, çalıştırma ve `kostur` komutları henüz yok.
 
 | Belge | Kime? | İçinde ne var? |
 |---|---|---|

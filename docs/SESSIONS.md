@@ -22,6 +22,14 @@ En yeni oturum üstte. Geçerli kararların listesi: [MEMORY.md](MEMORY.md).
 - `Keep a is x and b is y` artık hata (K112); eskiden sessizce metinle karşılaştırılırdı.
 - Gramer, AST ve sözdizimi kalıpları bütün belgelerde İngilizce oldu.
 
+**Kod: 1. aşama bitti**
+
+- `kostur/`: değerler, bölge biçimi, ad ve metin okuma, koşul ve hesap, `.task` ve `.lib` parser'ı.
+- Testler `spec.md` içindeki 17.1, 17.2, 17.3 ve 17.6 tablolarını doğrudan okur; belgelerdeki bütün örnekler ayrıştırılır.
+- Çalıştırma: `.venv/bin/pytest`
+
+**Sıradaki:** 2. aşama, tablo fiilleri ve kontrol (bellekteki tablolarla).
+
 **Denenmeyenler**
 
 - AI skill dosyası ayrı bir AI ile sınanmadı.

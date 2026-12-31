@@ -34,8 +34,8 @@ keyword searches never look inside opaque regions. Parsing continues after a bad
 **Produces:** `Diagnostic(line, code, message, file)`, `SyntaxFault(code, message)`, `Kind`, `RelativeDay(days)`, `kind_of(value)`,
 `parse_literal(raw) -> value`, `read_text_cell(raw) -> value`, `fold(s)`, `render(value)`, `canonical(value)`
 
-- [ ] Tests: every row of spec 17.1 and 17.2, the rendering table of 6.4; run, see them fail
-- [ ] Implement; run `pytest tests/test_values.py`, all pass
+- [x] Tests: every row of spec 17.1 and 17.2, the rendering table of 6.4; run, see them fail
+- [x] Implement; run `pytest tests/test_values.py`, all pass
 
 ### Task 2: Names, strings, conditions, expressions
 
@@ -44,8 +44,8 @@ keyword searches never look inside opaque regions. Parsing continues after a bad
 **Produces:** `Src`, `Name(str)` with `.bracketed`, `parse_name(src)`, `parse_file(src)`, `parse_table(src)`, `parse_columns(src)`,
 `parse_template(raw)`, `parse_plain(raw)`, `parse_condition(src)`, `parse_expression(src)`
 
-- [ ] Tests: every row of spec 17.3, precedence and left association, K106-K112; run, see them fail
-- [ ] Implement; run `pytest tests/test_expr.py`, all pass
+- [x] Tests: every row of spec 17.3, precedence and left association, K106-K112; run, see them fail
+- [x] Implement; run `pytest tests/test_expr.py`, all pass
 
 ### Task 3: Task and library parser
 
@@ -53,8 +53,8 @@ keyword searches never look inside opaque regions. Parsing continues after a bad
 
 **Produces:** `parse_task(data: bytes | str, file) -> (Task, [Diagnostic])`, `parse_library(data, file) -> (Library, [Diagnostic])`
 
-- [ ] Tests: weekly task gives 13 steps; three bad lines give three errors; section, `Choose` and library rules; run, see them fail
-- [ ] `tests/test_docs.py`: every `task` and `lib` block in `docs/` parses without errors
-- [ ] Implement; run `pytest`, all pass
+- [x] Tests: weekly task gives 13 steps; three bad lines give three errors; section, `Choose` and library rules; run, see them fail
+- [x] `tests/test_docs.py`: every `task` and `lib` block in `docs/` parses without errors
+- [x] Implement; run `pytest`, all pass
 
 Phases 2-6 are listed in the design document; each gets its own plan when it starts.
