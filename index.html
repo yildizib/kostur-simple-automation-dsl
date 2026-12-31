@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Koştur: okuyup onayladığınız otomasyon</title>
+<meta name="description" content="Koştur, AI'ın yazdığı ve programlama bilmeyen birinin okuyup onayladığı otomasyon dilidir. A readable automation language: AI writes the task, you read and approve it.">
+<meta property="og:title" content="Koştur">
+<meta property="og:description" content="AI writes the task, you read and approve it. Görevi yapay zekâ yazar, siz okuyup onaylarsınız.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yildizib.github.io/kostur-simple-automation-dsl/">
+<meta name="theme-color" content="#f7ccd6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%2322266e'/%3E%3Cpath d='M10 7v18M22 7 11 16l11 9' fill='none' stroke='%23ffe27a' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/radio.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap bar">
+    <a class="name" href="#">Koştur</a>
+    <nav aria-label="Sayfa / Page">
+      <a href="#kurulum"><span class="tr">Kurulum</span><span class="en">Install</span></a>
+      <a href="#ornekler"><span class="tr">Örnekler</span><span class="en">Examples</span></a>
+      <a href="#komutlar"><span class="tr">Komutlar</span><span class="en">Commands</span></a>
+      <a href="https://github.com/yildizib/kostur-simple-automation-dsl">GitHub</a>
+    </nav>
+    <div class="language" role="group" aria-label="Dil / Language">
+      <button type="button" value="tr" lang="tr" aria-label="Türkçe">TR</button>
+      <button type="button" value="en" lang="en" aria-label="English">EN</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<div class="hero">
+  <div class="wrap">
+    <h1><span class="tr">Görevi yapay zekâ yazar, siz okuyup onaylarsınız</span><span class="en">AI writes the task, you read and approve it</span></h1>
+    <p class="lead">
+      <span class="tr">Koştur, Excel ve CSV işleri, raporlar ve e-postalar için bir otomasyon dilidir. Bir görevde ne yazıyorsa o olur ve bunu anlamak için programlama bilmeniz gerekmez.</span>
+      <span class="en">Koştur is an automation language for Excel and CSV work, reports and <span class="keep">e-mail</span>. A task does what it says, and you do not need to be a programmer to follow it.</span>
+    </p>
+    <div class="actions">
+      <a class="button main" href="#kurulum"><span class="tr">Kurulumu göster</span><span class="en">Show how to install</span></a>
+      <a class="button" href="https://github.com/yildizib/kostur-simple-automation-dsl"><span class="tr">GitHub'da aç</span><span class="en">Open on GitHub</span></a>
+    </div>
+
+    <div class="demo">
+      <div class="file">
+        <p class="title">Unpaid total by customer</p>
+        <p><b>Import</b> excel</p>
+        <p><b>Use</b> faturalar.xlsx, borclar.xlsx</p>
+        <p><b>Do</b></p>
+        <ol>
+          <li><button type="button" class="step"><b>Open</b> faturalar.xlsx</button></li>
+          <li><button type="button" class="step"><b>Keep</b> Ödendi is no</button></li>
+          <li><button type="button" class="step"><b>Total</b> Tutar by Müşteri Kodu</button></li>
+          <li><button type="button" class="step"><b>Sort</b> by Tutar, highest first</button></li>
+          <li><button type="button" class="step"><b>Save</b> as borclar.xlsx</button></li>
+        </ol>
+      </div>
+      <div class="result">
+        <div aria-live="polite">
+          <p class="meaning" id="meaning"></p>
+          <p class="count" id="count"></p>
+        </div>
+        <div class="sheet" id="sheet"></div>
+        <div class="walk">
+          <button type="button" class="button" id="back"><span class="tr">Önceki adım</span><span class="en">Previous step</span></button>
+          <button type="button" class="button main" id="next"><span class="tr">Sonraki adım</span><span class="en">Next step</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="approve">
+  <div class="wrap">
+    <div>
+      <h2><span class="tr">Sormadan <span class="keep">e-posta</span> göndermez</span><span class="en">It never sends <span class="keep">e-mail</span> without asking</span></h2>
+      <dl class="promises">
+        <dt><span class="tr">Neye dokunacağı yazılıdır</span><span class="en">What it can touch is written down</span></dt>
+        <dd><span class="tr">Use satırında adı geçmeyen dosyaya ya da e-postaya erişemez.</span><span class="en">A file or e-mail that is not on the Use line is out of reach.</span></dd>
+        <dt><span class="tr">Önce denersiniz</span><span class="en">You try it first</span></dt>
+        <dd><span class="tr">kostur dene bütün sonucu gösterir ve hiçbir şeyi değiştirmez.</span><span class="en">kostur dene shows the whole result and changes nothing.</span></dd>
+        <dt><span class="tr">Atladığını söyler</span><span class="en">It tells you what it skipped</span></dt>
+        <dd><span class="tr">Boş adresler ve eşleşmeyen kayıtlar sessizce kaybolmaz, sonda listelenir.</span><span class="en">Empty addresses and unmatched records are listed at the end instead of quietly disappearing.</span></dd>
+        <dt><span class="tr">Onayı sonra da verebilirsiniz</span><span class="en">You can approve later</span></dt>
+        <dd><span class="tr">Görev siz yokken hazırlanır, siz bakıp onaylayana kadar bekler.</span><span class="en">A task can be prepared while you are away, and waits until you have looked at it.</span></dd>
+      </dl>
+    </div>
+    <div class="letter">
+      <dl>
+        <dt><span class="tr">Kime</span><span class="en">To</span></dt><dd>ayse@example.com</dd>
+        <dt><span class="tr">Konu</span><span class="en">Subject</span></dt><dd lang="tr">Ödeme hatırlatması</dd>
+      </dl>
+      <p class="body" lang="tr">Sayın Ayşe Yılmaz, 30 günden fazla gecikmiş 4.800 TL ödemeniz var.</p>
+      <p class="question"><span class="tr">Email: 2 taslak yazılacak. Onaylıyor musunuz?</span><span class="en">Email: 2 drafts will be written. Do you approve?</span></p>
+      <div class="walk">
+        <button type="button" class="button main" id="yes"><span class="tr">Evet</span><span class="en">Yes</span></button>
+        <button type="button" class="button" id="no"><span class="tr">Hayır</span><span class="en">No</span></button>
+      </div>
+      <p class="answer" id="answer" role="status"></p>
+      <p class="stamp" id="stamp" hidden><span class="tr">Onaylandı</span><span class="en">Approved</span></p>
+    </div>
+  </div>
+</section>
+
+<section id="kurulum">
+  <div class="wrap">
+    <h2><span class="tr">Kurulum</span><span class="en">Install</span></h2>
+    <p><span class="tr">macOS ya da Linux ve Python 3.11 ya da üstü gerekir. Yönetici izni istemez, yalnızca sizin kullanıcınıza kurulur.</span><span class="en">You need macOS or Linux and Python 3.11 or later. It installs for your user only and does not need administrator rights.</span></p>
+    <div data-tabs>
+      <div class="tabs" role="tablist" aria-label="Kurulum yolu / Install method">
+        <button type="button" role="tab" id="t-curl" aria-controls="p-curl">curl</button>
+        <button type="button" role="tab" id="t-uv" aria-controls="p-uv">uv</button>
+        <button type="button" role="tab" id="t-src" aria-controls="p-src"><span class="tr">Kaynak koddan</span><span class="en">From source</span></button>
+      </div>
+      <div class="panel" role="tabpanel" id="p-curl" aria-labelledby="t-curl">
+        <div class="command"><pre>curl -fsSL https://raw.githubusercontent.com/yildizib/kostur-simple-automation-dsl/develop/install.sh | sh</pre></div>
+        <p><span class="tr">Terminal <code>kostur</code> komutunu bulamazsa şunu çalıştırın:</span><span class="en">If your terminal cannot find the <code>kostur</code> command, run this:</span></p>
+        <div class="command"><pre>export PATH="$HOME/.local/bin:$PATH"</pre></div>
+        <p><span class="tr">Güncellemek için aynı komutu yeniden çalıştırın. Çalıştırmadan önce <a href="https://github.com/yildizib/kostur-simple-automation-dsl/blob/develop/install.sh">betiği okuyabilirsiniz</a>. Kaldırmak için:</span><span class="en">Run the same command again to update. You can <a href="https://github.com/yildizib/kostur-simple-automation-dsl/blob/develop/install.sh">read the script</a> before you run it. To remove Koştur:</span></p>
+        <div class="command"><pre>rm -r ~/.local/share/kostur ~/.local/bin/kostur</pre></div>
+      </div>
+      <div class="panel" role="tabpanel" id="p-uv" aria-labelledby="t-uv">
+        <div class="command"><pre>uv tool install git+https://github.com/yildizib/kostur-simple-automation-dsl</pre></div>
+        <p><span class="tr">Zaten <code>uv</code> kullanıyorsanız en kısa yol budur. Kaldırmak için: <code>uv tool uninstall kostur</code></span><span class="en">The shortest way if you already use <code>uv</code>. To remove it: <code>uv tool uninstall kostur</code></span></p>
+      </div>
+      <div class="panel" role="tabpanel" id="p-src" aria-labelledby="t-src">
+        <div class="command"><pre>git clone https://github.com/yildizib/kostur-simple-automation-dsl.git
+cd kostur-simple-automation-dsl
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/pytest</pre></div>
+        <p><span class="tr">Koştur'u geliştirmek ya da kendi kütüphanenizi yazmak için. Bu yolda komutun adı <code>.venv/bin/kostur</code> olur.</span><span class="en">For working on Koştur itself or writing your own library. Here the command is <code>.venv/bin/kostur</code>.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ornekler" class="write">
+  <div class="wrap">
+    <h2><span class="tr">Örnekleri çalıştırın</span><span class="en">Run the examples</span></h2>
+    <p><span class="tr">Örnekler kendi Excel dosyalarıyla gelir. Önce indirin, sonra birini deneyin:</span><span class="en">The examples come with their own Excel files. Download them first, then try one:</span></p>
+    <div class="command"><pre>curl -L https://github.com/yildizib/kostur-simple-automation-dsl/archive/refs/heads/develop.tar.gz | tar xz
+cd kostur-simple-automation-dsl-develop/samples</pre></div>
+    <p class="en">Column names and messages in the examples are Turkish; the language itself is English.</p>
+
+    <div data-tabs>
+      <div class="tabs" role="tablist" aria-label="Örnekler / Examples">
+        <button type="button" role="tab" id="t-borc" aria-controls="p-borc"><span class="tr">Borç raporu</span><span class="en">Debt report</span></button>
+        <button type="button" role="tab" id="t-tem" aria-controls="p-tem"><span class="tr">İki dosyayı birleştirme</span><span class="en">Joining two files</span></button>
+        <button type="button" role="tab" id="t-mask" aria-controls="p-mask"><span class="tr">Kişisel veriyi gizleme</span><span class="en">Hiding personal data</span></button>
+        <button type="button" role="tab" id="t-mail" aria-controls="p-mail"><span class="tr">E-posta hatırlatması</span><span class="en">E-mail reminders</span></button>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-borc" aria-labelledby="t-borc">
+        <p><span class="tr">Ödenmemiş faturaları müşteri başına toplar. <code>dene</code> yalnızca gösterir, <code>calistir</code> dosyayı yazar.</span><span class="en">Totals the unpaid invoices per customer. <code>dene</code> only shows the result, <code>calistir</code> writes the file.</span></p>
+        <div class="command"><pre>kostur dene temel/borc-raporu.task
+kostur calistir temel/borc-raporu.task</pre></div>
+        <div class="pair">
+          <div><h3><span class="tr">Görev</span><span class="en">The task</span></h3><pre class="task">Unpaid total by customer
+
+Import   excel
+Use      faturalar.xlsx, borclar.xlsx
+
+Do
+  Open   faturalar.xlsx
+  Keep   Ödendi is no
+  Total  Tutar by Müşteri Kodu
+  Sort   by Tutar, highest first
+  Save   as borclar.xlsx</pre></div>
+          <div><h3><span class="tr">Denemenin sonu</span><span class="en">End of the dry run</span></h3><pre class="output" lang="tr">Çalıştırılsaydı:
+- borclar.xlsx dosyasına 4 satır yazılacak
+
+Bu bir denemeydi; hiçbir şey değişmedi.</pre></div>
+        </div>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-tem" aria-labelledby="t-tem">
+        <p><span class="tr">Faturaları müşteri listesiyle eşleştirir, geciken tutarı temsilci başına toplar.</span><span class="en">Matches the invoices with the customer list and totals the overdue amount per representative.</span></p>
+        <div class="command"><pre>kostur dene rapor/temsilci-raporu.task</pre></div>
+        <div class="pair">
+          <div><h3><span class="tr">Görev</span><span class="en">The task</span></h3><pre class="task">Overdue total by representative
+
+Import   excel
+Use      faturalar.xlsx, musteriler.xlsx, temsilci-raporu.xlsx
+
+Do
+  Open   faturalar.xlsx
+  Keep   Ödendi is no
+  Keep   Son Ödeme before today
+  Match  with musteriler.xlsx by Müşteri Kodu
+  Total  Tutar by Temsilci
+  Sort   by Tutar, highest first
+  Show
+  Save   as temsilci-raporu.xlsx</pre></div>
+          <div><h3><span class="tr">31.12.2026'da ekranda</span><span class="en">On screen on 31 December 2026</span></h3><pre class="output" lang="tr">Temsilci      Tutar
+--------  ---------
+Selin     20.300,50
+              2.200
+Murat           700
+
+Bildirimler:
+Satır 10: musteriler.xlsx içinde
+karşılığı yok: M5 [B02]</pre></div>
+        </div>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-mask" aria-labelledby="t-mask">
+        <p><span class="tr">Paylaşılacak listede e-postaları yıldızlar, yalnızca gereken sütunları bırakır.</span><span class="en">Masks the e-mail addresses in a list you want to share and keeps only the columns you need.</span></p>
+        <div class="command"><pre>kostur calistir gizlilik/maskeli-liste.task
+kostur sutunlar gizlilik/paylasim.xlsx</pre></div>
+        <div class="pair">
+          <div><h3><span class="tr">Görev</span><span class="en">The task</span></h3><pre class="task">Masked customer list
+
+Import   excel, maskeleme
+Use      musteriler.xlsx, paylasim.xlsx
+
+Do
+  Open   musteriler.xlsx
+  Mask
+    from   E-posta
+    first  2
+    last   4
+    into   maskeli e-posta
+  Only   Müşteri Kodu, Temsilci, maskeli e-posta
+  Save   as paylasim.xlsx</pre></div>
+          <div><h3><span class="tr">Çalıştırınca</span><span class="en">When it runs</span></h3><pre class="output" lang="tr">Yapılanlar:
+- paylasim.xlsx yazıldı (4 satır)
+
+paylasim.xlsx: 4 satır, 3 sütun
+
+  Müşteri Kodu     metin
+  Temsilci         metin
+  maskeli e-posta  metin, 1 boş hücre</pre></div>
+        </div>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-mail" aria-labelledby="t-mail">
+        <p><span class="tr">Geciken ödemeler için rapor yazar, 30 günü geçenlere hatırlatma hazırlar. <code>Import email</code> gerçek e-posta göndermez, taslakları <code>giden.csv</code> dosyasına yazar.</span><span class="en">Writes a report of overdue payments and prepares reminders for those over 30 days late. <code>Import email</code> sends no real e-mail; it writes drafts to <code>giden.csv</code>.</span></p>
+        <div class="command"><pre>kostur hazirla eposta/haftalik-tahsilat.task
+kostur onayla eposta/haftalik-tahsilat.task</pre></div>
+        <div class="pair">
+          <div><h3><span class="tr">Görevin e-posta bölümü</span><span class="en">The e-mail part of the task</span></h3><pre class="task">  Open   geciken faturalar
+  Keep   durum is acil or durum is uyarı
+  Total  Tutar by Müşteri, E-posta
+  Email  once per E-posta every 7 days
+    to       E-posta
+    subject  "Ödeme hatırlatması"
+    body     "Sayın {Müşteri}, 30 günden fazla
+              gecikmiş {Tutar} TL ödemeniz var."
+
+Ask me   before Email
+Problem  E-posta is empty: skip and tell me</pre></div>
+          <div><h3><span class="tr">31.12.2026'da onay sorusu</span><span class="en">The question on 31 December 2026</span></h3><pre class="output" lang="tr">- Email: 2 taslak yazılacak
+    to: demir@example.com
+    subject: Ödeme hatırlatması
+    ...
+    to: ayse@example.com
+    subject: Ödeme hatırlatması
+    ...
+
+Email: 2 taslak yazılacak.
+Onaylıyor musunuz? [e/h]</pre></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="tr">Kendi görevinizi yapay zekâya yazdırın</span><span class="en">Have AI write your own task</span></h2>
+    <p><span class="tr">Kullandığınız yapay zekâ aracına bu iletiyi verin. Köşeli parantez içini doldurun; müşteri verisini değil, yalnızca sütun adlarını paylaşın.</span><span class="en">Give this message to the AI tool you use. Fill in the parts in brackets and share only the column names, not your customers' data.</span></p>
+    <div class="command">
+      <pre class="tr" style="white-space:pre-wrap">Şu kılavuzu oku ve ona uyarak benim için bir Koştur görevi yaz:
+https://raw.githubusercontent.com/yildizib/kostur-simple-automation-dsl/develop/docs/skills/writing-kostur-tasks/SKILL.md
+
+Dosyam: [faturalar.xlsx]
+Sütunları: [Fatura No, Müşteri, Tutar, Son Ödeme, Ödendi]
+İstediğim: [ödenmemiş faturaları müşteri başına topla ve kaydet]</pre>
+      <pre class="en" style="white-space:pre-wrap">Read this guide and follow it to write a Koştur task for me:
+https://raw.githubusercontent.com/yildizib/kostur-simple-automation-dsl/develop/docs/skills/writing-kostur-tasks/SKILL.md
+
+My file: [invoices.xlsx]
+Its columns: [Invoice No, Customer, Amount, Due Date, Paid]
+What I want: [total the unpaid invoices per customer and save the result]</pre>
+    </div>
+    <p><span class="tr">Sütun adlarını görmek için <code>kostur sutunlar dosya.xlsx</code>, yazılan görevi denemek için <code>kostur dene gorev.task</code> yeterli.</span><span class="en"><code>kostur sutunlar file.xlsx</code> lists the column names, and <code>kostur dene task.task</code> tries the finished task.</span></p>
+  </div>
+</section>
+
+<section id="komutlar" class="write">
+  <div class="wrap">
+    <h2><span class="tr">Komutlar</span><span class="en">Commands</span></h2>
+    <table class="commands">
+      <tr><th scope="row"><code>kostur kontrol</code></th><td><span class="tr">Görevdeki bütün hataları iş başlamadan listeler</span><span class="en">Lists every error in a task before it starts</span></td></tr>
+      <tr><th scope="row"><code>kostur acikla</code></th><td><span class="tr">Görevi Türkçe cümlelerle anlatır</span><span class="en">Explains the task in Turkish sentences</span></td></tr>
+      <tr><th scope="row"><code>kostur dene</code></th><td><span class="tr">Hiçbir şeyi değiştirmeden sonucu gösterir</span><span class="en">Shows the result without changing anything</span></td></tr>
+      <tr><th scope="row"><code>kostur debug</code></th><td><span class="tr">Her adımdan sonra durup tabloyu gösterir</span><span class="en">Stops after each step and shows the table</span></td></tr>
+      <tr><th scope="row"><code>kostur calistir</code></th><td><span class="tr">Çalıştırır, gereken yerde sorar</span><span class="en">Runs the task and asks where needed</span></td></tr>
+      <tr><th scope="row"><code>kostur hazirla</code>, <code>onayla</code></th><td><span class="tr">Şimdi hazırlar, onayı sonra alır</span><span class="en">Prepares now, takes your approval later</span></td></tr>
+      <tr><th scope="row"><code>kostur zamanla</code></th><td><span class="tr">Hazırlığı <code>When</code> satırındaki saatte yaptırır; kendiliğinden göndermez</span><span class="en">Prepares the task at the time on its <code>When</code> line; it never sends by itself</span></td></tr>
+      <tr><th scope="row"><code>kostur sutunlar</code></th><td><span class="tr">Dosyadaki sütunları, tiplerini ve boş hücre sayısını gösterir</span><span class="en">Shows a file's columns, their types and how many cells are empty</span></td></tr>
+    </table>
+    <p class="status"><span class="tr">Koştur 0.1 sürümünde ve geliştirilmeye devam ediyor. Windows henüz desteklenmiyor. Zamanlama Linux'ta denendi, macOS'ta saatinde başladığı henüz doğrulanmadı. Gerçek bir posta sunucusuyla gönderim de henüz denenmedi. Ayrıntılar <a href="https://github.com/yildizib/kostur-simple-automation-dsl/tree/develop/docs">belgelerde</a>.</span><span class="en">Koştur is at version 0.1 and still in development. Windows is not supported yet. Scheduling has been tried on Linux; on macOS, starting on time is not confirmed yet. Sending through a real mail server has not been tried yet either. The details are in the <a href="https://github.com/yildizib/kostur-simple-automation-dsl/blob/develop/docs/dil/spec.md">specification</a>.</span></p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Copyright © 2026 İbrahim Yıldız</span>
+    <a href="https://ibrahimyildiz.dev">ibrahimyildiz.dev</a>
+  </div>
+</footer>
+
+<script src="page.js"></script>
+</body>
+</html>
