@@ -29,7 +29,7 @@ Out of scope: PyPI yayını; sürümde derlenmiş dosya dağıtmak.
 Documents: `docs/README.md`
 
 ## T04 epic-proof
-status: planned | issue: | branch: | pr: | depends: T03
+status: in_progress | issue: github#10 | branch: feature/E01-T04-epic-proof | pr: | depends: T03
 Goal: E01'in kendi maddelerinin her birini bir test kanıtlar.
 - [ ] E01-T04-C1: `.devflow/config.yml` içindeki bir kontrolün ne komutu ne gerekçesi varsa test başarısız olur.
 - [ ] E01-T04-C2 [epic]: Kurulu paket testi `E01-C1` maddesinin kanıtı olarak görünür.
