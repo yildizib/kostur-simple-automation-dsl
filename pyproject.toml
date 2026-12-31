@@ -13,7 +13,7 @@ license-files = ["LICENSE"]
 dependencies = ["openpyxl>=3.1"]  # only libs/excel uses it
 
 [project.optional-dependencies]
-dev = ["pytest"]
+dev = ["pytest", "ruff"]
 
 [project.scripts]
 kostur = "kostur.cli:main"
@@ -41,6 +41,10 @@ kostur_libs = "libs"
 
 [tool.setuptools.package-data]
 kostur_libs = ["*/*.lib"]
+
+# Only rules that find mistakes, named here so that a new ruff does not change the check.
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

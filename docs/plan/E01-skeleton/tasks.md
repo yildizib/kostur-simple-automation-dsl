@@ -1,7 +1,7 @@
 # E01 skeleton: tasks
 
 ## T01 test-command
-status: planned | issue: | branch: | pr: | depends: none
+status: in_progress | issue: github#4 | branch: feature/E01-T01-test-command | pr: | depends: none
 Goal: devflow testleri kendi komutuyla çalıştırır ve her testin sonucunu tek tek görür.
 - [ ] E01-T01-C1: Test komutu her test için `passed`, `failed` ya da `skipped` ile başlayan bir satır yazar.
 - [ ] E01-T01-C2: Bir test başarısızsa ya da hiç test bulunamazsa komut hata koduyla biter.
