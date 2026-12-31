@@ -2,57 +2,163 @@ const root = document.documentElement;
 const $ = (id) => document.getElementById(id);
 const text = (pair) => pair[root.lang === "en" ? 1 : 0];
 
-// The real tables of samples/temel/borc-raporu.task
-const INVOICES = ["Fatura No", "Müşteri Kodu", "Tutar", "Son Ödeme", "Ödendi"];
-const TOTALS = ["Müşteri Kodu", "Tutar"];
-const ROWS = [
-  ["F-201", "M1", "12.500,50", "17.10.2026", "hayır"], ["F-202", "M1", "3.000", "11.12.2026", "hayır"],
-  ["F-203", "M2", "4.800", "21.11.2026", "hayır"], ["F-204", "M3", "950", "21.12.2026", "evet"],
-  ["F-205", "M4", "700", "19.12.2026", "hayır"], ["F-206", "M5", "2.200", "26.11.2026", "hayır"],
-  ["F-207", "M2", "1.500", "20.01.2027", "hayır"],
-];
-const SUMS = [["M1", "15.500,50"], ["M2", "6.300"], ["M4", "700"], ["M5", "2.200"]];
-const SORTED = [SUMS[0], SUMS[1], SUMS[3], SUMS[2]];
-const STEPS = [
-  { columns: INVOICES, rows: ROWS, meaning: ["faturalar.xlsx açılır.", "Opens faturalar.xlsx, the invoices."], count: ["7 satır", "7 rows"] },
-  { columns: INVOICES, rows: ROWS, gone: "F-204", meaning: ["Yalnızca ödenmemiş faturalar kalır.", "Keeps only the unpaid invoices."], count: ["7 satırdan 6'sı kaldı", "6 of 7 rows left"] },
-  { columns: TOTALS, rows: SUMS, meaning: ["Her müşterinin borcu toplanır.", "Adds up what each customer owes."], count: ["4 müşteri", "4 customers"] },
-  { columns: TOTALS, rows: SORTED, meaning: ["En yüksek borç en üste gelir.", "Puts the highest debt first."], count: ["4 müşteri", "4 customers"] },
-  { columns: TOTALS, rows: SORTED, meaning: ["Sonuç borclar.xlsx dosyasına yazılır.", "Writes the result to borclar.xlsx."], count: ["Bu dosya zaten varsa önce size sorar.", "If the file already exists, it asks you first."] },
-];
+// The demo: five real tasks (tasks.js), one tab each. It plays by itself until the visitor takes over.
+const STEP_TIME = 3200;
+const LAST_STEP_TIME = 4800;
+const NUMBERS = ["Tutar", "gecikme"];
+const demo = $("demo");
+const demoTabs = $("demo-tabs");
+let task = 0;
+let current = 0;
 
-let current = 1;
-function showStep(index) {
-  current = index;
-  const step = STEPS[index];
-  document.querySelectorAll(".step").forEach((button, i) => {
-    if (i === index) button.setAttribute("aria-current", "step");
-    else button.removeAttribute("aria-current");
+const element = (tag, content, className) => {
+  const made = document.createElement(tag);
+  if (content !== undefined) made.textContent = content;
+  if (className) made.className = className;
+  return made;
+};
+
+function codeLine(tag, line, className) {
+  const [, word, rest] = line.match(/^(Ask me|\S+)\s*([^]*)$/);
+  const made = element(tag, undefined, className);
+  made.append(element("b", word), " ", element("span", rest));
+  return made;
+}
+
+function drawTask() {
+  const shown = TASKS[task];
+  const list = element("ol");
+  shown.steps.forEach((step, i) => {
+    const [first, ...fields] = step.code.split("\n");
+    const button = codeLine("button", first, "step");
+    button.type = "button";
+    if (fields.length) button.append(element("span", fields.join("\n"), "fields"));
+    button.addEventListener("click", () => showStep(i));
+    const item = element("li");
+    item.append(button);
+    list.append(item);
   });
-  $("meaning").textContent = text(step.meaning);
-  $("count").textContent = text(step.count);
-  const table = document.createElement("table");
+  $("file").replaceChildren(element("p", shown.title, "title"),
+    ...shown.head.map((line) => codeLine("p", line)), list, ...shown.tail.map((line) => codeLine("p", line)));
+  [...demoTabs.children].forEach((tab, i) => {
+    tab.setAttribute("aria-selected", i === task);
+    tab.tabIndex = i === task ? 0 : -1;
+  });
+  demo.setAttribute("aria-labelledby", demoTabs.children[task].id);
+}
+
+function drawTable(step) {
+  const table = element("table");
   const fill = (line, tag, values) => values.forEach((value, i) => {
-    const cell = document.createElement(tag);
-    cell.textContent = value;
-    if (step.columns[i] === "Tutar") cell.className = "number";
+    const cell = element(tag, value);
+    if (NUMBERS.includes(step.columns[i])) cell.classList.add("number");
+    if (i >= (step.added ?? Infinity)) cell.classList.add("added");
     if (tag === "th") cell.scope = "col";
     line.append(cell);
   });
   fill(table.createTHead().insertRow(), "th", step.columns);
   const body = table.createTBody();
-  step.rows.forEach((row) => {
+  step.rows.forEach((row, i) => {
     const line = body.insertRow();
-    if (row[0] === step.gone) line.className = "gone";
+    if (step.gone?.includes(i)) line.className = "gone";
     fill(line, "td", row);
   });
-  $("sheet").replaceChildren(table);
-  $("back").disabled = index === 0;
-  $("next").disabled = index === STEPS.length - 1;
+  const sheet = $("sheet");
+  sheet.replaceChildren(table);
+  sheet.scrollLeft = step.added ? sheet.scrollWidth : 0;
 }
-document.querySelectorAll(".step").forEach((button, i) => button.addEventListener("click", () => showStep(i)));
-$("back").addEventListener("click", () => showStep(current - 1));
-$("next").addEventListener("click", () => showStep(current + 1));
+
+function showStep(index) {
+  current = index;
+  const step = TASKS[task].steps[index];
+  $("file").querySelectorAll(".step").forEach((button, i) => {
+    if (i === index) button.setAttribute("aria-current", "step");
+    else button.removeAttribute("aria-current");
+  });
+  $("meaning").textContent = text(step.meaning);
+  $("count").textContent = text(step.note);
+  drawTable(step);
+  $("back").disabled = task === 0 && index === 0;
+  $("next").disabled = task === TASKS.length - 1 && index === TASKS[task].steps.length - 1;
+}
+
+function showTask(index, step = 0) {
+  task = index;
+  drawTask();
+  showStep(step);
+}
+
+function move(by) {
+  const next = current + by;
+  if (next < 0) showTask(task - 1, TASKS[task - 1].steps.length - 1);
+  else if (next < TASKS[task].steps.length) showStep(next);
+  else showTask((task + 1) % TASKS.length);
+}
+$("back").addEventListener("click", () => move(-1));
+$("next").addEventListener("click", () => move(1));
+
+TASKS.forEach((each, i) => {
+  const tab = element("button");
+  tab.type = "button";
+  tab.id = `demo-tab-${i}`;
+  tab.setAttribute("role", "tab");
+  tab.setAttribute("aria-controls", "demo");
+  tab.append(...["tr", "en"].map((language, n) => element("span", each.name[n], language)));
+  tab.addEventListener("click", () => showTask(i));
+  tab.addEventListener("keydown", (event) => {
+    const by = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (!by) return;
+    showTask((i + by + TASKS.length) % TASKS.length);
+    demoTabs.children[task].focus();
+  });
+  demoTabs.append(tab);
+});
+
+// The tallest step sets the height, so that the page below never moves while the demo plays.
+function holdHeight() {
+  const [atTask, atStep] = [task, current];
+  demo.style.minHeight = "";
+  let tallest = 0;
+  TASKS.forEach((each, i) => each.steps.forEach((_, n) => {
+    showTask(i, n);
+    tallest = Math.max(tallest, demo.offsetHeight);
+  }));
+  demo.style.minHeight = `${tallest}px`;
+  showTask(atTask, atStep);
+}
+
+let playing = false;
+let hovering = false;
+let visible = false;
+let timer;
+function schedule() {
+  clearTimeout(timer);
+  if (!playing || hovering || !visible || document.hidden) return;
+  const last = current === TASKS[task].steps.length - 1;
+  timer = setTimeout(() => { move(1); schedule(); }, last ? LAST_STEP_TIME : STEP_TIME);
+}
+function setPlaying(on) {
+  playing = on;
+  $("spoken").setAttribute("aria-live", on ? "off" : "polite");
+  $("play").textContent = text(on ? ["Durdur", "Pause"] : ["Oynat", "Play"]);
+  schedule();
+}
+const stage = $("stage");
+// A pointer resting on the demo holds it; a click, a key or a scroll inside it stops it until "Play" is pressed.
+stage.addEventListener("pointerenter", (event) => { if (event.pointerType !== "touch") { hovering = true; schedule(); } });
+stage.addEventListener("pointerleave", () => { hovering = false; schedule(); });
+for (const kind of ["pointerdown", "keydown", "wheel"]) {
+  stage.addEventListener(kind, (event) => {
+    if (kind === "wheel" && Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+    if (playing && !event.target.closest("#play")) setPlaying(false);
+  }, { passive: true });
+}
+$("play").addEventListener("click", () => {
+  hovering = false;
+  setPlaying(!playing);
+});
+document.addEventListener("visibilitychange", schedule);
+new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; schedule(); }, { threshold: .4 }).observe(demo);
 
 const ANSWERS = {
   yes: ["Email: 2 taslak yazıldı. Aynı iki kişiye 7 gün içinde yeniden yazılmaz.", "2 drafts written. The same two people are not written to again within 7 days."],
@@ -108,7 +214,8 @@ function setLanguage(language, remember) {
   document.title = text(["Koştur: okuyup onayladığınız otomasyon", "Koştur: automation you can read and approve"]);
   document.querySelectorAll(".language button").forEach((b) => b.setAttribute("aria-pressed", b.value === language));
   copyButtons.forEach((button) => { button.textContent = text(COPY[0]); });
-  showStep(current);
+  holdHeight();
+  setPlaying(playing);
   showAnswer(false);
   if (remember) try { localStorage.setItem("language", language); } catch { /* private window */ }
 }
@@ -117,3 +224,7 @@ let saved = null;
 try { saved = localStorage.getItem("language"); } catch { /* private window */ }
 const asked = new URLSearchParams(location.search).get("lang") || saved || (navigator.language.startsWith("tr") ? "tr" : "en");
 setLanguage(asked === "en" ? "en" : "tr", false);
+document.fonts.ready.then(holdHeight);
+let width = innerWidth;
+addEventListener("resize", () => { if (innerWidth !== width) { width = innerWidth; holdHeight(); } });
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setPlaying(true);

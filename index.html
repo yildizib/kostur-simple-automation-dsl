@@ -45,8 +45,13 @@
       <a class="button" href="https://github.com/yildizib/kostur-simple-automation-dsl"><span class="tr">GitHub'da aç</span><span class="en">Open on GitHub</span></a>
     </div>
 
-    <div class="demo">
-      <div class="file">
+    <div id="stage">
+    <div class="stage-top">
+      <div class="tabs" id="demo-tabs" role="tablist" aria-label="Örnek görevler / Example tasks"></div>
+      <button type="button" class="button" id="play"></button>
+    </div>
+    <div class="demo" id="demo" role="tabpanel">
+      <div class="file" id="file">
         <p class="title">Unpaid total by customer</p>
         <p><b>Import</b> excel</p>
         <p><b>Use</b> faturalar.xlsx, borclar.xlsx</p>
@@ -60,7 +65,7 @@
         </ol>
       </div>
       <div class="result">
-        <div aria-live="polite">
+        <div id="spoken">
           <p class="meaning" id="meaning"></p>
           <p class="count" id="count"></p>
         </div>
@@ -70,6 +75,7 @@
           <button type="button" class="button main" id="next"><span class="tr">Sonraki adım</span><span class="en">Next step</span></button>
         </div>
       </div>
+    </div>
     </div>
   </div>
 </div>
@@ -317,6 +323,7 @@ What I want: [total the unpaid invoices per customer and save the result]</pre>
   </div>
 </footer>
 
+<script src="tasks.js"></script>
 <script src="page.js"></script>
 </body>
 </html>
