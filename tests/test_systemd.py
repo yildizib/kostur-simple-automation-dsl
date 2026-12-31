@@ -96,8 +96,8 @@ def split_command(line):
     return arguments
 
 
-NAMES = ["görev.task", 'a & "b" ç.task', "yüzde 100% $HOME ${x}.task", "ters\\eğik.task", "tab\tve\nsatır.task", "ctl\x01\x1f\x7f.task", "'tek'.task",
-         "boşluk  çok;noktalı.task"]
+NAMES = ["görev.task", 'a & "b" ç.task', "yüzde 100% $HOME ${x}.task", "ters\\eğik.task", "tab\tve\nsatır.task", "ctl\x01\x1f\x7f.task",
+         "'tek'.task", "boşluk  çok;noktalı.task"]
 
 
 @pytest.mark.parametrize("name", NAMES)

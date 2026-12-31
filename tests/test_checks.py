@@ -94,10 +94,23 @@ def test_e01_t01_c3_architecture_forbids_libs_in_the_core(tmp_path, line, fails)
     assert (done.returncode != 0) == fails, done.stdout
 
 
-@pytest.mark.parametrize("check", ["lint", "unused_imports", "compile"])
+@pytest.mark.parametrize("check", ["format", "lint", "unused_imports", "compile"])
 def test_e01_t02_c1_the_code_of_today_is_clean(check):
     done = run_check(check, ROOT)
     assert done.returncode == 0, done.stdout + done.stderr
+
+
+@pytest.mark.parametrize("source, rule", [
+    (f"x = '{'a' * 140}'\n", "E501"),
+    ("x = 1 \n", "W291"),
+    ("def a():\n    pass\ndef b():\n    pass\n", "E302"),
+], ids=["long line", "blank at the end", "no blank lines"])
+def test_a_wrong_layout_is_found(tmp_path, source, rule):
+    copy_project(tmp_path)
+    (tmp_path / "kostur" / "x.py").write_text(source, encoding="utf-8")
+    done = run_check("format", tmp_path, "--output-format", "json")
+    assert done.returncode != 0
+    assert [found["code"] for found in json.loads(done.stdout)] == [rule]
 
 
 @pytest.mark.parametrize("file", ["kostur/run_x.py", "libs/csv/x.py", "checks/x.py", "tests/test_x.py"])

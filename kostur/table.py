@@ -147,5 +147,3 @@ def format_table(table, fmt=TR, limit=20):
     if not table.rows:
         out.append("(satır yok)")
     return "\n".join(out)
-
-

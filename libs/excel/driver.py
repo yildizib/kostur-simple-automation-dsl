@@ -29,7 +29,8 @@ def read(source):
                 raise DriverFault("K408", f"{source.name} {cell.coordinate} hücresinde Excel hatası var: {cell.value}")
             # "str" without a value is a formula whose result is an empty text
             if formula.data_type == "f" and cell.value is None and cell.data_type != "str":
-                raise DriverFault("K407", f"{source.name} {cell.coordinate} hücresindeki formülün sonucu yok; dosyayı Excel'de açıp kaydedin.")
+                raise DriverFault("K407", f"{source.name} {cell.coordinate} hücresindeki formülün sonucu yok; "
+                                          "dosyayı Excel'de açıp kaydedin.")
         grid.append((row[0].row, [cell.value for cell in row]))
     return grid
 

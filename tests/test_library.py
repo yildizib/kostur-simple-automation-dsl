@@ -28,7 +28,8 @@ def world(**libs):
 
 def step(name="S", params="", body="Keep ad is not empty", library="l", imports=""):
     params = "".join(f"  {p}\n" for p in params.split(",") if p)
-    return f"Library {library}\n{f'Import {imports}' if imports else ''}\nStep {name}\n{params}Do\n" + "".join(f"  {b}\n" for b in body.splitlines())
+    body = "".join(f"  {b}\n" for b in body.splitlines())
+    return f"Library {library}\n{f'Import {imports}' if imports else ''}\nStep {name}\n{params}Do\n{body}"
 
 
 def test_step_equals_its_body():

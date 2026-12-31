@@ -7,7 +7,7 @@ Based on the existing code and the decision records 0001, 0002, 0003 and 0004.
 | Topic | Rule | Seen in |
 |---|---|---|
 | Language | Python 3.11+; identifiers, comments and docstrings in English, messages to the user in Turkish with a diagnostic code | `kostur/verbs/total.py` |
-| Line length | up to 140 characters | `kostur/`, `libs/` |
+| Layout | by hand, up to 140 characters in a line; the `format` check looks at the length, the blanks and the blank lines | `.devflow/config.yml` |
 | Core verb | one module in `kostur/verbs/` with parse, check, run and explain, and one entry in `__init__.py` | `kostur/verbs/only.py` |
 | Side effects | verbs compute only; files, network, clock and terminal go through the environment object, effects through the queue | `kostur/verbs/base.py`, `kostur/effects.py` |
 | Errors | `Fault(code, message)`; whoever knows the line makes the `Diagnostic` | `kostur/errors.py` |

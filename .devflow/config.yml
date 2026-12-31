@@ -11,6 +11,7 @@ setup: sh checks/setup.sh
 # The command of `coverage` can use `{threshold}` for the threshold of `values:` and
 # `{changed_files}` for the files that the work changed, each as one word. Its exit code decides.
 checks:
+  format: .venv/bin/ruff check --preview --select E1,E2,E3,E501,W kostur libs checks tests
   lint: .venv/bin/ruff check kostur libs checks tests
   unused_imports: .venv/bin/ruff check --select F401 kostur libs checks tests
   compile: .venv/bin/python -m compileall -q kostur libs checks tests
@@ -26,7 +27,6 @@ checks:
 #   screen: a command-line tool has no screens
 # The developer decides this, not the agent.
 not_applicable:
-  format: the code is formatted by hand at 140 columns, a formatter would change every file
   screen: a command-line tool has no screens
 
 # Paths that a cleanup may delete, as a list.
