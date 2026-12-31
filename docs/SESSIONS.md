@@ -93,7 +93,7 @@ En yeni oturum üstte. Geçerli kararların listesi: [MEMORY.md](MEMORY.md).
 
 - `README.md` (Türkçe, İngilizce), Apache 2.0 lisansı, GitHub CI ve `install.sh` eklendi. `curl` kurulumu, yeniden çalıştırma ve `uv tool install` temiz bir ev dizininde denendi.
 - Tanıtım sayfası `gh-pages` dalında: https://ibrahimyildiz.dev/kostur-simple-automation-dsl/. Elle yazılmış HTML, CSS ve JavaScript; derleme adımı yok, yazı tipleri dalın içinde.
-- Sayfadaki komutlar ve örnek çıktılar `develop`'a bağlıdır: `samples/` ya da komut adı değişirse sayfa da güncellenmeli.
+- Sayfadaki komutlar ve örnek çıktılar `main`'e bağlıdır: `samples/` ya da komut adı değişirse sayfa da güncellenmeli.
 
 - Sitenin açılışında beş görev sekmeli olarak kendi kendine ilerler; kişi araya girince durur. Tablolar (`tasks.js`) yorumlayıcının adım çıktılarından alındı.
 
@@ -101,9 +101,12 @@ En yeni oturum üstte. Geçerli kararların listesi: [MEMORY.md](MEMORY.md).
 
 - `kickstart` ile hazırlık ve ardından onay doğru çalıştı. Takvimli çalışma (20:55) yine başlamadı (`runs = 1`, yalnızca elle başlatma). Bilgisayar yeniden başlatılmamıştı; geçici kayıt silindi.
 
-**Sürüm 0.1.0 planı (onaylandı)**
+**Sürüm 0.1.0 yayımlandı**
 
-`launchd` denemesinden sonra: `develop` → `main` sürüm PR'ı, CI geçerse birleştirme, `main` ana dal, `v0.1.0` etiketi ve paketli GitHub Release, sitedeki ve README'deki adreslerin `main`'e çevrilmesi.
+- PR #1 (`develop` → `main`) CI geçince birleştirildi, `main` ana dal oldu, `v0.1.0` etiketi ve GitHub Release yayımlandı: https://github.com/yildizib/kostur-simple-automation-dsl/releases/tag/v0.1.0
+- Sürümdeki paket, `main`'in CI çalışmasında denenen paketin aynısıdır. `install.sh` ve paketten kurulum temiz ortamda denendi. PyPI'a yayımlanmadı.
+- macOS'ta saatli başlama doğrulanmadan çıkıldı; sürüm notunda yazıyor.
+- Sitedeki ve README'deki adresler `main`'i gösteriyor.
 
 **Sıradaki (karar bekliyor):** oturum yeniden açıldıktan sonra `launchd` denemesini yinelemek, Windows zamanlayıcısı, gerçek bir posta sunucusuyla tek ileti, WebAssembly denemesi.
 
