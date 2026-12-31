@@ -2,6 +2,26 @@
 
 En yeni oturum üstte. Geçerli kararların listesi: [MEMORY.md](MEMORY.md).
 
+## 2026-12-31 20:49: kod incelemesi bulguları
+
+**Durum: kullanıcıyla konuşulacak.** Hiçbiri karara bağlanmadı; kod, spec ve diğer belgeler değiştirilmedi.
+
+**Bellekte denenip doğrulanan sorunlar**
+
+1. **Geç onay sonraki haftayı atlatıyor.** `When every Monday` ve `every 7 days` birlikteyken 4 Ocak pazartesi hazırlanan iş 6 Ocak çarşamba
+   onaylandı; 11 Ocak hazırlığında 5 gün geçmiş sayıldı ve kişi B05 ile atlandı. Geçmişe hazırlık günü değil onay günü yazılıyor.
+   `samples/eposta/haftalik-tahsilat.task` aynı kalıpta.
+2. **Görev adı değişince gönderim geçmişi sıfırlanıyor.** `Reminder` adı `Reminders` yapılınca aynı kişilere yeniden gönderildi. `spec.md` 13.3
+   bunu kural olarak yazıyor, ama `tanim.md` ve skill dosyasında uyarı bulunamadı.
+3. **`once per` büyük/küçük harfe bakıyor.** `a@x.com` ile `A@X.com` iki ayrı kişi sayıldı, ikisine de gönderildi. Dilde `is` harf farkına bakmıyor.
+
+**Konuşulacak sorular**
+
+- "7 gün" onay gününden mi, hazırlık gününden mi sayılmalı? İncelemenin önerisi: hazırlık günü, çünkü haftalık ritim onayın gecikmesinden etkilenmez.
+- Okuyan kişi Türkçe konuşuyor ve programcı değil, görev ise İngilizce. Kişi neyi onaylıyor: görevi mi, `acikla` çıktısını mı?
+- Hatasız çalışan ama anlamı yanlış görev (yanlış süzgeç, yanlış cümle) yalnızca kişinin dikkatine kalıyor. Araç burada yardım edebilir mi?
+- "Geçen ay" ve e-posta eki yok; aylık raporlarda gerekebilir. Eklenmeli mi?
+
 ## 2026-12-31: dilin tasarımı ve belgeleri
 
 **Yapılanlar**
@@ -74,6 +94,10 @@ En yeni oturum üstte. Geçerli kararların listesi: [MEMORY.md](MEMORY.md).
 - `README.md` (Türkçe, İngilizce), Apache 2.0 lisansı, GitHub CI ve `install.sh` eklendi. `curl` kurulumu, yeniden çalıştırma ve `uv tool install` temiz bir ev dizininde denendi.
 - Tanıtım sayfası `gh-pages` dalında: https://ibrahimyildiz.dev/kostur-simple-automation-dsl/. Elle yazılmış HTML, CSS ve JavaScript; derleme adımı yok, yazı tipleri dalın içinde.
 - Sayfadaki komutlar ve örnek çıktılar `develop`'a bağlıdır: `samples/` ya da komut adı değişirse sayfa da güncellenmeli.
+
+**Sürüm 0.1.0 planı (onaylandı)**
+
+`launchd` denemesinden sonra: `develop` → `main` sürüm PR'ı, CI geçerse birleştirme, `main` ana dal, `v0.1.0` etiketi ve paketli GitHub Release, sitedeki ve README'deki adreslerin `main`'e çevrilmesi.
 
 **Sıradaki (karar bekliyor):** oturum yeniden açıldıktan sonra `launchd` denemesini yinelemek, Windows zamanlayıcısı, gerçek bir posta sunucusuyla tek ileti, WebAssembly denemesi.
 

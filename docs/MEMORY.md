@@ -47,3 +47,4 @@ Dilin kuralları burada tekrarlanmaz, [dil/spec.md](dil/spec.md) içindedir.
 | GitHub CI yalnızca Linux'ta, en eski ve en yeni Python ile bütün testler; hepsi geçerse paket oluşturulur ve temiz ortamda denenir. PyPI'a yayımlamaz | bozuk sürüm paketlenmesin; yayımlamak geri alınamaz, ayrı karar ister |
 | Kurulum betiği yalnızca kullanıcının klasörüne kurar (`~/.local`), başkasının `kostur` dosyasını değiştirmez | yönetici izni gerekmesin, kaldırması iki yolu silmek olsun |
 | Tanıtım sayfası ayrı ve kaynak kodsuz `gh-pages` dalında, dış servis kullanmaz | site kodu dille karışmasın; ziyaretçi verisi üçüncü tarafa gitmesin |
+| Sürüm, `develop` → `main` PR'ı ile çıkar; CI geçmeden birleştirilmez. İlk sürüm 0.1.0 | `main` her zaman denenmiş sürümü göstersin |
