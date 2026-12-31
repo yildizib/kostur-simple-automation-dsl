@@ -1,11 +1,11 @@
 #!/bin/sh
 # Installs Koştur for the current user: https://github.com/yildizib/kostur-simple-automation-dsl
-#   curl -fsSL https://raw.githubusercontent.com/yildizib/kostur-simple-automation-dsl/develop/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/yildizib/kostur-simple-automation-dsl/main/install.sh | sh
 # Run it again to update. To remove: rm -r ~/.local/share/kostur ~/.local/bin/kostur
 set -eu
 
 main() {
-    source="${KOSTUR_SOURCE:-https://github.com/yildizib/kostur-simple-automation-dsl/archive/refs/heads/develop.tar.gz}"
+    source="${KOSTUR_SOURCE:-https://github.com/yildizib/kostur-simple-automation-dsl/archive/refs/heads/main.tar.gz}"
     home="$HOME/.local/share/kostur"
     bin="$HOME/.local/bin"
 

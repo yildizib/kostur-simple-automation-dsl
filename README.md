@@ -1,6 +1,6 @@
 # Koştur
 
-[![CI](https://github.com/yildizib/kostur-simple-automation-dsl/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/yildizib/kostur-simple-automation-dsl/actions/workflows/ci.yml)
+[![CI](https://github.com/yildizib/kostur-simple-automation-dsl/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/yildizib/kostur-simple-automation-dsl/actions/workflows/ci.yml)
 
 **Türkçe** · [English](#english)
 
@@ -38,7 +38,7 @@ Faturaları açar, ödenmemişleri bırakır, müşteri başına toplar, büyük
 Python 3.11 ya da üstü gerekir. Tek satırla (macOS, Linux):
 
 ```
-curl -fsSL https://raw.githubusercontent.com/yildizib/kostur-simple-automation-dsl/develop/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/yildizib/kostur-simple-automation-dsl/main/install.sh | sh
 ```
 
 Örneklerle birlikte, kaynak koddan:
@@ -93,7 +93,7 @@ The example above opens the invoices, keeps the unpaid ones, totals them per cus
 Requires Python 3.11 or later. In one line (macOS, Linux):
 
 ```
-curl -fsSL https://raw.githubusercontent.com/yildizib/kostur-simple-automation-dsl/develop/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/yildizib/kostur-simple-automation-dsl/main/install.sh | sh
 ```
 
 From source, with the samples:
