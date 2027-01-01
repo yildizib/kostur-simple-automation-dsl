@@ -21,7 +21,7 @@ Out of scope: Yeni dil özelliği; `Join`, `word` ve ek sonraki epic'lerdedir.
 Notes: Kontrol komutları `.devflow/config.yml` dosyasına girer. Geliştirme bağımlılığı olarak `ruff`, `pytest-cov` ve `pip-audit` önerilir.
 
 ### E02 join
-status: in_progress | depends: E01
+status: completed | depends: E01
 Goal: With `Join` a person sees all items of a customer in one text and can put it into an e-mail.
 Out of scope: A separator of choice, the largest and the smallest value, the average.
 Notes: Decision 0001. Order: the two specs, documents, AI guide, code, sample.
