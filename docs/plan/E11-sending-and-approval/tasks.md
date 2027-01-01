@@ -12,13 +12,13 @@ Out of scope: `Draft email` (T02); `Send without asking` (T08).
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/errors.md`, `docs/language/verbs.md`, `docs/language/libraries.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `libs/README.md`, `samples/`
 
 ## T02 draft-email
-status: in_progress | issue: github#98 | branch: feature/E11-T02-draft-email | pr: | depends: T01
+status: verified | issue: github#98 | branch: feature/E11-T02-draft-email | pr: | depends: T01
 Goal: A person tries out the e-mails of a task without sending anything and sees where the drafts are.
-- [ ] E11-T02-C1: `Draft email` shows the drafts on the screen, asks nothing, needs no `Ask me` line and sends nothing.
-- [ ] E11-T02-C2: `Draft email as <file>` writes the drafts to a file named in `Use`; for an existing file the rules of `Save` hold.
-- [ ] E11-T02-C3: With a `When` line a `Draft email` without a file is refused by `check`.
-- [ ] E11-T02-C4: `Import email` and the step `Email` are refused, and the message shows the line to write instead.
-- [ ] E11-T02-C5: A step of a library may draft, but names no file.
+- [x] E11-T02-C1: `Draft email` shows the drafts on the screen, asks nothing, needs no `Ask me` line and sends nothing.
+- [x] E11-T02-C2: `Draft email as <file>` writes the drafts to a file named in `Use`; for an existing file the rules of `Save` hold.
+- [x] E11-T02-C3: With a `When` line a `Draft email` without a file is refused by `check`.
+- [x] E11-T02-C4: `Import email` and the step `Email` are refused, and the message shows the line to write instead.
+- [x] E11-T02-C5: A step of a library may draft, but names no file.
 Out of scope: The note about people who were really sent to (T03).
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/errors.md`, `docs/language/examples.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `docs/language/libraries.md`, `docs/language/verbs.md`, `docs/MEMORY.md`, `docs/architecture/adr/0003-optional-attachment.md`, `libs/README.md`, `samples/`
 
