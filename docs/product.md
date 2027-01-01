@@ -1,6 +1,6 @@
 # Product
 
-Status: accepted (2026-12-31)
+Status: accepted (2027-01-01)
 
 ## User
 
@@ -17,21 +17,26 @@ cannot produce a Word document per row and cannot attach a file to an e-mail.
 
 ## First release
 
-0.2.0: from the order items in an Excel file, produce a Word document of their own for every customer, and after approval attach it to an e-mail and send it.
-This first needs `Join`, which joins rows, then a Word document per row and the e-mail attachment.
+0.2.0: a language that the person understands when reading it: which rows are taken, what is added up, which files are written and what is really sent.
 
-In the same release, in this order: `turkce` and `txt`; reading `pdf` and `xml`; OCR.
+0.3.0: from the order items in an Excel file, produce a Word document of their own for every customer, and after approval attach it to an e-mail and send it.
+`Join`, which joins rows, comes with 0.2.0; a Word document per row and the e-mail attachment follow.
+
+Also in 0.3.0, in this order: the library for Turkish numbers and `txt`; reading `pdf` and `xml`; OCR.
 
 ## Out of scope
 
 - Sending the result of OCR before the person has checked it.
 - General-purpose programming: variables, loops and functions.
-- Sending without approval. A scheduled task only prepares.
+- Sending without approval, unless the task itself says so with `Send without asking` and a limit. Otherwise a scheduled task only prepares.
 - The Windows scheduler and publishing on PyPI; both need a separate decision.
 
 ## Success measure
 
-0.2.0 is a success if:
+0.2.0 is a success if a person who does not program reads a task of the new language and correctly tells which rows it takes, what it adds up and what
+will go to whom (the developer tries this by hand with 3-5 people), and if no row, file or e-mail is lost, left out or sent twice silently.
+
+0.3.0 is a success if:
 
 1. A single task prepares a Word document of their own for every customer from an Excel file with hundreds of rows, and after approval attaches it to their e-mail.
    There is no limit to the number of items per customer.
