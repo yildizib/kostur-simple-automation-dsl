@@ -3,11 +3,12 @@ Library rapor
 Import  tahsilat
 
 Step      Tahsil
+  odendi  column
   vade    column
   gun     number
   gecikme new column
 Do
-  Keep   Ödendi is hayır
+  Keep   odendi is no
   Gecikmis
     vade     vade
     gun      gun

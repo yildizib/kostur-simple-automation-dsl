@@ -155,6 +155,10 @@ Do
   Keep   late over days
 ```
 
+A library knows only its parameters and the columns it makes itself. Never write a column of the data in it (K611): add a parameter `paid  column`,
+write `Keep paid is no` in the library and `paid  Ödendi` in the task. Its names have only the letters a-z and A-Z (K602); texts for the person stay
+in the person's language, in quotes; write `yes` and `no`, not `evet` and `hayır`. `[name]` is the parameter too: `Keep left is [right]` compares two columns.
+
 Parameter types: `text`, `number`, `date`, `yes/no`, `column`, `new column`, `pattern`. `Native` instead of `Do` only connects to an installed Python
 driver; do not invent the name of a driver that does not exist, tell the person if one is needed.
 

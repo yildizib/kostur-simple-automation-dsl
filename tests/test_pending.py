@@ -248,9 +248,10 @@ def test_an_unexpected_exception_is_stored_as_a_failure(monkeypatch):
 
 
 def test_a_send_step_inside_a_library_step():
-    libs = {"wrap": "Library wrap\nImport post\nStep Notify\nDo\n  Post once per ad\n    to adres\n    body ad\n"}
+    libs = {"wrap": "Library wrap\nImport post\nStep Notify\n  adres column\n  ad column\nDo\n"
+                    "  Post once per ad\n    to adres\n    body ad\n"}
     w = world(libs=libs)
-    text = send("Open a.mem\nNotify", imports="mem, post, wrap", use="a.mem, Notify, Post")
+    text = send("Open a.mem\nNotify\n  adres adres\n  ad ad", imports="mem, post, wrap", use="a.mem, Notify, Post")
     w.prepare(text)
     assert not w.sent
     w.approve(text)

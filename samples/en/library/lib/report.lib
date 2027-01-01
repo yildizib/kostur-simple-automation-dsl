@@ -3,11 +3,12 @@ Library report
 Import  collection
 
 Step     Collect
+  paid   column
   due    column
   days   number
   late   new column
 Do
-  Keep   Paid is no
+  Keep   paid is no
   Overdue
     due    due
     days   days

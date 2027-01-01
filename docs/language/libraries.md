@@ -131,7 +131,10 @@ Do
 ```
 
 - **The only rule:** every `Step` takes the current table and leaves a new table.
-- **Parameters** are used in the body by their names. All are required.
+- **Parameters** are used in the body by their names. All are required. To compare two columns, write the second in brackets: `Keep left is [right]`.
+- **A library knows only the columns it is given** as a parameter or makes itself. The column of your data is written in the task: with the
+  parameter `paid  column` the library says `Keep paid is no` and the task writes `paid  Ödendi`. So the same library works with the data of everybody.
+- **Names have only the letters a-z and A-Z.** Quoted texts and comments may be in any language; yes and no are written `yes` and `no`.
 - **If you add a new column,** take its name from the caller with `new column`; otherwise the names clash when the step is used twice.
 - **You cannot give permission:** if the library opens a file or sends e-mail, this must also be written on the `Use` and `Ask me` lines of the task.
 - **Check:** `kostur check lib/collection.lib`

@@ -21,8 +21,9 @@ class Diagnostic:
 class Fault(Exception):
     """A problem without a place yet; whoever knows the line turns it into a Diagnostic."""
 
-    def __init__(self, code, message):
+    def __init__(self, code, message, column=None):
         super().__init__(f"{message} [{code}]")
+        self.column = column  # the column that is missing, for K301
         self.code = code
         self.message = message
 

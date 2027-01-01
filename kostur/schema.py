@@ -31,7 +31,7 @@ class Schema:
             return self.types[column]
         if not self.known:
             return UNKNOWN
-        raise Fault("K301", self._missing(column))
+        raise Fault("K301", self._missing(column), column)
 
     def _missing(self, column):
         by_fold = {fold(c): c for c in self.types}

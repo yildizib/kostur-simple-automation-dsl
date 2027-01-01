@@ -1,14 +1,16 @@
 """Binds step words to library definitions and expands `Do` bodies (spec 11.12, 16.4, 16.5)."""
 import dataclasses
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Any
 
 from . import ast
-from .errors import Fault
+from .check import LibraryContext, check_schemas
+from .errors import Fault, Report
 from .expr import parse_plain, parse_template
 from .program import Calculate, Group, Send
-from .schema import TYPE_NAMES
-from .values import kind_of, parse_literal
+from .schema import TYPE_NAMES, UNKNOWN, Schema
+from .values import RelativeDay, kind_of, parse_literal
 from .verbs.sort import text_key
 
 _CONSTANTS = ("text", "number", "date", "yes/no")
@@ -20,10 +22,21 @@ class Bound:
     type: str
     value: Any  # Name for columns, Literal for constants, raw text for a pattern
 
+    @classmethod
+    def sample(cls, param):
+        """A stand-in value: columns stand for themselves, constants for any value of the type."""
+        samples = {"text": "metin", "number": Decimal(1), "date": RelativeDay(0), "yes/no": True}
+        if param.type in ("column", "new column"):
+            return cls(param.type, ast.Name.of(param.name, bracketed=True))
+        if param.type == "pattern":
+            return cls("pattern", None)
+        return cls(param.type, ast.Literal(samples[param.type], param.name, given=True))
+
 
 class Binder:
-    def __init__(self, libraries, report):
+    def __init__(self, libraries, report, closed=None):
         self.libraries, self.report = libraries, report
+        self.closed = {} if closed is None else closed  # step word -> whether its body uses only the columns it is given
         self.used = set()  # library names used by the task itself
         self.calls = []  # definitions being expanded
         self.folders = {}  # folder -> the names of its files
@@ -126,11 +139,33 @@ class Binder:
         bindings = {p.name: Bound(p.type, values[p.name]) for p in definition.params}
         self.calls.append(definition.name)
         with self.report.enter(own.file, step.line):
-            body = self.steps(definition.body, own, bindings)
+            good = self._is_closed(definition, own)
+            body = self.steps(definition.body, own, bindings) if good else ()
         self.calls.pop()
+        if not good:
+            return ast.Invalid(line=step.line)
         return Group(step.name, own.file, body,
                      tuple(b.value for b in bindings.values() if b.type == "column"),
                      tuple(b.value for b in bindings.values() if b.type == "new column"), line=step.line)
+
+    def check_body(self, definition, own):
+        """Checks the body of a step without a caller: its parameters are the only columns."""
+        body = self.steps(definition.body, own, {p.name: Bound.sample(p) for p in definition.params})
+        given = {p.name: UNKNOWN for p in definition.params if p.type == "column"}
+        names = [p.name for p in definition.params if p.type in ("column", "new column")]
+        check_schemas(body, LibraryContext(self.report, names), Schema(given))
+
+    def _is_closed(self, definition, own):
+        """Reports the columns that the body was not given (K611), once per step; other faults are found with the values of the call."""
+        if definition.name not in self.closed:
+            self.closed[definition.name] = True
+            trial = Binder(self.libraries, Report(), self.closed)
+            trial.report.frames, trial.calls = list(self.report.frames), list(self.calls)
+            trial.check_body(definition, own)
+            found = [d for d in trial.report.found if d.code == "K611"]
+            self.report.found += found
+            self.closed[definition.name] = not found
+        return self.closed[definition.name]
 
     def _check_constants(self, step, driver, types, values):
         constants = {n: v for n, v in values.items() if types[n] == "pattern"}
@@ -165,7 +200,7 @@ def _argument(arg, wanted, bindings, native):
         if not isinstance(value, ast.Field):
             raise Fault("K303", f"The field '{arg.name}' takes a column name, not '{arg.raw}'.")
         return _name(value.column, bindings)
-    passed = _binding(value.column, bindings) if isinstance(value, ast.Field) else None
+    passed = bindings.get(value.column) if isinstance(value, ast.Field) else None
     if wanted == "pattern":
         if passed and passed.type == "pattern":
             return passed.value
@@ -189,12 +224,8 @@ def _argument(arg, wanted, bindings, native):
 
 # Substitution of parameters (spec 16.5)
 
-def _binding(name, bindings):
-    return None if name.bracketed else bindings.get(name)
-
-
 def _name(name, bindings):
-    found = _binding(name, bindings)
+    found = bindings.get(name)
     if found is None:
         return name
     if found.type not in ("column", "new column"):
@@ -204,7 +235,7 @@ def _name(name, bindings):
 
 def _expression(expr, bindings):
     if isinstance(expr, ast.Field):
-        found = _binding(expr.column, bindings)
+        found = bindings.get(expr.column)
         if found is None:
             return expr
         if found.type == "pattern":
@@ -227,7 +258,8 @@ def _right_side(literal, bindings):
         return literal
     found = bindings[literal.raw]
     if found.type not in _CONSTANTS:
-        raise Fault("K303", f"Only a fixed value can stand here; the parameter '{literal.raw}' is {found.type}.")
+        fix = f" To compare with the column, write [{literal.raw}]." if found.type != "pattern" else ""
+        raise Fault("K303", f"Only a fixed value can stand here; the parameter '{literal.raw}' is {found.type}.{fix}")
     return found.value
 
 

@@ -26,7 +26,7 @@ def world(**libs):
     return World({"a.mem": A}, libs)
 
 
-def step(name="S", params="", body="Keep ad is not empty", library="l", imports=""):
+def step(name="S", params="", body="Show", library="l", imports=""):
     params = "".join(f"  {p}\n" for p in params.split(",") if p)
     body = "".join(f"  {b}\n" for b in body.splitlines())
     return f"Library {library}\n{f'Import {imports}' if imports else ''}\nStep {name}\n{params}Do\n{body}"
@@ -51,10 +51,10 @@ def test_error_in_a_body_names_both_places():
     assert error.line == 6 and error.where == "gec.lib, line 8"
 
 
-def test_parameter_wins_over_a_column_unless_bracketed():
+def test_e10_t06_c3_a_name_in_brackets_is_the_parameter_too():
     libs = {"l": step(params="days number", body="Add p: days * 1\nAdd c: [days] * 1")}
     columns, rows = world(**libs).table(task("Open a.mem\nS\n  days 9\nOnly p, c", "mem, l"))
-    assert rows == [(D(9), D(1)), (D(9), D(2)), (D(9), D(3))]
+    assert rows == [(D(9), D(9))] * 3
 
 
 def test_parameters_in_templates_and_conditions():
@@ -63,9 +63,9 @@ def test_parameters_in_templates_and_conditions():
 
 
 def test_names_given_inside_a_body_stay_inside():
-    libs = {"l": step(body="Call it iç")}
-    assert world(**libs).codes(task("Open a.mem\nS\nS\nOpen iç", "mem, l")) == ["K302"]
-    assert "K302" in world(l=step(body="Open dış")).codes(task("Open a.mem\nCall it dış\nS", "mem, l"))
+    libs = {"l": step(body="Call it inside")}
+    assert world(**libs).codes(task("Open a.mem\nS\nS\nOpen inside", "mem, l")) == ["K302"]
+    assert "K302" in world(l=step(body="Open outside")).codes(task("Open a.mem\nCall it outside\nS", "mem, l"))
 
 
 def test_step_that_opens_can_be_first():
@@ -141,9 +141,9 @@ def test_permission_rules(text, codes):
 
 
 def test_a_library_cannot_grant_permission():
-    libs = {"l": step("Notify", body="Post\n  to adres\n  body ad", imports="post")}
-    assert world(**libs).codes(task("Open a.mem\nNotify", "mem, l", "a.mem")) == ["K310", "K311"]
-    assert world(**libs).codes(task("Open a.mem\nNotify", "mem, l", "a.mem, Post", ASK)) == []
+    libs = {"l": step("Notify", "adres column,ad column", body="Post\n  to adres\n  body ad", imports="post")}
+    assert world(**libs).codes(task("Open a.mem\nNotify\n  adres adres\n  ad ad", "mem, l", "a.mem")) == ["K310", "K311"]
+    assert world(**libs).codes(task("Open a.mem\nNotify\n  adres adres\n  ad ad", "mem, l", "a.mem, Post", ASK)) == []
 
 
 # Calculating drivers
@@ -172,7 +172,7 @@ def test_empty_input_skips_the_driver():
 @pytest.mark.parametrize("text, codes", [
     (LATE.replace("Library gec", "Library l"), []),
     (step(body="Kep x is 1"), ["K201"]),
-    (step(params="n text", body="Keep x over n"), ["K303"]),
+    (step(params="n text,x column", body="Keep x over n"), ["K303"]),
     (step(body="S"), ["K603"]),
     (step(body="Inner", imports="yok"), ["K601"]),
 ])
