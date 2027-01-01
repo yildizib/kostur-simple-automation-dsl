@@ -731,16 +731,26 @@ A task can be prepared while nobody is there and approved later.
 - What waits is stored complete: for a send step the word, driver name, identity, `every n days`, and for each record its fields, key and origin; for a `Save`
   the file name, the rows as the screen shows them, what becomes of an old file (12.3) and the bytes to write; for both the filters, warnings and numbers that the approval screen needs (12.5). Approval therefore applies what was computed, even if the data files have changed since.
 - The file is `.kostur/pending/<task file name>.json`. It also holds the date, the **planned day** (13.3), the notices and the **digest**: SHA-256 over the task file and the `lib/`
-  files it loaded. It is written on every preparation and **replaces** the previous one, even if nothing waits or the preparation failed; a failure is stored
-  with its messages.
+  files it loaded. It is written on every preparation, even if nothing waits or the preparation failed; a failure is stored with its messages.
+- A new preparation stands **beside** what still waits from older ones; each keeps its own date, planned day and digest. Only this leaves an older preparation, and only if the new one did not fail:
+  - with `once per`, a record whose key is also in the new preparation of the same step, compared as in 13.3. The new record waits in its place;
+  - a `Save` whose file the new preparation writes or holds: of one file only the newest version waits.
+
+  Everything else keeps waiting: a record with another key, and with `every time` every record, because nobody can know which ones are the same. An older preparation of which nothing waits any more is gone.
+- The file is written in one step (12.3), so an interruption leaves the old or the new content, never a part. If it cannot be read, a preparation does not write over it: it stays as `<name>.json.damaged`
+  (`.damaged-2` and so on) next to the new one, and a notice says so.
 
 **Approving** (`approve`)
 
-- An unreadable waiting file is K511. If the digest differs from the present files, K510: the user would approve something that no longer matches the task.
+- An unreadable waiting file is K511. If the digest of the last preparation differs from the present files, K510: the user would approve something that no longer matches the task.
   In both cases nothing is applied and the file stays.
 - Records found in the send history are dropped first and reported as B05, by the rule of 13.2 and the planned day of the preparation, not the day of the approval.
-- `prepare` is called as in 12.2. Then the approval screen of each effect is shown, the same as in `run`, with the date of the preparation below its first line,
+- `prepare` is called as in 12.2, for each preparation before its first question. Then the approval screen of each effect is shown, the same as in `run`, with the date of the preparation below its first line,
   and approval is asked.
+- The last preparation comes first, then the older ones, the newest of them first. The screen of an older one begins its warnings with the date and the remark that the situation may have changed since.
+  If one of them fails (K503), the rest is not asked about.
+- An older preparation whose digest differs cannot be approved. Instead of the screens it says how many records wait in their old form and asks whether to delete them; `list` shows them. Without a yes they stay.
+- If the last preparation failed, its messages come first; what waits from older ones can still be approved.
 - After each record the waiting file is rewritten without it, also after B04. The record is noted in the history before it is handed over (13.3), so an
   interruption between two writes loses nothing. After K503 the remaining records still wait, with the one that failed.
 - If the answer is not yes, a second question asks whether to delete the effect. Only `y` or `yes` deletes it; otherwise it keeps waiting.
@@ -1180,6 +1190,10 @@ With the `tr` format; 17.6 has the same for `en-us`.
 | the same with `if empty  stop`, or without the line | K504, nothing sent or written |
 | `Send email every time`, `run` twice | sent both times; the history holds the addresses |
 | a history file of 0.1.0 in the folder | K506, nothing sent or written |
+| `once per Customer` prepared on Monday with A and B, on the next Monday with A and C, never approved between | the last one is asked about with A and C, then the first one with B, with its date and the remark |
+| the same with `every time` | both preparations are asked about, each with all its records |
+| the task changed between two preparations | the last one is asked about; for the first one only whether to delete it |
+| the last preparation failed | its messages, then the question about what waits from before |
 | `When every Monday`, `every 7 days`: prepared on Tuesday 5 January 2027, approved on Thursday 7 January; prepared on Monday 11 January | sent both times |
 | the same without `When`, prepared on 5 January, approved on 7 January; prepared on 11 and on 12 January | the record is B05 on the 11th and is sent on the 12th |
 | the title `Reminder` becomes `Reminders` after a sending | U05, names `Reminder`; not if another `.task` file is still called `Reminder` |

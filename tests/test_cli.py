@@ -207,7 +207,7 @@ def test_prepare_notifies_only_when_asked(folder, monkeypatch, capsys):
     assert len(shown) == 1 and "waiting for your approval" in shown[0][1] and "Ayşe" not in shown[0][1]
     (folder / "invoices.xlsx").unlink()
     assert cli.main(["prepare", str(job), "--notify"]) == 1
-    assert shown[-1][1] == "The preparation failed." and "The preparation failed" in capsys.readouterr().err
+    assert shown[-1][1] == "The preparation failed. From before: 1." and "The preparation failed" in capsys.readouterr().err
     assert cli.main(["pending", str(folder)]) == 0 and "The preparation failed:" in capsys.readouterr().out
 
 

@@ -59,9 +59,9 @@ class Screen:
                 found.setdefault(same(address), index)
         return found
 
-    def text(self, head):
-        """The whole screen without the question; `head` says what will happen and how many."""
-        warnings = self._warnings()
+    def text(self, head, remarks=()):
+        """The whole screen without the question; `head` says what will happen and how many, `remarks` are warnings of the caller."""
+        warnings = [*remarks, *self._warnings()]
         who = "Who is included" if self.sends else "What is included"
         lines = [head, ""]
         if warnings:

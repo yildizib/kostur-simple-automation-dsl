@@ -240,7 +240,11 @@ A task can be prepared while you are not at the computer, and you approve it lat
 - **A scheduled task never sends by itself.** It only prepares and shows a notification. The notification contains no customer data.
 - What you approve is what was prepared; even if the Excel file changes later, the stored content is sent. That is why `approve` shows the date of the preparation.
 - If the task or a `lib/` file it uses changed afterwards, `approve` does not apply it and asks you to prepare again.
-- A new preparation replaces the previous one; old content that was not approved does not pile up.
+- **A new preparation loses nothing that still waits.** With `once per` the new record takes the place of the old one for the same customer; whoever is not in the new preparation keeps waiting. With `every time`
+  both preparations wait, because nobody can tell which records are the same. Of a file only the newest version waits.
+- `approve` asks about the last preparation first, then about each older one separately, with its date and the warning that the situation may have changed: an invoice may have been paid since.
+- Records from before a change of the task can no longer be approved. `approve` says how many there are and asks whether to delete them; without a `y` they stay.
+- If a preparation fails, what waited before still waits.
 - If you say "no", you are asked separately whether to delete it. If you do not delete it, it keeps waiting.
 - If the computer is asleep at that time, the preparation is done when it wakes up. **If the computer is off or you are not logged in**, that run is
   missed on macOS; on Linux it is done once at the next login.

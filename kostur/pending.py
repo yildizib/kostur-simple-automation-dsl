@@ -2,14 +2,14 @@
 import base64
 import hashlib
 import json
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import date
 from decimal import Decimal
 
 from .drivers import Fields
 from .effects import Message, SendEffect, StoredSave
 from .errors import Fault
-from .history import Identity
+from .history import Identity, same
 from .outputs import ASK, KEEP, REPLACE
 from .values import Format, canonical
 
@@ -44,12 +44,22 @@ def digest(env, task, libs):
     return total.hexdigest()
 
 
+def set_aside(env, name):
+    """Keeps an unreadable waiting file under another name, which is returned."""
+    path, number = path_of(name), 1
+    while not env.add_copy(path, copy := f"{path}.damaged" + (f"-{number}" if number > 1 else "")):
+        number += 1
+    return copy
+
+
 def names(env):
     return [name[:-len(".json")] for name in (env.files_in(FOLDER) or []) if name.endswith(".json")]
 
 
-def write(env, name, waiting):
-    data = json.dumps(_encode(waiting), ensure_ascii=False, indent=1).encode("utf-8")
+def write(env, name, preparations):
+    """The last one is the newest; of the others only those with effects are kept."""
+    kept = [_encode(w) for w in preparations[:-1] if w.effects] + [_encode(preparations[-1])]
+    data = json.dumps({"preparations": kept}, ensure_ascii=False, indent=1).encode("utf-8")
     try:
         env.write_bytes(path_of(name), data)
     except OSError as error:
@@ -57,15 +67,41 @@ def write(env, name, waiting):
 
 
 def read(env, name, drivers):
-    """The waiting file, or None if the task was never prepared. K511 if it cannot be read."""
+    """The preparations of the waiting file, the newest last; () if the task was never prepared. K511 if it cannot be read."""
     path = path_of(name)
     if not env.exists(path):
-        return None
+        return ()
     try:
-        return _decode(json.loads(env.read_bytes(path).decode("utf-8")), drivers)
+        found = tuple(_decode(data, drivers) for data in json.loads(env.read_bytes(path).decode("utf-8"))["preparations"])
+        if not found:
+            raise ValueError("no preparation")
+        return found
     except (OSError, ValueError, KeyError, TypeError, AttributeError, ArithmeticError):
         raise Fault("K511", f"The waiting file cannot be read: {path}. "
-                                "Prepare the task again (kostur prepare); it replaces the old one.") from None
+                            "Prepare the task again (kostur prepare); the damaged file is kept under another name.") from None
+
+
+def without_replaced(old, new, written, identity):
+    """What still waits of an older preparation beside a new one (spec 12.4), which wrote the files `written`.
+
+    `identity` tells which names mean the same file."""
+    files = {identity(file) for file in written} | {identity(e.file) for e in new.effects if isinstance(e, StoredSave)}
+    keys = {e.identity: {same(m.key) for m in e.messages if m.key is not None} for e in new.effects if isinstance(e, SendEffect)}
+    kept = []
+    for effect in old.effects:
+        if isinstance(effect, SendEffect):
+            taken = keys.get(effect.identity, ())
+            effect = replace(effect, messages=tuple(m for m in effect.messages if m.key is None or same(m.key) not in taken))
+            if effect.messages:
+                kept.append(effect)
+        elif identity(effect.file) not in files:
+            kept.append(effect)
+    return replace(old, effects=tuple(kept))
+
+
+def older(preparations):
+    """The preparations before the last one that still have something waiting, the newest first."""
+    return [waiting for waiting in reversed(preparations[:-1]) if waiting.effects]
 
 
 def summary(waiting):

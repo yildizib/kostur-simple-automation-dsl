@@ -20,6 +20,8 @@ cannot understand when reading it has failed. A step that is not on this page or
    If you wrote `When`, say this: the person sets up the schedule with `kostur schedule gorev.task` (macOS and Linux); at that time the task is only
    prepared and sends nothing; the person approves it with `kostur approve gorev.task`; if the computer is off, that run is
    missed on macOS and done at the next login on Linux.
+   What nobody approved keeps waiting beside the next preparation: with `once per` a new record takes the place of the old one with the same key, with `every time` both wait and
+   both are asked about. So write `once per <column>` in a scheduled task unless everybody must really get every message. After a change of the task older records can only be deleted.
 
 The person gives the commands `kostur run`, `approve` and `schedule`. Before each question they see one screen: what will happen, what may be wrong, the conditions of the task, one example;
 `list` shows all records, only `y` approves. Tell them to read the part `Look at this first`. If `kostur` is not installed, say clearly that the task was not tried.

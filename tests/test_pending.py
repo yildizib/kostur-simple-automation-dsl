@@ -30,7 +30,8 @@ def world(rows=PEOPLE, answers=("y",) * 9, **more):
 
 
 def stored(w):
-    return json.loads(w.env.files[WAITING])
+    """The last preparation in the waiting file."""
+    return json.loads(w.env.files[WAITING])["preparations"][-1]
 
 
 def test_prepare_sends_nothing_asks_nothing_and_leaves_the_history():
@@ -214,13 +215,10 @@ def test_without_a_terminal_the_file_is_byte_identical():
     assert w.env.files[WAITING] == before and not w.sent
 
 
-def test_a_new_preparation_replaces_the_old_one_also_when_nothing_waits_or_it_fails():
+def test_every_preparation_is_stored_also_when_nothing_waits_or_it_fails():
     w = world()
-    w.prepare(send())
-    assert stored(w)["effects"]
     w.env.files["a.mem"] = w.pack(["ad|adres|tutar"])
     assert not w.prepare(send()).effects and not stored(w)["effects"]
-    w.prepare(send())
     broken = send("Open yok.mem\nSave as out.mem", "")
     w.prepare(broken)
     assert stored(w)["failure"] and not stored(w)["effects"]
@@ -229,7 +227,7 @@ def test_a_new_preparation_replaces_the_old_one_also_when_nothing_waits_or_it_fa
 def test_a_failed_preparation_is_shown_and_gives_nothing_to_apply():
     w = world()
     w.prepare(send("Open yok.mem", ""))
-    waiting = pending.read(w.env, "t.task", w.drivers)
+    (waiting,) = pending.read(w.env, "t.task", w.drivers)
     assert waiting.failure and pending.summary(waiting)[0].startswith("The preparation failed:")
     with pytest.raises(NotReady):
         w.approve(send("Open yok.mem", ""))

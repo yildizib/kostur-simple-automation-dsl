@@ -165,6 +165,7 @@ def prepare(path, options):
     host = installed_host(path.parent)
     try:
         waiting = approval.prepare(path.name, path.read_bytes(), host)
+        older = pending.older(pending.read(host.env, path.name, host.drivers))
     except Fault as fault:
         if options.notify:
             _notify(path.name, "The preparation failed.")
@@ -182,6 +183,10 @@ def prepare(path, options):
         print("\nPrepared:" if waiting.effects else "\nNothing is waiting for approval.")
         print("\n".join(pending.summary(waiting)[:len(waiting.effects)]))
         result = f"Actions waiting for your approval: {len(waiting.effects)}." if waiting.effects else "Nothing is waiting for approval."
+    if older:
+        print("\nStill waiting from before:")
+        print("\n".join(_dated(one) for one in older))
+        result += f" From before: {sum(len(one.effects) for one in older)}."
     if options.notify:
         _notify(waiting.title, result)
     return 1 if waiting.failure else 0
@@ -201,18 +206,27 @@ def approve(path, options):
         host.env.unlock()
 
 
+def _dated(waiting):
+    day = canonical(waiting.day, waiting.fmt)
+    return "\n".join(f"{line} (prepared on {day})" for line in pending.summary(waiting))
+
+
 def pending_tasks(folder, options):
     host = installed_host(folder)
     bad = 0
     for name in pending.names(host.env):
         try:
-            waiting = pending.read(host.env, name, host.drivers)
+            found = pending.read(host.env, name, host.drivers)
         except Fault as fault:
             print(f"{name}: {fault.message} [{fault.code}]", file=sys.stderr)
             bad = 1
             continue
+        waiting, older = found[-1], pending.older(found)
         print(f"{name} (prepared on {canonical(waiting.day, waiting.fmt)})")
-        print("\n".join(f"  {line}" for line in pending.summary(waiting)))
+        if waiting.failure or waiting.effects or not older:
+            print("\n".join(f"  {line}" for line in pending.summary(waiting)))
+        for one in older:
+            print("\n".join(f"  {line}" for line in _dated(one).splitlines()))
     return bad
 
 

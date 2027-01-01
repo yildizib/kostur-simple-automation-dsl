@@ -8,6 +8,7 @@ from .effects import SaveEffect, SendEffect, StoredSave
 from .errors import Fault, Report
 from .history import History, planned_day, sent_notice
 from .runner import Applier, EffectRunner, yes
+from .screen import Screen
 from .values import TR, Format, canonical
 
 
@@ -16,34 +17,46 @@ class NotReady(Exception):
 
 
 def prepare(name, task, host):
-    """Computes the task, writes what needs no approval and stores the rest. The waiting file of `name` is replaced."""
+    """Computes the task, writes what needs no approval and stores the rest beside what still waits from before (spec 12.4)."""
     env = host.env
     env.lock()
-    report, title, libs, fmt, effects, extra, planned = Report(), name, (), TR, (), [], env.today()
+    before, damaged = _before(name, host)
+    report, title, libs, fmt, effects, written, extra, planned = Report(), name, (), TR, (), (), [], env.today()
     try:
         compiled = compile_task(task, host)
         report, libs, fmt, title = compiled.report, compiled.libs, compiled.program.fmt, compiled.program.task.title or name
         planned = planned_day(compiled.program.task.when, env.today())
         if compiled.ok and (ctx := compute_task(compiled, host)):
-            effects = _hold(EffectRunner(compiled.program, ctx, env), ctx.effects)
+            effects, written = _hold(EffectRunner(compiled.program, ctx, env), ctx.effects)
     except Fault as fault:
         extra.append(str(fault))
     except Exception as error:  # nobody is watching: the failure is stored, not lost
         extra.append(f"Unexpected error: {type(error).__name__}: {error}")
     failure = [str(d) for d in report.errors] + extra
-    notices = [str(d) for d in report.sorted() if not d.is_error]
+    notices = damaged + [str(d) for d in report.sorted() if not d.is_error]
     waiting = pending.Waiting(env.today(), planned, title, pending.digest(env, task, libs), libs, fmt, tuple(notices), tuple(failure),
                               () if failure else tuple(effects))
-    pending.write(env, name, waiting)
+    # after a failure `effects` and `written` are empty, so nothing that waits is replaced
+    pending.write(env, name, [*(pending.without_replaced(old, waiting, written, env.identity) for old in before), waiting])
     return waiting
 
 
+def _before(name, host):
+    """(the preparations so far, notices): an unreadable file is kept under another name, not written over."""
+    try:
+        return pending.read(host.env, name, host.drivers), []
+    except Fault as fault:
+        return (), [f"{fault.message} It is now {pending.set_aside(host.env, name)}; what waited in it is not asked about any more."]
+
+
 def _hold(runner, effects):
-    held = []
+    """(what waits, the files that were written)"""
+    held, written = [], []
     for effect in effects:
         if isinstance(effect, SaveEffect):
             if not runner.asks(effect):
                 runner.save(effect)
+                written.append(effect.file)
                 runner.env.show(runner.done[-1])
                 continue
             effect = StoredSave(effect.file, None, effect.place, effect.old, effect.records(runner.ctx.fmt), runner.bytes_of(effect),
@@ -51,7 +64,7 @@ def _hold(runner, effects):
         elif not effect.messages:
             continue
         held.append(effect)
-    return held
+    return held, written
 
 
 @dataclass
@@ -65,46 +78,88 @@ class Run:
     history: History
 
 
+class Shelf:
+    """The waiting file of one task, kept true after every record."""
+
+    def __init__(self, env, name, preparations):
+        self.env, self.name, self.preparations = env, name, list(preparations)
+
+    def put(self, index, effects):
+        self.preparations[index] = replace(self.preparations[index], effects=tuple(effects))
+        pending.write(self.env, self.name, self.preparations)
+
+
 def approve(name, task, host):
-    """(runner, True if nothing failed) after applying the waiting effects. Raises K510, K511, K512 or NotReady, then nothing is touched."""
+    """(runner, True if nothing failed) after applying the waiting effects, those of the last preparation first.
+
+    Raises K510, K511, K512 or NotReady, then nothing is touched."""
     env = host.env
     env.lock()
-    waiting = pending.read(env, name, host.drivers)
-    if waiting is None:
+    shelf = Shelf(env, name, pending.read(env, name, host.drivers))
+    if not shelf.preparations:
         raise NotReady("Nothing is prepared for this task. Prepare it first: kostur prepare")
-    if waiting.digest != pending.digest(env, task, waiting.libs):
+    last = shelf.preparations[-1]
+    if last.digest != pending.digest(env, task, last.libs):
         raise Fault("K510", "The task or its libraries changed after the preparation; what you would approve no longer matches the task. "
                             "Prepare it again: kostur prepare")
-    if waiting.failure:
-        raise NotReady("The last preparation failed, there is nothing to approve:\n" + "\n".join(f"  {text}" for text in waiting.failure)
-                       + "\nFix the task and prepare it again: kostur prepare")
-    ctx = Run(waiting.title, Report(), env.today(), waiting.planned, waiting.fmt, History(env))
-    runner = HeldRunner(name, waiting, ctx, env)
-    return runner, runner.start()
+    waiting = [index for index in reversed(range(len(shelf.preparations))) if shelf.preparations[index].effects]
+    if last.failure:
+        failed = "The last preparation failed, {}:\n" + "\n".join(f"  {text}" for text in last.failure + last.notices)
+        if not waiting:
+            raise NotReady(failed.format("there is nothing to approve") + "\nFix the task and prepare it again: kostur prepare")
+        env.show(failed.format("but something waits from before") + "\n")
+    elif not waiting:
+        env.show("Nothing is waiting for approval.")
+    if not last.failure and not last.effects:
+        waiting.insert(0, len(shelf.preparations) - 1)  # its notices are shown
+    report, history, done = Report(), History(env), []
+    runner, good = None, True
+    for index in waiting:
+        one = shelf.preparations[index]
+        ctx = Run(one.title, report, env.today(), one.planned, one.fmt, history)
+        runner = HeldRunner(shelf, index, ctx, env, done)
+        good = runner.start() if one.digest == pending.digest(env, task, one.libs) else runner.outdated()
+        if not good:
+            break
+    return runner, good
 
 
 class HeldRunner(Applier):
-    """Applies the stored effects and keeps the waiting file true after every record."""
+    """Applies the stored effects of one preparation and keeps the waiting file true after every record."""
 
-    def __init__(self, name, waiting, ctx, env):
+    def __init__(self, shelf, index, ctx, env, done):
         super().__init__(ctx, env)
-        self.name, self.waiting = name, waiting
-        self.effects = list(waiting.effects)
+        self.shelf, self.index, self.waiting, self.done = shelf, index, shelf.preparations[index], done
+        self.effects = list(self.waiting.effects)
         self.unanswered = False  # a question got no answer: there is no terminal
         self.left = {}  # id of an effect -> what still waits of it
+        self.day = canonical(self.waiting.day, self.waiting.fmt)
+        if index < len(shelf.preparations) - 1:
+            self.remarks = (f"This is from an older preparation, of {self.day}. The situation may have changed since then; "
+                            "look whether it is still right.",)
 
     def start(self):
         """Drops what the history already has (B05), shows the notices and applies the rest. True if nothing failed."""
-        if not self.effects:
-            self.env.show("Nothing is waiting for approval.")
         self.effects = self.unclear_apart([self._without_sent(e) if isinstance(e, SendEffect) else e for e in self.effects])
         self.left = {id(e): [e] if isinstance(e, StoredSave) else list(e.messages) for e in self.effects}
         if self.waiting.notices:
-            self.env.show("Notices from the preparation:\n" + "\n".join(self.waiting.notices))
+            self.env.show(f"Notices from the preparation of {self.day}:\n" + "\n".join(self.waiting.notices))
         good = self.apply(self.effects)
         if self.effects != list(self.waiting.effects) and not self.unanswered:
             self._rewrite()  # records sent by another run do not wait any more
         return good
+
+    def outdated(self):
+        """The task changed since: nothing can be approved, and nothing is deleted without a yes. True: nothing failed."""
+        count = sum(effect.count() for effect in self.effects)
+        self.env.show(f"{count} records from {self.day} wait in their old form. "
+                      "The task changed since then, so they can no longer be approved:\n"
+                      + "\n".join(pending.summary(self.waiting)) + "\n")
+        answer = self.ask_or_list("Delete them?", [Screen(effect, self.ctx.history, self.ctx.fmt) for effect in self.effects])
+        if yes(answer):
+            self.shelf.put(self.index, ())
+            self.done.append(f"deleted: {count} records from {self.day}")
+        return True
 
     def _without_sent(self, effect):
         sent = [m.key for m in effect.messages
@@ -121,7 +176,7 @@ class HeldRunner(Applier):
         return effect.data
 
     def _head(self, text):
-        return f"{text}\nPrepared on {canonical(self.waiting.day, self.waiting.fmt)}."
+        return f"{text}\nPrepared on {self.day}."
 
     def _refused(self, effect):
         if super()._refused(effect):
@@ -141,4 +196,4 @@ class HeldRunner(Applier):
     def _rewrite(self):
         kept = [replace(e, messages=tuple(self.left[id(e)]), unclear=None) if isinstance(e, SendEffect) else e
                 for e in self.effects if self.left[id(e)]]
-        pending.write(self.env, self.name, replace(self.waiting, effects=tuple(kept)))
+        self.shelf.put(self.index, kept)

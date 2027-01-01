@@ -65,6 +65,9 @@ class SendEffect:
     filters: tuple = ()
     warnings: tuple = ()
 
+    def count(self):
+        return len(self.messages)
+
     def records(self, fmt):
         return self.messages
 

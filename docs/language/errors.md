@@ -119,9 +119,17 @@ With none of these errors is the content that waits for approval applied.
 | Code | What happened? | Fix |
 |---|---|---|
 | K510 | the task or a library it uses changed after the preparation | prepare again with `kostur prepare` |
-| K511 | the file that stores what is waiting cannot be read | prepare again with `kostur prepare` |
+| K511 | the file that stores what is waiting cannot be read | prepare again with `kostur prepare`; the damaged file is kept next to the new one, with `.damaged` at the end of its name |
 | K512 | another `kostur` is running in the same folder | wait for it to finish; an approval question may have been left open |
 | K503 (`schedule`) | the system did not accept the schedule | remove the cause named in the message and try again |
+
+`approve` also says these; they are not errors:
+
+| Message | What happened? | What to do |
+|---|---|---|
+| `This is from an older preparation, of <date>. The situation may have changed since then; ...` | the records were prepared earlier, were not approved, and are not in the last preparation | look whether they are still right, for example whether the invoice is still open; after `n` you are asked whether to delete them |
+| `... records from <date> wait in their old form. ...` | the task changed after they were prepared | `y` deletes them; otherwise they stay. Whoever should still get the message is in the next preparation if the task still finds them |
+| `The last preparation failed, but something waits from before:` | the messages below it say why; the older records are still there | fix the task and prepare again; you can approve the older ones now |
 
 ## Notices
 
