@@ -1,9 +1,10 @@
 """E13-T04: the data of the invented company, which `samples/make_company.py` writes."""
 import csv
-import importlib.util
 import re
+import runpy
 from collections import Counter, defaultdict
 from decimal import Decimal
+from types import SimpleNamespace
 
 import openpyxl
 import pytest
@@ -16,10 +17,8 @@ TURKISH = re.compile(r"[çğışöüÇĞİŞÖÜ]|\b(?i:evet|hayır|hayir|ise)\b
 
 
 def load():
-    spec = importlib.util.spec_from_file_location("make_company", SAMPLES / "make_company.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    # run_path leaves no __pycache__ in samples/, which holds only what a person should see
+    return SimpleNamespace(**runpy.run_path(str(SAMPLES / "make_company.py")))
 
 
 MAKER = load()
