@@ -54,9 +54,7 @@ def explain(program, today):
     lines += _uses(program)
     lines += ["", "Steps:"]
     lines += [f"  {'    ' * len(frames)}- {sentence(step, today)}" for step, frames in walk(program.steps)]
-    if task.approvals or task.problems:
-        lines.append("")
     if task.approvals:
+        lines.append("")
         lines.append(f"You are asked first: {', '.join(a.name for a in task.approvals)}")
-    lines += [f"A row where '{p.column}' is empty is skipped when sending, and you are told." for p in task.problems]
     return "\n".join(lines)

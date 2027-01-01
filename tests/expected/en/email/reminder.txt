@@ -14,16 +14,14 @@ Steps:
   - Only these rows remain: Paid is no.
   - Only these rows remain: Due Date is before today.
   - The information of the row with the same 'Customer Code' is added from customers.xlsx.
-  - One draft email is written to the file drafts.xlsx for every row (to: E-mail; subject: "Payment reminder: {Invoice No}"; body: "Dear {Customer}, your invoice {Invoice No} of {Amount} USD is overdue."). Nothing is sent.
-
-A row where 'E-mail' is empty is skipped when sending, and you are told.
+  - One draft email is written to the file drafts.xlsx for every row (to: E-mail; subject: "Payment reminder: {Invoice No}"; body: "Dear {Customer}, your invoice {Invoice No} of {Amount} USD is overdue."). Nothing is sent. A row with an empty value in it is left out, and you are told.
 
 === try
 line   8  invoices.xlsx is opened.  → 7 rows
 line   9  Only these rows remain: Paid is no.  → 6 rows
 line  10  Only these rows remain: Due Date is before today.  → 5 rows
 line  11  The information of the row with the same 'Customer Code' is added from customers.xlsx.  → 5 rows
-line  12  One draft email is written to the file drafts.xlsx for every row (to: E-mail; subject: "Payment reminder: {Invoice No}"; body: "Dear {Customer}, your invoice {Invoice No} of {Amount} USD is overdue."). Nothing is sent.  → 3 rows
+line  12  One draft email is written to the file drafts.xlsx for every row (to: E-mail; subject: "Payment reminder: {Invoice No}"; body: "Dear {Customer}, your invoice {Invoice No} of {Amount} USD is overdue."). Nothing is sent. A row with an empty value in it is left out, and you are told.  → 3 rows
 
 If it had run:
 - 3 drafts will be written to drafts.xlsx
@@ -41,15 +39,15 @@ If it had run:
 
 Notices:
 Line 11: No match in customers.xlsx: M5 [B02]
+Line 12: 'E-mail' and 'Customer' are empty, skipped (invoices.xlsx row 9) [B01]
 Line 12: 'E-mail' is empty, skipped (invoices.xlsx row 8) [B01]
-Line 12: 'E-mail' is empty, skipped (invoices.xlsx row 9) [B01]
 
 This was a rehearsal; nothing changed.
 
 === run
 Line 11: No match in customers.xlsx: M5 [B02]
+Line 12: 'E-mail' and 'Customer' are empty, skipped (invoices.xlsx row 9) [B01]
 Line 12: 'E-mail' is empty, skipped (invoices.xlsx row 8) [B01]
-Line 12: 'E-mail' is empty, skipped (invoices.xlsx row 9) [B01]
 
 Done:
 - drafts.xlsx written (3 drafts)

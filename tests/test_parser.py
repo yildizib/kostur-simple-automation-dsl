@@ -38,10 +38,9 @@ def test_weekly_task():
     assert [(u.kind, u.name) for u in task.uses][-2:] == [("file", "collection.xlsx"), ("step", "Send email")]
     assert len(task.steps) == 13
     assert [a.name for a in task.approvals] == ["Send email"]
-    assert [p.column for p in task.problems] == ["E-mail"]
     choose, email = task.steps[5], task.steps[12]
     assert isinstance(choose, ast.Choose) and len(choose.cases) == 2
-    assert (email.name, email.once_per, email.every_days) == ("Send email", "E-mail", 7)
+    assert (email.name, email.once_per, email.every_days, email.if_empty) == ("Send email", "E-mail", 7, "skip")
     assert [a.name for a in email.args] == ["to", "subject", "body"]
     assert email.args[1].value == ast.Quoted("Payment reminder")
 

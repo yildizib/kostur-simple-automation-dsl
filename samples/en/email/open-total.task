@@ -13,8 +13,9 @@ Do
 
   # the same address every Friday, so it is sent every time
   Send email  every time
-    to       "accounting@example.com"
-    subject  "Unpaid invoices"
-    body     "{Invoices} invoices are not paid yet, {Total} USD in total."
+    to        "accounting@example.com"
+    subject   "Unpaid invoices"
+    body      "{Invoices} invoices are not paid yet, {Total} USD in total."
+    if empty  stop
 
 Ask me   before Send email

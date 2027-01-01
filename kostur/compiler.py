@@ -53,7 +53,7 @@ def compile_task(data, host, with_data=True):
                 report.add(reference.line, "U01", f"{reference.name} in the Import line is never used.")
     check_rules(program, host.env, report)
     sources = Sources(host.env, libraries.file_types, fmt)
-    check_schemas(program.steps, CheckContext(report, sources if with_data else None, task.problems))
+    check_schemas(program.steps, CheckContext(report, sources if with_data else None))
     return Compiled(program, report, sources, tuple(sorted(libraries.files)))
 
 

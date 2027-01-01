@@ -10,8 +10,7 @@ Do
   Add    Kalem: "{Fatura No} - {Tutar} TL - vade {Vade Tarihi}"
   Join   Kalem by Müşteri, E-posta
   Draft email
-    to       E-posta
-    subject  "Ödenmemiş faturalarınız"
-    body     "Sayın {Müşteri}, ödenmemiş faturalarınız:\n{Kalem}"
-
-Problem  E-posta is empty: skip and tell me
+    to        E-posta
+    subject   "Ödenmemiş faturalarınız"
+    body      "Sayın {Müşteri}, ödenmemiş faturalarınız:\n{Kalem}"
+    if empty  skip and tell me

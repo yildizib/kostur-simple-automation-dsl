@@ -5,7 +5,7 @@ from dataclasses import dataclass, field, replace
 from . import ast
 from .errors import SyntaxFault
 from .expr import parse_condition, parse_expression, parse_result
-from .lines import LIBRARY_ONLY, LOWER_NAME, SECTIONS, STEP_WORD, head_of
+from .lines import IF_EMPTY, LIBRARY_ONLY, LOWER_NAME, SECTIONS, STEP_WORD, head_of, no_problem
 from .text import Src, after, parse_file, parse_name, usage_fault
 from .verbs import CORE_VERBS
 from .verbs.summarize import no_lines, parse_summary
@@ -47,6 +47,11 @@ def _draft_file(src, word):
     return parse_file(after(src, "as", f"{word}  or  {word} as <file>; the fields are written indented on the lines below"))
 
 
+def only_when_sending():
+    return SyntaxFault("K203", "'if empty' is written only under 'Send <channel>' or 'Draft <channel>'. "
+                               "For other steps, leave the rows out first: Remove <column> is empty")
+
+
 _RESULT = '"<template>"'
 
 
@@ -83,6 +88,8 @@ class StepReader:
                 pass
             elif self.block and self.block.kind == "choose" and (kind == "case" or _is_case(line.text)):
                 self._case(line)
+            elif re.match(r"if[ \t]+empty\b", line.text):
+                self._if_empty(line)
             elif kind == "field" and self.block and self.block.kind == "summarize":
                 src = Src.of(line.text)
                 self.block.items.append(parse_summary(src, line.number))
@@ -96,6 +103,18 @@ class StepReader:
             self.report.fault(line.number, fault)
             if self.block:
                 self.block.broken = True
+
+    def _if_empty(self, line):
+        block = self.block
+        if not block or block.kind != "word":
+            raise only_when_sending()
+        words = line.text.split()
+        rule = IF_EMPTY.get(" ".join(words[2:])) if words[1] == "empty" else None
+        if rule is None:
+            raise SyntaxFault("K203", "It is written like this: if empty  skip and tell me  or  if empty  stop")
+        if block.node.if_empty:
+            raise SyntaxFault("K207", "'if empty' is written twice.")
+        block.node = replace(block.node, if_empty=rule)
 
     def finish(self):
         self._close()
@@ -113,6 +132,8 @@ class StepReader:
         try:
             if not m:
                 raise SyntaxFault("K104", f"This line is not understood: {line.text}")
+            if m[1] == "Problem":
+                raise no_problem()
             if m[1] in LIBRARY_ONLY:
                 raise SyntaxFault("K202", f"'{m[1]}' is used only in a .lib file.")
             if head_of(line, SECTIONS):

@@ -12,7 +12,7 @@ Steps:
   - faturalar.xlsx is opened.
   - Only these rows remain: Ödendi is hayır.
   - For each Ödendi: 'Adet' is the number of rows, 'Toplam' is the total of 'Tutar'; only these columns remain.
-  - One email is sent for every row (to: "muhasebe@example.com"; subject: "Ödenmemiş faturalar"; body: "{Adet} fatura henüz ödenmedi, toplamı {Toplam} TL."). Every run sends it again.
+  - One email is sent for every row (to: "muhasebe@example.com"; subject: "Ödenmemiş faturalar"; body: "{Adet} fatura henüz ödenmedi, toplamı {Toplam} TL."). Every run sends it again. An empty value in it stops the task.
 
 You are asked first: Send email
 
@@ -20,7 +20,7 @@ You are asked first: Send email
 line   8  faturalar.xlsx is opened.  → 7 rows
 line   9  Only these rows remain: Ödendi is hayır.  → 6 rows
 line  10  For each Ödendi: 'Adet' is the number of rows, 'Toplam' is the total of 'Tutar'; only these columns remain.  → 1 rows
-line  15  One email is sent for every row (to: "muhasebe@example.com"; subject: "Ödenmemiş faturalar"; body: "{Adet} fatura henüz ödenmedi, toplamı {Toplam} TL."). Every run sends it again.  → 1 rows
+line  15  One email is sent for every row (to: "muhasebe@example.com"; subject: "Ödenmemiş faturalar"; body: "{Adet} fatura henüz ödenmedi, toplamı {Toplam} TL."). Every run sends it again. An empty value in it stops the task.  → 1 rows
 
 If it had run:
 - Send email: 1 records will be sent

@@ -33,12 +33,12 @@ Do
   Keep   Son Ödeme before today
   Match  with customers.xlsx by Müşteri Kodu
   Send email  once per Fatura No
-    to       E-posta
-    subject  "Ödeme hatırlatması"
-    body     "Sayın {Müşteri}, {Tutar} TL ödemeniz gecikti."
+    to        E-posta
+    subject   "Ödeme hatırlatması"
+    body      "Sayın {Müşteri}, {Tutar} TL ödemeniz gecikti."
+    if empty  skip and tell me
 
 Ask me   before Send email
-Problem  E-posta is empty: skip and tell me
 ```
 
 | Section | The question of the person | Required? |
@@ -49,9 +49,8 @@ Problem  E-posta is empty: skip and tell me
 | `Use` | What may it touch? | if a file or e-mail is used |
 | `Do` | What will it do? | yes |
 | `Ask me` | Where will it ask me? | if there is a `Send email` |
-| `Problem` | What if a value is empty when sending? | no |
 
-- The sections are written in the order above. `Problem` may appear more than once, the others at most once.
+- The sections are written in the order above, each at most once.
 - `Use` contains all files that are read and written and, if needed, `Send email`. `Draft email` sends nothing and is not written there.
 - A file in `Use` can say what it is for: `faturalar.xlsx as input` is only read, `collection.xlsx as output` is only written. The role is optional; with it
   the reader sees the results of the task at once, and `check` refuses a step that does something else with the file.
@@ -66,7 +65,8 @@ Use      faturalar.xlsx as input, customers.xlsx as input,
          collection.xlsx as output, Send email
 ```
 - `Ask me before` is followed by `Send email`, `Save` or both, separated by a comma.
-- `Problem` has a single pattern: `<column> is empty: skip and tell me`.
+- What happens when a value is empty while sending is not a section: it is the line `if empty` below `Send email` or `Draft email`. `if empty  skip and tell me` leaves the row out
+  and names it; `if empty  stop`, or no such line, stops the task before anything is written or sent ([verbs.md](verbs.md#send)).
 - `When` is written in four forms: `every day at 09:00`, `every weekday at 09:00` (Monday to Friday), `every Monday at 09:00`,
   `every month on day 1 at 09:00`. The day of the month can be at most 28, because not every month has 29-31.
 

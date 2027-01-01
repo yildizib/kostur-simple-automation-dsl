@@ -56,7 +56,7 @@ Each line is of the first kind that matches:
 | other | error K104 |
 
 - If the title line starts with a section word, the title is missing (K102).
-- Section words: `Import`, `When`, `Use`, `Do`, `Ask me`, `Problem`, in this order (K103). All but `Problem` appear at
+- Section words: `Import`, `When`, `Use`, `Do`, `Ask me`, in this order (K103). Each appears at
   most once (K103). `Do` is required and has at least one step (K105).
 - `Library`, `Step`, `File`, `Channel`, `Format` and `Native` are only valid in `.lib` files; in a task they are K202.
 - Nothing else is written on the `Do` line. The other sections have their content on the same line, and it cannot be empty (K104).
@@ -145,7 +145,7 @@ A period is written only after `in`, in a condition. It is a run of whole days, 
 EBNF: `[ ]` optional, `{ }` zero or more, `|` alternative. Words are separated by at least one whitespace.
 
 ```ebnf
-task          = title-line , [ import ] , [ when ] , [ use ] , do , [ ask-me ] , { problem } ;
+task          = title-line , [ import ] , [ when ] , [ use ] , do , [ ask-me ] ;
 import        = "Import" , library-name , { "," , library-name } ;
 when          = "When" , "every" , ( "day" | "weekday" | day-name | "month" , "on" , "day" , day ) , "at" , time ;
 day-name      = "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday" | "Sunday" ;
@@ -157,7 +157,6 @@ every-file    = "every" , "." , extension , "in" , folder ;
 do            = "Do" , step , { step } ;
 ask-me        = "Ask me" , "before" , effect , { "," , effect } ;
 effect        = step-word | "Send" , channel | "Save" ;
-problem       = "Problem" , column , "is empty: skip and tell me" ;
 
 step          = open | call | match | keep | pick | remove | fill | add | choose
               | sort | total | average | count | summarize | join | show | save | only | send | draft | word ;
@@ -184,8 +183,9 @@ join          = "Join" , column , "by" , columns ;
 show          = "Show" ;
 save          = "Save" , "as" , file ;
 only          = "Only" , columns ;
-send          = "Send" , channel , repeat , { field } ;
-draft         = "Draft" , channel , [ "as" , file ] , { field } ;
+send          = "Send" , channel , repeat , { field } , [ if-empty ] ;
+draft         = "Draft" , channel , [ "as" , file ] , { field } , [ if-empty ] ;
+if-empty      = "if empty" , ( "skip and tell me" | "stop" ) ;             (* a line of its own, like a field *)
 word          = step-word , [ repeat ] , { field } ;
 repeat        = "once per" , column , [ interval ] | "every time" ;
 field         = field-name , ( string | expression ) ;
@@ -248,10 +248,9 @@ The parser builds this tree from text alone. It opens no files and does not chec
 Every node carries its source file and line number.
 
 ```
-Task(title, imports: [name], when: When?, uses: [Resource], steps: [Step], approvals: [name], problems: [Problem])
+Task(title, imports: [name], when: When?, uses: [Resource], steps: [Step], approvals: [name])
 When(days: day | weekday | monday .. sunday | month, day: int?, hour: int, minute: int)
 Resource(kind: file | step, name)
-Problem(column)
 
 Open(source: TableRef)          Call(name)
 Match(source: TableRef, key)    Keep(condition)        Remove(condition)
@@ -263,7 +262,7 @@ Total(column, groups, name)     Average(column, groups, name)     Count(groups, 
 Summarize(groups, lines: [Summary(what, column: column?, name)])
 Join(column, groups)
 Show()                          Save(file)             Only(columns)
-Word(name, args: [Arg], once_per: column?, every_days: int?, every_time: bool, file: file?)     file: only of `Draft ... as`
+Word(name, args: [Arg], once_per: column?, every_days: int?, every_time: bool, file: file?, if_empty: skip | stop?)     file: only of `Draft ... as`
 Invalid()
 
 Library(name, imports, steps: [StepDef], files: [FileDef], format: FormatDef?)
@@ -517,7 +516,7 @@ All stages run, and everything found is listed in line order, then code order. W
 | A `Save` target cannot be a file the task reads with `Open` or `Match` (regardless of order), nor one that its `Open every` would read next time | K312 |
 | Two `Save` steps cannot share a target | K313 |
 | Two send steps cannot have the same identity (13.3) | K309 |
-| `Problem` present but neither a send step nor a `Draft` | K203 |
+| `if empty` under a step that is neither a `Send` nor a `Draft` (13.2) | K203 |
 | A name in `Use` or `Ask me` is never used; an imported library is never used | U01 |
 | `When every month`, and a `Keep` with `in last <n> days`, n from 28 to 31; `in last month` is suggested | U04 |
 | `When every weekday`, and a `Keep` with `is today`; `When every day` and `in last 3 days` are suggested | U04 |
@@ -758,14 +757,18 @@ Steps defined with `Native send`, such as `Send email`. 13.4 is about `Draft`. T
 
 - Each field is an expression evaluated per row. Its type must fit the parameter type (K303, K304). A column of another type cannot be
   given to a `text` field; use a template: `"{Tutar}"`.
-- The `once per` column and every `Problem` column must be in the input schema of the send step (K301).
+- The `once per` column must be in the input schema of the send step (K301).
+- `if empty  skip and tell me` or `if empty  stop` is a line below the step, next to its fields, in any place among them and at most once (K207). Anything else after `if empty` is K203, and the
+  message shows the two forms. It belongs to the `Send` or `Draft` above it, also in the body of a library step. Under any other step, also under a library step that sends in its body, it is K203.
+- The section `Problem` of 0.1.0 is K104, and the message shows the line `if empty  skip and tell me`.
 
 ### 13.2 Eliminating rows
 
-1. For each `Problem` column, rows where it is Empty are skipped (B01).
-2. If a remaining row has an Empty field: K504. The message names the row and the column that caused it, and suggests a `Problem` line.
+1. A row is **incomplete** if a column that is used in a field or stands after `once per` is Empty in it, or if a field comes out Empty although no column is.
+2. With `if empty  skip and tell me` every incomplete row is left out (B01); the notice names the row and every such column. With `if empty  stop`, and without an `if empty`, the first incomplete
+   row is K504: the task stops before anything is written or sent. The message names the row and the columns, and without an `if empty` it shows the line that would skip.
 3. If the driver's `validate` finds a row invalid (such as a bad address), the row is skipped (B04).
-4. With `once per`: rows with an Empty key are skipped (B01). If a key occurs twice among the rest, compared as in 13.3: K505. If the two are written differently, the message
+4. With `once per`: if a key occurs twice among the rest, compared as in 13.3: K505. If the two are written differently, the message
    asks for one spelling, because `Total` would keep them apart.
 5. With `once per`: rows found in the history are skipped and reported together as B05. With `every n days` only if fewer than `n` days
    lie between the planned day of the last send and the planned day of this run (13.3). With `every time` steps 4 and 5 do not apply: every run sends again.
@@ -914,7 +917,7 @@ contain the line, the offending text and, where there is one, the fix.
 | K501 | division by zero |
 | K502 | `Match` key repeated in the other table |
 | K503 | file could not be written, sending failed, or the schedule could not be installed |
-| K504 | send field is empty and there is no `Problem` line |
+| K504 | a value used by a send step is empty, and no `if empty  skip and tell me` is there |
 | K505 | `once per` key repeated within one run; `Total` is suggested |
 | K506 | send history unreadable, or a history of 0.1.0 is there |
 | K507 | `calculate` driver failed or returned the wrong type |
@@ -1152,6 +1155,8 @@ With the `tr` format; 17.6 has the same for `en-us`.
 | `once per Müşteri`, same customer on two rows | K505, nothing sent |
 | `once per E-posta`, `a@x.com` and `A@X.com` on two rows | K505, one spelling is asked for |
 | `Send email` without `once per` and without `every time` | K203, the three forms are shown |
+| `Send email` with `if empty  skip and tell me`, `Tutar` of the body is Empty in one row | that row is left out, B01 names `Tutar`; the others are sent |
+| the same with `if empty  stop`, or without the line | K504, nothing sent or written |
 | `Send email every time`, `run` twice | sent both times; the history holds the addresses |
 | a history file of 0.1.0 in the folder | K506, nothing sent or written |
 | `When every Monday`, `every 7 days`: prepared on Tuesday 5 January 2027, approved on Thursday 7 January; prepared on Monday 11 January | sent both times |

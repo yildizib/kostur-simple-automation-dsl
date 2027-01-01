@@ -40,7 +40,8 @@ Draft email  as taslaklar.xlsx
   the file of every `Save`. With `When` the file is required, because nobody looks at the screen then.
 - A draft keeps no history and counts as sent to nobody: it shows the same result every time, and a later `Send email` sends to everyone.
 - If this task really sent to an address before, the draft says on which day, below the e-mail or in the column `last sent` of the file.
-- If a field stays empty, the task stops. To skip instead: `Problem E-posta is empty: skip and tell me`.
+- If a value in `to`, `subject`, `body` or `once per` is empty, the task stops before anything is written or sent. `if empty  stop` says the same in the task. To leave out such rows and be told,
+  write the line `if empty  skip and tell me` next to the fields. Both steps know this line, no other step does.
 - A row with a wrong address is skipped and reported.
 
 #### Real sending: `Send email`

@@ -274,6 +274,14 @@ def evaluate(expr, row, run):
     return {"+": NUMBERS.add, "-": NUMBERS.subtract, "*": NUMBERS.multiply}[expr.op](left, right)
 
 
+def columns_of(expr):
+    """The columns whose values the expression uses, each once, in the order written."""
+    if isinstance(expr, (Field, DatePart)):
+        return [expr.column]
+    parts = expr.parts if isinstance(expr, Template) else (expr.left, expr.right) if isinstance(expr, BinOp) else ()
+    return list(dict.fromkeys(c for part in parts for c in columns_of(part)))
+
+
 def _moved(expr, day, row):
     days = timedelta(days=expr.right.count)
     try:

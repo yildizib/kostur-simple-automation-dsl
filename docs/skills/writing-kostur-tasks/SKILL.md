@@ -50,25 +50,25 @@ Do
   Keep   durum is any of acil, uyarı
   Total  Tutar by Müşteri, E-posta as Tutar
   Send email  once per E-posta every 7 days
-    to       E-posta
-    subject  "Ödeme hatırlatması"
-    body     "Sayın {Müşteri}, 30 günden fazla gecikmiş {Tutar} TL ödemeniz var."
+    to        E-posta
+    subject   "Ödeme hatırlatması"
+    body      "Sayın {Müşteri}, 30 günden fazla gecikmiş {Tutar} TL ödemeniz var."
+    if empty  skip and tell me
 
 Ask me   before Send email
-Problem  E-posta is empty: skip and tell me
 ```
 
 This template really sends. If the person did not clearly ask for real sending, write `Draft email  as taslaklar.xlsx` instead, without `once per` or `every time`, add `taslaklar.xlsx as output` to `Use`,
 leave `Send email` out of `Use`, and leave out the `Ask me` line.
 
-The order of sections is fixed: `Import`, `When`, `Use`, `Do`, `Ask me`, `Problem`. `Ask me` and `Problem` are written **after** all steps, at the end of the file.
+The order of sections is fixed: `Import`, `When`, `Use`, `Do`, `Ask me`. `Ask me` is written **after** all steps, at the end of the file.
 `Use` contains every file named in the task (including the one that `Save` will write) and, if needed, `Send email`. `Draft email` is never written in `Use` or `Ask me`; only its file is in `Use`.
 Give every file its role, so that the reader sees what it is for: `faturalar.xlsx as input` is only read, `tahsilat.xlsx as output` is only written. A file with the wrong role is K316.
 `as output` also means that the file is written without a question and that an older one moves to `old/tahsilat 2027.01.04.xlsx`. Write `as output replacing old` only if the user says that no copy is needed,
 and `Ask me before Save` if they want to be asked. A result without a role is written over after a question, without a copy; a scheduled task then waits for approval every time.
 When the `Use` line gets long, end it with a comma and go on in the next line, indented; no other section can do this.
-`When` and `Problem` are optional. An e-mail sent from inside a library must also be written on the `Use` and `Ask me` lines. If there is a `Send email`, `Ask me before Send email` is required.
-The only pattern for `Problem` is the one in the template. The `When` patterns are only these: `every day at 09:00`, `every weekday at 09:00`, `every Monday at 09:00`, `every month on day 1 at 09:00` (day 1-28).
+`When` is optional. An e-mail sent from inside a library must also be written on the `Use` and `Ask me` lines. If there is a `Send email`, `Ask me before Send email` is required.
+The `When` patterns are only these: `every day at 09:00`, `every weekday at 09:00`, `every Monday at 09:00`, `every month on day 1 at 09:00` (day 1-28).
 
 ## Verbs
 
@@ -121,6 +121,10 @@ A pattern is always in quotes. Fields written by hand, such as a telephone numbe
     last     4
     into     gizli telefon
 ```
+
+**`if empty`:** a line of its own below `Send email` or `Draft email`, next to the fields, nowhere else. `if empty  skip and tell me` leaves out a row with an empty value in `to`, `subject`, `body` or `once per`
+and names it. `if empty  stop` stops the task before anything is written or sent; without the line it is the same. Write `skip and tell me` if the person did not say otherwise, and `stop` if a missing e-mail must not go unseen,
+such as one report to one address. The section `Problem` of older tasks is K104.
 
 **`once per` or `every time`:** Every `Send email` says how often the same person may get it. `every time` sends at every run; write it only if the person wants that, such as a report to their own team,
 and say so when you present the task. A unique column decides who the person is, not the name (`E-posta`, customer code); two people can have the same name. Without `every`, nothing is ever sent to the same value

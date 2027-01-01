@@ -11,7 +11,7 @@ class RunContext:
     """What a step may use while it runs."""
 
     def __init__(self, program, sources, report, folder, today, show, tell=lambda text: None):
-        self.title, self.problems, self.fmt = program.task.title, program.task.problems, program.fmt
+        self.title, self.fmt = program.task.title, program.fmt
         self.sources, self.report, self.today = sources, report, today
         self.show, self.tell = show, tell  # a table; a text
         self.history = History(folder)

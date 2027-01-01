@@ -24,9 +24,9 @@ Do
   Keep   status is any of urgent, warning
   Total  Amount by Customer, E-mail as Amount
   Send email  once per E-mail every 7 days
-    to       E-mail
-    subject  "Payment reminder"
-    body     "Dear {Customer}, you have {Amount} USD that is more than 30 days overdue."
+    to        E-mail
+    subject   "Payment reminder"
+    body      "Dear {Customer}, you have {Amount} USD that is more than 30 days overdue."
+    if empty  skip and tell me
 
 Ask me   before Send email
-Problem  E-mail is empty: skip and tell me

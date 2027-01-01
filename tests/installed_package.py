@@ -25,8 +25,7 @@ Do
     to       E-mail
     subject  "Your open invoices"
     body     "Dear {Customer}, your open invoices total {Amount} USD."
-
-Problem  E-mail is empty: skip and tell me
+    if empty skip and tell me
 """
 
 

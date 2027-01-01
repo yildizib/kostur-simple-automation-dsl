@@ -23,10 +23,9 @@ Steps:
   - Back to the table 'geciken faturalar'.
   - Only these rows remain: durum is any of acil, uyarı.
   - For each Müşteri, E-posta, the total of 'Tutar' is written to the column 'Tutar'; only these columns remain.
-  - One email is sent for every row (to: E-posta; subject: "Ödeme hatırlatması"; body: "Sayın {Müşteri}, vadesi 30 günden fazla geçmiş {Tutar} TL borcunuz var."). For the same 'E-posta', at most once in 7 days.
+  - One email is sent for every row (to: E-posta; subject: "Ödeme hatırlatması"; body: "Sayın {Müşteri}, vadesi 30 günden fazla geçmiş {Tutar} TL borcunuz var."). For the same 'E-posta', at most once in 7 days. A row with an empty value in it is left out, and you are told.
 
 You are asked first: Send email
-A row where 'E-posta' is empty is skipped when sending, and you are told.
 
 === try
 line   8  faturalar.xlsx is opened.  → 7 rows
@@ -41,7 +40,7 @@ line  20  The table is saved to the file tahsilat.xlsx.  → 5 rows
 line  23  Back to the table 'geciken faturalar'.  → 5 rows
 line  24  Only these rows remain: durum is any of acil, uyarı.  → 3 rows
 line  25  For each Müşteri, E-posta, the total of 'Tutar' is written to the column 'Tutar'; only these columns remain.  → 3 rows
-line  26  One email is sent for every row (to: E-posta; subject: "Ödeme hatırlatması"; body: "Sayın {Müşteri}, vadesi 30 günden fazla geçmiş {Tutar} TL borcunuz var."). For the same 'E-posta', at most once in 7 days.  → 2 rows
+line  26  One email is sent for every row (to: E-posta; subject: "Ödeme hatırlatması"; body: "Sayın {Müşteri}, vadesi 30 günden fazla geçmiş {Tutar} TL borcunuz var."). For the same 'E-posta', at most once in 7 days. A row with an empty value in it is left out, and you are told.  → 2 rows
 
 If it had run:
 - 5 rows will be written to tahsilat.xlsx
@@ -56,13 +55,13 @@ If it had run:
 
 Notices:
 Line 12: No match in müşteriler.xlsx: M5 [B02]
-Line 26: 'E-posta' is empty, skipped (faturalar.xlsx row 9) [B01]
+Line 26: 'E-posta' and 'Müşteri' are empty, skipped (faturalar.xlsx row 9) [B01]
 
 This was a rehearsal; nothing changed.
 
 === run
 Line 12: No match in müşteriler.xlsx: M5 [B02]
-Line 26: 'E-posta' is empty, skipped (faturalar.xlsx row 9) [B01]
+Line 26: 'E-posta' and 'Müşteri' are empty, skipped (faturalar.xlsx row 9) [B01]
 
 Done:
 - tahsilat.xlsx written (5 rows)

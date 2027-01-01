@@ -24,9 +24,9 @@ Do
   Keep   durum is any of acil, uyarı
   Total  Tutar by Müşteri, E-posta as Tutar
   Send email  once per E-posta every 7 days
-    to       E-posta
-    subject  "Ödeme hatırlatması"
-    body     "Sayın {Müşteri}, vadesi 30 günden fazla geçmiş {Tutar} TL borcunuz var."
+    to        E-posta
+    subject   "Ödeme hatırlatması"
+    body      "Sayın {Müşteri}, vadesi 30 günden fazla geçmiş {Tutar} TL borcunuz var."
+    if empty  skip and tell me
 
 Ask me   before Send email
-Problem  E-posta is empty: skip and tell me

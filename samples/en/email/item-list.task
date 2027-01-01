@@ -10,8 +10,7 @@ Do
   Add    Item: "{Invoice No} - {Amount} USD - due {Due Date}"
   Join   Item by Customer, E-mail
   Draft email
-    to       E-mail
-    subject  "Your unpaid invoices"
-    body     "Dear {Customer}, your unpaid invoices:\n{Item}"
-
-Problem  E-mail is empty: skip and tell me
+    to        E-mail
+    subject   "Your unpaid invoices"
+    body      "Dear {Customer}, your unpaid invoices:\n{Item}"
+    if empty  skip and tell me

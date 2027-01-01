@@ -13,9 +13,7 @@ Steps:
   - The column 'Kalem' is added: "{Fatura No} - {Tutar} TL - vade {Vade Tarihi}".
   - For each Müşteri, E-posta, the values of 'Kalem' are joined into one text, one per line; only these columns remain.
   - One draft email is shown on the screen for every row (to: E-posta; subject: "Ödenmemiş faturalarınız"; body: "Sayın {Müşteri}, ödenmemiş faturalarınız:
-{Kalem}"). Nothing is sent.
-
-A row where 'E-posta' is empty is skipped when sending, and you are told.
+{Kalem}"). Nothing is sent. A row with an empty value in it is left out, and you are told.
 
 === try
 line   7  faturalar.xlsx is opened.  → 7 rows
@@ -37,15 +35,15 @@ F-203 - 4.800 TL - vade 21.11.2026
 F-207 - 1.500 TL - vade 20.01.2027
 
 line  12  One draft email is shown on the screen for every row (to: E-posta; subject: "Ödenmemiş faturalarınız"; body: "Sayın {Müşteri}, ödenmemiş faturalarınız:
-{Kalem}"). Nothing is sent.  → 2 rows
+{Kalem}"). Nothing is sent. A row with an empty value in it is left out, and you are told.  → 2 rows
 
 If it had run:
 (no file will be written, nothing will be sent)
 
 Notices:
 Line 9: No match in müşteriler.xlsx: M5 [B02]
+Line 12: 'E-posta' and 'Müşteri' are empty, skipped (faturalar.xlsx row 9) [B01]
 Line 12: 'E-posta' is empty, skipped (faturalar.xlsx row 8) [B01]
-Line 12: 'E-posta' is empty, skipped (faturalar.xlsx row 9) [B01]
 
 This was a rehearsal; nothing changed.
 
@@ -64,7 +62,7 @@ F-203 - 4.800 TL - vade 21.11.2026
 F-207 - 1.500 TL - vade 20.01.2027
 
 Line 9: No match in müşteriler.xlsx: M5 [B02]
+Line 12: 'E-posta' and 'Müşteri' are empty, skipped (faturalar.xlsx row 9) [B01]
 Line 12: 'E-posta' is empty, skipped (faturalar.xlsx row 8) [B01]
-Line 12: 'E-posta' is empty, skipped (faturalar.xlsx row 9) [B01]
 
 No file was written and nothing was sent.
