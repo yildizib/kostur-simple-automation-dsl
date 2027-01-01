@@ -48,12 +48,12 @@ Out of scope: Targets and the report.
 Documents: `samples/README.md`, `samples/`
 
 ## T06 company-second-half
-status: in_progress | issue: github#126 | branch: feature/E13-T06-company-second-half | pr: | depends: T05
+status: verified | issue: github#126 | branch: feature/E13-T06-company-second-half | pr: | depends: T05
 Goal: A person runs the last three tasks: profit of the products, branches and representatives against their targets, and the month report that goes out by e-mail after approval.
-- [ ] E13-T06-C1: The three tasks run after those of T05 in both sets and give their kept results.
-- [ ] E13-T06-C2: Each has 30 to 80 lines; the company has 4 to 5 libraries in all.
-- [ ] E13-T06-C3: The month report goes to each branch manager only after approval, and a second run on the same day sends nothing.
-- [ ] E13-T06-C4: The `README` of the company gives the order of the tasks, and what each reads and writes, as the tasks themselves say.
+- [x] E13-T06-C1: The three tasks run after those of T05 in both sets and give their kept results.
+- [x] E13-T06-C2: Each has 30 to 80 lines; the company has 4 to 5 libraries in all.
+- [x] E13-T06-C3: The month report goes to each branch manager only after approval, and a second run on the same day sends nothing.
+- [x] E13-T06-C4: The `README` of the company gives the order of the tasks, and what each reads and writes, as the tasks themselves say.
 Out of scope: Documents from templates (E03).
 Documents: `samples/README.md`, `samples/`
 
