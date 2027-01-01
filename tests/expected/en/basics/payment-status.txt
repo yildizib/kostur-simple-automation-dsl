@@ -4,7 +4,7 @@ No errors.
 === explain
 Invoice count by payment state
 
-It may use: invoices.xlsx
+It may read: invoices.xlsx
 
 Steps:
   - invoices.xlsx is opened.

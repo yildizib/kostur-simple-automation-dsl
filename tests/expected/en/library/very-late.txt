@@ -4,7 +4,8 @@ No errors.
 === explain
 Invoices over 60 days late
 
-It may use: invoices.xlsx, very-late.xlsx
+It may read: invoices.xlsx
+It may write: very-late.xlsx
 
 Steps:
   - invoices.xlsx is opened.

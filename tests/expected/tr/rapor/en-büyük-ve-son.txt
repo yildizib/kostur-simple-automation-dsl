@@ -4,7 +4,8 @@ No errors.
 === explain
 En büyük faturalar, son ödemeler ve müşteriler
 
-It may use: ödemeler.csv, en-büyükler.csv, son-ödemeler.csv, müşteri-listesi.csv
+It may read: ödemeler.csv
+It may write: en-büyükler.csv, son-ödemeler.csv, müşteri-listesi.csv
 
 Steps:
   - ödemeler.csv is opened.

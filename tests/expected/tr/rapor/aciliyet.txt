@@ -4,7 +4,8 @@ No errors.
 === explain
 Acil duruma göre geciken faturalar
 
-It may use: faturalar.xlsx, aciliyet.xlsx
+It may read: faturalar.xlsx
+It may write: aciliyet.xlsx
 
 Steps:
   - faturalar.xlsx is opened.

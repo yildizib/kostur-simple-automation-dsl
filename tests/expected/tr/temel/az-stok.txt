@@ -4,7 +4,8 @@ No errors.
 === explain
 Azalan ürünler
 
-It may use: stok.csv, azalan.csv
+It may read: stok.csv
+It may write: azalan.csv
 
 Steps:
   - stok.csv is opened.

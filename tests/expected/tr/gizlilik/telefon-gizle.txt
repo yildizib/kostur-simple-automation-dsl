@@ -4,7 +4,8 @@ No errors.
 === explain
 Telefon numarasız arama listesi
 
-It may use: arama-listesi.csv, paylaşım.csv
+It may read: arama-listesi.csv
+It may write: paylaşım.csv
 
 Steps:
   - arama-listesi.csv is opened.

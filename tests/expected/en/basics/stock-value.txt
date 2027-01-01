@@ -4,7 +4,8 @@ No errors.
 === explain
 Value of the products in stock
 
-It may use: stock.csv, stock-value.csv
+It may read: stock.csv
+It may write: stock-value.csv
 
 Steps:
   - stock.csv is opened.

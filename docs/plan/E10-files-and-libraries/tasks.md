@@ -1,7 +1,7 @@
 # E10 files-and-libraries: tasks
 
 ## T01 roles-in-use
-status: planned | issue: | branch: | pr: | depends: none
+status: in_progress | issue: github#77 | branch: feature/E10-T01-roles-in-use | pr: | depends: none
 Goal: A person sees in the `Use` line which files are read and which are written.
 - [ ] E10-T01-C1: `<file> as input` and `<file> as output` work in `Use`; none, some or all files may have a role.
 - [ ] E10-T01-C2: A file `as input` that the task saves, and a file `as output` that it opens, are refused by `check`, which names the line.

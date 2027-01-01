@@ -4,7 +4,8 @@ No errors.
 === explain
 Müşteri başına tek hatırlatma, ödenmemiş her faturayı sıralayarak
 
-It may use: faturalar.xlsx, müşteriler.xlsx, Email
+It may read: faturalar.xlsx, müşteriler.xlsx
+It may send with: Email
 
 Steps:
   - faturalar.xlsx is opened.

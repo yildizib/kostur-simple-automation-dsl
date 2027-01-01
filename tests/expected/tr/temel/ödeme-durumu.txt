@@ -4,7 +4,7 @@ No errors.
 === explain
 Ödeme durumuna göre fatura sayısı
 
-It may use: faturalar.xlsx
+It may read: faturalar.xlsx
 
 Steps:
   - faturalar.xlsx is opened.

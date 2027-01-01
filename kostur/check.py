@@ -24,6 +24,10 @@ class _Rules:
         self.task, self.steps, self.report = task, steps, report
         self.identity = folder.identity
         self.allowed = {self.identity(u.name) for u in task.uses if u.kind == "file"}
+        self.roles = {}  # identity -> the first `Use` entry that gives the file a role
+        for use in task.uses:
+            if use.role:
+                self.roles.setdefault(self.identity(use.name), use)
         self.words = {u.name for u in task.uses if u.kind == "step"}
         self.approved = {a.name for a in task.approvals}
 
@@ -77,6 +81,7 @@ class _Rules:
         for file, step, frames in reads + saves:
             if self.identity(file) not in self.allowed:
                 self.add(step, frames, "K310", f"{file} is not allowed; add {file} to the Use line.")
+        self._roles(reads, saves)
         sources = {self.identity(file) for file, _, _ in reads}
         reserved = {self.identity(file): s.word for s, _ in sends for file in s.driver.reserved}
         targets = set()
@@ -89,6 +94,18 @@ class _Rules:
             if identity in reserved:
                 self.add(step, frames, "K313", f"{file} is already used by {reserved[identity]}. Give it another name.")
             targets.add(identity)
+
+    def _roles(self, reads, saves):
+        for use in self.task.uses:
+            first = self.roles.get(self.identity(use.name)) if use.role else None
+            if first and first.role != use.role:
+                self.report.add(use.line, "K316", f"{use.name} is both input and output on the Use line. Write it once, with one role.")
+        for role, steps, what in (("output", reads, "opened"), ("input", saves, "written")):
+            for file, step, frames in steps:
+                use = self.roles.get(self.identity(file))
+                if use and use.role == role:
+                    self.add(step, frames, "K316", f"{file} is {what} here, but the Use line {use.line} says 'as {role}'. "
+                             "Change the role there, or take another file here.")
 
     def _unused(self, sends):
         words = {s.word for s, _ in self.steps if isinstance(s, (Send, Calculate, Group))}

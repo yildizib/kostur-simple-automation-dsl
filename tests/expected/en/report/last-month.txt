@@ -5,7 +5,8 @@ No errors.
 Invoices of last month
 
 When: day 1 of every month 09:00 (to set it up: kostur schedule)
-It may use: payments.csv, last-month.csv
+It may read: payments.csv
+It may write: last-month.csv
 
 Steps:
   - payments.csv is opened.

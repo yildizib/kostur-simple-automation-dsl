@@ -34,6 +34,8 @@ The most common ones follow.
 | `'1250,50' can be one number or two. ...` (K109) | a comma without a space in `is any of` | `1250.50` for one number, `1250, 50` for two |
 | `The name 'Check in' contains the word 'in'. If it is the name of a column, write [Check in].` (K107) | a word of the language in a name | write the name in brackets |
 | `Write '1250.50' instead of '1.250,50'; in a task the decimal sign is a point.` | Turkish number format | a point for the decimal |
+| `X is written here, but the Use line 4 says 'as input'. ...` (K316) | a step saves a file that is only for reading, or opens one that is only for writing | correct the role in `Use`, or the file in the step |
+| `The Use line ends with a comma, but nothing follows. ...` (K104) | the last comma is too much, or the next line does not start with spaces | remove the comma or indent the next line |
 | `X is not allowed; add X to the Use line.` | the file or `Email` is not permitted | add it to `Use` if the person approves |
 | `Sending needs approval; add: Ask me before Email` | `Ask me` is missing | `Ask me before Email` |
 | `X is a file this task reads and cannot be written over. Give it another name.` | `Save` writes to the source | give another file name |

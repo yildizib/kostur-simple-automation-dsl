@@ -4,7 +4,8 @@ No errors.
 === explain
 Unpaid total by customer
 
-It may use: invoices.xlsx, debts.xlsx
+It may read: invoices.xlsx
+It may write: debts.xlsx
 
 Steps:
   - invoices.xlsx is opened.

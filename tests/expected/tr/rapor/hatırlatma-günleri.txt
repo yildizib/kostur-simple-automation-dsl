@@ -4,7 +4,8 @@ No errors.
 === explain
 Hatırlatma günleri ve gecikme bedeli
 
-It may use: ödemeler.csv, hatırlatma-günleri.csv
+It may read: ödemeler.csv
+It may write: hatırlatma-günleri.csv
 
 Steps:
   - ödemeler.csv is opened.

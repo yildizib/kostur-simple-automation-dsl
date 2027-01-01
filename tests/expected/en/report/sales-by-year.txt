@@ -4,7 +4,8 @@ No errors.
 === explain
 The sales of each year in one row
 
-It may use: sales.csv, sales-by-year.csv
+It may read: sales.csv
+It may write: sales-by-year.csv
 
 Steps:
   - sales.csv is opened.

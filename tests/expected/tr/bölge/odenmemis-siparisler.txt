@@ -4,7 +4,8 @@ No errors.
 === explain
 Türk biçiminde ödenmemiş siparişler
 
-It may use: siparişler.csv, odenmemis.csv
+It may read: siparişler.csv
+It may write: odenmemis.csv
 
 Steps:
   - siparişler.csv is opened.

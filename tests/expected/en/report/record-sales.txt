@@ -4,7 +4,7 @@ No errors.
 === explain
 The largest, the first and the cheapest sale
 
-It may use: sales.csv
+It may read: sales.csv
 
 Steps:
   - sales.csv is opened.
