@@ -12,9 +12,11 @@ OLD_NAMES = {
     "spec_tr", "turkce", "borc", "stok", "siparis", "arama", "liste", "abd", "telefon", "maskeli", "temsilci", "aciliyet", "odeme",
     "kalem", "gercek", "gonderim", "haftalik", "cok", "gecikenler", "ozet", "azalan", "degeri", "paylasim", "borclar",
 }
-# Not paths of the project: the session file devflow writes, the fake files of the tests of the checks, a file that must be gone.
+# Not paths of the project: the release note (it names the old paths), the session file devflow writes,
+# the fake files of the tests of the checks, a file that must be gone.
 SKIPPED = (
-    "tests/test_english_document_names.py", "docs/SESSIONS.md", "AGENTS.md", "tests/test_checks.py", "tests/test_docs.py",
+    "tests/test_english_document_names.py", "docs/release-notes/0.2.0.md", "docs/SESSIONS.md", "AGENTS.md",
+    "tests/test_checks.py", "tests/test_docs.py",
 )
 LINK = re.compile(r"\]\(([^)\s#]+)(?:#[^)]*)?\)")
 PATH = re.compile(
