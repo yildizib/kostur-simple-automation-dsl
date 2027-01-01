@@ -58,7 +58,7 @@ Out of scope: Documents from templates (E03).
 Documents: `samples/README.md`, `samples/`
 
 ## T07 separate-calculation-and-findings
-status: verified | issue: github#128 | branch: feature/E13-T07-separate-calculation-and-findings | pr: | depends: T06
+status: completed | issue: github#128 | branch: feature/E13-T07-separate-calculation-and-findings | pr: #129 (0796836) | depends: T06
 Goal: It is proven that the numbers of the company are right, and known what the language lacks for such work.
 - [x] E13-T07-C1: A calculation that uses nothing of `kostur/` gives the same rows and totals for every file that the company writes, in both sets; a changed number in any of them is found.
 - [x] E13-T07-C2: The time of the six tasks is measured in a test, and its limit is 60 seconds.
