@@ -166,7 +166,7 @@ Do
 ```task
 Masked customer list
 
-Import   excel, maskeleme
+Import   excel, masking
 Use      musteriler.xlsx, paylasim.xlsx
 
 Do

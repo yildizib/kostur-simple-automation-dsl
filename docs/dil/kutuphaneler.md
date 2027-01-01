@@ -16,7 +16,7 @@ what is wanted    how the part works  the lowest-level work the language cannot 
 | `csv` | `.csv` | opens and saves a CSV file |
 | `email` | `Email` | prepares an e-mail for every row (writes a draft to the file `outbox.csv`) |
 | `smtp` | `Email` | the same step, but **really sends** the e-mail |
-| `maskeleme` | `Mask` | hides the middle of a value with `*` |
+| `masking` | `Mask` | hides the middle of a value with `*` |
 | `regex` | `Rewrite`, `Extract` | replaces by a pattern, takes a part by a pattern |
 | `tr`, `en-us` | `Format` | how numbers, dates and yes/no are written in the data; `tr` if not written |
 

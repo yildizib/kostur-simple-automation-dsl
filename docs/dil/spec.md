@@ -994,10 +994,10 @@ Native   calculate with regex-extract, gives text
 - `Extract` gives the first match: the first group if the pattern has one, otherwise the whole match. With no match, Empty.
 - Do not show patterns to everyday users; wrap them in a `Step` with a meaningful name.
 
-### 18.5 maskeleme
+### 18.5 masking
 
 ```lib
-Library maskeleme
+Library masking
 
 Step     Mask
   from     column

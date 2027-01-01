@@ -17,7 +17,7 @@ from kostur_libs import LIBRARIES
 from kostur_libs.csv import driver as delimited
 from kostur_libs.email import driver as outbox
 from kostur_libs.excel import driver as workbook
-from kostur_libs.maskeleme import driver as mask
+from kostur_libs.masking import driver as mask
 from kostur_libs.regex import driver as patterns
 from kostur_libs.smtp import driver as smtp
 from tests.memory import task
@@ -156,7 +156,7 @@ def test_outbox_appends():
     assert lines == ["date;to;subject;body", '31.12.2026;a@b;1;"m;m"', '31.12.2026;a@b;2;"m;m"']
 
 
-# regex and maskeleme
+# regex and masking
 
 def calculate(steps, imports, cells=("x",)):
     text = task(f"Open a.csv\n{steps}\nOnly y", f"csv, {imports}", "a.csv")
@@ -189,10 +189,10 @@ def test_bad_pattern_is_found_while_checking():
 
 def test_mask():
     steps = "Mask\n  from m\n  first {}\n  last {}\n  into y"
-    assert calculate(steps.format(2, 1), "maskeleme", ("abcdef", "abc", "ab", "")) == ["ab***f", "***", "**", None]
-    assert calculate(steps.format(1, 0), "maskeleme", ("abc",)) == ["a**"]
-    assert calculate(steps.format("-1", 0), "maskeleme") == ["K507"]
-    assert calculate(steps.format("1.5", 0), "maskeleme") == ["K507"]
+    assert calculate(steps.format(2, 1), "masking", ("abcdef", "abc", "ab", "")) == ["ab***f", "***", "**", None]
+    assert calculate(steps.format(1, 0), "masking", ("abc",)) == ["a**"]
+    assert calculate(steps.format("-1", 0), "masking") == ["K507"]
+    assert calculate(steps.format("1.5", 0), "masking") == ["K507"]
 
 
 def test_mask_uses_canonical_text():
