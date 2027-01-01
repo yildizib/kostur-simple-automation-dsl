@@ -32,7 +32,7 @@ Out of scope: New file types.
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/verbs.md`, `docs/language/libraries.md`, `docs/language/examples.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `README.md`, `libs/README.md`, `samples/`
 
 ## T04 open-several-files
-status: verified | issue: github#83 | branch: feature/E10-T04-open-several-files | pr: | depends: T03
+status: completed | issue: github#83 | branch: feature/E10-T04-open-several-files | pr: #84 (6bf9d40) | depends: T03
 Goal: A person opens the files of several branches as one table.
 - [x] E10-T04-C1: `Open a.xlsx, b.xlsx` gives the rows of the files one below the other, in the order written; the files may be of different types.
 - [x] E10-T04-C2: When the column names differ, the task stops and says which column is missing or extra in which file; another order of the columns is accepted.
