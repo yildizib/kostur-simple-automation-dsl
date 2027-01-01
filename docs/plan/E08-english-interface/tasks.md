@@ -46,13 +46,13 @@ Out of scope: Reading the old files of 0.1.0: a pending approval or a send histo
 Documents: `docs/dil/spec.md` (the lock, the pending store, the send history)
 
 ## T05 english-library-names
-status: planned | issue: | branch: | pr: | depends: T10
+status: in_progress | issue: github#40 | branch: feature/E08-T05-english-library-names | pr: | depends: T10
 Goal: The standard libraries have English names and English text.
 - [ ] E08-T05-C1: The library `maskeleme` is `masking`, in `libs/`, in the entry points and in the tests; `import maskeleme` is an unknown library.
 - [ ] E08-T05-C2: The messages and comments of the drivers in `libs/` are English; `tr` and `en-us` keep their names and their Turkish and American data.
 - [ ] E08-T05-C3: The test of T01 covers `libs/`.
 Out of scope: The library `turkish` of E05.
-Documents: `docs/dil/kutuphaneler.md`, `docs/dil/spec.md` (the library names), `libs/README.md`
+Documents: `docs/dil/kutuphaneler.md`, `docs/dil/spec.md` (the library names), `docs/dil/hatalar.md` (one message), `docs/dil/ornekler.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `libs/README.md`
 
 ## T06 english-sample-names
 status: planned | issue: | branch: | pr: | depends: T05

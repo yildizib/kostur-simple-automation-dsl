@@ -54,7 +54,7 @@ def test_e02_c3_a_joined_text_is_written_to_excel_whole_or_the_task_stops():
     assert workbook.read(Source("a.xlsx", env))[1][1] == [whole]
     with pytest.raises(Fault) as fault:
         workbook.write(Target("b.xlsx", env, canonical), ["n"], [["x" * 40000]])
-    assert "'n' sütunu" in fault.value.message and "b.xlsx" not in env.files
+    assert "column 'n'" in fault.value.message and "b.xlsx" not in env.files
 
 
 def test_e02_t06_c1_every_epic_criterion_has_a_test():

@@ -24,16 +24,17 @@ def read(source):
     try:
         values, formulas = _first_sheet(data, True), _first_sheet(data, False)
     except Exception as error:
-        raise DriverFault("K404", f"{source.name} açılamıyor; geçerli bir .xlsx dosyası değil ya da parola korumalı.") from error
+        raise DriverFault("K404", f"{source.name} cannot be opened; it is not a valid .xlsx file, "
+                                    "or it is protected by a password.") from error
     grid = []
     for row, written in zip(values.iter_rows(), formulas.iter_rows()):
         for cell, formula in zip(row, written):
             if cell.data_type == "e":
-                raise DriverFault("K408", f"{source.name} {cell.coordinate} hücresinde Excel hatası var: {cell.value}")
+                raise DriverFault("K408", f"{source.name} has an Excel error in cell {cell.coordinate}: {cell.value}")
             # "str" without a value is a formula whose result is an empty text
             if formula.data_type == "f" and cell.value is None and cell.data_type != "str":
-                raise DriverFault("K407", f"{source.name} {cell.coordinate} hücresindeki formülün sonucu yok; "
-                                          "dosyayı Excel'de açıp kaydedin.")
+                raise DriverFault("K407", f"the formula in cell {cell.coordinate} of {source.name} has no result; "
+                                          "open the file in Excel and save it.")
         grid.append((row[0].row, [cell.value for cell in row]))
     return grid
 
@@ -59,8 +60,8 @@ def _fill(cell, value, target, column):
     else:
         text = ILLEGAL_CHARACTERS_RE.sub("", target.text(value))
         if len(text) > CELL_LIMIT:
-            raise DriverFault("K503", f"'{column}' sütunu, {cell.row}. satır: metin {len(text)} karakter; "
-                                      f"bir Excel hücresine en çok {CELL_LIMIT} karakter sığar.")
+            raise DriverFault("K503", f"column '{column}', row {cell.row}: the text has {len(text)} characters; "
+                                      f"one Excel cell holds at most {CELL_LIMIT} characters.")
         cell.value = text
         cell.data_type = "s"  # never a formula, even if it starts with "="
         if "\n" in text:

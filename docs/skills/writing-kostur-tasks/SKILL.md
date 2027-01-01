@@ -92,7 +92,7 @@ Without `Import` not even a file can be opened. The library of **every** extensi
 | `csv` | `.csv` |
 | `email` | `Email [once per <column> [every <n> days]]` fields: `to`, `subject`, `body`; one e-mail for every row of the table; does not send, writes a draft to the file `outbox.csv` |
 | `smtp` | the same `Email` step, **really sends**; write it only if the person asked for real sending, and do not import it together with `email`. Do not ask for the password, do not write it to any file. The person puts `email.toml` in the task folder: `sunucu`, `port`, `guvenlik` (`starttls`/`ssl`), `kullanici`, `gonderen`; and adds the password with `security add-generic-password -s kostur-<sunucu> -a <kullanici> -w` |
-| `maskeleme` | `Mask` fields: `from`, `first`, `last`, `into`; all characters are `*` except the first `first` and the last `last`; also works on a number column |
+| `masking` | `Mask` fields: `from`, `first`, `last`, `into`; all characters are `*` except the first `first` and the last `last`; also works on a number column |
 | `regex` | `Rewrite` (`from`, `pattern`, `with`, `into`): replaces the matches, `with ""` deletes them, if there is no match the text stays as it is. `Extract` (`from`, `pattern`, `into`): the first match, empty if none |
 | `tr`, `en-us` | the format of numbers, dates, yes/no in the data; `tr` if not written. Does not change the constants in the task; at most one is imported |
 

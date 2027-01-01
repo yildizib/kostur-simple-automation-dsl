@@ -14,7 +14,7 @@ def decode(data):
         try:
             return data.decode("cp1254")
         except UnicodeDecodeError:
-            raise DriverFault("K404", "Dosyanın karakter kodlaması anlaşılamadı; UTF-8 olarak kaydedin.") from None
+            raise DriverFault("K404", "the character encoding of the file is not known; save it as UTF-8.") from None
 
 
 def _records(text, separator):
@@ -52,7 +52,7 @@ def read(source):
             grid.append((start, cells))
             start = reader.line_num + 1
     except csv.Error as error:
-        raise DriverFault("K404", f"{source.name} {start}. satırdan sonra okunamıyor: {error}") from error
+        raise DriverFault("K404", f"{source.name} cannot be read after row {start}: {error}") from error
     return grid
 
 

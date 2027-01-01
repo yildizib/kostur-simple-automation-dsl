@@ -9,7 +9,7 @@ Every library is in its own folder: the definition `<name>/<name>.lib` and, if t
 | `email` | the `Email` step; writes a draft to the file `outbox.csv` | `outbox` |
 | `smtp` | the `Email` step; really sends | `smtp` |
 | `regex` | `Rewrite`, `Extract` | `regex-replace`, `regex-extract` |
-| `maskeleme` | `Mask` | `mask` |
+| `masking` | `Mask` | `mask` |
 | `tr`, `en-us` | regional format | none |
 
 **Adding a new library**
