@@ -23,6 +23,8 @@ General rules: [overview.md](overview.md) · Exact behaviour: [spec.md](spec.md)
 | [Show](#show) | shows the table on the screen | - |
 | [Save](#save) | saves to a new file | save as |
 | [Only](#only) | leaves only the listed columns | deleting columns |
+| [Draft](#draft) | shows the e-mail of every row, or writes them to a file; sends nothing | the preview of a mail merge |
+| [Send](#send) | sends an e-mail for every row, after you approve | mail merge |
 
 ## Open
 
@@ -268,7 +270,7 @@ Join <column> by <column>, <column>
 - One row remains for every group. The result has **only the `by` columns and the joined column**, which becomes text.
 - The values are written one below the other, in the order of the rows, separated by a line break. Empty cells are skipped; if all are empty, the result is empty.
 - Numbers, dates and yes/no are written in the format in effect. Equal values are not merged.
-- Use it to put every item of a customer into one e-mail: `Join Kalem by Müşteri, E-posta`, then `Email once per E-posta`.
+- Use it to put every item of a customer into one e-mail: `Join Kalem by Müşteri, E-posta`, then `Draft email` or `Send email  once per E-posta`.
 
 ## Show
 
@@ -299,7 +301,61 @@ Only <column>, <column>, ...
 - Only the listed columns remain, in the order they are written. The others are dropped.
 - Use it before `Save` to take personal data out of a file that will be shared.
 
-## Email, Mask and others
+## Draft
 
-These are not core verbs but steps that come from a library: [libraries.md](libraries.md). A step that sends can be limited:
-`Email once per E-posta every 7 days`.
+```
+Draft email
+Draft email  as <file>
+  to       <text>
+  subject  <text>
+  body     <text>
+```
+
+- Prepares the e-mail of every row and sends nothing. Nothing is asked, and `Use` and `Ask me` do not name it.
+- Without a file the e-mails are shown on the screen. With `as taslaklar.xlsx` they are written to that file, with one column for each field and the column `last sent`; the rules are those of [Save](#save),
+  so the file is in `Use`, best `as output`.
+- If this task really sent to an address before, the draft says on which day: below the e-mail on the screen, in the column `last sent` in the file.
+- A scheduled task has nobody at the screen; with `When` the file is required.
+- A draft counts as sent to nobody, so it has neither `once per` nor `every time`. A row with a wrong address is left out and reported, and the line `if empty` holds as in [Send](#send).
+
+```
+Draft email  as taslaklar.xlsx
+  to       E-posta
+  subject  "Ödeme hatırlatması"
+  body     "Sayın {Müşteri}, {Tutar} TL ödemeniz gecikti."
+```
+
+## Send
+
+```
+Send email  once per <column>
+Send email  once per <column> every <n> days
+Send email  every time
+```
+
+```
+Send email  once per E-posta every 7 days
+  to       E-posta
+  subject  "Ödeme hatırlatması"
+  body     "Sayın {Müşteri}, {Tutar} TL ödemeniz gecikti."
+```
+
+- Really sends one e-mail for every row, after you approve it on [one screen](overview.md#9-approving) with the warnings, the conditions and an example. `Use` has `Send email`, and the task ends with `Ask me   before Send email`.
+- With `Send without asking   email, at most 20` in its place, addresses you approved before get it without a question ([overview](overview.md#sending-without-a-question)).
+- The line always says how often the same person may get it; without it the task is refused. `once per E-posta` sends only once to the same value; with `every 7 days` again after 7 days;
+  `every time` sends at every run.
+- The line `if empty` says what happens to a row with an empty value in `to`, `subject`, `body` or `once per`:
+
+```
+  if empty  skip and tell me
+  if empty  stop
+```
+
+  With `if empty  skip and tell me` the row is left out, and a notice names the row and the column. With `if empty  stop` the task stops before anything is written or sent; without the line
+  it is the same. The line is written next to the fields, also under `Draft email`; under any other step it is refused.
+- `a@x.com` and `A@X.com` are the same person.
+- Nothing is imported. The server and the sender are in the file `email.toml`: [libraries.md](libraries.md#e-mail-draft-email-and-send-email).
+
+## Mask and others
+
+These are not core verbs but steps that come from a library: [libraries.md](libraries.md).

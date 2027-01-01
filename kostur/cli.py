@@ -10,6 +10,7 @@ from .compiler import Host, check_library, compile_task, compute_task, describe_
 from .env import LocalEnvironment
 from .errors import Fault
 from .explain import explain, when_text
+from .permission import permission_of
 from .runner import EffectRunner
 from .schema import TYPE_NAMES
 from .table import format_table
@@ -142,7 +143,9 @@ def run(path, options):
         if ctx is None:
             return 1
         _print_report(compiled.report)
-        runner = EffectRunner(compiled.program, ctx, host.env)
+        program = compiled.program
+        permission = permission_of(host.env, path.name, compiled.data, program.task, compiled.libs, program.fmt)
+        runner = EffectRunner(program, ctx, host.env, permission)
         seen = set(compiled.report.found)
         return _finish(runner, runner.apply(ctx.effects), compiled.report, seen)
     except Fault as fault:
@@ -165,6 +168,7 @@ def prepare(path, options):
     host = installed_host(path.parent)
     try:
         waiting = approval.prepare(path.name, path.read_bytes(), host)
+        older = pending.older(pending.read(host.env, path.name, host.drivers))
     except Fault as fault:
         if options.notify:
             _notify(path.name, "The preparation failed.")
@@ -179,12 +183,20 @@ def prepare(path, options):
             print(text, file=sys.stderr)
         result = "The preparation failed."
     else:
-        print("\nPrepared:" if waiting.effects else "\nNothing is waiting for approval.")
-        print("\n".join(pending.summary(waiting)[:len(waiting.effects)]))
+        print("\nPrepared:" if waiting.effects or waiting.unasked.sent else "")
+        print("\n".join(pending.summary(waiting)))
         result = f"Actions waiting for your approval: {len(waiting.effects)}." if waiting.effects else "Nothing is waiting for approval."
+        if waiting.unasked.sent:
+            result = f"Sent without a question: {len(waiting.unasked.sent)}. To see to whom: kostur pending. {result}"
+        if waiting.unasked.stopped:
+            result = f"The sending stopped. {result}"
+    if older:
+        print("\nStill waiting from before:")
+        print("\n".join(_dated(one) for one in older))
+        result += f" From before: {sum(len(one.effects) for one in older)}."
     if options.notify:
         _notify(waiting.title, result)
-    return 1 if waiting.failure else 0
+    return 1 if waiting.failure or waiting.unasked.stopped else 0
 
 
 def approve(path, options):
@@ -201,18 +213,27 @@ def approve(path, options):
         host.env.unlock()
 
 
+def _dated(waiting):
+    day = canonical(waiting.day, waiting.fmt)
+    return "\n".join(f"- {effect.title()} (prepared on {day})" for effect in waiting.effects)
+
+
 def pending_tasks(folder, options):
     host = installed_host(folder)
     bad = 0
     for name in pending.names(host.env):
         try:
-            waiting = pending.read(host.env, name, host.drivers)
+            found = pending.read(host.env, name, host.drivers)
         except Fault as fault:
             print(f"{name}: {fault.message} [{fault.code}]", file=sys.stderr)
             bad = 1
             continue
+        waiting, older = found[-1], pending.older(found)
         print(f"{name} (prepared on {canonical(waiting.day, waiting.fmt)})")
-        print("\n".join(f"  {line}" for line in pending.summary(waiting)))
+        if waiting.failure or waiting.effects or waiting.unasked != pending.Unasked() or not older:
+            print("\n".join(f"  {line}" for line in pending.summary(waiting)))
+        for one in older:
+            print("\n".join(f"  {line}" for line in _dated(one).splitlines()))
     return bad
 
 
@@ -282,7 +303,11 @@ def _schedule(system, path):
     except Fault as fault:
         return _fail(fault)
     print(f"Scheduled: {task.title or path.name}, {when_text(task.when)}.")
-    print("At that time the task is only prepared; nothing is sent and nothing is asked.")
+    if task.unasked:
+        print("At that time the task sends without a question to the addresses you approved, "
+              f"at most {task.unasked.limit} in one run; everything else waits.")
+    else:
+        print("At that time the task is only prepared; nothing is sent and nothing is asked.")
     print(f"To approve the prepared actions: kostur approve {shlex.quote(str(path))}")
     print(system.MISSED)
     warning = system.warning(path)

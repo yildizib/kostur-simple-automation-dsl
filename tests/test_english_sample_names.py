@@ -20,10 +20,10 @@ OLD_WORDS = re.compile(
 # A fingerprint (in any order) of the numbers and e-mail addresses that the kept results of the English set have.
 NUMBERS_OF_RESULTS = {
     "region/us-orders": "e4771573949a424f",
-    "email/real-sending": "26ec392ee51ba2b4",
-    "email/weekly-collection": "f3827770005c6a18",
-    "email/reminder": "49650e2462d2316c",
-    "email/item-list": "1a88f22db5520a1b",
+    "email/real-sending": "10d860c1cec76d1a",
+    "email/weekly-collection": "84d65c43b01f5ad5",
+    "email/reminder": "37c4de5aca5cdf2a",
+    "email/item-list": "8c3b8fafb225fae0",
     "privacy/masked-list": "1a02de4dc5c322f7",
     "privacy/hide-phone": "3361d2f444fa596f",
     "library/very-late": "81928bd48630f6e2",

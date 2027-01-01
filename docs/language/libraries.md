@@ -12,37 +12,64 @@ what is wanted    how the part works  the lowest-level work the language cannot 
 
 | Import | What it brings | What does it do? |
 |---|---|---|
-| `email` | `Email` | prepares an e-mail for every row (writes a draft to the file `outbox.csv`) |
-| `smtp` | `Email` | the same step, but **really sends** the e-mail |
 | `masking` | `Mask` | hides the middle of a value with `*` |
 | `regex` | `Rewrite`, `Extract` | replaces by a pattern, takes a part by a pattern |
 | `tr`, `en-us` | `Format` | how numbers, dates and yes/no are written in the data; `tr` if not written |
 
-Excel and CSV files need no `Import`; the extension says it all:
+`Draft email` shows an e-mail for every row, `Send email` **really sends** it; neither needs an `Import` ([below](#e-mail-draft-email-and-send-email)).
+
+Excel and CSV files need no `Import` either; the extension says it all:
 
 - `.xlsx`: opens and saves an Excel file; a text with line breaks is shown line by line; a text over 32,767 characters stops the task (K503).
 - `.csv`: opens and saves a CSV file.
 
 A file type of your own is a library in `lib/` with a `File` definition, and is imported.
 
-### Email
+### E-mail: `Draft email` and `Send email`
+
+Both prepare one e-mail for **every row** of the table, with the same three fields, and neither is imported. `Draft email` shows what would be sent; `Send email` sends it.
 
 ```
-Email  once per Fatura No every 7 days
+Draft email  as taslaklar.xlsx
   to       E-posta
   subject  "Ödeme hatırlatması"
   body     "Sayın {Müşteri}, {Tutar} TL ödemeniz gecikti."
 ```
 
-- One e-mail for **every row** of the table. It needs `Email` in `Use` and `Ask me before Email` at the end.
-- `once per` does not send to the same value a second time; with `every 7 days` it sends again after 7 days. In a scheduled task,
-  without this the same person gets an e-mail at every run.
+- `Draft email` sends nothing and asks nothing. Without a file the e-mails are shown on the screen; with `as <file>` they are written to that file, which is in `Use` like
+  the file of every `Save`. With `When` the file is required, because nobody looks at the screen then.
+- A draft keeps no history and counts as sent to nobody: it shows the same result every time, and a later `Send email` sends to everyone.
+- If this task really sent to an address before, the draft says on which day, below the e-mail or in the column `last sent` of the file.
+- If a value in `to`, `subject`, `body` or `once per` is empty, the task stops before anything is written or sent. `if empty  stop` says the same in the task. To leave out such rows and be told,
+  write the line `if empty  skip and tell me` next to the fields. Both steps know this line, no other step does.
+- A row with a wrong address is skipped and reported.
+
+#### Real sending: `Send email`
+
+```
+Use      faturalar.xlsx, Send email
+
+Do
+  Open   faturalar.xlsx
+  Send email  once per Fatura No every 7 days
+    to       E-posta
+    subject  "Ödeme hatırlatması"
+    body     "Sayın {Müşteri}, {Tutar} TL ödemeniz gecikti."
+
+Ask me   before Send email
+```
+
+- It needs `Send email` in `Use` and `Ask me before Send email` at the end. A small report to known addresses may have `Send without asking   email, at most 20` instead ([overview](overview.md#sending-without-a-question)).
+- It always says how often the same person may get it. `once per Fatura No` does not send to the same value a second time; with `every 7 days` it sends again after 7 days;
+  `every time` sends at every run.
+- Capital and small letters make no difference: `a@x.com` and `A@X.com` are the same person.
+- Who was really sent to, and when, is in the file `.kostur/sent.json` in the task folder. Do not delete it: everyone would be sent to again.
+- `every 7 days` counts from the day in `When`, also when the computer prepared later or you approved later.
+- The list belongs to the name of the task, the `once per` column and `to`. If you change one of them, it starts from zero; `check` warns and names the old one.
+- If the connection drops in the middle of an e-mail, nobody knows whether it arrived. The next run asks `Send again?`. After a no it asks whether the e-mail arrived; say `y` if the person
+  has it, then it counts as sent. An e-mail that the server refused did not arrive; the next run simply tries it again.
 - If the same value is in two rows, the task stops; first combine them with `Total ... as ...`.
-- If a field stays empty, the task stops. To skip instead: `Problem E-posta is empty: skip and tell me`.
 
-#### Real sending: `smtp`
-
-Write `Import smtp` instead of `Import email`; the `Email` step stays the same. The two are not imported together.
 Put `email.toml` in the task folder:
 
 ```toml
@@ -61,7 +88,6 @@ sender   = "Accounting <report@example.com>"
 - If the settings or the password are missing, the task stops without asking and writes no file.
 - If the server does not accept an address, that record is skipped and reported; it is tried again at the next run.
 - If the connection breaks in the middle, the task stops and says to whom the last message went. That message may have arrived; check before running again.
-- Drafts written with `email` do not count as sent; switching to `smtp` does not prevent the real sending.
 
 ### Mask
 
@@ -139,8 +165,18 @@ Do
   name of your own is gone after the step and never mixes with a column of the task, even if both have the same name. The same step can be called twice.
 - **A library names no file.** `Open`, `Match with` and `Save` with a file are written in the task, where the reader sees them. A table that the
   library itself named with `Call it` can be opened and matched in it.
-- **You cannot give permission:** if the library sends e-mail, this must also be written on the `Use` and `Ask me` lines of the task.
+- **You cannot give permission:** if the library sends e-mail, this must also be written on the `Use` line of the task and on its `Ask me` or `Send without asking` line.
 - **Check:** `kostur check lib/collection.lib`
+- **A way to send** that has a driver of its own is a `Channel`. The task imports the library and writes `Send` with the name of the channel:
+
+```lib
+Library letter
+
+Channel  letter
+  to       text
+  body     text
+Native   send with letter
+```
 
 | Parameter type | What does the caller write? |
 |---|---|

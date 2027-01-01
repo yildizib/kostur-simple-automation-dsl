@@ -18,19 +18,21 @@ cannot understand when reading it has failed. A step that is not on this page or
    The error message names the line and often the fix. `try` shows row counts; to look at the produced values add a temporary `Show`, then remove it.
 4. **Present it to the person:** the task text, the row counts and notices of the `try` result, and your assumptions.
    If you wrote `When`, say this: the person sets up the schedule with `kostur schedule gorev.task` (macOS and Linux); at that time the task is only
-   prepared and sends nothing; the person approves it with `kostur approve gorev.task`; if the computer is off, that run is
+   prepared and sends nothing, except what the line `Send without asking` lets go; the person approves the rest with `kostur approve gorev.task`; if the computer is off, that run is
    missed on macOS and done at the next login on Linux.
+   What nobody approved keeps waiting beside the next preparation: with `once per` a new record takes the place of the old one with the same key, with `every time` both wait and
+   both are asked about. So write `once per <column>` in a scheduled task unless everybody must really get every message. After a change of the task older records can only be deleted.
 
-The person gives the commands `kostur run`, `approve` and `schedule`. If `kostur` is not installed, say clearly that the task was not tried.
+The person gives the commands `kostur run`, `approve` and `schedule`. Before each question they see one screen: what will happen, what may be wrong, the conditions of the task, one example;
+`list` shows all records, only `y` approves. Tell them to read the part `Look at this first`. If `kostur` is not installed, say clearly that the task was not tried.
 
 ## Template
 
 ```task
 Weekly collection follow-up
 
-Import   email
 When     every Monday at 09:00
-Use      faturalar.xlsx as input, customers.xlsx as input, tahsilat.xlsx as output, Email
+Use      faturalar.xlsx as input, customers.xlsx as input, tahsilat.xlsx as output, Send email
 
 Do
   Open   faturalar.xlsx
@@ -50,23 +52,35 @@ Do
   Open   geciken faturalar
   Keep   durum is any of acil, uyarı
   Total  Tutar by Müşteri, E-posta as Tutar
-  Email  once per E-posta every 7 days
-    to       E-posta
-    subject  "Ödeme hatırlatması"
-    body     "Sayın {Müşteri}, 30 günden fazla gecikmiş {Tutar} TL ödemeniz var."
+  Send email  once per E-posta every 7 days
+    to        E-posta
+    subject   "Ödeme hatırlatması"
+    body      "Sayın {Müşteri}, 30 günden fazla gecikmiş {Tutar} TL ödemeniz var."
+    if empty  skip and tell me
 
-Ask me   before Email
-Problem  E-posta is empty: skip and tell me
+Ask me   before Send email
 ```
 
-The order of sections is fixed: `Import`, `When`, `Use`, `Do`, `Ask me`, `Problem`. `Ask me` and `Problem` are written **after** all steps, at the end of the file.
-`Use` contains every file named in the task (including the one that `Save` will write) and, if needed, the word `Email`; `outbox.csv` is not written there, the library creates it.
+This template really sends. If the person did not clearly ask for real sending, write `Draft email  as taslaklar.xlsx` instead, without `once per` or `every time`, add `taslaklar.xlsx as output` to `Use`,
+leave `Send email` out of `Use`, and leave out the `Ask me` line.
+
+The order of sections is fixed: `Import`, `When`, `Use`, `Do`, `Ask me`, `Send without asking`. The last two are written **after** all steps, at the end of the file.
+`Use` contains every file named in the task (including the one that `Save` will write) and, if needed, `Send email`. `Draft email` is never written in `Use` or `Ask me`; only its file is in `Use`.
 Give every file its role, so that the reader sees what it is for: `faturalar.xlsx as input` is only read, `tahsilat.xlsx as output` is only written. A file with the wrong role is K316.
 `as output` also means that the file is written without a question and that an older one moves to `old/tahsilat 2027.01.04.xlsx`. Write `as output replacing old` only if the user says that no copy is needed,
 and `Ask me before Save` if they want to be asked. A result without a role is written over after a question, without a copy; a scheduled task then waits for approval every time.
 When the `Use` line gets long, end it with a comma and go on in the next line, indented; no other section can do this.
-`When` and `Problem` are optional. An e-mail sent from inside a library must also be written on the `Use` and `Ask me` lines. If there is an `Email`, `Ask me before Email` is required.
-The only pattern for `Problem` is the one in the template. The `When` patterns are only these: `every day at 09:00`, `every weekday at 09:00`, `every Monday at 09:00`, `every month on day 1 at 09:00` (day 1-28).
+`When` is optional. An e-mail sent from inside a library must also be written on the `Use` and `Ask me` lines. If there is a `Send email`, `Ask me before Send email` is required, or in its place a line that lets it go out without a question:
+
+```
+Send without asking   email, at most 20
+```
+
+**Write this line only if the person asked for sending without approval**, for a small message to known addresses, such as a daily report to the own team; never for letters to customers, and never to get rid of an error.
+The limit is required; take the real number of addresses, not a large one. Write `once per <column> every 1 days` with it, not `every time` (U02). Never write both lines for the same step (K319).
+Tell the person: the first run asks, every change of the task makes it ask again, a new address waits, above the limit everything waits, and `kostur pending` shows who got it.
+
+The `When` patterns are only these: `every day at 09:00`, `every weekday at 09:00`, `every Monday at 09:00`, `every month on day 1 at 09:00` (day 1-28).
 
 ## Verbs
 
@@ -95,12 +109,12 @@ The only pattern for `Problem` is the one in the template. The `When` patterns a
 
 ## Libraries
 
-`.xlsx` and `.csv` files are known by their extension and are **never** imported; writing `excel` or `csv` on the `Import` line is an error. A task that needs nothing from the table below has no `Import` line. A library step is written with `field  value` lines below it; all fields are required.
+`.xlsx` and `.csv` files are known by their extension and are **never** imported; and neither are `Draft email` and `Send email`; writing `excel`, `csv`, `email` or `smtp` on the `Import` line is an error. The others are named on the first line of the sections, for example `Import masking, en-us`; a task that needs none of them has no `Import` line. A library step is written with `field  value` lines below it; all fields are required.
 
 | Import | What it brings |
 |---|---|
-| `email` | `Email [once per <column> [every <n> days]]` fields: `to`, `subject`, `body`; one e-mail for every row of the table; does not send, writes a draft to the file `outbox.csv` |
-| `smtp` | the same `Email` step, **really sends**; write it only if the person asked for real sending, and do not import it together with `email`. Do not ask for the password, do not write it to any file. The person puts `email.toml` in the task folder: `server`, `port`, `security` (`starttls`/`ssl`), `user`, `sender`; and adds the password with `security add-generic-password -s kostur-<server> -a <user> -w` |
+| nothing (no import) | `Draft email` shows the e-mail of every row on the screen, `Draft email as <file>` writes them to a file; fields: `to`, `subject`, `body`. It sends nothing and asks nothing. **The default for every request about e-mail.** With `When` the file is required (K318). No `once per` and no `every time` here. In a library step only without a file |
+| nothing (no import) | `Send email once per <column>`, `Send email once per <column> every <n> days` or `Send email every time`; one of the three is required. With the same fields `to`, `subject`, `body`; it **really sends**, so write it only if the person clearly asked for real sending; otherwise write `Draft email` and say how to switch. `Use` has `Send email`, and the end has `Ask me   before Send email`. Do not ask for the password, do not write it to any file. The person puts `email.toml` in the task folder: `server`, `port`, `security` (`starttls`/`ssl`), `user`, `sender`; and adds the password with `security add-generic-password -s kostur-<server> -a <user> -w` |
 | `masking` | `Mask` fields: `from`, `first`, `last`, `into`; all characters are `*` except the first `first` and the last `last`; also works on a number column |
 | `regex` | `Rewrite` (`from`, `pattern`, `with`, `into`): replaces the matches, `with ""` deletes them, if there is no match the text stays as it is. `Extract` (`from`, `pattern`, `into`): the first match, empty if none |
 | `tr`, `en-us` | the format of numbers, dates, yes/no in the data; `tr` if not written. Does not change the constants in the task; at most one is imported |
@@ -120,8 +134,16 @@ A pattern is always in quotes. Fields written by hand, such as a telephone numbe
     into     gizli telefon
 ```
 
-**`once per`:** A unique column decides who the person is, not the name (`E-posta`, customer code); two people can have the same name. Without `every`, nothing is ever sent to the same value
+**`if empty`:** a line of its own below `Send email` or `Draft email`, next to the fields, nowhere else. `if empty  skip and tell me` leaves out a row with an empty value in `to`, `subject`, `body` or `once per`
+and names it. `if empty  stop` stops the task before anything is written or sent; without the line it is the same. Write `skip and tell me` if the person did not say otherwise, and `stop` if a missing e-mail must not go unseen,
+such as one report to one address. The section `Problem` of older tasks is K104.
+
+**`once per` or `every time`:** Every `Send email` says how often the same person may get it. `every time` sends at every run; write it only if the person wants that, such as a report to their own team,
+and say so when you present the task. A unique column decides who the person is, not the name (`E-posta`, customer code); two people can have the same name. Without `every`, nothing is ever sent to the same value
 **again**. It takes a single column; for cases like "once for the same dues" first make a key: `Add aidat: "{Daire} {Son Ödeme}"`.
+
+**Changing a task that already sent:** keep its name, its `once per` column and its `to` as they are. If one of them changes, everyone can get the e-mail again, and `check` warns with U05; tell the person
+and ask before you go on. `every 7 days` counts from the day in `When`, so a late approval needs no larger or smaller number.
 
 **Several results for the same groups:** one `Summarize`, never several totals joined with `Match`:
 
@@ -166,11 +188,15 @@ is gone after it and never clashes with the data, so give every result a `new co
 
 Parameter types: `text`, `number`, `date`, `yes/no`, `column`, `new column`, `pattern`. `Native` instead of `Do` only connects to an installed Python
 driver; do not invent the name of a driver that does not exist, tell the person if one is needed. A `Step` has
-`Native send with <driver>` or `Native calculate with <driver>, gives <text | number | date | yes/no>`, and a file type of your own is written so:
+`Native send with <driver>` or `Native calculate with <driver>, gives <text | number | date | yes/no>`, and a file type or a channel (for `Send <channel>`) of your own is written so:
 
 ```
 File     .<extension>
 Native   read with <driver>, write with <driver>
+
+Channel  <channel>
+  to       text
+Native   send with <driver>
 ```
 
 If the numbers and dates of the files follow neither `tr` nor `en-us`, write a library with the format and import it instead of them:
@@ -227,7 +253,7 @@ The check command cannot catch these, because the task runs without an error:
 | Question | Example |
 |---|---|
 | Is the sentence in the message still true with the filtered data? | if `Keep` removed delays newer than 30 days, "your total debt" is wrong |
-| When it runs again, does it write to the same person again? | add `once per` |
+| When it runs again, does it write to the same person again? | `once per <column>`, or `every time` only if that is wanted |
 | Is a person in more than one row? | first combine with `Total`; for two people with the same name look at a unique column such as `E-posta`, not the name |
 | Is the needed column still there after `Total`? | write the `E-posta` column in the `by` list |
 | Does the file carry more personal data than needed (ID number, salary, telephone)? Did it stay in the shared file? | `Mask` does not delete the original column; drop it with `Only`. `Mask` does the hiding; `Rewrite` is only for deleting separators before it, because if the pattern does not match the data stays visible |

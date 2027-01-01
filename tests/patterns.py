@@ -111,7 +111,8 @@ def examples_in(path):
     shown += [f"  {code}" for code in re.findall(r"`([^`\n]+)`", re.sub(r"^```.*?^```", "", text, flags=re.M | re.S))]
     verbs = {form.words[0].strip('"') for form in forms() if form.words[0][1:2].isupper()}
     names = (*verbs, "Call it")  # the verb alone is its name, not an example
-    return [steps for steps in shown if steps.split()[0] in verbs and steps.strip() not in names and not re.search(r"<|\.\.\.", steps)]
+    return [steps for steps in shown if steps.split()[0] in verbs and steps.strip() not in names
+            and not steps.lstrip().startswith("Send without asking") and not re.search(r"<|\.\.\.", steps)]
 
 
 def missing(shown, start="step"):

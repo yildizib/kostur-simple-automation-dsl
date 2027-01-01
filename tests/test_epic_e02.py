@@ -19,9 +19,9 @@ from tests.spec_tables import ROOT
 # old result (T02); nothing else in these files changed.
 RESULTS_OF_0_1_0 = {
     "region/us-orders.txt": "9d9765c1a6f0cf7e",
-    "email/real-sending.txt": "38a1e04b2177688c",
-    "email/weekly-collection.txt": "05f355687f44284a",
-    "email/reminder.txt": "ba88ced18d3fecae",
+    "email/real-sending.txt": "68966c2a00f5c72b",
+    "email/weekly-collection.txt": "5788566599bb3b68",
+    "email/reminder.txt": "3a385fa77ea772a5",
     "privacy/masked-list.txt": "825a08e98de94545",
     "privacy/hide-phone.txt": "51afa45916afa3f2",
     "library/very-late.txt": "8306f1c0f3a96df8",

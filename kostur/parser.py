@@ -4,7 +4,9 @@ import re
 from . import ast
 from .errors import SyntaxFault
 from .library_parser import parse_library
-from .lines import LIBRARY_ONLY, LOWER_NAME, SECTIONS, STEP_WORD, LineReport, content, head_of, names, read_lines
+from .lines import (
+    LIBRARY_ONLY, LOWER_NAME, SECTIONS, SENDING, STEP_WORD, LineReport, content, head_of, names, no_problem, read_lines, refuse_draft,
+)
 from .steps import StepReader
 from .text import Src, is_file_name, parse_every, parse_file, parse_name
 from .values import fold
@@ -33,14 +35,14 @@ def parse_task(data, file=""):
 class _TaskParser:
     def __init__(self, report):
         self.report, self.steps = report, StepReader(report)
-        self.title, self.when = "", None
-        self.imports, self.uses, self.approvals, self.problems = [], [], [], []
+        self.title, self.when, self.unasked = "", None, None
+        self.imports, self.uses, self.approvals = [], [], []
         self.section, self.last, self.used = None, -1, set()
         self.comma = None  # the number of a `Use` line that ends with a comma
 
     def task(self, file):
         return ast.Task(self.title, tuple(self.imports), self.when, tuple(self.uses), self.steps.finish(),
-                        tuple(self.approvals), tuple(self.problems), file)
+                        tuple(self.approvals), file, self.unasked)
 
     def read(self, lines):
         if not lines:
@@ -79,6 +81,8 @@ class _TaskParser:
             self.report.add(do_line or first.number, "K105", "The task has no step; write at least one step under 'Do'.", always=True)
 
     def _stray(self, line):
+        if head_of(line, ("Problem",)):
+            return no_problem()
         if head := head_of(line, LIBRARY_ONLY):
             return SyntaxFault("K202", f"'{head[0]}' is used only in a .lib file.")
         if line.indented and head_of(line, SECTIONS):
@@ -92,7 +96,7 @@ class _TaskParser:
 
     def _section(self, word, rest, number):
         order = SECTIONS.index(word)
-        repeated = word in self.used and word != "Problem"
+        repeated = word in self.used
         misplaced = order < self.last
         self.used.add(word)
         self.last = max(self.last, order)
@@ -115,15 +119,22 @@ class _TaskParser:
             m = re.match(r"before[ \t]+", rest)
             if not m:
                 raise SyntaxFault("K104", "It is written like this: Ask me before <effect>, ...")
-            self.approvals += names(rest[m.end():], STEP_WORD, number, "effect name")
-        else:
-            self.problems.append(self._problem(Src.of(rest), number))
+            self.approvals += names(rest[m.end():], rf"{SENDING}|{STEP_WORD}", number, "effect name", "Ask me")
+        elif word == "Send without asking":
+            self.unasked = _unasked(rest, number)
 
     def _use(self, text, number):
         """One line of `Use`; after a comma at its end the next indented line goes on."""
         self.comma = number if text.endswith(",") else None
         parts = Src.of(text).split(",")
-        self.uses += [self._resource(part, number) for part in (parts[:-1] if self.comma else parts)]
+        fault = None
+        for part in parts[:-1] if self.comma else parts:
+            try:
+                self.uses.append(self._resource(part, number))
+            except SyntaxFault as found:  # the other names of the line still count
+                fault = fault or found
+        if fault:
+            raise fault
 
     def _end_use(self):
         if self.comma:
@@ -140,7 +151,8 @@ class _TaskParser:
                 raise SyntaxFault("K203", f"'{whole}' is not understood. It is written like this: <file> as input, <file> as output "
                                   "or <file> as output replacing old. "
                                   "If 'as' belongs to the name of the file, write the name in square brackets.")
-        if re.fullmatch(STEP_WORD, src.text):
+        refuse_draft(src.text, "Use")
+        if re.fullmatch(rf"{SENDING}|{STEP_WORD}", src.text):
             if role:
                 raise SyntaxFault("K203", f"Only a file is input or output; write only {src.text}.")
             return ast.Resource("step", src.text, number)
@@ -154,12 +166,23 @@ class _TaskParser:
         return ast.Resource("file", parse_file(src), number, role.text.split(" ")[0] if role else None,
                             role is not None and "replacing" in role.text)
 
-    @staticmethod
-    def _problem(src, number):
-        m = re.fullmatch(r"(.+) is empty ?: ?skip and tell me", src.mask)
-        if not m:
-            raise SyntaxFault("K104", "It is written like this: Problem <column> is empty: skip and tell me")
-        return ast.Problem(parse_name(src[:m.end(1)].strip()), number)
+
+def _unasked(rest, number):
+    """The line `Send without asking` (spec 4): channels or step words, then the limit."""
+    m = re.fullmatch(r"(.+?)[ \t]*,[ \t]*at[ \t]+most[ \t]+([0-9]+)", rest)
+    if not m or int(m[2]) == 0:
+        raise SyntaxFault("K104", "It is written like this, with the largest number of messages for one run: "
+                                  "Send without asking <channel>, at most <number>")
+    found = []
+    for part in Src.of(m[1]).split(","):
+        if part.text == "Save":
+            raise SyntaxFault("K107", "'Save' sends nothing. To write a file without a question, write on the Use line: <file> as output")
+        if re.fullmatch(SENDING, part.text):
+            raise SyntaxFault("K107", f"Write only the channel: Send without asking {part.text.removeprefix('Send ')}, at most {m[2]}")
+        if not re.fullmatch(rf"{LOWER_NAME}|{STEP_WORD}", part.text):
+            raise SyntaxFault("K107", f"'{part.text}' is not a valid channel.")
+        found.append(f"Send {part.text}" if re.fullmatch(LOWER_NAME, part.text) else part.text)
+    return ast.Unasked(tuple(found), int(m[2]), number)
 
 
 def _when(rest, number):

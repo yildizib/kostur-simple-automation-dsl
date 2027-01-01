@@ -30,7 +30,8 @@ def world(rows=PEOPLE, answers=("y",) * 9, **more):
 
 
 def stored(w):
-    return json.loads(w.env.files[WAITING])
+    """The last preparation in the waiting file."""
+    return json.loads(w.env.files[WAITING])["preparations"][-1]
 
 
 def test_prepare_sends_nothing_asks_nothing_and_leaves_the_history():
@@ -143,7 +144,7 @@ def test_k503_at_the_second_of_three_keeps_the_rest_and_a_second_run_sends_them(
     runner, good = w.approve(send())
     assert not good and "K503" in [d.code for d in runner.ctx.report.sorted()]
     assert len(w.sent) == 1 and len(stored(w)["effects"][0]["messages"]) == 2
-    assert len(json.loads(w.env.files[HISTORY])) == 1
+    assert len(json.loads(w.env.files[HISTORY])["steps"][0]["keys"]) == 1
     w.fail_after = None
     w.approve(send())
     assert sorted(a for a, _ in w.sent) == ["ali@x", "can@x", "ece@x"] and not stored(w)["effects"]
@@ -161,8 +162,8 @@ def test_a_b04_record_leaves_the_file_and_is_not_in_the_history():
     runner, good = w.approve(send())
     assert good and sorted(a for a, _ in w.sent) == ["ali@x", "ece@x"] and not stored(w)["effects"]
     assert "B04" in [d.code for d in runner.ctx.report.sorted()]
-    (keys,) = json.loads(w.env.files[HISTORY]).values()
-    assert len(keys) == 2
+    (step,) = json.loads(w.env.files[HISTORY])["steps"]
+    assert len(step["keys"]) == 2 and sorted(step["addresses"]) == ["ali@x", "ece@x"]
 
 
 def test_every_value_type_survives_the_stored_effect():
@@ -187,8 +188,8 @@ def test_a_second_approval_does_not_send_again():
     assert len(w.sent) == 3
 
 
-def test_a_step_without_once_per_is_not_sent_twice():
-    text = send("Open a.mem\nPost\n  to adres\n  body ad")
+def test_a_step_with_every_time_is_not_sent_twice():
+    text = send("Open a.mem\nPost every time\n  to adres\n  body ad")
     w = world()
     w.prepare(text)
     w.approve(text)
@@ -214,13 +215,10 @@ def test_without_a_terminal_the_file_is_byte_identical():
     assert w.env.files[WAITING] == before and not w.sent
 
 
-def test_a_new_preparation_replaces_the_old_one_also_when_nothing_waits_or_it_fails():
+def test_every_preparation_is_stored_also_when_nothing_waits_or_it_fails():
     w = world()
-    w.prepare(send())
-    assert stored(w)["effects"]
     w.env.files["a.mem"] = w.pack(["ad|adres|tutar"])
     assert not w.prepare(send()).effects and not stored(w)["effects"]
-    w.prepare(send())
     broken = send("Open yok.mem\nSave as out.mem", "")
     w.prepare(broken)
     assert stored(w)["failure"] and not stored(w)["effects"]
@@ -229,7 +227,7 @@ def test_a_new_preparation_replaces_the_old_one_also_when_nothing_waits_or_it_fa
 def test_a_failed_preparation_is_shown_and_gives_nothing_to_apply():
     w = world()
     w.prepare(send("Open yok.mem", ""))
-    waiting = pending.read(w.env, "t.task", w.drivers)
+    (waiting,) = pending.read(w.env, "t.task", w.drivers)
     assert waiting.failure and pending.summary(waiting)[0].startswith("The preparation failed:")
     with pytest.raises(NotReady):
         w.approve(send("Open yok.mem", ""))

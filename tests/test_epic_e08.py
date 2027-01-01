@@ -2,7 +2,6 @@
 import pytest
 
 from kostur.cli import _parser
-from kostur_libs.email import driver as outbox
 from kostur_libs.smtp import driver as smtp
 from tests import (
     test_english_document_names as documents,
@@ -21,7 +20,7 @@ RENAMED = {
     "kostur bekleyenler": "kostur pending", "kostur zamanla": "kostur schedule", "--bildir": "--notify", "--izle": "--watch",
     "--kaldir": "--remove", "--liste": "--list",
     "eposta.toml": "email.toml", "sunucu": "server", "guvenlik": "security", "kullanici": "user", "gonderen": "sender",
-    "KOSTUR_SMTP_SIFRE": "KOSTUR_SMTP_PASSWORD", "giden.csv": "outbox.csv", "tarih;adres;konu;metin": "date;to;subject;body",
+    "KOSTUR_SMTP_SIFRE": "KOSTUR_SMTP_PASSWORD", "giden.csv": "Draft email as <file>", "tarih;adres;konu;metin": "`to`, `subject`, `body`",
     "KOSTUR_BASLIK": "KOSTUR_TITLE", "KOSTUR_ZAMAN": "KOSTUR_WHEN",
     ".kostur/kilit": ".kostur/lock", ".kostur/gonderilen.json": ".kostur/sent.json", ".kostur/bekleyen/": ".kostur/pending/",
     ".kostur/zamanlayici.log": ".kostur/scheduler.log",
@@ -61,7 +60,7 @@ def test_e08_c2_the_commands_are_english():
 
 
 def test_e08_c3_the_settings_keep_the_new_names_only():
-    assert smtp.SETTINGS == "email.toml" and smtp.PASSWORD == "KOSTUR_SMTP_PASSWORD" and outbox.FILE == "outbox.csv"
+    assert smtp.SETTINGS == "email.toml" and smtp.PASSWORD == "KOSTUR_SMTP_PASSWORD"
     assert set(smtp._TYPES) == {"server", "port", "security", "user", "sender"}
 
 
@@ -100,5 +99,5 @@ def test_e08_t08_c1_every_epic_criterion_has_a_test():
 def test_e08_t08_c2_the_release_note_has_a_table_for_each_kind_of_name():
     text = NOTE.read_text("utf-8")
     assert text.count("\n| `") >= len(RENAMED) - 10
-    for heading in ("Commands and options", "Settings, outbox and scheduler", "Library", "Folders and files of the project"):
+    for heading in ("Commands and options", "Settings, drafts and scheduler", "Library", "Folders and files of the project"):
         assert f"## {heading}" in text

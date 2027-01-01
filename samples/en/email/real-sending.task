@@ -1,17 +1,17 @@
 Late invoice reminders, really sent
 
-Import   smtp, en-us
-Use      invoices.xlsx, customers.xlsx, Email
+Import   en-us
+Use      invoices.xlsx, customers.xlsx, Send email
 
 Do
   Open   invoices.xlsx
   Keep   Paid is no
   Keep   Due Date before 30 days ago
   Match  with customers.xlsx by Customer Code
-  Email  once per Invoice No
-    to       E-mail
-    subject  "Payment reminder: {Invoice No}"
-    body     "Dear {Customer}, your invoice {Invoice No} of {Amount} USD is overdue."
+  Send email  once per Invoice No
+    to        E-mail
+    subject   "Payment reminder: {Invoice No}"
+    body      "Dear {Customer}, your invoice {Invoice No} of {Amount} USD is overdue."
+    if empty  skip and tell me
 
-Ask me   before Email
-Problem  E-mail is empty: skip and tell me
+Ask me   before Send email

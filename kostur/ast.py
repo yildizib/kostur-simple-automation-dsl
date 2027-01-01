@@ -275,6 +275,9 @@ class Word(Step):
     every_days: int | None = None
     fault: Any = None
     broken: bool = False
+    file: str | None = None  # of `Draft <channel> as <file>`
+    every_time: bool = False
+    if_empty: str | None = None  # "skip" | "stop"
 
 
 @dataclass(frozen=True)
@@ -295,12 +298,6 @@ class Resource:
 
 
 @dataclass(frozen=True)
-class Problem:
-    column: Name
-    line: int
-
-
-@dataclass(frozen=True)
 class Reference:
     """An imported library or an approved effect, with its line."""
     name: str
@@ -318,6 +315,14 @@ class When:
 
 
 @dataclass(frozen=True)
+class Unasked:
+    """The line `Send without asking`: the send steps it names and the most records for one run (spec 12.6)."""
+    names: tuple
+    limit: int
+    line: int
+
+
+@dataclass(frozen=True)
 class Task:
     title: str
     imports: tuple
@@ -325,8 +330,8 @@ class Task:
     uses: tuple
     steps: tuple
     approvals: tuple
-    problems: tuple
     file: str = ""
+    unasked: Unasked | None = None
 
 
 @dataclass(frozen=True)
@@ -350,6 +355,7 @@ class StepDef:
     params: tuple
     body: Any  # tuple of steps | Native
     line: int
+    channel: str | None = None  # the name after `Send` and `Draft`; `name` is then `Send <channel>`
 
 
 @dataclass(frozen=True)

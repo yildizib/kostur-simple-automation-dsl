@@ -1,16 +1,18 @@
-"""E08-T04: the settings, the outbox and the scheduled jobs carry English names. Nothing here sends e-mail."""
+"""E08-T04: the settings, the drafts and the scheduled jobs carry English names. Nothing here sends e-mail."""
 import plistlib
-from datetime import date
 from types import SimpleNamespace
 
 import pytest
 
-from kostur.drivers import SendContext
+from kostur.compiler import Host, compile_task, compute_task
 from kostur.env import MemoryEnvironment
 from kostur.errors import Fault
+from kostur.runner import EffectRunner
 from kostur.scheduler import common, launchd, systemd
-from kostur_libs.email import driver as outbox
+from kostur_libs import LIBRARIES
 from kostur_libs.smtp import driver as smtp
+from tests.memory import task
+from tests.test_std import DRIVERS
 from tests.test_smtp import folder, settings
 
 OLD = ("sunucu", "gonderen", "guvenlik", "kullanici", "eposta", "giden", "SIFRE", "KOSTUR_ZAMAN", "KOSTUR_BASLIK")
@@ -39,11 +41,14 @@ def test_e08_t04_c1_the_old_file_and_keys_are_not_read():
     assert "unknown setting: sunucu" in fault.value.message
 
 
-def test_e08_t04_c2_the_outbox_is_outbox_csv():
-    env = MemoryEnvironment()
-    outbox.send({"to": "a@b", "subject": "s", "body": "b"}, SendContext(env, "T", date(2026, 12, 31)))
-    assert outbox.FILE == "outbox.csv" and set(env.files) == {"outbox.csv"}
-    assert env.files["outbox.csv"].decode("utf-8-sig").splitlines()[0] == "date;to;subject;body"
+def test_e08_t04_c2_the_drafts_have_english_columns():
+    """Since E11-T02 there is no outbox.csv; the task names the file of its drafts."""
+    steps = 'Open a.csv\nDraft email as d.csv\n  to ad\n  subject "s"\n  body "b"'
+    env = MemoryEnvironment({"a.csv": b"ad\na@b.com\n"})
+    host = Host(env, DRIVERS, LIBRARIES)
+    compiled = compile_task(task(steps, "", "a.csv, d.csv").encode(), host)
+    assert EffectRunner(compiled.program, ctx := compute_task(compiled, host), env).apply(ctx.effects)
+    assert env.files["d.csv"].decode("utf-8-sig").splitlines() == ["to;subject;body;last sent", "a@b.com;s;b;"]
 
 
 def when(days, hour=9, minute=0, day=None):

@@ -5,7 +5,6 @@ No errors.
 Müşteri başına tek hatırlatma, ödenmemiş her faturayı sıralayarak
 
 It may read: faturalar.xlsx, müşteriler.xlsx
-It may send with: Email
 
 Steps:
   - faturalar.xlsx is opened.
@@ -13,11 +12,8 @@ Steps:
   - The information of the row with the same 'Müşteri Kodu' is added from müşteriler.xlsx.
   - The column 'Kalem' is added: "{Fatura No} - {Tutar} TL - vade {Vade Tarihi}".
   - For each Müşteri, E-posta, the values of 'Kalem' are joined into one text, one per line; only these columns remain.
-  - One Email is sent for every row (to: E-posta; subject: "Ödenmemiş faturalarınız"; body: "Sayın {Müşteri}, ödenmemiş faturalarınız:
-{Kalem}"). For the same 'E-posta', only once.
-
-You are asked first: Email
-A row where 'E-posta' is empty is skipped when sending, and you are told.
+  - One draft email is shown on the screen for every row (to: E-posta; subject: "Ödenmemiş faturalarınız"; body: "Sayın {Müşteri}, ödenmemiş faturalarınız:
+{Kalem}"). Nothing is sent. A row with an empty value in it is left out, and you are told.
 
 === try
 line   7  faturalar.xlsx is opened.  → 7 rows
@@ -25,11 +21,7 @@ line   8  Only these rows remain: Ödendi is hayır.  → 6 rows
 line   9  The information of the row with the same 'Müşteri Kodu' is added from müşteriler.xlsx.  → 6 rows
 line  10  The column 'Kalem' is added: "{Fatura No} - {Tutar} TL - vade {Vade Tarihi}".  → 6 rows
 line  11  For each Müşteri, E-posta, the values of 'Kalem' are joined into one text, one per line; only these columns remain.  → 4 rows
-line  12  One Email is sent for every row (to: E-posta; subject: "Ödenmemiş faturalarınız"; body: "Sayın {Müşteri}, ödenmemiş faturalarınız:
-{Kalem}"). For the same 'E-posta', only once.  → 2 rows
-
-If it had run:
-- Email: 2 drafts will be written
+Draft email: 2 drafts, nothing is sent
     to: demir@example.com
     subject: Ödenmemiş faturalarınız
     body: Sayın Demir Ltd, ödenmemiş faturalarınız:
@@ -42,26 +34,35 @@ F-202 - 3.000 TL - vade 11.12.2026
 F-203 - 4.800 TL - vade 21.11.2026
 F-207 - 1.500 TL - vade 20.01.2027
 
+line  12  One draft email is shown on the screen for every row (to: E-posta; subject: "Ödenmemiş faturalarınız"; body: "Sayın {Müşteri}, ödenmemiş faturalarınız:
+{Kalem}"). Nothing is sent. A row with an empty value in it is left out, and you are told.  → 2 rows
+
+If it had run:
+(no file will be written, nothing will be sent)
+
 Notices:
 Line 9: No match in müşteriler.xlsx: M5 [B02]
+Line 12: 'E-posta' and 'Müşteri' are empty, skipped (faturalar.xlsx row 9) [B01]
 Line 12: 'E-posta' is empty, skipped (faturalar.xlsx row 8) [B01]
-Line 12: 'E-posta' is empty, skipped (faturalar.xlsx row 9) [B01]
 
 This was a rehearsal; nothing changed.
 
 === run
-Line 9: No match in müşteriler.xlsx: M5 [B02]
-Line 12: 'E-posta' is empty, skipped (faturalar.xlsx row 8) [B01]
-Line 12: 'E-posta' is empty, skipped (faturalar.xlsx row 9) [B01]
-
-Done:
-- Email: 2 drafts written
-
-=== outbox.csv
-date;to;subject;body
-31.12.2026;demir@example.com;Ödenmemiş faturalarınız;"Sayın Demir Ltd, ödenmemiş faturalarınız:
+Draft email: 2 drafts, nothing is sent
+    to: demir@example.com
+    subject: Ödenmemiş faturalarınız
+    body: Sayın Demir Ltd, ödenmemiş faturalarınız:
 F-201 - 12.500,50 TL - vade 17.10.2026
-F-202 - 3.000 TL - vade 11.12.2026"
-31.12.2026;ayse@example.com;Ödenmemiş faturalarınız;"Sayın Ayşe Yılmaz, ödenmemiş faturalarınız:
+F-202 - 3.000 TL - vade 11.12.2026
+
+    to: ayse@example.com
+    subject: Ödenmemiş faturalarınız
+    body: Sayın Ayşe Yılmaz, ödenmemiş faturalarınız:
 F-203 - 4.800 TL - vade 21.11.2026
-F-207 - 1.500 TL - vade 20.01.2027"
+F-207 - 1.500 TL - vade 20.01.2027
+
+Line 9: No match in müşteriler.xlsx: M5 [B02]
+Line 12: 'E-posta' and 'Müşteri' are empty, skipped (faturalar.xlsx row 9) [B01]
+Line 12: 'E-posta' is empty, skipped (faturalar.xlsx row 8) [B01]
+
+No file was written and nothing was sent.

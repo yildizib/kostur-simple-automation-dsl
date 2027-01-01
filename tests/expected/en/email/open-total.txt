@@ -1,0 +1,54 @@
+=== check
+No errors.
+
+=== explain
+Weekly total of the unpaid invoices
+
+When: every Friday 16:00 (to set it up: kostur schedule)
+It may read: invoices.xlsx
+It may send with: Send email
+
+Steps:
+  - invoices.xlsx is opened.
+  - Only these rows remain: Paid is no.
+  - For each Paid: 'Invoices' is the number of rows, 'Total' is the total of 'Amount'; only these columns remain.
+  - One email is sent for every row (to: "accounting@example.com"; subject: "Unpaid invoices"; body: "{Invoices} invoices are not paid yet, {Total} USD in total."). Every run sends it again. An empty value in it stops the task.
+
+You are asked first: Send email
+
+=== try
+line   8  invoices.xlsx is opened.  → 7 rows
+line   9  Only these rows remain: Paid is no.  → 6 rows
+line  10  For each Paid: 'Invoices' is the number of rows, 'Total' is the total of 'Amount'; only these columns remain.  → 1 rows
+line  15  One email is sent for every row (to: "accounting@example.com"; subject: "Unpaid invoices"; body: "{Invoices} invoices are not paid yet, {Total} USD in total."). Every run sends it again. An empty value in it stops the task.  → 1 rows
+
+If it had run:
+- Send email: 1 records will be sent
+    to: accounting@example.com
+    subject: Unpaid invoices
+    body: 6 invoices are not paid yet, 24,700.50 USD in total.
+
+This was a rehearsal; nothing changed.
+
+=== run
+Send email: 1 records will be sent.
+
+Look at this first:
+- The only address never got anything from this task before: accounting@example.com
+
+Who is included:
+- Only these rows remain: Paid is no.
+
+The only one:
+    to: accounting@example.com
+    subject: Unpaid invoices
+    body: 6 invoices are not paid yet, 24,700.50 USD in total.
+
+
+Done:
+- Send email: 1 records sent
+
+=== sent
+    to: accounting@example.com
+    subject: Unpaid invoices
+    body: 6 invoices are not paid yet, 24,700.50 USD in total.

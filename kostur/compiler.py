@@ -27,6 +27,7 @@ class Compiled:
     program: Program
     report: Report
     sources: Sources
+    data: bytes  # the task file
     libs: tuple = ()  # the lib/ files that were read
 
     @property
@@ -53,8 +54,8 @@ def compile_task(data, host, with_data=True):
                 report.add(reference.line, "U01", f"{reference.name} in the Import line is never used.")
     check_rules(program, host.env, report)
     sources = Sources(host.env, libraries.file_types, fmt)
-    check_schemas(program.steps, CheckContext(report, sources if with_data else None, task.problems))
-    return Compiled(program, report, sources, tuple(sorted(libraries.files)))
+    check_schemas(program.steps, CheckContext(report, sources if with_data else None))
+    return Compiled(program, report, sources, data, tuple(sorted(libraries.files)))
 
 
 def _hidden_use(program):
@@ -64,7 +65,8 @@ def _hidden_use(program):
 
 def compute_task(compiled, host, observe=None, show=None):
     """The context with the queued effects, or None after a run-time error."""
-    ctx = RunContext(compiled.program, compiled.sources, compiled.report, host.env, host.env.today(), show or (lambda table: None))
+    ctx = RunContext(compiled.program, compiled.sources, compiled.report, host.env, host.env.today(),
+                     show or (lambda table: None), host.env.show)
     try:
         compute(compiled.program.steps, EMPTY_TABLE, ctx, observe)
     except Stopped:
@@ -75,7 +77,7 @@ def compute_task(compiled, host, observe=None, show=None):
 def describe_file(file, host, format_name=None):
     """(Table, Schema, notices, Format) of a data file, using the standard file types."""
     libraries = Libraries(host.env, host.standard, host.drivers, Report())
-    scope, formats = libraries.task_scope([ast.Reference(n, 0) for n in host.standard.names() if not libraries.only_file_types(n)])
+    scope, formats = libraries.task_scope([ast.Reference(n, 0) for n in host.standard.names() if not libraries.needs_no_import(n)])
     if format_name and format_name not in formats:
         _, formats = libraries.task_scope([ast.Reference(format_name, 0)])
         if format_name not in formats:

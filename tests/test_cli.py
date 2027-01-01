@@ -12,6 +12,7 @@ import pytest
 from kostur import cli, env, scheduler
 from kostur.errors import Fault
 from kostur.scheduler import common
+from tests.mailbox import open_mailbox
 from tests.spec_tables import ROOT
 from tests.written import readable
 
@@ -34,6 +35,11 @@ def folder(tmp_path, monkeypatch):
     return tmp_path / "is"
 
 
+@pytest.fixture
+def letters(monkeypatch):
+    return open_mailbox(monkeypatch)
+
+
 def contents(folder):
     return {p.relative_to(folder): p.read_bytes() for p in sorted(folder.rglob("*")) if p.is_file() and p.name != "lock"}
 
@@ -52,26 +58,24 @@ def test_weekly_collection_dry_run(folder, capsys):
     assert contents(folder) == before
 
 
-def test_weekly_collection_run_twice_and_a_week_later(folder, capsys, monkeypatch):
+def test_weekly_collection_run_twice_and_a_week_later(folder, capsys, monkeypatch, letters):
     answer(monkeypatch, "yes")
     job = str(folder / "weekly-collection.task")
-
-    def sent():
-        return len((folder / "outbox.csv").read_text("utf-8-sig").splitlines()) - 1
-    assert cli.main(["run", job]) == 0 and sent() == 2
+    assert cli.main(["run", job]) == 0 and [m["to"] for m in letters] == ["harper@example.com", "alice@example.com"]
     assert (folder / "collection.xlsx").exists()
     capsys.readouterr()
-    assert cli.main(["run", job]) == 0 and sent() == 2
+    assert cli.main(["run", job]) == 0 and len(letters) == 2
     assert "2 records" in capsys.readouterr().out
     monkeypatch.setattr(Day, "now", date(2027, 1, 7))
-    assert cli.main(["run", job]) == 0 and sent() == 4
+    assert cli.main(["run", job]) == 0 and len(letters) == 4
     assert not list(folder.glob(".kostur-*"))
 
 
 def test_without_a_terminal_nothing_is_sent(folder):
+    (folder / "email.toml").write_text('server = "localhost"\nsender = "Accounting <report@example.com>"\n', "utf-8")
     done = subprocess.run([sys.executable, "-m", "kostur.cli", "run", "weekly-collection.task"], cwd=folder,
                           stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8")
-    assert done.returncode == 0 and "[B06]" in done.stdout and not (folder / "outbox.csv").exists()
+    assert done.returncode == 0 and "[B06]" in done.stdout and "sent." not in done.stdout.split("Done:")[1]
 
 
 def test_errors_go_to_standard_error(folder, capsys):
@@ -95,7 +99,7 @@ def test_explain_needs_no_data(folder, capsys):
     for file in folder.glob("*.xlsx"):
         file.unlink()
     assert cli.main(["explain", str(folder / "weekly-collection.task")]) == 0
-    assert "You are asked first: Email" in capsys.readouterr().out
+    assert "You are asked first: Send email" in capsys.readouterr().out
 
 
 def test_debug_follows_a_row(folder, capsys):
@@ -150,19 +154,21 @@ def write_excel_files_later(monkeypatch):
     monkeypatch.setattr("openpyxl.writer.excel.datetime", SimpleNamespace(datetime=Later, timezone=timezone))
 
 
-def test_e02_t01_c1_prepare_then_approve_equals_a_normal_run(folder, tmp_path, monkeypatch, capsys):
+def test_e02_t01_c1_prepare_then_approve_equals_a_normal_run(folder, tmp_path, monkeypatch, capsys, letters):
     other = tmp_path / "other"
     shutil.copytree(folder, other)
     job = "weekly-collection.task"
     answer(monkeypatch, "y")
     assert cli.main(["run", str(other / job)]) == 0
+    normal = letters[:]
+    letters.clear()
     write_excel_files_later(monkeypatch)
     assert cli.main(["prepare", str(folder / job)]) == 0
-    assert not (folder / "outbox.csv").exists() and "2 drafts" in capsys.readouterr().out.split("Prepared:")[1]
+    assert not letters and "2 records" in capsys.readouterr().out.split("Prepared:")[1]
     assert cli.main(["pending", str(folder)]) == 0
     assert job in capsys.readouterr().out
     assert cli.main(["approve", str(folder / job)]) == 0
-    assert (folder / "outbox.csv").read_bytes() == (other / "outbox.csv").read_bytes()
+    assert letters == normal and len(letters) == 2
     ours, theirs = folder / "collection.xlsx", other / "collection.xlsx"
     assert ours.read_bytes() != theirs.read_bytes()  # the time in the file
     assert readable(ours) == readable(theirs)
@@ -201,7 +207,7 @@ def test_prepare_notifies_only_when_asked(folder, monkeypatch, capsys):
     assert len(shown) == 1 and "waiting for your approval" in shown[0][1] and "Ayşe" not in shown[0][1]
     (folder / "invoices.xlsx").unlink()
     assert cli.main(["prepare", str(job), "--notify"]) == 1
-    assert shown[-1][1] == "The preparation failed." and "The preparation failed" in capsys.readouterr().err
+    assert shown[-1][1] == "The preparation failed. From before: 1." and "The preparation failed" in capsys.readouterr().err
     assert cli.main(["pending", str(folder)]) == 0 and "The preparation failed:" in capsys.readouterr().out
 
 

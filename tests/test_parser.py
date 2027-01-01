@@ -33,15 +33,14 @@ def test_weekly_task():
     task, found = parse_task(WEEKLY)
     assert found == []
     assert task.title == "Weekly collection follow-up"
-    assert [i.name for i in task.imports] == ["email", "en-us"]
+    assert [i.name for i in task.imports] == ["en-us"]
     assert task.when == ast.When("monday", None, 9, 0, line=4)
-    assert [(u.kind, u.name) for u in task.uses][-2:] == [("file", "collection.xlsx"), ("step", "Email")]
+    assert [(u.kind, u.name) for u in task.uses][-2:] == [("file", "collection.xlsx"), ("step", "Send email")]
     assert len(task.steps) == 13
-    assert [a.name for a in task.approvals] == ["Email"]
-    assert [p.column for p in task.problems] == ["E-mail"]
+    assert [a.name for a in task.approvals] == ["Send email"]
     choose, email = task.steps[5], task.steps[12]
     assert isinstance(choose, ast.Choose) and len(choose.cases) == 2
-    assert (email.name, email.once_per, email.every_days) == ("Email", "E-mail", 7)
+    assert (email.name, email.once_per, email.every_days, email.if_empty) == ("Send email", "E-mail", 7, "skip")
     assert [a.name for a in email.args] == ["to", "subject", "body"]
     assert email.args[1].value == ast.Quoted("Payment reminder")
 

@@ -1,0 +1,23 @@
+Daily report of the unpaid invoices to the team
+
+Import   en-us
+When     every weekday at 08:00
+Use      invoices.xlsx as input, Send email
+
+Do
+  Open   invoices.xlsx
+  Keep   Paid is no
+  Summarize by Paid
+    count         as Invoices
+    total Amount  as Total
+  Add    Team: "accounting@example.com"
+
+  # once a day, also if the task runs twice
+  Send email  once per Team every 1 days
+    to        Team
+    subject   "Unpaid invoices today"
+    body      "{Invoices} invoices are not paid yet, {Total} USD in total."
+    if empty  stop
+
+# the first time you are asked; after your yes it goes out without a question
+Send without asking   email, at most 1

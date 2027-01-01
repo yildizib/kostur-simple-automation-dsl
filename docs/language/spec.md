@@ -56,9 +56,9 @@ Each line is of the first kind that matches:
 | other | error K104 |
 
 - If the title line starts with a section word, the title is missing (K102).
-- Section words: `Import`, `When`, `Use`, `Do`, `Ask me`, `Problem`, in this order (K103). All but `Problem` appear at
+- Section words: `Import`, `When`, `Use`, `Do`, `Ask me`, `Send without asking`, in this order (K103). Each appears at
   most once (K103). `Do` is required and has at least one step (K105).
-- `Library`, `Step`, `File`, `Format` and `Native` are only valid in `.lib` files; in a task they are K202.
+- `Library`, `Step`, `File`, `Channel`, `Format` and `Native` are only valid in `.lib` files; in a task they are K202.
 - Nothing else is written on the `Do` line. The other sections have their content on the same line, and it cannot be empty (K104).
 - A `When` line that does not follow the grammar is K113; the message lists the four forms: `every day at 09:00`, `every weekday at 09:00`,
   `every Monday at 09:00`, `every month on day 1 at 09:00`. `weekday` is Monday to Friday. Day names are compared folded. The hour is 0-23 with one
@@ -145,22 +145,22 @@ A period is written only after `in`, in a condition. It is a run of whole days, 
 EBNF: `[ ]` optional, `{ }` zero or more, `|` alternative. Words are separated by at least one whitespace.
 
 ```ebnf
-task          = title-line , [ import ] , [ when ] , [ use ] , do , [ ask-me ] , { problem } ;
+task          = title-line , [ import ] , [ when ] , [ use ] , do , [ ask-me ] , [ unasked ] ;
 import        = "Import" , library-name , { "," , library-name } ;
 when          = "When" , "every" , ( "day" | "weekday" | day-name | "month" , "on" , "day" , day ) , "at" , time ;
 day-name      = "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday" | "Sunday" ;
 day           = 1 .. 28 ;
 time          = hour , ":" , minute ;
 use           = "Use" , resource , { "," , resource } ;
-resource      = step-word | file , [ "as" , ( "input" | "output" , [ "replacing old" ] ) ] | every-file , [ "as" , "input" ] ;
+resource      = step-word | "Send" , channel | file , [ "as" , ( "input" | "output" , [ "replacing old" ] ) ] | every-file , [ "as" , "input" ] ;
 every-file    = "every" , "." , extension , "in" , folder ;
 do            = "Do" , step , { step } ;
 ask-me        = "Ask me" , "before" , effect , { "," , effect } ;
-effect        = step-word | "Save" ;
-problem       = "Problem" , column , "is empty: skip and tell me" ;
+effect        = step-word | "Send" , channel | "Save" ;
+unasked       = "Send without asking" , ( channel | step-word ) , { "," , ( channel | step-word ) } , "," , "at most" , positive-integer ;
 
 step          = open | call | match | keep | pick | remove | fill | add | choose
-              | sort | total | average | count | summarize | join | show | save | only | word ;
+              | sort | total | average | count | summarize | join | show | save | only | send | draft | word ;
 
 open          = "Open" , ( ( file , { "," , file } | every-file ) , [ "," , "file name as" , new-column ] | given-name ) ;
 call          = "Call" , "it" , given-name ;
@@ -184,7 +184,11 @@ join          = "Join" , column , "by" , columns ;
 show          = "Show" ;
 save          = "Save" , "as" , file ;
 only          = "Only" , columns ;
-word          = step-word , [ "once per" , column , [ interval ] ] , { field } ;
+send          = "Send" , channel , repeat , { field } , [ if-empty ] ;
+draft         = "Draft" , channel , [ "as" , file ] , { field } , [ if-empty ] ;
+if-empty      = "if empty" , ( "skip and tell me" | "stop" ) ;             (* a line of its own, like a field *)
+word          = step-word , [ repeat ] , { field } ;
+repeat        = "once per" , column , [ interval ] | "every time" ;
 field         = field-name , ( string | expression ) ;
 interval      = "every" , positive-integer , "days" ;
 
@@ -210,7 +214,10 @@ columns       = column , { "," , column } ;
 
 1. If the first word of a step is not a core verb, the line is parsed as `word`; the checker decides whether it is defined.
    A line that does not fit its core verb's pattern is K203, and the message shows the correct pattern. An undefined word gets
-   only K201, never a pattern error. If a standard library defines the word, the `Import` line is suggested.
+   only K201, never a pattern error. If a standard library defines the word, the `Import` line is suggested; if the word
+   is the name of a channel (`Email`), `Draft email` and `Send email` are.
+   `Send` and `Draft` are always followed by a channel, in lowercase ASCII letters (K203); `Send` or `Draft` and the channel together are the word of the step.
+   After `Draft <channel>` only `as <file>` may follow: `once per` and `every time` there are K203, because a draft counts as sent to nobody.
 2. Separator words are searched for outside opaque regions, as whole words, at their **leftmost** occurrence.
 3. In a condition `(` and `)` are symbols everywhere, and the whole words `and` and `or` separate its parts. In each part the leftmost operator
    (`is`, `over`, `under`, `at least`, `at most`, `before`, `after`, `contains`, `in`, `from`, `until`) separates the column from the value.
@@ -242,10 +249,9 @@ The parser builds this tree from text alone. It opens no files and does not chec
 Every node carries its source file and line number.
 
 ```
-Task(title, imports: [name], when: When?, uses: [Resource], steps: [Step], approvals: [name], problems: [Problem])
+Task(title, imports: [name], when: When?, uses: [Resource], steps: [Step], approvals: [name])
 When(days: day | weekday | monday .. sunday | month, day: int?, hour: int, minute: int)
 Resource(kind: file | step, name)
-Problem(column)
 
 Open(source: TableRef)          Call(name)
 Match(source: TableRef, key)    Keep(condition)        Remove(condition)
@@ -257,7 +263,7 @@ Total(column, groups, name)     Average(column, groups, name)     Count(groups, 
 Summarize(groups, lines: [Summary(what, column: column?, name)])
 Join(column, groups)
 Show()                          Save(file)             Only(columns)
-Word(name, args: [Arg], once_per: column?, every_days: int?)
+Word(name, args: [Arg], once_per: column?, every_days: int?, every_time: bool, file: file?, if_empty: skip | stop?)     file: only of `Draft ... as`
 Invalid()
 
 Library(name, imports, steps: [StepDef], files: [FileDef], format: FormatDef?)
@@ -306,8 +312,8 @@ the whole column becomes Text; Number cells return to their raw spelling (canoni
 
 ### 6.3 Folding
 
-`fold(s)`: maps `İ`, `I`, `ı` to `i`, then lowercases. `is`, `is not` and `contains` fold both sides when comparing Text.
-Grouping, `Match` and `once per` do not fold.
+`fold(s)`: maps `İ`, `I`, `ı` to `i`, then lowercases. `is`, `is not` and `contains` fold both sides when comparing Text, and so does the sending history (13.3): `a@x.com` and `A@X.com` are one key.
+Grouping and `Match` do not fold.
 
 ### 6.4 Rendering
 
@@ -503,20 +509,26 @@ All stages run, and everything found is listed in line order, then code order. W
 |---|---|
 | The first step must be `Open`. A library step works on a table that is open already, so it cannot be the first | K204 |
 | Every file used must be in `Use` | K310 |
-| Every send step used (`Native send`) must be in `Use` | K310 |
-| Every send step used needs `Ask me before <step>` | K311 |
+| Every send step used (`Native send`) must be in `Use`, a channel as `Send <channel>` | K310 |
+| Every send step used needs `Ask me before <step>`, or its channel on the line `Send without asking` (12.6) | K311 |
+| A send step is on both lines | K319 |
+| `every time` in a step that is on the line `Send without asking`; `once per <column> every 1 days` is suggested | U02 |
+| `Draft <channel>` in `Use` or `Ask me`: a draft sends nothing, so it needs neither; only the file of `Draft ... as` is in `Use` (K310) | K203 |
+| `When` and a `Draft` without a file: nobody would see the drafts | K318 |
 | A file `as input` cannot be a `Save` target, a file `as output` cannot be read with `Open` or `Match`, and a file has one role | K316 |
 | A `Save` target cannot be a file the task reads with `Open` or `Match` (regardless of order), nor one that its `Open every` would read next time | K312 |
-| Two `Save` steps cannot share a target; a file that a driver in use declares as reserved (`outbox.csv` for `outbox`) cannot be a target | K313 |
+| Two `Save` steps cannot share a target | K313 |
 | Two send steps cannot have the same identity (13.3) | K309 |
-| `Problem` present but no send step | K203 |
-| A name in `Use` or `Ask me` is never used; an imported library is never used | U01 |
-| `When` and a send step present, no `once per` | U02 |
+| `if empty` under a step that is neither a `Send` nor a `Draft` (13.2) | K203 |
+| A name in `Use`, `Ask me` or `Send without asking` is never used; an imported library is never used | U01 |
 | `When every month`, and a `Keep` with `in last <n> days`, n from 28 to 31; `in last month` is suggested | U04 |
 | `When every weekday`, and a `Keep` with `is today`; `When every day` and `in last 3 days` are suggested | U04 |
+| A send step starts without a history, and the history holds the same step under an older name (13.3) | U05 |
 
-These rules apply **after** `Step` bodies are expanded: a step that a library sends with must be named in the task's own `Use` and `Ask me`
-lines. A library cannot grant permission, and it names no file at all (16.5).
+The file of `Draft ... as` is a `Save` target in these rules.
+
+These rules apply **after** `Step` bodies are expanded: a step that a library sends with must be named in the task's own `Use` line and in its `Ask me`
+or `Send without asking`. A library cannot grant permission, and it names no file at all (16.5).
 
 The role of a file in `Use` is optional: none, some or all files may have one. `as input` says that the file is only read, `as output` that it is only written.
 A file without a role may be either. `as output` is also the permission to write without a question (12.2), and says what becomes of an older file (12.3).
@@ -616,8 +628,12 @@ Notation: `S` input schema, `T` input table.
 A `Word` node is bound to the `Step` definition with its name.
 
 - **Check:** the word is defined (K201). Every parameter is given exactly once: extra or repeated is K207, missing K208.
-  Values follow 16.4. `once per` is only allowed on `send` steps (K203); the `every` number is at least 1 (K203).
+  Values follow 16.4. A `send` step says how often: `once per <column>`, `once per <column> every <n> days` or `every time`. None of them is K203, and the message shows
+  the three forms. On any other step they are K203. The `every` number is at least 1 (K203).
 - **With a `Do` body:** 16.5. **`Native calculate`:** 16.6. **`Native send`:** section 13.
+
+- **`Send <channel>`** is bound to the `Channel` definition with that name (16.1) and is a send step: section 13.
+- **`Draft <channel>`** is bound to the same definition and sends nothing: 13.4.
 
 ### 11.13 Only
 
@@ -679,11 +695,12 @@ A `Word` node is bound to the `Step` definition with its name.
 
 ### 12.2 Approval
 
-- Asked immediately before each effect, naming its kind and number of records. Only `y` or `yes` approves.
-- Sending always asks. `Save` asks if it is named in `Ask me`, or if the target file already exists and is not `as output`.
+- Every effect that asks has its own question, asked immediately before it, below the approval screen (12.5). It names the kind of the effect and the number of records.
+  Only `y` or `yes` approves; `list` shows every record and asks again; everything else, also an empty answer, does not approve.
+- Sending asks, unless the task has the line `Send without asking` and 12.6 lets the record go. `Save` asks if it is named in `Ask me`, or if the target file already exists and is not `as output`.
 - Without a terminal the answer is no. A refused effect is skipped with notice B06; later effects continue.
 - A send step with no remaining records does not ask.
-- The question says whether the step writes drafts or really sends and, for real sending, the note of the driver's session (16.6), such as server and sender.
+- The question of a send step holds the note of the driver's session (16.6), such as server and sender.
 - Before the first question, `prepare` is called for every send step that has records. If one fails: K503, and **no** effect is applied.
 
 ### 12.3 Save
@@ -715,20 +732,30 @@ A task can be prepared while nobody is there and approved later.
 - Compute runs as in 12.1. Then, in queue order: a `Save` that would not ask (12.2) is written; every other effect **waits**. Nothing is asked,
   nothing is sent, `prepare` (16.6) is not called and the send history does not change. A send step without records does not wait.
 - What waits is stored complete: for a send step the word, driver name, identity, `every n days`, and for each record its fields, key and origin; for a `Save`
-  the file name, row count, what becomes of an old file (12.3) and the bytes to write. Approval therefore applies what was computed, even if the data files have changed since.
-- The file is `.kostur/pending/<task file name>.json`. It also holds the date, the notices and the **digest**: SHA-256 over the task file and the `lib/`
-  files it loaded. It is written on every preparation and **replaces** the previous one, even if nothing waits or the preparation failed; a failure is stored
-  with its messages.
+  the file name, the rows as the screen shows them, what becomes of an old file (12.3) and the bytes to write; for both the filters, warnings and numbers that the approval screen needs (12.5). Approval therefore applies what was computed, even if the data files have changed since.
+- The file is `.kostur/pending/<task file name>.json`. It also holds the date, the **planned day** (13.3), the notices and the **digest**: SHA-256 over the task file and the `lib/`
+  files it loaded. It is written on every preparation, even if nothing waits or the preparation failed; a failure is stored with its messages.
+- A new preparation stands **beside** what still waits from older ones; each keeps its own date, planned day and digest. Only this leaves an older preparation, and only if the new one did not fail:
+  - with `once per`, a record whose key is also in the new preparation of the same step, compared as in 13.3. The new record waits in its place;
+  - a `Save` whose file the new preparation writes or holds: of one file only the newest version waits.
+
+  Everything else keeps waiting: a record with another key, and with `every time` every record, because nobody can know which ones are the same. An older preparation of which nothing waits any more is gone.
+- The file is written in one step (12.3), so an interruption leaves the old or the new content, never a part. If it cannot be read, a preparation does not write over it: it stays as `<name>.json.damaged`
+  (`.damaged-2` and so on) next to the new one, and a notice says so.
 
 **Approving** (`approve`)
 
-- An unreadable waiting file is K511. If the digest differs from the present files, K510: the user would approve something that no longer matches the task.
+- An unreadable waiting file is K511. If the digest of the last preparation differs from the present files, K510: the user would approve something that no longer matches the task.
   In both cases nothing is applied and the file stays.
-- Records found in the send history are dropped first and reported as B05, by the rule of 13.2 and today's date.
-- `prepare` is called as in 12.2. Then for each effect the date of preparation and the **whole** content are shown (every record with all fields; for a `Save` the
-  file, the row count and whether it exists), and approval is asked.
-- After each record the waiting file is rewritten without it, also after B04; a sent record enters the history first. After K503 the remaining records
-  still wait.
+- Records found in the send history are dropped first and reported as B05, by the rule of 13.2 and the planned day of the preparation, not the day of the approval.
+- `prepare` is called as in 12.2, for each preparation before its first question. Then the approval screen of each effect is shown, the same as in `run`, with the date of the preparation below its first line,
+  and approval is asked.
+- The last preparation comes first, then the older ones, the newest of them first. The screen of an older one begins its warnings with the date and the remark that the situation may have changed since.
+  If one of them fails (K503), the rest is not asked about.
+- An older preparation whose digest differs cannot be approved. Instead of the screens it says how many records wait in their old form and asks whether to delete them; `list` shows them. Without a yes they stay.
+- If the last preparation failed, its messages come first; what waits from older ones can still be approved.
+- After each record the waiting file is rewritten without it, also after B04. The record is noted in the history before it is handed over (13.3), so an
+  interruption between two writes loses nothing. After K503 the remaining records still wait, with the one that failed.
 - If the answer is not yes, a second question asks whether to delete the effect. Only `y` or `yes` deletes it; otherwise it keeps waiting.
 - When the command ends, records dropped as B05 have left the waiting file.
 - Without an answer to a question (no terminal) nothing is applied or deleted and the file stays as it is.
@@ -736,35 +763,111 @@ A task can be prepared while nobody is there and approved later.
 **One at a time:** `run`, `prepare` and `approve` hold a lock on the task folder (`.kostur/lock`) that the system releases when the process ends. If it is taken: K512,
 nothing is done.
 
+### 12.5 The approval screen
+
+Before each question of 12.2, `run` and `approve` show the same screen, in this order:
+
+1. **What will happen**, with the number of records; for a send step also the note of the driver's session, for a `Save` what becomes of an old file.
+2. **Warnings**, under `Look at this first:`. Without a warning this part is missing. Of each kind at most five are written, then how many more there are:
+   - the notices B01, B02, B04, B08, B09, B10, B11, B12, U03 and U05 of the steps that made this table, and of the sending step itself;
+   - of a send step, the addresses that this step of this task never sent to (13.3), counted together; not for records that may have arrived already;
+   - every **unusual** number: more than 10 times the median of its column among the records, both taken without their sign. A median of 0 gives no warning.
+     The columns are those used in the fields of a send step, or all columns of a `Save`.
+3. **Who is included** (for a `Save`: what): one sentence for every `Keep` and `Remove` that the table went through, also before a `Call it` and inside library steps.
+   `Open` starts again, with the sentences of a given name if it opens one. Without such a step it says that no condition leaves a row out.
+4. **One full example** with all its fields, and why it was chosen: the record with the most unusual number; without one the first whose address never got anything, if others did; without one the
+   record with the number furthest from its median; then the longest; if all are alike, the first.
+5. **The question.**
+
+`list` writes every record with all its fields, also its address, and asks the same question again. Numbers and dates are written in the format of the task.
+
+### 12.6 Sending without a question
+
+`Send without asking   email, at most 20` names channels, written without `Send`, or send steps of a library with a word of their own, and after `at most` the most records that one run may
+send without a question. A line without a limit, or with 0, is K104; `Save` and `Send <channel>` on it are K107. The line means the same in `run` and in `prepare`.
+
+A record of a named step goes out without a question only if all of this holds:
+
+1. The run has at most as many records to send as the line allows. All steps on the line are counted together, also the records that will be asked about. Above the limit **no** record goes without a question.
+2. A person has said yes to its address in this step (13.3, the same identity), for this version of the task: the same digest (12.4) over the task file and its `lib/` files. So the first run asks, and
+   so does the first run after every change. Addresses are compared as in 13.3.
+3. It is not unclear (13.3).
+4. It belongs to this run. A record of an older preparation is asked about, also if its address was approved since.
+
+- Everything else is asked about: in `run` at once, in `prepare` it waits (12.4). The screen (12.5) says first why: the limit, no approval yet, or the addresses that nobody has approved. That is the warning B14.
+- Every yes to a send step on this line, in `run` or `approve`, approves the addresses of its records. What was approved is in `.kostur/approved/<task file name>.json`. If the file is missing, cannot be
+  read or belongs to another version, nothing is approved.
+- **`prepare` stores everything as waiting first and then sends**, in the way of 12.2 and 13.3; each record leaves the waiting file when it was sent. So an interruption loses nothing and sends nothing twice.
+  If the sending stops (K503), the rest waits and the exit code is 1.
+- **The person is told after every run:** `run` and `prepare` write how many records each step sent and to whom, what waits and why, and why the sending stopped. The waiting file keeps this until the next
+  preparation, and `pending` shows it. The notification (14.1) has the numbers only.
+
 ## 13. Send steps
 
-Steps defined with `Native send`, such as `Email`. The rules below belong to the core; a library cannot change them.
+Steps defined with `Native send`, such as `Send email`. 13.4 is about `Draft`. The rules below belong to the core; a library cannot change them.
 
 ### 13.1 Checking
 
 - Each field is an expression evaluated per row. Its type must fit the parameter type (K303, K304). A column of another type cannot be
   given to a `text` field; use a template: `"{Tutar}"`.
-- The `once per` column and every `Problem` column must be in the input schema of the send step (K301).
+- The `once per` column must be in the input schema of the send step (K301).
+- `if empty  skip and tell me` or `if empty  stop` is a line below the step, next to its fields, in any place among them and at most once (K207). Anything else after `if empty` is K203, and the
+  message shows the two forms. It belongs to the `Send` or `Draft` above it, also in the body of a library step. Under any other step, also under a library step that sends in its body, it is K203.
+- The section `Problem` of 0.1.0 is K104, and the message shows the line `if empty  skip and tell me`.
 
 ### 13.2 Eliminating rows
 
-1. For each `Problem` column, rows where it is Empty are skipped (B01).
-2. If a remaining row has an Empty field: K504. The message names the row and the column that caused it, and suggests a `Problem` line.
+1. A row is **incomplete** if a column that is used in a field or stands after `once per` is Empty in it, or if a field comes out Empty although no column is.
+2. With `if empty  skip and tell me` every incomplete row is left out (B01); the notice names the row and every such column. With `if empty  stop`, and without an `if empty`, the first incomplete
+   row is K504: the task stops before anything is written or sent. The message names the row and the columns, and without an `if empty` it shows the line that would skip.
 3. If the driver's `validate` finds a row invalid (such as a bad address), the row is skipped (B04).
-4. With `once per`: rows with an Empty key are skipped (B01). If a key occurs twice among the rest: K505.
+4. With `once per`: if a key occurs twice among the rest, compared as in 13.3: K505. If the two are written differently, the message
+   asks for one spelling, because `Total` would keep them apart.
 5. With `once per`: rows found in the history are skipped and reported together as B05. With `every n days` only if fewer than `n` days
-   have passed since the last send.
+   lie between the planned day of the last send and the planned day of this run (13.3). With `every time` steps 4 and 5 do not apply: every run sends again.
 
 The output schema is `S`, the result the remaining rows. One send per remaining row enters the queue.
 
 ### 13.3 History
 
 - `.kostur/sent.json` in the task folder. The **identity** of a send step is: task title, step word, the written form of the first
-  field, the `once per` column, and whether the driver writes drafts or really sends. A draft therefore never counts as sent. A record maps the identity plus the key to the date of the last send. The key is
-  written independently of the `Format`: Number with a decimal dot, Date as `YYYY-MM-DD`, Bool as `yes`/`no`. Changing the `Format` therefore sends nothing again.
-- It is written immediately after each send. Without `once per` no history is kept.
-- A corrupt file stops with K506; it is not treated as empty, because everyone would be sent to again.
-- If the task title changes, the history starts over.
+  field and the `once per` column. A draft (13.4) is not recorded, so it never counts as sent.
+- For each identity the file holds two lists: the **key** of `once per` with the planned day of its last send (none with `every time`), and the **address**, the value of the first field, with
+  the real date of its last send. Both are written independently of the `Format`, Number with a decimal dot, Date as `YYYY-MM-DD`, Bool as `yes`/`no`, and folded (6.3). Changing the
+  `Format` or writing an address in capital letters therefore sends nothing again.
+- **The planned day** is the day on which the `When` line last asked for a run: today, if the line names today, otherwise the latest day before it. The time of day does not count. A computer that
+  slept on Monday and prepared on Tuesday, or an approval on Thursday, therefore does not move the next Monday. The same holds for a `run` by hand. Without a `When` line it is the day of the
+  preparation, or of the `run`.
+- **A record is noted before it is handed over** to the driver, as *unclear*: its key, or with `every time` its address, with the date and the planned day. Afterwards:
+  - it was sent: the note goes, and the record enters the two lists;
+  - the driver says that it was refused (16.6): the note goes, and the record does not count as sent, so the next run tries it again;
+  - anything else, such as a dropped connection or a program that was ended: the note stays. Nobody knows whether the record arrived.
+- **An unclear record is never sent by itself.** When a later `run` or `approve` has a record with such a note, it is asked about separately, after the others of its step: the question names the
+  addresses and the date, and says that they may have arrived. After a yes they are sent again. After any other answer a second question asks whether they arrived: after a yes they enter the
+  history as sent at the first attempt, otherwise the note stays and the next run asks again.
+- With `every time` a record that was sent is no reason to ask: every run sends again, as the task says.
+- A corrupt file stops with K506; it is not treated as empty, because everyone would be sent to again. The same holds for the history file of 0.1.0, which had another name: the
+  message names it and says to look in it who was sent to, and to delete it then. A step that sends or drafts reads the history before anything is sent, also with `every time`.
+- If a part of the identity changes, the history starts over, and the old one is not taken over. U05 says so and names the old form, for a step without any history of its own, if the history holds
+  the same step word
+  - with the same title, but another first field or `once per` column, and no step of the task has that identity; or
+  - with the same first field or the same `once per` column, and a title that no `.task` file in the folder has.
+
+  With `every time` only unclear records count as an old history, because nothing else is asked of it. U05 is a warning of the check, so `check`, `try` and `run` show it, and `approve` shows it with
+  the notices of the preparation, before the question.
+
+### 13.4 Draft
+
+`Draft <channel>` prepares the same records as `Send <channel>` and shows them instead of sending.
+
+- Checking is that of 13.1. Rows are eliminated by steps 1-3 of 13.2, so what a draft shows is what would be sent. The output schema is `S`, the result the remaining rows.
+- **Without a file** the records are shown on the screen, each with all its fields. This is not an effect: like `Show` it needs no approval.
+- **With `as <file>`** the records are written as a table: one column for each field of the channel and the column `last sent`, one row for each record. This is the effect of `Save` (12.3) with all its
+  rules: the file is in `Use`, its extension needs a `write` driver (K401), and for an existing file the role in `Use` decides.
+- **Sent before:** if a step `Send <channel>` of a task with the same title really sent to the address of a record, the draft says on which day, the latest one: on the screen as a line
+  below the record, in the file in the column `last sent`, a Date, otherwise Empty. Nobody is left out for it.
+- A `Draft` calls no `prepare` and no `send`, reads no settings, and does not change the history. A second run therefore gives the same drafts.
+- A step of a library may draft, but names no file (K612).
 
 ## 14. Commands
 
@@ -793,11 +896,11 @@ The output schema is `S`, the result the remaining rows. One send per remaining 
 
 - The schedule belongs to the scheduler of the system, for this user only; no Koştur process stays open. macOS: a `launchd` agent. Linux: a `systemd`
   user timer. On any other system, or on Linux without a `systemd` user session, `schedule` says so and exits with 1; all other commands work.
-- A scheduled run only **prepares**. It never sends and never asks.
+- A scheduled run only **prepares** and never asks. It sends nothing, except what 12.6 allows if the task has the line `Send without asking`.
 - `schedule` requires a task without errors (section 10) that has a `When` line. Scheduling the same file again replaces the schedule.
 - If the computer sleeps at that time, the run happens when it wakes. If it is off or the user is not logged in: on macOS the run is missed; on Linux
   it happens once at the next login, however many were missed. Scheduling a task never makes up for a time before it was scheduled.
-- The notification gives the task title and how many effects wait, or that the preparation failed or could not start (K512, task file missing). It contains no data from the table.
+- The notification gives the task title, how many records were sent without a question and how many effects wait, or that the sending stopped, or that the preparation failed or could not start (K512, task file missing). It contains no data from the table.
 - `schedule` warns on macOS if the task is in Desktop, Documents, Downloads or iCloud Drive (the system may refuse access to a background run), and on
   Linux if `notify-send` is missing (no notification; `pending` shows the result).
 - `--remove` also works when the task file no longer exists.
@@ -847,11 +950,13 @@ contain the line, the offending text and, where there is one, the fix.
 | K310 | no permission in `Use` |
 | K311 | `Ask me before` missing for a send step |
 | K312 | `Save` writes to a source file |
-| K313 | `Save` target repeated or reserved |
+| K313 | `Save` target repeated |
 | K314 | condition that every row meets |
 | K315 | bare word that is a value and the name of a column; brackets or quotes are asked for |
 | K316 | file used against its role in `Use`, or with two roles |
 | K317 | the same file twice in one `Open` |
+| K318 | `Draft` without a file in a task with `When` |
+| K319 | a send step on both lines, `Ask me` and `Send without asking` |
 | **4xx** | **Files** |
 | K401 | no library knows this file type, or writing is not supported |
 | K402 | path not allowed |
@@ -866,9 +971,9 @@ contain the line, the offending text and, where there is one, the fix.
 | K501 | division by zero |
 | K502 | `Match` key repeated in the other table |
 | K503 | file could not be written, sending failed, or the schedule could not be installed |
-| K504 | send field is empty and there is no `Problem` line |
+| K504 | a value used by a send step is empty, and no `if empty  skip and tell me` is there |
 | K505 | `once per` key repeated within one run; `Total` is suggested |
-| K506 | send history unreadable |
+| K506 | send history unreadable, or a history of 0.1.0 is there |
 | K507 | `calculate` driver failed or returned the wrong type |
 | K510 | task or library changed after the preparation; prepare again |
 | K511 | waiting file unreadable |
@@ -883,14 +988,15 @@ contain the line, the offending text and, where there is one, the fix.
 | K607 | two libraries with the same name |
 | K608 | invalid parameter definition |
 | K609 | invalid `Format` definition |
-| K610 | `Import` of a library that brings only file types; the message shows the line without it |
+| K610 | `Import` of a library that brings only file types or channels; the message shows what to write instead |
 | K611 | a library uses a column that it was not given and did not make |
-| K612 | a library opens, matches or saves a file |
+| K612 | a library opens, matches or saves a file, or drafts into one |
 | **Warnings** | |
-| U01 | unused name in `Use` or `Ask me`, or unused library |
-| U02 | scheduled sending without `once per` |
+| U01 | unused name in `Use`, `Ask me` or `Send without asking`, or unused library |
+| U02 | `every time` in a step that is sent without a question |
 | U03 | a number with three decimals may have been meant as thousands |
 | U04 | with this `When` line a condition leaves out days that no run ever looks at |
+| U05 | the send history starts from zero, because the name of the task, `once per` or the first field changed |
 | **Notices** | |
 | B01 | row skipped because of an empty value |
 | B02 | no counterpart found in `Match` |
@@ -905,20 +1011,21 @@ contain the line, the offending text and, where there is one, the fix.
 | B11 | an empty cell was left out of a total, an average or another result of a group |
 | B12 | two files opened together give the same value to `file name as` |
 | B13 | the files that `Open every` opened |
+| B14 | why a record on the line `Send without asking` is asked about; only on the approval screen and in `pending` |
 
 ## 16. Libraries
 
-A library is a reusable piece of automation. It defines three things: **`Step`** (a new step word), **`File`** (a new file type) and
-**`Format`** (how a region writes numbers, dates and yes/no).
+A library is a reusable piece of automation. It defines four things: **`Step`** (a new step word), **`File`** (a new file type),
+**`Channel`** (a way to send, used with `Send` and `Draft`) and **`Format`** (how a region writes numbers, dates and yes/no).
 
 ### 16.1 File and grammar
 
 The file is `<name>.lib`; encoding and line rules are those of section 1. The name on the `Library` line equals the file name (K602).
-`Library`, `Import`, `Step`, `File`, `Format`, `Do` and `Native` are written at column 0, parameters, format fields and steps indented.
+`Library`, `Import`, `Step`, `File`, `Channel`, `Format`, `Do` and `Native` are written at column 0, parameters, format fields and steps indented.
 
 ```ebnf
 library       = "Library" , library-name , [ import ] , definition , { definition } ;
-definition    = step-def | file-def | format-def ;
+definition    = step-def | file-def | channel-def | format-def ;
 step-def      = "Step" , step-word , { parameter } , ( do | native-job ) ;
 parameter     = field-name , type ;
 type          = "text" | "number" | "date" | "yes/no" | "column" | "new column" | "pattern" ;
@@ -926,6 +1033,7 @@ native-job    = "Native" , ( "send with" , driver
                            | "calculate with" , driver , "," , "gives" , result-type ) ;
 result-type   = "text" | "number" | "date" | "yes/no" ;
 file-def      = "File" , "." , extension , "Native" , file-job , { "," , file-job } ;
+channel-def   = "Channel" , channel , { parameter } , native-job ;                       (* native-job: only `send with` *)
 file-job      = ( "read" | "write" ) , "with" , driver ;
 format-def    = "Format" , format-field , { format-field } ;
 format-field  = ( "decimal" | "thousands" | "date" | "yes" | "no" ) , string ;
@@ -940,11 +1048,11 @@ written `no`, and a text such as `"İzmir"` stands in quotes. The names of the d
 
 - `Import x` looks for `lib/x.lib` in the task folder, then in the standard library folder. Found in both: K607;
   neither silently hides the other. Found in neither: K601.
-- A standard library that defines **only** file types is never imported: it is loaded when a file with its extension is used. Naming it on an
-  `Import` line is K610, and the message shows the line without it. A file type of your own, in `lib/`, is imported like every library;
-  for the files that import it, it comes before the standard one of the same extension.
+- A standard library that defines **only** file types or channels is never imported: it is loaded when a file with its extension, or `Send` or `Draft` with its
+  channel, is used. Naming it on an `Import` line is K610, and the message shows what to write instead. So is the name of such a channel (`Import email`), unless `lib/` has a library of that name. A file type or a channel of your own, in `lib/`,
+  is imported like every library; for the files that import it, it comes before the standard one of the same name.
 - Libraries may import each other. A cycle is K603. A library is loaded once per run.
-- Across **all** loaded libraries, step words and extensions must be unique, and a core verb cannot be redefined (K604).
+- Across **all** loaded libraries, step words, channels and extensions must be unique, and a core verb, `Send` or `Draft` cannot be redefined (K604).
 
 ### 16.3 Visibility
 
@@ -972,7 +1080,7 @@ Indirect imports are not visible. `Use` and `Ask me` are the exception: they may
 - **A body knows only the columns it is given or makes itself.** Any other column, also one in a `{name}`, is K611, even if the data of the task has
   it; the message suggests a parameter. A column that was given or made and is no longer there, for example after `Total`, is K301.
 - **A body names no file.** `Open` and `Match` with a file, `Open every` and `Save` are K612; the message says to write them in the task, where the
-  reader sees every file. A table that the body itself named with `Call it` can be opened and matched. A library step cannot be the first step of a task (K204).
+  reader sees every file. `Draft ... as <file>` is K612 too. A table that the body itself named with `Call it` can be opened and matched. A library step cannot be the first step of a task (K204).
 - A name given with `Call it` is visible only inside that call, and outside names are not visible inside.
 - **Only the columns named by the task leave the step.** A column that the body makes under a name of its own ends with the step, so the same step can
   be called twice. Such a column never meets a column of the task with the same name: that one stays as it is, and it is no error. To give a column to the
@@ -991,9 +1099,10 @@ Indirect imports are not visible. `Use` and `Ask me` are the exception: they may
 
 - A driver is a Python object registered by name; it declares its jobs and the names and types of its parameters. They are compared with
   the `.lib` file at load time (K605, K606).
-- A `send` driver that only writes drafts declares it (`drafts`).
 - Registration is through the `kostur.drivers` entry point of an installed Python package. **A `.lib` file cannot contain Python code, a module path or a URL.**
   An installed driver is trusted code; the language does not restrict it.
+- **How `send` fails:** a `DriverFault` says that the record was certainly not delivered; with the code B04 only this record is skipped, with another one the step stops (K503). `Unclear`, or any
+  other exception, says that it may have arrived (13.3).
 - `read`, `calculate`, `check` and `validate` change nothing, because they are also called during `try`. `write` and `send` are only called in the effects phase.
 - A `calculate` step has exactly one `new column` parameter; the result is written there with the `gives` type. If any other parameter is Empty
   the driver is not called and the result is Empty. A text without `{...}` written in the task is given to the driver exactly as written, so `""` is an empty text here, not Empty. For a `column` parameter the driver receives that row's value. An error or a wrong type is K507.
@@ -1093,11 +1202,35 @@ With the `tr` format; 17.6 has the same for `en-us`.
 | same task, `try` | no file in the folder is created or changed |
 | same task, `run` twice, approved | nothing sent the second time, B05 with 2 records |
 | again 7 days later | two sends |
+| the same task with `Draft email as drafts.xlsx`, `run` twice | the same two drafts both times; nothing asked the first time, the second time the file is asked about |
+| the same with `Draft email` and a `When` line | K318 |
 | `Save as faturalar.xlsx` | K312, file unchanged |
 | syntax, column and type errors on three different lines | all three listed together |
 | typo on the last line | no step is executed |
 | `Save`, then a division by zero | K501, no file written |
 | `once per Müşteri`, same customer on two rows | K505, nothing sent |
+| `once per E-posta`, `a@x.com` and `A@X.com` on two rows | K505, one spelling is asked for |
+| `Send email` without `once per` and without `every time` | K203, the three forms are shown |
+| a question answered with `list`, then with an empty Enter | every record is shown, the question comes again, nothing is sent (B06) |
+| ten records of about 100 and one of 5000 in a column used in `body` | the screen warns about 5000 and shows that record as the example |
+| `Send email` with `if empty  skip and tell me`, `Tutar` of the body is Empty in one row | that row is left out, B01 names `Tutar`; the others are sent |
+| the same with `if empty  stop`, or without the line | K504, nothing sent or written |
+| `Send email every time`, `run` twice | sent both times; the history holds the addresses |
+| a history file of 0.1.0 in the folder | K506, nothing sent or written |
+| `once per Customer` prepared on Monday with A and B, on the next Monday with A and C, never approved between | the last one is asked about with A and C, then the first one with B, with its date and the remark |
+| the same with `every time` | both preparations are asked about, each with all its records |
+| the task changed between two preparations | the last one is asked about; for the first one only whether to delete it |
+| the last preparation failed | its messages, then the question about what waits from before |
+| `Send without asking`, at most 5: first run with A and B, approved; prepared the next day with A, B and C | A and B get it without a question, C waits |
+| the same with at most 2 | nothing is sent, A, B and C wait |
+| the same, and the task was changed in between | nothing is sent, A, B and C wait |
+| `When every Monday`, `every 7 days`: prepared on Tuesday 5 January 2027, approved on Thursday 7 January; prepared on Monday 11 January | sent both times |
+| the same without `When`, prepared on 5 January, approved on 7 January; prepared on 11 and on 12 January | the record is B05 on the 11th and is sent on the 12th |
+| the title `Reminder` becomes `Reminders` after a sending | U05, names `Reminder`; not if another `.task` file is still called `Reminder` |
+| `once per E-posta` becomes `once per Fatura No` after a sending | U05, names `once per E-posta` |
+| the connection drops at the second of three records; the task runs again | the third is asked about first, then the second, which may have arrived |
+| the server answers the second of three with 550 after the text | K503; at the next run both are asked about together, without a remark |
+| `Draft email` to somebody the task sent to on 4 January | the draft says so |
 | row with Empty city, `Keep şehir is not Aydın` | row stays |
 | row with Empty city, `Keep şehir is none of Aydın, İzmir` | row stays |
 | `Keep şehir is not Aydın or şehir is not İzmir` | K314 |
@@ -1143,19 +1276,23 @@ With the `tr` format; 17.6 has the same for `en-us`.
 | Situation | Expected |
 |---|---|
 | `Open a.xlsx` without an `Import` line | opens the file |
-| `Import excel, email` | K610, `Import email` shown |
+| `Import excel, tr` | K610, `Import tr` shown |
 | `Import excel` | K610, "Delete the Import line." |
 | `Open a.pdf`, a type that no library defines | K401, the known types in the message |
-| `Email` without `Import email` | K201, `Import email` suggested |
+| `Import email` | K610, `Draft email` and `Send email` shown |
+| `Email` | K201, `Draft email` and `Send email` suggested |
+| `Import smtp` | K610, `Send email` shown |
+| `Send pigeon` or `Draft pigeon`, a channel that no library defines | K201, the known channels in the message |
 | the core package on its own | contains no `xlsx`, `csv` or `email`; its tests run with in-memory test drivers |
 | calling `Overdue` vs. writing its body by hand | the same table |
-| `Email` inside a library, missing from the task's `Use` | K310 |
+| `Draft email` inside a library | nothing is missing from `Use`; with `as <file>` K612 |
+| `Send email` inside a library, missing from the task's `Use` | K310 |
 | imports `a` → `b` → `a` | K603 |
-| `Step Email` in two libraries | K604 |
-| `Step Keep` | K604 |
+| `Step Notify` in two libraries | K604 |
+| `Step Keep`, `Step Send`, `Step Draft` | K604 |
 | `Import tr, en-us` | K604 |
 | `Format` changed between two runs with `once per` | nothing sent again |
-| `lib/email.lib` in the task folder | K607 |
+| `lib/smtp.lib` in the task folder | K607 |
 | driver not installed | K605 |
 | field missing; field name wrong | K208; K207 |
 | type error in a body | the message has both the task line and the `.lib` line |
@@ -1232,21 +1369,40 @@ Native   read with xlsx, write with xlsx
   A text with a line break is shown line by line (the cell wraps). A text of more than 32,767 characters does not fit one cell:
   K503, the message names the column and the row, and the file is not written (an existing file stays as it was). The text is never cut.
 
-### 18.3 email
+### 18.3 smtp
 
 ```lib
-Library email
+Library smtp
 
-Step     Email
+Channel  email
   to       text
   subject  text
   body     text
-Native   send with outbox
+Native   send with smtp
 ```
 
-- In 0.1 the `outbox` driver does not really send: it appends `date;to;subject;body` to `outbox.csv` in the task folder, writing a header if the file is new.
-  For real sending, write `Import smtp` instead of `Import email` (18.7); nothing else in the task changes.
-- `validate`: the address has exactly one `@` with text on both sides, and no whitespace, comma, semicolon or control character. The subject has no line break.
+`Send email` **really sends**; `Draft email` shows the same e-mails and sends nothing (13.4). Neither needs an `Import` line; the step itself says what it does.
+Only `Send email` needs the settings below.
+
+- Settings are in `email.toml` in the task folder:
+
+```toml
+server   = "smtp.example.com"
+port     = 587
+security = "starttls"
+user     = "report@example.com"
+sender   = "Accounting <report@example.com>"
+```
+
+- `security` is `starttls` (default, port 587) or `ssl` (port 465). There is no unencrypted option; the server certificate is verified.
+  Without `user` there is no login. An unknown field, a missing `server` or `sender`, or a `password` field is an error.
+- **The password is never in a file.** It is read from the environment variable `KOSTUR_SMTP_PASSWORD`, otherwise on macOS from the Keychain item with
+  service `kostur-<server>` and account `<user>`. The item is bound to the server name, so changing `server` in the settings does not send the password elsewhere.
+- One message per row, one recipient per message, plain text, UTF-8. `validate`: the address is ASCII and has exactly one `@` with text on both sides, and no whitespace, comma,
+  semicolon or control character. The subject has no line break.
+- A recipient refused by the server is B04. Any other failure is K503. A message that the server answers with a
+  code of 400 or more is refused, so it did not arrive. If the connection drops while a message is being handed over, or the answer cannot be understood, it may or
+  may not have arrived: it is `Unclear` (16.6), and the message names its recipient.
 
 ### 18.4 regex
 
@@ -1315,35 +1471,3 @@ Format
 ```
 
 Other regions are added the same way, as a new `.lib` file.
-
-### 18.7 smtp
-
-```lib
-Library smtp
-
-Step     Email
-  to       text
-  subject  text
-  body     text
-Native   send with smtp
-```
-
-The same `Email` step as 18.3, but it **really sends**. Importing both is K604, so the `Import` line shows which one a task uses.
-
-- Settings are in `email.toml` in the task folder:
-
-```toml
-server   = "smtp.example.com"
-port     = 587
-security = "starttls"
-user     = "report@example.com"
-sender   = "Accounting <report@example.com>"
-```
-
-- `security` is `starttls` (default, port 587) or `ssl` (port 465). There is no unencrypted option; the server certificate is verified.
-  Without `user` there is no login. An unknown field, a missing `server` or `sender`, or a `password` field is an error.
-- **The password is never in a file.** It is read from the environment variable `KOSTUR_SMTP_PASSWORD`, otherwise on macOS from the Keychain item with
-  service `kostur-<server>` and account `<user>`. The item is bound to the server name, so changing `server` in the settings does not send the password elsewhere.
-- One message per row, one recipient per message, plain text, UTF-8. `validate` is that of 18.3, and the address must be ASCII.
-- A recipient refused by the server is B04. Any other failure is K503. If the connection drops while a message is being handed over, it may or
-  may not have arrived; it is not recorded, and the message names its recipient.

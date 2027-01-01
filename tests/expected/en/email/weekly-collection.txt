@@ -8,7 +8,7 @@ When: every Monday 09:00 (to set it up: kostur schedule)
 It may read: invoices.xlsx, customers.xlsx
 It may write: collection.xlsx
 An old file moves to the folder 'old': collection.xlsx
-It may send with: Email
+It may send with: Send email
 
 Steps:
   - invoices.xlsx is opened.
@@ -23,10 +23,9 @@ Steps:
   - Back to the table 'late invoices'.
   - Only these rows remain: status is any of urgent, warning.
   - For each Customer, E-mail, the total of 'Amount' is written to the column 'Amount'; only these columns remain.
-  - One Email is sent for every row (to: E-mail; subject: "Payment reminder"; body: "Dear {Customer}, you have {Amount} USD that is more than 30 days overdue."). For the same 'E-mail', at most once in 7 days.
+  - One email is sent for every row (to: E-mail; subject: "Payment reminder"; body: "Dear {Customer}, you have {Amount} USD that is more than 30 days overdue."). For the same 'E-mail', at most once in 7 days. A row with an empty value in it is left out, and you are told.
 
-You are asked first: Email
-A row where 'E-mail' is empty is skipped when sending, and you are told.
+You are asked first: Send email
 
 === try
 line   8  invoices.xlsx is opened.  → 7 rows
@@ -41,11 +40,11 @@ line  20  The table is saved to the file collection.xlsx.  → 5 rows
 line  23  Back to the table 'late invoices'.  → 5 rows
 line  24  Only these rows remain: status is any of urgent, warning.  → 3 rows
 line  25  For each Customer, E-mail, the total of 'Amount' is written to the column 'Amount'; only these columns remain.  → 3 rows
-line  26  One Email is sent for every row (to: E-mail; subject: "Payment reminder"; body: "Dear {Customer}, you have {Amount} USD that is more than 30 days overdue."). For the same 'E-mail', at most once in 7 days.  → 2 rows
+line  26  One email is sent for every row (to: E-mail; subject: "Payment reminder"; body: "Dear {Customer}, you have {Amount} USD that is more than 30 days overdue."). For the same 'E-mail', at most once in 7 days. A row with an empty value in it is left out, and you are told.  → 2 rows
 
 If it had run:
 - 5 rows will be written to collection.xlsx
-- Email: 2 drafts will be written
+- Send email: 2 records will be sent
     to: harper@example.com
     subject: Payment reminder
     body: Dear Harper Ltd, you have 12,500.50 USD that is more than 30 days overdue.
@@ -56,17 +55,43 @@ If it had run:
 
 Notices:
 Line 12: No match in customers.xlsx: M5 [B02]
-Line 26: 'E-mail' is empty, skipped (invoices.xlsx row 9) [B01]
+Line 26: 'E-mail' and 'Customer' are empty, skipped (invoices.xlsx row 9) [B01]
 
 This was a rehearsal; nothing changed.
 
 === run
 Line 12: No match in customers.xlsx: M5 [B02]
-Line 26: 'E-mail' is empty, skipped (invoices.xlsx row 9) [B01]
+Line 26: 'E-mail' and 'Customer' are empty, skipped (invoices.xlsx row 9) [B01]
+Send email: 2 records will be sent.
+
+Look at this first:
+- No match in customers.xlsx: M5
+- 'E-mail' and 'Customer' are empty, skipped (invoices.xlsx row 9)
+- 2 of 2 addresses never got anything from this task before: harper@example.com, alice@example.com
+
+Who is included:
+- Only these rows remain: Paid is no.
+- Only these rows remain: Due Date is before today.
+- Only these rows remain: status is any of urgent, warning.
+
+One of the 2, the most unusual: its 'Amount' is 12,500.50, the usual is 8,650.25:
+    to: harper@example.com
+    subject: Payment reminder
+    body: Dear Harper Ltd, you have 12,500.50 USD that is more than 30 days overdue.
+
 
 Done:
 - collection.xlsx written (5 rows)
-- Email: 2 drafts written
+- Send email: 2 records sent
+
+=== sent
+    to: harper@example.com
+    subject: Payment reminder
+    body: Dear Harper Ltd, you have 12,500.50 USD that is more than 30 days overdue.
+
+    to: alice@example.com
+    subject: Payment reminder
+    body: Dear Alice Young, you have 4,800 USD that is more than 30 days overdue.
 
 === collection.xlsx
 [Sheet]
@@ -76,8 +101,3 @@ Done:
 'F-206' (General) | 'M5' (General) | 2200 (General) | datetime.datetime(2026, 11, 26, 0, 0) (DD.MM.YYYY) | 'no' (General) | 35 (General) | None (General) | None (General) | None (General) | 'warning' (General)
 'F-202' (General) | 'M1' (General) | 3000 (General) | datetime.datetime(2026, 12, 11, 0, 0) (DD.MM.YYYY) | 'no' (General) | 20 (General) | 'Harper Ltd' (General) | 'harper@example.com' (General) | 'Sam' (General) | 'reminder' (General)
 'F-205' (General) | 'M4' (General) | 700 (General) | datetime.datetime(2026, 12, 19, 0, 0) (DD.MM.YYYY) | 'no' (General) | 12 (General) | 'Keane Inc' (General) | None (General) | 'Mia' (General) | 'reminder' (General)
-
-=== outbox.csv
-date;to;subject;body
-31.12.2026;harper@example.com;Payment reminder;Dear Harper Ltd, you have 12,500.50 USD that is more than 30 days overdue.
-31.12.2026;alice@example.com;Payment reminder;Dear Alice Young, you have 4,800 USD that is more than 30 days overdue.

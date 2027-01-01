@@ -1,8 +1,8 @@
 Haftalık tahsilat takibi
 
-Import   email, tr
+Import   tr
 When     every Monday at 09:00
-Use      faturalar.xlsx as input, müşteriler.xlsx as input, tahsilat.xlsx as output, Email
+Use      faturalar.xlsx as input, müşteriler.xlsx as input, tahsilat.xlsx as output, Send email
 
 Do
   Open   faturalar.xlsx
@@ -23,10 +23,10 @@ Do
   Open   geciken faturalar
   Keep   durum is any of acil, uyarı
   Total  Tutar by Müşteri, E-posta as Tutar
-  Email  once per E-posta every 7 days
-    to       E-posta
-    subject  "Ödeme hatırlatması"
-    body     "Sayın {Müşteri}, vadesi 30 günden fazla geçmiş {Tutar} TL borcunuz var."
+  Send email  once per E-posta every 7 days
+    to        E-posta
+    subject   "Ödeme hatırlatması"
+    body      "Sayın {Müşteri}, vadesi 30 günden fazla geçmiş {Tutar} TL borcunuz var."
+    if empty  skip and tell me
 
-Ask me   before Email
-Problem  E-posta is empty: skip and tell me
+Ask me   before Send email

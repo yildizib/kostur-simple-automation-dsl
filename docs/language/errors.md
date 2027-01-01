@@ -15,14 +15,22 @@ The most common ones follow.
 | Message | Cause | Fix |
 |---|---|---|
 | `'Delete' is not a known step.` | a word that is neither in the core nor in an imported library | pick a verb from the list |
-| `'Email' is not a known step. Write 'Import email'.` | the library is not imported | add it to the `Import` line |
+| `'Email' is not a known step. To see what would be sent, write: Draft email; to really send: Send email` | the old word for an e-mail | `Draft email` in `Do` only; `Send email` in `Use`, in `Do` and after `Ask me before` |
+| `'Mask' is not a known step. Write 'Import masking'.` | the library is not imported | add it to the `Import` line |
 | `The file type .xls is not known. The known ones: .csv, .xlsx` | no library for the file type | save the file as `.xlsx` or `.csv` in Excel |
-| `.xlsx files are known without an import. Write: Import email` | `excel` or `csv` is on the `Import` line | use the line in the message |
+| `.xlsx files are known without an import. Write: Import tr` | `excel` or `csv` is on the `Import` line | use the line in the message |
+| `'Send email' is known without an import. Delete the Import line; ...` | `smtp` is on the `Import` line | do what the message says: no `Import smtp`, and `Send email` where `Email` stood |
+| `'Draft email' is known without an import. Delete the Import line; ...` | `email` is on the `Import` line | do what the message says: `Draft email` in `Do`, and no `Email` in `Use` and `Ask me` |
+| `'Draft email' sends nothing, so it needs no permission. Delete it from the Use line.` | `Draft email` is in `Use` or after `Ask me before` | delete it there |
+| `'Send email' must say how often somebody may get it. Write one of these: ...` | nothing after `Send email` | add `once per <column>`, `once per <column> every <n> days` or `every time` |
+| `A draft counts as sent to nobody, so it has no 'once per'. Write only: Draft email` | `once per` or `every time` after `Draft email` | delete it |
+| `Nobody looks at the screen when a scheduled task runs. Write in the task: Draft email as <file>, ...` (K318) | a task with `When` shows its drafts only on the screen | name a file, and add it to `Use` |
+| `A library writes no file. Write here only 'Draft email', or draft in the task, ...` (K612) | a step of a library names the file of its drafts | delete `as <file>` there, or write the step in the task |
 | `Files opened together must have the same columns as the first one, izmir.xlsx. ankara.xlsx: missing 'Tutar'; extra 'Tutar TL'.` | a header is written differently in one of the files | give the columns the same name in the files |
 | `There is no .xlsx file in the folder branches.` | `Open every` found nothing to read | put the files there, or correct the folder and the extension |
 | `branches/summary.xlsx would be read by 'Open every .xlsx in branches' in the next run.` | the result is saved into the folder that is read | save it in another folder |
 | `The When line is not understood: ...` | the time does not fit one of the four patterns | write one of the patterns in the message, for example `every Monday at 09:00` |
-| `The step 'Email' is missing fields: subject.` | a field is not written | add the missing field below the step |
+| `The step 'Draft email' is missing fields: subject.` | a field is not written | add the missing field below the step |
 | `It is written like this: Total <column> by <column>, ... as <new-column> ...` | a line that does not fit the pattern | use the pattern shown |
 | `There is no column 'X'.` | the name is wrong, or the column was dropped after `Total` | get the name with `kostur columns`; add it to the `by` list |
 | `The column 'X' is date; 'over' is used only on a number column.` | wrong operator or value | `before`/`after` for dates, `over`/`under` for numbers |
@@ -42,8 +50,11 @@ The most common ones follow.
 | `The Use line ends with a comma, but nothing follows. ...` (K104) | the last comma is too much, or the next line does not start with spaces | remove the comma or indent the next line |
 | `X could not be written; if the file is open, close it and try again. ... The old result is still there: X.` (K503) | the file is open in Excel, or the folder cannot be written to | close it and run the task again; nothing is lost |
 | `The old X could not be moved to the folder 'old', so nothing was written. ...` (K503) | the folder `old` cannot be made or written to | correct the folder, or write `as output replacing old` if no copy is needed |
-| `X is not allowed; add X to the Use line.` | the file or `Email` is not permitted | add it to `Use` if the person approves |
-| `Sending needs approval; add: Ask me before Email` | `Ask me` is missing | `Ask me before Email` |
+| `X is not allowed; add X to the Use line.` | the file or `Send email` is not permitted | add it to `Use` if the person approves |
+| `Sending needs approval; add: Ask me before Send email` | `Ask me` is missing | `Ask me before Send email`. Only for a small message to known addresses, and only if the person wants it: `Send without asking   email, at most 20` |
+| `'Send email' is on the line 'Ask me' and on the line 'Send without asking'. Delete it from one of them.` (K319) | the task says two different things | keep `Ask me`, unless the person wants it to go out without a question |
+| `It is written like this, with the largest number of messages for one run: ...` (K104) | the limit is missing on the line `Send without asking`, or it is 0 | `Send without asking   email, at most 20` |
+| `A second run on the same day sends everything again, and nobody is asked. Write instead: ...` (U02) | `every time` together with `Send without asking` | `once per <column> every 1 days` |
 | `X is a file this task reads and cannot be written over. Give it another name.` | `Save` writes to the source | give another file name |
 | `The column 'X' already exists; give it another name.` | `Add` or `Choose` uses an existing name | give a new name |
 | `The last line of a Choose step must be "<template>" otherwise.` | there is no default value | add `"..." otherwise` |
@@ -74,6 +85,7 @@ They begin with `U` and do not stop the task.
 |---|---|---|
 | `Months are not equally long, so 'in last 30 days' ...` (U04) | `in last 30 days` in a task with `When every month` | `in last month` |
 | `The task does not run on Saturday and Sunday, ...` (U04) | `is today` in a task with `When every weekday` | `When every day`, or `in last 3 days` |
+| `'Send email' starts from zero: whoever got it before can get it again. At the last sending, on 2027-01-04, the task was called 'Reminder'. ...` (U05) | the name of the task, the `once per` column or `to` changed after something was sent | write the old one again, or go on if everyone should get it again |
 
 ## Found while computing
 
@@ -83,29 +95,47 @@ These depend on the data. The task stops before any file is written or any e-mai
 |---|---|
 | `The value M2 of 'Müşteri Kodu' is in more than one row: customers.xlsx row 3, customers.xlsx row 9.` | fix the duplicate record in Excel |
 | `The value Demir Ltd of 'Müşteri' is in two rows (...). Join them into one row first: ...` (`once per`) | first combine with `Total ... by Müşteri, E-posta as ...` |
-| `The field 'to' is empty because 'E-posta' is empty (customers.xlsx row 7). To skip it: ...` | `Problem E-posta is empty: skip and tell me` |
+| `'a@x.com' and 'A@X.com' of 'E-posta' count as the same (...). Write them in the same way in the file; ...` | correct the spelling in the file, then combine as above |
+| `'E-posta' is empty (customers.xlsx row 7), and 'Send email' needs it, so nothing was written or sent. ...` | `if empty  skip and tell me` below `Send email`, or fill the cell |
+| `'Problem' no longer exists. ...` | the same line, next to the fields of `Send email` or `Draft email` |
+| `'if empty' is written only under 'Send <channel>' or 'Draft <channel>'. ...` | `Remove E-posta is empty` before the other step |
 | `invoices.xlsx has an Excel error in cell D17: #N/A` | fix the cell in Excel |
 | `Division by zero: Total / Count (stock.xlsx row 17).` | first `Remove <column> is 0` |
 | `column 'Kalem', row 3: the text has 40000 characters; one Excel cell holds at most 32767 characters.` (K503) | shorten the text, or limit the rows that are joined with `Keep`; the file was not written |
 
-## Real sending (`smtp`)
+## Real sending (`Send email`)
 
 | Message | What happened? | Fix |
 |---|---|---|
 | `... settings file is missing. ...` | nothing was done | put `email.toml` in the task folder: [libraries.md](libraries.md) |
 | `... no password found for <user>. ...` | nothing was done | add the password to the Keychain with the command in the message |
-| `... the connection dropped while sending to <address>; it is not known whether it arrived ...` | the earlier records were sent | before running again, check whether the last person was reached |
+| `... the connection dropped while sending to <address>; it is not known whether it arrived ...` | the earlier records were sent; about this one nobody knows | ask the person whether it arrived; the next run asks you |
+| `... may have arrived already. Sending to <address> was interrupted on <date>, and nobody knows whether it arrived. Send again?` | an earlier sending was interrupted | `y` sends again. After `n` it asks whether it arrived: `y` counts it as sent, `n` asks again at the next run |
+| `... the server refused the message to <address>: ...` | the earlier records were sent, this one did not arrive | remove the cause named in the message and run again |
 
 ## Later approval and scheduling
+
+What the screen shows before each question is in [overview.md](overview.md#9-approving).
 
 With none of these errors is the content that waits for approval applied.
 
 | Code | What happened? | Fix |
 |---|---|---|
 | K510 | the task or a library it uses changed after the preparation | prepare again with `kostur prepare` |
-| K511 | the file that stores what is waiting cannot be read | prepare again with `kostur prepare` |
+| K511 | the file that stores what is waiting cannot be read | prepare again with `kostur prepare`; the damaged file is kept next to the new one, with `.damaged` at the end of its name |
 | K512 | another `kostur` is running in the same folder | wait for it to finish; an approval question may have been left open |
 | K503 (`schedule`) | the system did not accept the schedule | remove the cause named in the message and try again |
+
+`approve` also says these; they are not errors:
+
+| Message | What happened? | What to do |
+|---|---|---|
+| `This is from an older preparation, of <date>. The situation may have changed since then; ...` | the records were prepared earlier, were not approved, and are not in the last preparation | look whether they are still right, for example whether the invoice is still open; after `n` you are asked whether to delete them |
+| `... records from <date> wait in their old form. ...` | the task changed after they were prepared | `y` deletes them; otherwise they stay. Whoever should still get the message is in the next preparation if the task still finds them |
+| `Nobody has approved this step since the task was written or changed. ...` | the task has `Send without asking`, and this is the first time | read the screen; after `y` these addresses get it without a question |
+| `Nobody has approved sending this to <address> yet. ...` | the address is new | look for a typing error in the address; `y` approves it from now on |
+| `This run has ... records to send, and the task allows at most ... without a question. ...` | more than the limit | look why there are so many; if that is right, a higher limit in the task |
+| `The last preparation failed, but something waits from before:` | the messages below it say why; the older records are still there | fix the task and prepare again; you can approve the older ones now |
 
 ## Notices
 
@@ -113,7 +143,7 @@ They do not stop the task; they are listed at the end with `!`:
 
 - `No match in customers.xlsx: M5`
 - `'E-posta' is empty, skipped (customers.xlsx row 7)`
-- `the server did not accept the address <address>: ...` (`smtp`; tried again at the next run)
+- `the server did not accept the address <address>: ...` (`Send email`; tried again at the next run)
 - `Sent before, skipped: 2 records (Demir Ltd, Kaya Ltd)`
 - `3 rows were left out because 'Paid' is empty: invoices.xlsx rows 4, 7, 9. To keep such rows, write: Keep Paid is no or Paid is empty` (B08). If the rows
   are left out on purpose, say so and the notice goes: `Keep Paid is no and Paid is not empty`

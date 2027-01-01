@@ -105,7 +105,8 @@ def test_e08_t13_c4_the_messages_of_a_library_are_english(library, message):
 def test_e08_t13_c4_the_message_of_a_sending_that_stops_is_english():
     world = World({"a.mem": ["ad|adres", "Ali|ali@x"]}, answers=["y"])
     world.fail_after = 0
-    compiled, ctx, _ = world.compute(task("Open a.mem\nPost\n  to adres\n  body ad", "mem, post", "a.mem, Post", "Ask me before Post"))
+    steps = "Open a.mem\nPost every time\n  to adres\n  body ad"
+    compiled, ctx, _ = world.compute(task(steps, "mem, post", "a.mem, Post", "Ask me before Post"))
     assert not EffectRunner(compiled.program, ctx, world.env).apply(ctx.effects)
     (stopped,) = compiled.report.errors
     assert stopped.message.startswith("Post stopped: ") and stopped.message.endswith("0 of 1 records are done.")

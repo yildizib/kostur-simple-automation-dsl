@@ -52,4 +52,4 @@ def test_e08_t05_c2_the_data_libraries_keep_their_names_and_their_data():
 
 def test_e08_t05_c3_the_scan_of_the_messages_covers_libs():
     names = {path.parent.name for path in FILES if path.name == "driver.py"}
-    assert names >= {"csv", "excel", "smtp", "email", "regex", "masking"}
+    assert names >= {"csv", "excel", "smtp", "regex", "masking"}

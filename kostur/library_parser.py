@@ -28,7 +28,7 @@ def parse_library(data, file):
 
 @dataclass
 class _Definition:
-    kind: str  # "Step" | "File" | "Format"
+    kind: str  # "Step" | "File" | "Channel" | "Format"
     line: int
     name: str = ""
     params: list = field(default_factory=list)
@@ -40,7 +40,7 @@ class _Definition:
 
 
 class _LibraryParser:
-    WORDS = ("Library", "Import", "Step", "File", "Format", "Do", "Native")
+    WORDS = ("Library", "Import", "Step", "File", "Channel", "Format", "Do", "Native")
 
     def __init__(self, report, expected_name):
         self.report, self.name = report, expected_name
@@ -68,7 +68,7 @@ class _LibraryParser:
                     self.current.broken = True
         self._finish()
         if not self.defined:
-            self.report.add(first.number, "K602", "The library defines nothing; add Step, File or Format.")
+            self.report.add(first.number, "K602", "The library defines nothing; add Step, File, Channel or Format.")
 
     def _ascii(self, line):
         """Names are ASCII, so that a library does not hold the columns of one person's data (spec 16.1)."""
@@ -107,6 +107,8 @@ class _LibraryParser:
         self.current = _Definition(word, line.number, rest)
         if word == "Step" and not re.fullmatch(STEP_WORD, rest):
             raise SyntaxFault("K107", f"A step word starts with a capital letter and has only ASCII letters: '{rest}'")
+        if word == "Channel" and not re.fullmatch(LOWER_NAME, rest):
+            raise SyntaxFault("K107", f"A channel is written in lowercase ASCII letters: '{rest}'")
         if word == "File":
             if not re.fullmatch(r"\.[A-Za-z0-9]{1,5}", rest):
                 raise SyntaxFault("K107", f"An extension is written with a point, for example .txt: '{rest}'")
@@ -125,7 +127,7 @@ class _LibraryParser:
             current.body.feed(line)
         elif current.kind == "Format":
             self._format_field(line)
-        elif current.kind == "Step" and current.body is None:
+        elif current.kind in ("Step", "Channel") and current.body is None:
             self._param(line)
         else:
             raise SyntaxFault("K104", f"This line cannot be here: {line.text}")
@@ -161,6 +163,8 @@ class _LibraryParser:
             return
         rest = re.sub(r"[ \t]+", " ", rest)
         current.body = ()
+        if current.kind == "Channel" and not rest.startswith("send with "):
+            raise usage_fault("Native send with <driver>")
         current.body = self._file_jobs(rest) if current.kind == "File" else self._native(rest, number)
 
     @staticmethod
@@ -190,7 +194,7 @@ class _LibraryParser:
             return
         if current.kind == "Format":
             self._finish_format(current)
-        elif current.kind == "Step":
+        elif current.kind in ("Step", "Channel"):
             self._finish_step(current)
         elif current.body is None and not current.broken:
             self.report.add(current.line, "K602", "There must be a 'Native' line under 'File'.")
@@ -205,12 +209,15 @@ class _LibraryParser:
                 self.report.add(current.body_line, "K105", "There must be at least one step under 'Do'.")
         if body is None or body == ():
             if body is None and not current.broken:
-                self.report.add(current.line, "K105", f"The step '{current.name}' has no 'Do' or 'Native' part.")
+                self.report.add(current.line, "K105", f"The step '{current.name}' has no 'Do' or 'Native' part."
+                                if current.kind == "Step" else f"There must be a 'Native' line under 'Channel {current.name}'.")
             return
         if current.foreign:
             body = (ast.Invalid(line=current.body_line), *body)  # its columns are not known, so none is reported as missing
         self._check_params(current, body)
-        self.steps.append(ast.StepDef(current.name, tuple(current.params), body, current.line))
+        channel = current.name if current.kind == "Channel" else None
+        word = f"Send {channel}" if channel else current.name
+        self.steps.append(ast.StepDef(word, tuple(current.params), body, current.line, channel))
 
     def _check_params(self, current, body):
         native = body if isinstance(body, ast.Native) else None

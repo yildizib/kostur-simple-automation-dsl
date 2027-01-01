@@ -1,6 +1,6 @@
 """What `try` and `debug` print after each step (spec 14)."""
 from . import ast
-from .effects import SaveEffect
+from .effects import SaveEffect, listing
 from .explain import sentence
 from .outputs import note
 from .table import format_table
@@ -69,6 +69,7 @@ def describe_effects(effects, env):
         old = note(effect, env) if isinstance(effect, SaveEffect) else ""
         lines.append(f"- {effect.title()}{'.' if old else ''}{old}")
         if not isinstance(effect, SaveEffect):
-            for message in effect.messages:
-                lines += [f"    {name}: {value}" for name, value in message.fields.items()] + [""]
+            lines += listing(message.fields for message in effect.messages)
+        elif effect.what == "drafts" and effect.table:
+            lines += listing({name: value for name, value in row.values.items() if value is not None} for row in effect.table.rows)
     return "\n".join(lines).rstrip() or "(no file will be written, nothing will be sent)"

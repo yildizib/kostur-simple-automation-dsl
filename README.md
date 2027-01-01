@@ -29,7 +29,7 @@ Faturaları açar, ödenmemişleri bırakır, müşteri başına toplar, büyük
 
 - **Dokunabildiği her şey yazılıdır.** `Use` satırında olmayan dosyaya ya da e-postaya erişemez.
 - **Önce denersiniz.** `try` sonucu gösterir, hiçbir şeyi değiştirmez.
-- **E-posta sormadan gitmez.** Var olan bir dosyanın üzerine yazmadan önce de sorar.
+- **E-posta sormadan gitmez**, görevin kendisi sınırıyla birlikte `Send without asking` demedikçe. Var olan bir dosyanın üzerine yazmadan önce de sorar.
 - **Aynı kişiye iki kez yazmaz.** `once per` kullanan görevler kime gönderildiğini hatırlar.
 
 ## Kurulum
@@ -84,7 +84,7 @@ The example above opens the invoices, keeps the unpaid ones, totals them per cus
 
 - **Everything it can touch is written down.** A file or e-mail that is not on the `Use` line is out of reach.
 - **You try it first.** `try` shows the result and changes nothing.
-- **No e-mail goes out without asking.** It also asks before it overwrites a file.
+- **No e-mail goes out without asking**, unless the task itself says `Send without asking`, with a limit. It also asks before it overwrites a file.
 - **It does not write to the same person twice.** Tasks with `once per` remember who was sent to.
 
 ### Install

@@ -120,15 +120,14 @@ ASK = "Ask me before Post"
     (task(SEND, "mem, post", "a.mem, Post", ASK), []),
     (task(SEND, "mem, post", "a.mem", ASK), ["K310"]),
     (task(SEND, "mem, post", "a.mem, Post"), ["K311"]),
-    (task(SEND.replace(" once per ad", ""), "mem, post", "a.mem, Post", ASK, "every Monday at 09:00"), ["U02"]),
+    (task(SEND.replace("once per ad", "every time"), "mem, post", "a.mem, Post", ASK, "every Monday at 09:00"), []),
     (task(SEND + SEND[10:], "mem, post", "a.mem, Post", ASK), ["K309"]),
     (task("Open a.mem", use=""), ["K310"]),
     (task("Open a.mem\nSave as a.mem", use="a.mem"), ["K312"]),
     (task("Open a.mem\nSave as b.mem\nSave as b.mem", use="a.mem, b.mem"), ["K313"]),
-    (task(SEND + "\nSave as out.mem", "mem, post", "a.mem, Post, out.mem", ASK), ["K313"]),
     (task("Keep ad is x", use="a.mem"), ["U01", "U01", "K204"]),
     (task("Open a.mem", "mem, calc", "a.mem, b.mem, Post", ASK), ["U01", "U01", "U01", "U01"]),
-    (task("Open a.mem", use="a.mem", extra="Problem ad is empty: skip and tell me"), ["K203"]),
+    (task("Open a.mem", use="a.mem", extra="Problem ad is empty: skip and tell me"), ["K104"]),
     (task("Open a.mem\nDouble once per ad\n  from days\n  into x", "mem, calc", "a.mem"), ["K203"]),
 ])
 def test_permission_rules(text, codes):
@@ -136,7 +135,7 @@ def test_permission_rules(text, codes):
 
 
 def test_a_library_cannot_grant_permission():
-    libs = {"l": step("Notify", "adres column,ad column", body="Post\n  to adres\n  body ad", imports="post")}
+    libs = {"l": step("Notify", "adres column,ad column", body="Post every time\n  to adres\n  body ad", imports="post")}
     assert world(**libs).codes(task("Open a.mem\nNotify\n  adres adres\n  ad ad", "mem, l", "a.mem")) == ["K310", "K311"]
     assert world(**libs).codes(task("Open a.mem\nNotify\n  adres adres\n  ad ad", "mem, l", "a.mem, Post", ASK)) == []
 

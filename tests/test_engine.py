@@ -65,28 +65,24 @@ def test_same_key_twice_sends_nothing():
     assert w.run(send())[:2] == (False, ["K505"]) and not w.sent
 
 
-def test_empty_field_needs_a_problem_line():
+def test_empty_field_needs_an_if_empty_line():
     w = world(PEOPLE + ["Ece||5"])
     assert w.run(send())[:2] == (False, ["K504"]) and not w.sent
-    good, codes, _ = w.run(send(extra=ASK + "\nProblem adres is empty: skip and tell me"))
+    good, codes, _ = w.run(send(STEPS + "\n  if empty  skip and tell me"))
     assert good and codes == ["B01"] and len(w.sent) == 2
 
 
 def test_empty_field_message_names_the_column():
     w = world(PEOPLE + ["|ece@x|5"])
-    compiled, ctx, _ = w.compute(send("Open a.mem\nPost\n  to adres\n  body \"Sayın {ad}\""))
+    compiled, ctx, _ = w.compute(send("Open a.mem\nPost every time\n  to adres\n  body \"Sayın {ad}\""))
     assert ctx is None
     assert "'ad' is empty" in compiled.report.errors[0].message and "row 4" in compiled.report.errors[0].message
 
 
 def test_empty_key_and_invalid_address_are_skipped():
     w = world(PEOPLE + ["|x@x|5", "Ece|bozuk|5"])
-    steps = "Open a.mem\nPost once per ad\n  to adres\n  body adres"
+    steps = "Open a.mem\nPost once per ad\n  to adres\n  body adres\n  if empty  skip and tell me"
     assert w.run(send(steps))[:2] == (True, ["B01", "B04"]) and len(w.sent) == 2
-
-
-def test_problem_column_must_exist():
-    assert "K301" in world().codes(send(extra=ASK + "\nProblem yok is empty: skip and tell me"))
 
 
 def test_corrupt_history_stops():
@@ -160,7 +156,7 @@ def test_failing_reader_is_a_diagnostic():
 
 
 def test_effect_error_inside_a_library_names_both_places():
-    lib = "Library l\nImport post\nStep N\n  adres column\n  ad column\nDo\n  Post\n    to adres\n    body ad\n"
+    lib = "Library l\nImport post\nStep N\n  adres column\n  ad column\nDo\n  Post every time\n    to adres\n    body ad\n"
     w = world(libs={"l": lib})
     w.fail_after = 0
     compiled, ctx, _ = w.compute(task("Open a.mem\nN\n  adres adres\n  ad ad", "mem, l", "a.mem, Post", ASK))

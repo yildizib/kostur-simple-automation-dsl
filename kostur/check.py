@@ -1,16 +1,17 @@
 """Permission rules and the schema walk (spec 10)."""
 from . import ast
-from .calls import CalculateStep, SendStep
+from .calls import CalculateStep, DraftStep, SendStep
 from .errors import Fault
 from .evaluate import comparisons
-from .history import identity_of
+from .history import History, identity_of
 from .lines import parameter_name
-from .program import Calculate, Group, Send, walk
+from .parser import parse_task
+from .program import Calculate, Draft, Group, Send, file_written, walk
 from .schema import Schema
 from .values import Period, RelativeDay
 from .verbs import VERB_OF
 
-STEP_OF = {**VERB_OF, Calculate: CalculateStep(), Send: SendStep()}
+STEP_OF = {**VERB_OF, Calculate: CalculateStep(), Send: SendStep(), Draft: DraftStep()}
 
 
 # Permission rules (spec 10.2)
@@ -23,7 +24,7 @@ def check_rules(program, folder, report):
 class _Rules:
     def __init__(self, task, steps, folder, report):
         self.task, self.steps, self.report = task, steps, report
-        self.identity = folder.identity
+        self.folder, self.identity = folder, folder.identity
         self.allowed = {self.identity(u.name) for u in task.uses if u.kind == "file"}
         self.folders = {self._place(u.every) for u in task.uses if u.every}  # what `every` lets the task read
         self.roles = {}  # identity -> the first `Use` entry that gives the file a role
@@ -32,6 +33,7 @@ class _Rules:
                 self.roles.setdefault(self.identity(use.name), use)
         self.words = {u.name for u in task.uses if u.kind == "step"}
         self.approved = {a.name for a in task.approvals}
+        self.unasked = set(task.unasked.names) if task.unasked else set()
 
     def _place(self, every):
         return every.extension, self.identity(every.folder)
@@ -52,15 +54,15 @@ class _Rules:
         self._starts_with_open(top)
         sends = [(s, f) for s, f in self.steps if isinstance(s, Send)]
         self._sends(sends)
-        self._files(sends)
+        self._lost_history(sends)
+        self._drafts()
+        self._files()
         self._missed_days()
         self._unused(sends)
-        if self.task.problems and not sends and not any(isinstance(s, ast.Invalid) for s, _ in self.steps):
-            self.report.add(self.task.problems[0].line, "K203", "'Problem' is used only when there is a sending step.")
 
     def _starts_with_open(self, steps):
         first = steps[0] if steps else None
-        if isinstance(first, (Group, Calculate, Send)):
+        if isinstance(first, (Group, Calculate, Send, Draft)):
             self.report.add(first.line, "K204", f"'{first.word}' works on a table that is open already. Write first: Open <file>")
         elif first is not None and not isinstance(first, (ast.Open, ast.Invalid)):
             self.report.add(first.line, "K204", "The first step must open a table: Open <file>")
@@ -70,14 +72,44 @@ class _Rules:
         for step, frames in sends:
             if step.word not in self.words:
                 self.add(step, frames, "K310", f"'{step.word}' is not allowed; add {step.word} to the Use line.")
-            if step.word not in self.approved:
+            if step.word in self.approved & self.unasked:
+                self.add(step, frames, "K319", f"'{step.word}' is on the line 'Ask me' and on the line 'Send without asking'. "
+                         "Delete it from one of them.")
+            elif step.word not in self.approved | self.unasked:
                 self.add(step, frames, "K311", f"Sending needs approval; add: Ask me before {step.word}")
-            if step.once_per is None and self.task.when:
-                self.add(step, frames, "U02", f"A scheduled task has no 'once per'; every run sends {step.word} to the same people.")
+            elif step.word in self.unasked and not step.once_per:
+                self.add(step, frames, "U02", "A second run on the same day sends everything again, and nobody is asked. "
+                         f"Write instead: {step.word} once per {_first_column(step)} every 1 days")
             identity = identity_of(self.task.title, step)
             if identity in seen:
                 self.add(step, frames, "K309", f"The same {step.word} step is there twice; their histories would mix.")
             seen.add(identity)
+
+    def _lost_history(self, sends):
+        """U05: a step that sends to everyone again, because its identity changed (spec 13.3)."""
+        history, own = History(self.folder), {identity_of(self.task.title, step) for step, _ in sends}
+        try:
+            if not sends or not history.load():
+                return
+        except Fault:
+            return  # K506 is reported when the task runs
+        titles = _titles(self.folder)
+        for step, frames in sends:
+            new = identity_of(self.task.title, step)
+            if found := history.lost(new, own, titles):
+                old, day = found
+                changed = [f"the task was called '{old.task}'"] if old.task != new.task else []
+                changed += [f"the step said {_rule(old)}"] if old.once_per != new.once_per else []
+                changed += [f"its first field was {old.to}"] if old.to != new.to else []
+                self.add(step, frames, "U05", f"'{step.word}' starts from zero: whoever got it before can get it again. "
+                         f"At the last sending, on {day.isoformat()}, {' and '.join(changed)}. "
+                         "To keep the old history, write it that way again.")
+
+    def _drafts(self):
+        for step, frames in self.steps:
+            if self.task.when and isinstance(step, Draft) and not step.file:
+                self.add(step, frames, "K318", f"Nobody looks at the screen when a scheduled task runs. "
+                         f"Write in the task: {step.word} as <file>, and add the file to the Use line.")
 
     def _missed_days(self):
         for step, frames in self.steps:
@@ -85,15 +117,15 @@ class _Rules:
                 for message in filter(None, (_missed(part, self.task.when.days) for part in comparisons(step.condition))):
                     self.add(step, frames, "U04", message)
 
-    def _files(self, sends):
+    def _files(self):
         reads = [(file, s, f) for s, f in self.steps for file in ast.files_read(s)]
-        saves = [(s.file, s, f) for s, f in self.steps if isinstance(s, ast.Save)]
+        saves = [(file_written(s), s, f) for s, f in self.steps if file_written(s)]
         opened = {self._place(s.source.every): s.source.name for s, _ in self.steps if isinstance(s, ast.Open) and s.source.every}
         for step, frames in self.steps:
             if isinstance(step, ast.Open) and step.source.every and self._place(step.source.every) not in self.folders:
                 self.add(step, frames, "K310", f"{step.source.name} is not allowed; add {step.source.name} to the Use line.")
         for file, step, frames in reads + saves:
-            by_folder = not isinstance(step, ast.Save) and (step.source.every or self._place_of(file) in self.folders)
+            by_folder = not file_written(step) and (step.source.every or self._place_of(file) in self.folders)
             if not by_folder and self.identity(file) not in self.allowed:
                 self.add(step, frames, "K310", f"{file} is not allowed; add {file} to the Use line.")
         for step, frames in self.steps:
@@ -104,7 +136,6 @@ class _Rules:
                 seen.add(self.identity(file))
         self._roles(reads, saves)
         sources = {self.identity(file) for file, _, _ in reads}
-        reserved = {self.identity(file): s.word for s, _ in sends for file in s.driver.reserved}
         targets = set()
         for file, step, frames in saves:
             identity = self.identity(file)
@@ -115,8 +146,6 @@ class _Rules:
                          "Save it in another folder.")
             if identity in targets:
                 self.add(step, frames, "K313", f"{file} is saved twice.")
-            if identity in reserved:
-                self.add(step, frames, "K313", f"{file} is already used by {reserved[identity]}. Give it another name.")
             targets.add(identity)
 
     def _roles(self, reads, saves):
@@ -136,7 +165,7 @@ class _Rules:
         if any(isinstance(s, ast.Invalid) for s, _ in self.steps):
             return
         files = {self.identity(file) for s, _ in self.steps
-                 for file in ([s.file] if isinstance(s, ast.Save) else ast.files_read(s))}
+                 for file in ([file_written(s)] if file_written(s) else ast.files_read(s))}
         folders = {self._place_of(file) for s, _ in self.steps for file in ast.files_read(s)}
         for use in self.task.uses:
             if use.kind == "step":
@@ -145,10 +174,27 @@ class _Rules:
                 used = self._place(use.every) in folders if use.every else self.identity(use.name) in files
             if not used:
                 self.report.add(use.line, "U01", f"{use.name} on the Use line is never used.")
-        effects = {s.word for s, _ in sends} | ({"Save"} if any(isinstance(s, ast.Save) for s, _ in self.steps) else set())
+        effects = {s.word for s, _ in sends} | ({"Save"} if any(file_written(s) for s, _ in self.steps) else set())
         for approval in self.task.approvals:
             if approval.name not in effects:
                 self.report.add(approval.line, "U01", f"{approval.name} on the Ask me line is never used.")
+        for name in sorted(self.unasked - effects):
+            self.report.add(self.task.unasked.line, "U01", f"{name} on the line 'Send without asking' is never used.")
+
+
+def _first_column(step):
+    """The column that says who gets it, or a placeholder if that is not a column."""
+    first = next(iter(step.values.values()), None)
+    return str(first.column) if isinstance(first, ast.Field) else "<column>"
+
+
+def _titles(folder):
+    """The names of all tasks in the folder."""
+    return {parse_task(folder.read_bytes(name))[0].title for name in folder.files_in("") or [] if name.endswith(".task")}
+
+
+def _rule(identity):
+    return f"once per {identity.once_per}" if identity.once_per else "every time"
 
 
 def _missed(part, days):
@@ -168,8 +214,8 @@ def _missed(part, days):
 class CheckContext:
     """What a step may use while it is checked."""
 
-    def __init__(self, report, sources, problems=()):
-        self.report, self.sources, self.problems = report, sources, problems
+    def __init__(self, report, sources):
+        self.report, self.sources = report, sources
         self.names, self.line = {}, 0
 
     def add(self, code, message):
