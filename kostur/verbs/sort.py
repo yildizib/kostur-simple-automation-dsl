@@ -5,7 +5,8 @@ from .base import Verb
 _ALPHABET = {letter: index for index, letter in enumerate("abcçdefgğhıijklmnoöpqrsştuüvwxyz")}
 
 
-def _text_key(text):
+def text_key(text):
+    """Digits, then letters in the order of the Turkish alphabet; capitals make no difference."""
     def rank(letter):
         if letter in _ALPHABET:
             return 2, _ALPHABET[letter]
@@ -32,7 +33,7 @@ class Sort(Verb):
 
         def key(row):
             value = row.values[step.column]
-            return _text_key(value) if isinstance(value, str) else value
+            return text_key(value) if isinstance(value, str) else value
         return table.with_rows(sorted(filled, key=key, reverse=step.descending) + empty)
 
     def explain(self, step, today):

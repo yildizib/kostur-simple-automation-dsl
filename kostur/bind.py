@@ -9,6 +9,7 @@ from .expr import parse_plain, parse_template
 from .program import Calculate, Group, Send
 from .schema import TYPE_NAMES
 from .values import kind_of, parse_literal
+from .verbs.sort import text_key
 
 _CONSTANTS = ("text", "number", "date", "yes/no")
 
@@ -25,6 +26,7 @@ class Binder:
         self.libraries, self.report = libraries, report
         self.used = set()  # library names used by the task itself
         self.calls = []  # definitions being expanded
+        self.folders = {}  # folder -> the names of its files
 
     def steps(self, steps, scope, bindings=None):
         return tuple(self._step(step, scope, bindings or {}) for step in steps)
@@ -33,7 +35,7 @@ class Binder:
         try:
             if isinstance(step, ast.Word):
                 return self._word(step, scope, bindings)
-            step = _substitute(step, bindings)
+            step = self._find_files(_substitute(step, bindings))
             self._file_type(step, scope)
             return step
         except Fault as fault:
@@ -49,6 +51,23 @@ class Binder:
             self._known_type(step.file, "write", step, scope)
         for file in ast.files_read(step):
             self._known_type(file, "read", step, scope)
+
+    def _find_files(self, step):
+        """Looks into the folder of `Open every`, once for the whole run."""
+        every = step.source.every if isinstance(step, ast.Open) else None
+        if not every:
+            return step
+        if every.folder not in self.folders:
+            self.folders[every.folder] = self.libraries.folder.files_in(every.folder)
+        names = self.folders[every.folder]
+        if names is None:
+            raise Fault("K403", f"The folder {every.folder} was not found; it must be in the same folder as the task file.")
+        names = [n for n in names if n.lower().endswith("." + every.extension) and not n.startswith(("~$", "."))]
+        if not names:
+            raise Fault("K403", f"There is no .{every.extension} file in the folder {every.folder}.")
+        names.sort(key=lambda name: (text_key(name), name))
+        files = tuple(f"{every.folder}/{name}" for name in names)
+        return dataclasses.replace(step, source=dataclasses.replace(step.source, files=files))
 
     def _known_type(self, file, job, step, scope):
         extension = file.rsplit(".", 1)[1].lower()

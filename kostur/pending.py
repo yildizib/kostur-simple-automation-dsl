@@ -43,7 +43,7 @@ def digest(env, task, libs):
 
 
 def names(env):
-    return [name[:-len(".json")] for name in env.names(FOLDER) if name.endswith(".json")]
+    return [name[:-len(".json")] for name in (env.files_in(FOLDER) or []) if name.endswith(".json")]
 
 
 def write(env, name, waiting):

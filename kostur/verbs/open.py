@@ -4,7 +4,7 @@ from .. import ast
 from ..errors import Fault
 from ..schema import TEXT
 from ..table import Row, Table
-from ..text import parse_file, parse_name, parse_table, usage_fault
+from ..text import parse_every, parse_file, parse_name, parse_table, usage_fault
 from .base import Verb
 
 
@@ -22,7 +22,8 @@ def table_of(source, ctx):
 
 class Open(Verb):
     name, node = "Open", ast.Open
-    usage = "Open <file>, ... [, file name as <new-column>], or Open <given-name>"
+    usage = ("Open <file>, ... [, file name as <new-column>], Open every .<extension> in <folder> [, file name as <new-column>], "
+             "or Open <given-name>")
 
     def parse(self, src, line):
         parts, into = src.split(","), None
@@ -31,12 +32,19 @@ class Open(Verb):
             if not parts or not into:
                 raise usage_fault(self.usage)
             into = parse_name(into)
-        elif len(parts) == 1:
+        if every := parse_every(parts[0]):
+            if len(parts) > 1:
+                raise usage_fault(self.usage)
+            return ast.Open(ast.TableRef("file", str(every), every=every), into, line=line)
+        if into is None and len(parts) == 1:
             return ast.Open(parse_table(src), line=line)
         files = tuple(parse_file(part) for part in parts)
         return ast.Open(ast.TableRef("file", ", ".join(files), files), into, line=line)
 
     def check(self, step, schema, ctx):
+        if step.source.every:
+            count = len(step.source.files)
+            ctx.add("B13", f"{step.source.name}: {count} file{'s' if count > 1 else ''} opened: {', '.join(step.source.files)}")
         opened = table_schema(step.source, ctx)
         if step.into is None:
             return opened
@@ -60,7 +68,9 @@ class Open(Verb):
         if step.source.kind != "file":
             return f"Back to the table '{step.source.name}'."
         several = len(step.source.files) > 1
-        text = f"{step.source.name} {'are opened as one table, one below the other' if several else 'is opened'}."
+        text = f"{', '.join(step.source.files)} {'are opened as one table, one below the other' if several else 'is opened'}."
+        if step.source.every:
+            text = f"{step.source.name}, by name: {text}"
         return text + (f" '{step.into}' is the name of the file without its extension." if step.into else "")
 
 

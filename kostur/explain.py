@@ -33,6 +33,10 @@ def _uses(program):
         if use.kind == "step":
             kinds["It may send with"].append(use.name)
             continue
+        if use.every:
+            used = use.role or any(file.rpartition("/")[0] == use.every.folder for file in read)
+            kinds["It may read" if used else "Not used by any step"].append(use.name)
+            continue
         places = [kind for kind, files, role in (("It may read", read, "input"), ("It may write", written, "output"))
                   if use.name in files or use.role == role]
         for place in places or ["Not used by any step"]:

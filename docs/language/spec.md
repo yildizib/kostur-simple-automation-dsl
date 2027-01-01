@@ -152,7 +152,8 @@ day-name      = "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Sa
 day           = 1 .. 28 ;
 time          = hour , ":" , minute ;
 use           = "Use" , resource , { "," , resource } ;
-resource      = step-word | file , [ "as" , ( "input" | "output" , [ "replacing old" ] ) ] ;
+resource      = step-word | file , [ "as" , ( "input" | "output" , [ "replacing old" ] ) ] | every-file , [ "as" , "input" ] ;
+every-file    = "every" , "." , extension , "in" , folder ;
 do            = "Do" , step , { step } ;
 ask-me        = "Ask me" , "before" , effect , { "," , effect } ;
 effect        = step-word | "Save" ;
@@ -161,7 +162,7 @@ problem       = "Problem" , column , "is empty: skip and tell me" ;
 step          = open | call | match | keep | pick | remove | fill | add | choose
               | sort | total | average | count | summarize | join | show | save | only | word ;
 
-open          = "Open" , ( file , { "," , file } , [ "," , "file name as" , new-column ] | given-name ) ;
+open          = "Open" , ( ( file , { "," , file } | every-file ) , [ "," , "file name as" , new-column ] | given-name ) ;
 call          = "Call" , "it" , given-name ;
 match         = "Match" , "with" , table , "by" , column ;
 keep          = "Keep" , condition ;
@@ -384,6 +385,21 @@ Error messages and `debug --watch` use it. A task reaches only the name of the f
   (`branches/izmir.xlsx` gives `izmir`). It works with one file too. An existing column is K307. If two files give the same value: B12.
 - Every row keeps its own file and row number (7.4), so each message names the right file.
 
+### 7.6 Every file of a folder
+
+`Open every .xlsx in branches` reads all files of one type in a folder as one table, by the rules of 7.5.
+
+- The folder is below the folder of the task (K402 otherwise, also for a name that ends with `/`). If it does not exist, or holds no file of that type: K403.
+- Files whose names begin with `~$` (Excel writes them while a file is open) or with `.`, files of other types and folders inside, such as `old`, are not read.
+  The extension is compared without regard to case.
+- The files are read in the order of their names, by the rule of `Sort` for texts (11.7). The folder is looked at once per run.
+- The notice B13 lists the files that were opened, in every command that computes; `explain` lists them in the sentence of the step.
+- In `Use` it is written the same way, `every .xlsx in branches`, with `as input` or without a role; `as output` is K203. It permits reading every file it stands for,
+  also by its own name, and never writing. Files that are named one by one in `Use` do not permit `Open every`, because tomorrow there may be another one.
+- A `Save` whose file the same `Open every` would read in the next run is K312.
+
+Names of files and folders are compared in NFC: a name on the disk in the other Unicode form, with a letter and its sign apart, is the same file.
+
 ## 8. Conditions
 
 ### 8.1 Operators
@@ -490,7 +506,7 @@ All stages run, and everything found is listed in line order, then code order. W
 | Every send step used (`Native send`) must be in `Use` | K310 |
 | Every send step used needs `Ask me before <step>` | K311 |
 | A file `as input` cannot be a `Save` target, a file `as output` cannot be read with `Open` or `Match`, and a file has one role | K316 |
-| A `Save` target cannot be a file the task reads with `Open` or `Match` (regardless of order) | K312 |
+| A `Save` target cannot be a file the task reads with `Open` or `Match` (regardless of order), nor one that its `Open every` would read next time | K312 |
 | Two `Save` steps cannot share a target; a file that a driver in use declares as reserved (`outbox.csv` for `outbox`) cannot be a target | K313 |
 | Two send steps cannot have the same identity (13.3) | K309 |
 | `Problem` present but no send step | K203 |
@@ -525,7 +541,7 @@ Notation: `S` input schema, `T` input table.
 
 ### 11.1 Open
 
-- **Check:** a given name must have been defined by an earlier `Call` (K302). For files, section 7; for several files, 7.5.
+- **Check:** a given name must have been defined by an earlier `Call` (K302). For files, section 7; for several files, 7.5; for `every`, 7.6.
 - **Schema:** that of the source. **Result:** the source table; `T` is dropped. The file type is determined by the `File` definition.
 - A file is read once per run; every `Open` sees the same content.
 
@@ -838,7 +854,7 @@ contain the line, the offending text and, where there is one, the fix.
 | **4xx** | **Files** |
 | K401 | no library knows this file type, or writing is not supported |
 | K402 | path not allowed |
-| K403 | file not found |
+| K403 | file or folder not found, or no file of the type in the folder |
 | K404 | file cannot be opened |
 | K405 | header row not found |
 | K406 | repeated header |
@@ -885,6 +901,7 @@ contain the line, the offending text and, where there is one, the fix.
 | B10 | rows with the same value, the one higher in the table was taken |
 | B11 | an empty cell was left out of a total, an average or another result of a group |
 | B12 | two files opened together give the same value to `file name as` |
+| B13 | the files that `Open every` opened |
 
 ## 16. Libraries
 

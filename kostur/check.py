@@ -24,12 +24,21 @@ class _Rules:
         self.task, self.steps, self.report = task, steps, report
         self.identity = folder.identity
         self.allowed = {self.identity(u.name) for u in task.uses if u.kind == "file"}
+        self.folders = {self._place(u.every) for u in task.uses if u.every}  # what `every` lets the task read
         self.roles = {}  # identity -> the first `Use` entry that gives the file a role
         for use in task.uses:
-            if use.role:
+            if use.role and not use.every:
                 self.roles.setdefault(self.identity(use.name), use)
         self.words = {u.name for u in task.uses if u.kind == "step"}
         self.approved = {a.name for a in task.approvals}
+
+    def _place(self, every):
+        return every.extension, self.identity(every.folder)
+
+    def _place_of(self, file):
+        """The `every` that would read a file, as `_place` writes it. None for a file that `every` leaves out."""
+        folder, _, name = file.rpartition("/")
+        return (name.rsplit(".", 1)[1].lower(), self.identity(folder)) if folder and not name.startswith(("~$", ".")) else None
 
     def add(self, step, frames, code, message):
         """Reports at the step; inside a body the call line comes first."""
@@ -78,8 +87,13 @@ class _Rules:
     def _files(self, sends):
         reads = [(file, s, f) for s, f in self.steps for file in ast.files_read(s)]
         saves = [(s.file, s, f) for s, f in self.steps if isinstance(s, ast.Save)]
+        opened = {self._place(s.source.every): s.source.name for s, _ in self.steps if isinstance(s, ast.Open) and s.source.every}
+        for step, frames in self.steps:
+            if isinstance(step, ast.Open) and step.source.every and self._place(step.source.every) not in self.folders:
+                self.add(step, frames, "K310", f"{step.source.name} is not allowed; add {step.source.name} to the Use line.")
         for file, step, frames in reads + saves:
-            if self.identity(file) not in self.allowed:
+            by_folder = not isinstance(step, ast.Save) and (step.source.every or self._place_of(file) in self.folders)
+            if not by_folder and self.identity(file) not in self.allowed:
                 self.add(step, frames, "K310", f"{file} is not allowed; add {file} to the Use line.")
         for step, frames in self.steps:
             seen = set()
@@ -95,6 +109,9 @@ class _Rules:
             identity = self.identity(file)
             if identity in sources:
                 self.add(step, frames, "K312", f"{file} is a file this task reads and cannot be written over. Give it another name.")
+            elif self._place_of(file) in opened:
+                self.add(step, frames, "K312", f"{file} would be read by 'Open {opened[self._place_of(file)]}' in the next run. "
+                         "Save it in another folder.")
             if identity in targets:
                 self.add(step, frames, "K313", f"{file} is saved twice.")
             if identity in reserved:
@@ -103,7 +120,7 @@ class _Rules:
 
     def _roles(self, reads, saves):
         for use in self.task.uses:
-            first = self.roles.get(self.identity(use.name)) if use.role else None
+            first = self.roles.get(self.identity(use.name)) if use.role and not use.every else None
             if first and (first.role, first.replacing) != (use.role, use.replacing):
                 self.report.add(use.line, "K316", f"{use.name} has two different roles on the Use line. Write it once, with one role.")
         for role, steps, what in (("output", reads, "opened"), ("input", saves, "written")):
@@ -119,8 +136,13 @@ class _Rules:
             return
         files = {self.identity(file) for s, _ in self.steps
                  for file in ([s.file] if isinstance(s, ast.Save) else ast.files_read(s))}
+        folders = {self._place_of(file) for s, _ in self.steps for file in ast.files_read(s)}
         for use in self.task.uses:
-            if (use.name not in words) if use.kind == "step" else (self.identity(use.name) not in files):
+            if use.kind == "step":
+                used = use.name in words
+            else:
+                used = self._place(use.every) in folders if use.every else self.identity(use.name) in files
+            if not used:
                 self.report.add(use.line, "U01", f"{use.name} on the Use line is never used.")
         effects = {s.word for s, _ in sends} | ({"Save"} if any(isinstance(s, ast.Save) for s, _ in self.steps) else set())
         for approval in self.task.approvals:

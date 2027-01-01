@@ -6,7 +6,7 @@ from .errors import SyntaxFault
 from .library_parser import parse_library
 from .lines import LIBRARY_ONLY, LOWER_NAME, SECTIONS, STEP_WORD, LineReport, content, head_of, names, read_lines
 from .steps import StepReader
-from .text import Src, is_file_name, parse_file, parse_name
+from .text import Src, is_file_name, parse_every, parse_file, parse_name
 from .values import fold
 
 __all__ = ["parse_task", "parse_library"]
@@ -144,6 +144,11 @@ class _TaskParser:
             if role:
                 raise SyntaxFault("K203", f"Only a file is input or output; write only {src.text}.")
             return ast.Resource("step", src.text, number)
+        if every := parse_every(src):
+            if role and role.text != "input":
+                raise SyntaxFault("K203", f"'{every}' is only read. Write it without a role or 'as input', "
+                                  "and name each file that is written.")
+            return ast.Resource("every", str(every), number, role.text if role else None, every=every)
         if not is_file_name(parse_name(src)):
             raise SyntaxFault("K107", f"'{src.text}' is neither a file name nor a step word; write the file with its extension.")
         return ast.Resource("file", parse_file(src), number, role.text.split(" ")[0] if role else None,

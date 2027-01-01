@@ -59,6 +59,7 @@ Problem  E-posta is empty: skip and tell me
 - A result `as output` is written without a question, also when the file is there from the last run. The old file is not lost: it moves to the folder `old` and
   gets the day it was written, such as `old/collection 2027.01.04.xlsx`. With `collection.xlsx as output replacing old` no copy is kept.
   `Ask me before Save` still asks. A file without a role is written over only after a question, and then no copy is kept.
+- `Use  every .xlsx in şubeler` lets the task read every Excel file of a folder; it never lets it write one.
 - A long `Use` line goes on in the next line after a comma. The next line starts with spaces:
 
 ```
@@ -186,7 +187,7 @@ Written in `Add`.
 - The header row is the fullest row within the first 10 rows whose cells are all text. Titles above it,
   such as "2026 Invoice List", are skipped.
 - Several files with the same columns are read as one table: `Open izmir.xlsx, ankara.xlsx, file name as Şube`. The rows stand one below the other, and the
-  new column `Şube` says which file a row comes from.
+  new column `Şube` says which file a row comes from. `Open every .xlsx in şubeler` reads all Excel files of a folder, also those that come later.
 - Rows that are completely empty are skipped. Two columns with the same name are an error.
 
 ## 9. Scheduling and approving later
