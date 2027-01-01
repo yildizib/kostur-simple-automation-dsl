@@ -81,14 +81,14 @@ Out of scope: The release itself; the project page.
 Documents: `docs/release-notes/0.2.0.md`, `README.md` (names only)
 
 ## T11 english-and-turkish-samples
-status: in_progress | issue: github#48 | branch: feature/E08-T11-english-and-turkish-samples | pr: | depends: T08
+status: verified | issue: github#48 | branch: feature/E08-T11-english-and-turkish-samples | pr: | depends: T08
 Goal: The samples are two complete sets, `samples/en/` fully English and `samples/tr/` fully Turkish.
-- [ ] E08-T11-C1: `samples/` holds `README.md`, `en/` and `tr/` only; the folders `basics`, `email`, `library`, `privacy`, `region` and `report` are in `samples/en/`, and the kept results are in `tests/expected/en/` and `tests/expected/tr/`.
-- [ ] E08-T11-C2: No file of `samples/en/` has a Turkish letter in its name, its text or its data: values such as names, cities and notes are English too.
-- [ ] E08-T11-C3: `samples/tr/` has a folder and a task for every one of `samples/en/`, with Turkish file names (at least one with a Turkish letter and at least one without), Turkish column names, Turkish messages and Turkish data.
-- [ ] E08-T11-C4: Every task of both sets passes `check`, `try` and `run`, and its screen output and written files equal the kept result; the date is 31.12.2026 and no e-mail is sent.
-- [ ] E08-T11-C5: The `region` sample of `tr` writes the Turkish format with `Import tr`; every sample of `en` writes the American format with `Import en-us`, so that no Turkish word such as `hayır` is written by the program; every core verb and ready library is in a sample of the two sets together (`tr` only in `tr`).
-- [ ] E08-T11-C6: `explain` prints the English word `then` where a `Choose` case is told, and no word of the program's own text is Turkish; a word a task or a data file holds is shown as it is.
+- [x] E08-T11-C1: `samples/` holds `README.md`, `en/` and `tr/` only; the folders `basics`, `email`, `library`, `privacy`, `region` and `report` are in `samples/en/`, and the kept results are in `tests/expected/en/` and `tests/expected/tr/`.
+- [x] E08-T11-C2: No file of `samples/en/` has a Turkish letter in its name, its text or its data: values such as names, cities and notes are English too.
+- [x] E08-T11-C3: `samples/tr/` has a folder and a task for every one of `samples/en/`, with Turkish file names (at least one with a Turkish letter and at least one without), Turkish column names, Turkish messages and Turkish data.
+- [x] E08-T11-C4: Every task of both sets passes `check`, `try` and `run`, and its screen output and written files equal the kept result; the date is 31.12.2026 and no e-mail is sent.
+- [x] E08-T11-C5: The `region` sample of `tr` writes the Turkish format with `Import tr`; every sample of `en` writes the American format with `Import en-us`, so that no Turkish word such as `hayır` is written by the program; every core verb and ready library is in a sample of the two sets together (`tr` only in `tr`).
+- [x] E08-T11-C6: `explain` prints the English word `then` where a `Choose` case is told, and no word of the program's own text is Turkish; a word a task or a data file holds is shown as it is.
 Out of scope: New samples; a Turkish translation of the documents; the language keywords, settings and commands, which stay English in both sets.
 Documents: `samples/README.md` (both sets, and a short `samples/tr/README.md`), `docs/language/examples.md` (the examples equal `samples/en/`), `docs/language/verbs.md` (`explain` wording if it is quoted), `docs/release-notes/0.2.0.md` (paths `samples/en/...`), `README.md`, `docs/README.md`, `libs/README.md`, `docs/skills/writing-kostur-tasks/SKILL.md` (paths of the samples), `.github/workflows/ci.yml` (no change unless it names a sample path)
 
