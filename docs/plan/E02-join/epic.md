@@ -29,3 +29,5 @@ Out of scope: A separator of choice, the largest and the smallest value, the ave
 - The proofs and the locked criteria of E01 stay in Turkish: they are a record and are never edited by hand.
 
 ## Change log
+
+- 2027-01-01: T06: The developer approved adding T06: the tests that carry the epic criteria were missing

@@ -43,3 +43,10 @@ Goal: A joined text can be read line by line in Excel and is never written in pa
 - [x] E02-T05-C2: A cell with line breaks is shown line by line in Excel, and reading it again gives the same text.
 Out of scope: Splitting a long text over several cells; csv files.
 Documents: `docs/dil/spec.md`, `docs/dil/hatalar.md`, `docs/dil/kutuphaneler.md`
+
+## T06 epic-criteria-tests
+status: planned | issue: | branch: | pr: | depends: T05
+Goal: Every criterion of epic E02 has a test that carries its ID, so `devflow epic verify` can show it.
+- [ ] E02-T06-C1: A test named for each of E02-C1, E02-C2 and E02-C3 exists and passes; the test of E02-C2 compares the kept results of the samples of 0.1.0 with their digests.
+Out of scope: Any change of the language or of the samples.
+Documents: none
