@@ -7,8 +7,10 @@ from itertools import product
 
 from tests.spec_tables import ROOT, SPEC
 
+GUIDE = "docs/skills/writing-kostur-tasks/SKILL.md"
 NOT_A_VALUE = r"(?!(?:empty|not|any of|none of)\b)"
 PLACES = {"positive-integer": r"(?:\d+|<n>)", "integer": r"(?:\d+|<n>)", "bracketed-name": r"\[.+?\]"}
+ON_A_NEW_LINE = ("definition", "do", "native-job", "file-job", "step", "format-field", "parameter")
 TOKEN = re.compile(r'\s*("[^"]*"|\(\*.*?\*\)|[a-z][a-z-]*|[][(){}|,])', re.S)
 
 
@@ -20,7 +22,8 @@ class Form(namedtuple("Form", "words")):
         return " ".join(word.strip('"') if word[0] == '"' else f"<{word}>" for word in self.words)
 
     def found_in(self, text):
-        pattern = r"\s*".join(self._pattern(word) for word in self.words)
+        """A name or a value is on the line of the word before it; only what is in `ON_A_NEW_LINE` or begins with a word may be below it."""
+        pattern = "".join((r"\s*" if word[0] == '"' or word in ON_A_NEW_LINE else " *") + self._pattern(word) for word in self.words)
         return re.search(pattern, text) is not None
 
     @staticmethod
@@ -38,13 +41,14 @@ NUMBERED = Form(('"Keep"', "positive-integer"))  # `Keep 3 highest`: a number al
 
 @cache
 def rules(spec=SPEC):
-    grammar = re.search(r"```ebnf\n(.*?)```", spec, re.S)[1]
+    """The rules of a task (4) and those of a library (16.1)."""
+    grammar = "\n".join(re.findall(r"```ebnf\n(.*?)```", spec, re.S))
     return dict(re.findall(r'^([a-z-]+) += ((?:"[^"]*"|[^;"])*);', grammar, re.M))
 
 
-def forms(spec=SPEC):
-    """Every form of every rule that a step can use. What is optional or repeated counts as a form of its own."""
-    found, waiting, seen = {NUMBERED: None}, ["step"], set()
+def forms(spec=SPEC, start="step"):
+    """Every form of every rule that `start` can use. What is optional or repeated counts as a form of its own."""
+    found, waiting, seen = {NUMBERED: None} if start == "step" else {}, [start], set()
     while waiting:
         rule = waiting.pop(0)
         if rule in seen or rule not in rules(spec):
@@ -96,7 +100,7 @@ def _steps(text):
 
 def texts():
     return {"verbs.md": code_in((ROOT / "docs/language/verbs.md").read_text("utf-8")),
-            "the AI guide": code_in((ROOT / "docs/skills/writing-kostur-tasks/SKILL.md").read_text("utf-8")),
+            "the AI guide": code_in((ROOT / GUIDE).read_text("utf-8")),
             "samples/en": steps_in("en"), "samples/tr": steps_in("tr")}
 
 
@@ -110,6 +114,40 @@ def examples_in(path):
     return [steps for steps in shown if steps.split()[0] in verbs and steps.strip() not in names and not re.search(r"<|\.\.\.", steps)]
 
 
-def missing(shown):
+def missing(shown, start="step"):
     """Each form that a text does not show, with the name of the text."""
-    return [f"{form.text}: not in {name}" for form in forms() for name, text in shown.items() if not form.found_in(text)]
+    return [f"{form.text}: not in {name}" for form in forms(start=start) for name, text in shown.items() if not form.found_in(text)]
+
+
+def files_in(folder, kind):
+    """The whole sample files of a kind without their comments."""
+    found = sorted((ROOT / folder).rglob(f"*.{kind}"))
+    return "\n".join(line for path in found for line in path.read_text("utf-8").splitlines() if not line.strip().startswith("#"))
+
+
+def head_texts():
+    """The texts that must show every form of `Use`. `Open every` has words of `Use` too, so its lines do not count."""
+    shown = {"overview.md": code_in((ROOT / "docs/language/overview.md").read_text("utf-8")),
+             "the AI guide": code_in((ROOT / GUIDE).read_text("utf-8")),
+             "samples/en": files_in("samples/en", "task"), "samples/tr": files_in("samples/tr", "task")}
+    return {name: "\n".join(re.findall(r"^ *(?!Open |\s).*$", text, re.M)) for name, text in shown.items()}
+
+
+def library_texts():
+    """The texts that must show every form of a library. Only the standard libraries have drivers, so they count as samples."""
+    standard = files_in("libs", "lib")
+    return {"libraries.md": code_in((ROOT / "docs/language/libraries.md").read_text("utf-8")),
+            "the AI guide": code_in((ROOT / GUIDE).read_text("utf-8")),
+            "samples/en": files_in("samples/en", "lib") + "\n" + standard, "samples/tr": files_in("samples/tr", "lib") + "\n" + standard}
+
+
+def missing_in_libraries(shown):
+    """Like `missing`, for what only a library has. A type counts behind the name of a parameter, in a document also alone.
+
+    No sample has a parameter of every type, because such a library would serve no one; the documents list them all.
+    """
+    steps, types = forms(), re.findall(r'"(.*?)"', rules()["type"])
+    found = [f"{form.text}: not in {name}" for form in forms(start="library") if form not in steps and form.text not in types
+             for name, text in shown.items() if not form.found_in(text)]
+    return found + [f"<field-name> {kind}: not in {name}" for kind in types for name, text in shown.items()
+                    if not name.startswith("samples") and not re.search(rf"^(?: +[\w-]+ +)?{kind}$", text, re.M)]

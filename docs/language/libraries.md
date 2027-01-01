@@ -194,5 +194,14 @@ Work that the language cannot do is connected to an installed Python driver:
 | `Native send with x` | sends every row outside | e-mail, SMS |
 | `Native calculate with x, gives text` | calculates one value for every row | mask, regex |
 
+A file type of your own needs only these lines; here text files are read and written like CSV files:
+
+```lib
+Library text-files
+
+File     .txt
+Native   read with csv, write with csv
+```
+
 A `.lib` file cannot contain Python code; it only writes the name of the installed driver. A driver has full access to the computer; install only
 drivers you trust. Permission, approval, `once per` and the history are in the core; a new `send` step gets them ready-made.

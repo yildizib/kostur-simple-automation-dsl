@@ -74,11 +74,11 @@ Out of scope: Table parameters.
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/libraries.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `samples/`
 
 ## T08 comparison-and-epic-criteria
-status: planned | issue: | branch: | pr: | depends: T07
+status: in_progress | issue: github#91 | branch: feature/E10-T08-comparison-and-epic-criteria | pr: | depends: T07
 Goal: Files and libraries are compared with a separate calculation, and every criterion of the epic has a test that carries its ID.
 - [ ] E10-T08-C1: The comparison of E09 also generates tasks with several files, folders, file names as a column and library steps, from a fixed seed and with Turkish names.
 - [ ] E10-T08-C2: A test stops the writing of an output at every step of it and finds the old result each time.
 - [ ] E10-T08-C3: A test named for each of E10-C1 to E10-C4 exists and passes.
 - [ ] E10-T08-C4: The test that takes the patterns from `spec.md` also covers `Use`, `Open` and the grammar of libraries.
 Out of scope: New syntax.
-Documents: `docs/language/verbs.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `samples/README.md`
+Documents: `docs/language/spec.md`, `docs/language/libraries.md`, `docs/skills/writing-kostur-tasks/SKILL.md`

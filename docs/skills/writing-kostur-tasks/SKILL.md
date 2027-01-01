@@ -30,7 +30,7 @@ Weekly collection follow-up
 
 Import   email
 When     every Monday at 09:00
-Use      faturalar.xlsx, customers.xlsx, tahsilat.xlsx, Email
+Use      faturalar.xlsx as input, customers.xlsx as input, tahsilat.xlsx as output, Email
 
 Do
   Open   faturalar.xlsx
@@ -133,6 +133,7 @@ A pattern is always in quotes. Fields written by hand, such as a telephone numbe
     average Tutar       as ortalama ödeme
     highest Tutar       as en büyük ödeme
     lowest Tutar        as en küçük ödeme
+    earliest Ödeme Tarihi as ilk ödeme
     latest Ödeme Tarihi as son ödeme
 ```
 
@@ -164,7 +165,26 @@ task opens its table before the first library step (K204). Only the columns that
 is gone after it and never clashes with the data, so give every result a `new column` parameter.
 
 Parameter types: `text`, `number`, `date`, `yes/no`, `column`, `new column`, `pattern`. `Native` instead of `Do` only connects to an installed Python
-driver; do not invent the name of a driver that does not exist, tell the person if one is needed.
+driver; do not invent the name of a driver that does not exist, tell the person if one is needed. A `Step` has
+`Native send with <driver>` or `Native calculate with <driver>, gives <text | number | date | yes/no>`, and a file type of your own is written so:
+
+```
+File     .<extension>
+Native   read with <driver>, write with <driver>
+```
+
+If the numbers and dates of the files follow neither `tr` nor `en-us`, write a library with the format and import it instead of them:
+
+```lib
+Library de
+
+Format
+  decimal    ","
+  thousands  "."
+  date       "DD.MM.YYYY"
+  yes        "ja"
+  no         "nein"
+```
 
 ## Conditions and values
 
@@ -176,6 +196,7 @@ driver; do not invent the name of a driver that does not exist, tell the person 
 - `over`, `under`, `before`, `after` do not include the limit; `at least` and `at most` do, and are only for numbers. "100 and above": `Keep Tutar at least 100`.
   In `Choose`, for "500 and above is large, 100 and above is medium": first `"büyük"  when Tutar at least 500`, then `"orta"  when Tutar at least 100`, last `"küçük"  otherwise`.
   `otherwise` also takes the empty value; if the column has empty cells, let the first option be `"bilinmiyor"  when Tutar is empty`.
+- A part of a text: `Açıklama contains kargo`, without regard to upper and lower case.
 - Two columns of the same row: `Ödenen under Tutar`, `Ödeme Tarihi after Vade Tarihi`; after `is` and `is not` the other column takes brackets,
   `Teslim Şehri is [Fatura Şehri]`, `Teslim Şehri is not [Fatura Şehri]`, because without them it is a value. Same type only (K303). No calculation in a condition: first `Add fark: Tutar - Ödenen`.
   If one of the two cells is empty the row is left out (except with `is not`): for "not fully paid" write `Ödenen under Tutar or Ödenen is empty`.

@@ -5,12 +5,14 @@ from datetime import date, timedelta
 from decimal import Decimal
 from random import Random
 
+from kostur.compiler import compute_task
 from tests import model
 from tests.memory import World
 from tests.model import Column, DatePart, Days, Parts, Period, Sum, Test, Text
 
 Size = namedtuple("Size", "tasks rows steps")
-SIZES = {"small": Size(1500, (3, 8), (1, 3)), "medium": Size(400, (30, 60), (3, 5)), "large": Size(40, (300, 900), (5, 8))}
+SIZES = {"small": Size(1500, (3, 8), (1, 3)), "medium": Size(400, (30, 60), (3, 5)), "large": Size(40, (300, 900), (5, 8)),
+         "files": Size(1100, (3, 12), (1, 5))}  # several files, and steps of a library (E10)
 SOURCE = {"Müşteri": "text", "Şehir": "text", "Teslim Şehri": "text", "Tutar": "number", "Ödenen": "number", "Vade": "date",
           "Paid by": "text", "Ödeme Tarihi": "date", "Ödendi": "bool"}
 PEOPLE = ["Işık", "IŞIK", "ışık", "İnci", "inci", "INCI", "Şule Öz", "Çağrı", "Ürün, Gıda ve Ort.", "Zeynep"]
@@ -24,7 +26,21 @@ NUMBER_TESTS = ["over", "under", "at least", "at most"]
 DATE_TESTS = ["before", "after", "from", "until"]
 PERIODS = [("last", "week"), ("last", "month"), ("last", "year"), ("this", "month"), ("last", None), ("next", None)]
 
-Case = namedtuple("Case", "seed today cells text tables notices forms met_by_all")
+STEMS = ["İzmir", "Iğdır", "ısparta", "Çorum", "çanakkale", "Şube 2", "Şube 10", "Ankara", "ankara-2"]
+FOLDERS = ["Şubeler", "aylık raporlar", "veri/İstanbul"]
+# A library is ASCII; some of these names are also columns of the task, which never meet
+OWN = ["gap", "rate", "part", "level", "note", "Ay", "Net", "Fark", "Ek", "Pay", "Paid by"]
+PARAMETERS = ["who", "amount", "due", "place", "flag", "other"]
+STEP_WORDS = ["Tidy", "Settle", "Weigh", "Gather", "Arrange", "Prepare", "Shorten", "Mark", "Sift", "Level", "Order", "Close"]
+TYPES = {"text": "text", "number": "number", "date": "date", "bool": "yes/no"}
+
+
+class Case(namedtuple("Case", "seed today files library text tables notices forms met_by_all")):
+    """`files` is {path: lines of cells}, also those that the task does not read."""
+
+    @property
+    def cells(self):
+        return next(iter(self.files.values()))
 
 
 class Redraw(Exception):
@@ -81,14 +97,24 @@ class Generator:
         self.random, self.forms, self.lines, self.notices, self.met_by_all = Random(seed), Counter(), [], [], set()
         size = SIZES[seed.split("-")[0]]
         self.today = self.random.choice(TODAYS)
-        self.cells = [list(SOURCE)] + [self.row(n == 0) for n in range(self.random.randint(*size.rows))]
-        self.tables = [self.opened()]
+        self.pool, self.library, self.step_words = NEW, [], list(STEP_WORDS)
+        self.use, self.open, self.depth = "a.mem", "a.mem", 0
+        if size is SIZES["files"]:
+            self.draw_files(size)
+        else:
+            self.files = {"a.mem": [list(SOURCE)] + [self.row(n == 0) for n in range(self.random.randint(*size.rows))]}
+            self.tables = [model.opened({"a.mem": self.read_file("a.mem")}, 5, SOURCE)[0]]
         for _ in range(self.random.randint(*size.steps)):
             self.step()
 
     @property
     def table(self):
         return self.tables[-1]
+
+    @property
+    def names(self):
+        """The columns that may be named here, with their types."""
+        return {name: kind for name, kind in self.table.types.items() if not name.startswith(model.HIDDEN)}
 
     @property
     def line(self):
@@ -108,10 +134,10 @@ class Generator:
         return self.random.sample(options, self.random.randint(1, min(most, len(options)))) if options else self.pick(options)
 
     def of(self, *kinds):
-        return [name for name, kind in self.table.types.items() if kind in kinds]
+        return [name for name, kind in self.names.items() if kind in kinds]
 
     def new_name(self):
-        return self.pick(name for name in NEW if name not in self.table.types)
+        return self.pick(name for name in self.pool if name not in self.table.types)
 
     # The file
 
@@ -139,20 +165,49 @@ class Generator:
             return self.pick(edges) + timedelta(days=self.random.randint(-1, 1))
         return today + timedelta(days=self.random.randint(-60, 40))
 
-    def opened(self):
-        """The table as spec 7.3 reads it."""
-        rows = []
-        for number, cells in enumerate(self.cells[1:], 2):
-            if any(cells):
-                values = {name: read(cell, kind) for cell, (name, kind) in zip(cells, SOURCE.items(), strict=True)}
-                rows.append(model.Row(values, (number,)))
-        return model.Table(dict(SOURCE), rows)
+    def read_file(self, path):
+        """The rows of a file as spec 7.3 reads them, with their numbers."""
+        header, *lines = self.files[path]
+        return [(number, {name: read(cell, SOURCE[name]) for name, cell in zip(header, cells, strict=True)})
+                for number, cells in enumerate(lines, 2) if any(cells)]
+
+    def draw_files(self, size):
+        """One file, several files or the files of a folder; the order of the columns differs from file to file."""
+        way, folder = self.pick(["one", "several", "several", "every", "every"]), self.pick(FOLDERS)
+        count = 1 if way == "one" else self.random.randint(1 if way == "every" else 2, 5)
+        paths = [f"{stem}.{self.pick(['mem', 'mem', 'MEM'])}" for stem in self.random.sample(STEMS, count)]
+        if way == "every":
+            paths = [f"{folder}/{path}" for path in paths]
+        elif way == "several":
+            paths = [path if self.chance(0.6) else f"{folder}/{path}" for path in paths]
+            if self.chance(0.2):
+                paths.append(f"2026/{paths[0].split('/')[-1]}")  # the same name in another folder (B12)
+        self.files = {}
+        for path in paths:
+            header = list(SOURCE) if not self.files else self.random.sample(list(SOURCE), len(SOURCE))
+            rows = [dict(zip(SOURCE, self.row(not self.files and n == 0), strict=True)) for n in range(self.random.randint(*size.rows))]
+            self.files[path] = [header] + [[row[name] for name in header] for row in rows]
+        if way == "every":
+            for other in ("old/İzmir.mem", "~$Ankara.mem", ".gizli.mem", "Çorum.txt"):
+                self.files[f"{folder}/{other}"] = [["Başka"], ["1"]]
+            paths = model.files_of(folder, ".mem", self.files)
+        into = "Şube" if self.chance(0.6) else None
+        self.open = f"every .mem in {folder}" if way == "every" else ", ".join(paths)
+        self.use = self.open + (" as input" if way != "several" and self.chance(0.5) else "")
+        self.open += f", file name as {into}" if into else ""
+        self.forms["Open " + way] += 1
+        self.forms["file name as"] += bool(into)
+        table, self.notices = model.opened({path: self.read_file(path) for path in paths}, 5,
+                                            {name: SOURCE[name] for name in self.files[paths[0]][0]}, into, way == "every")
+        self.tables = [table]
 
     # Steps
 
     def step(self):
         kinds = [self.keep, self.keep, self.keep, self.fill, self.add, self.add, self.choose, self.choose, self.pick_rows, self.pick_rows,
                  self.total, self.summarize, self.sort]
+        if self.depth or self.open != "a.mem":
+            kinds += [self.call] * (6 if not self.depth else 1 if self.depth == 1 else 0)
         for _ in range(50):
             forms, met = Counter(), set()
             try:
@@ -167,7 +222,7 @@ class Generator:
             self.tables.append(result)
             self.notices += notices
             return
-        raise AssertionError("no step fits this table")
+        raise Redraw  # no step fits this table
 
     def keep(self, forms, met):
         condition, text = self.condition(forms, met)
@@ -176,7 +231,7 @@ class Generator:
         return [f"{verb} {text}"], *model.keep(self.table, self.line, self.today, condition, remove=verb == "Remove")
 
     def fill(self, forms, met):
-        name = self.pick(name for name in self.table.types if any(row.values[name] is None for row in self.table.rows))
+        name = self.pick(name for name in self.names if any(row.values[name] is None for row in self.table.rows))
         kind = self.table.types[name]
         filling, text = self.literal(name, kind) if kind != "text" else ("bilinmiyor", '"bilinmiyor"')
         forms["Fill " + kind] += 1
@@ -185,7 +240,8 @@ class Generator:
     def add(self, forms, met):
         name = self.new_name()
         kind, expression = self.pick([self.calculation, self.calculation, self.date_calculation, self.date_part, self.template])(forms)
-        return [f"Add {name}: {write_expression(expression)}"], *model.add(self.table, self.line, self.today, name, kind, expression)
+        text = f"Add {written(name)}: {write_expression(expression)}"
+        return [text], *model.add(self.table, self.line, self.today, name, kind, expression)
 
     def calculation(self, forms, depth=0):
         def side():
@@ -213,11 +269,11 @@ class Generator:
 
     def template(self, forms):
         forms["template"] += 1
-        return "text", Text(tuple(x for name in self.some(self.table.types, 3) for x in ("no: ", Column(name), " ")) + ("bitti",))
+        return "text", Text(tuple(x for name in self.some(self.names, 3) for x in ("no: ", Column(name), " ")) + ("bitti",))
 
     def choose(self, forms, met):
         name, numbers = self.new_name(), self.chance(0.4)
-        cases, lines = [], [f"Choose {name}"]
+        cases, lines = [], [f"Choose {written(name)}"]
         for _ in range(self.random.randint(1, 3)):
             result = self.choice(numbers)
             condition, text = self.condition(forms, met)
@@ -236,7 +292,7 @@ class Generator:
     def pick_rows(self, forms, met):
         word = self.pick(["highest", "lowest", "latest", "earliest", "first"])
         column = None if word == "first" else self.pick(self.of("number" if word in ("highest", "lowest") else "date"))
-        groups = [name for name in self.table.types if name != column]
+        groups = [name for name in self.names if name != column]
         per = self.some(groups, 2) if groups and (word == "first" or self.chance(0.7)) else []
         if word == "first" and not per:
             raise Redraw
@@ -255,26 +311,53 @@ class Generator:
         return [text], *model.summarize(self.table, self.line, self.today, by, [(self.line, verb.lower(), column, name)])
 
     def by(self, taken):
-        groups = [name for name in self.table.types if name not in taken]
+        groups = [name for name in self.names if name not in taken]
         return self.some(groups, 2) if groups and self.chance(0.8) else []
 
     def summarize(self, forms, met):
         by = self.by([])
         lines, results = ["Summarize" + (f" by {columns(by)}" if by else "")], []
-        for name in self.random.sample([name for name in NEW if name not in by], self.random.randint(1, 5)):
+        names = [name for name in self.pool if name not in by]
+        for name in self.random.sample(names, self.random.randint(1, min(5, len(names)))):
             word = self.pick(["total", "average", "highest", "lowest", "latest", "earliest", "count"])
             fitting = [c for c in self.of("date" if word in ("latest", "earliest") else "number") if c not in by]
             column = None if word == "count" else self.pick(fitting)
             results.append((self.line + len(lines), word, column, name))
-            lines.append("  " + " ".join(filter(None, [word, column and written(column), "as", name])))
+            lines.append("  " + " ".join(filter(None, [word, column and written(column), "as", written(name)])))
             forms["Summarize " + word] += 1
         return lines, *model.summarize(self.table, self.line, self.today, by, results)
 
     def sort(self, forms, met):
-        column, down = self.pick(self.table.types), self.chance(0.5)
+        column, down = self.pick(self.names), self.chance(0.5)
         forms["Sort " + self.table.types[column]] += 1
         text = f"Sort by {written(column)}" + (", highest first" if down else "")
         return [text], *model.sort(self.table, self.line, self.today, column, down)
+
+    def call(self, forms, met):
+        """A step of the library of this task, drawn with its body."""
+        if not self.step_words:
+            raise Redraw
+        body = Body(self)
+        result = model.out_of_body(body.table, body.outside)
+        if not result.rows or not result.types:
+            raise Redraw
+        word = self.step_words.pop(0)
+        given = [p for p in body.parameters if p[1] == "column" or re.search(rf"\b{p[0]}\b", "\n".join(body.lines))]
+        self.library += [f"Step     {word}", *(f"  {name}  {kind}" for name, kind, _ in given), "Do"]
+        above = len(self.library) + 2  # the name of the library and an empty line
+        self.library += [*("  " + line for line in body.lines), ""]
+        forms.update(body.forms)
+        forms["library step" + (" in a library" if self.depth else "")] += 1
+        forms["a column of its own"] += any(name in OWN for table in body.tables for name in table.types)
+        forms["a column that is not given"] += any(name.startswith(model.HIDDEN) for name in body.table.types)
+        for _, kind, _ in given:
+            forms["parameter " + kind] += 1
+
+        def place(line):
+            return (self.line, line[1]) if isinstance(line, tuple) else (self.line, above + line)
+        met.update(map(place, body.met_by_all))
+        notices = [notice._replace(line=place(notice.line)) for notice in body.notices]
+        return [word, *(f"  {name}  {text}" for name, _, text in given)], result, notices
 
     # Conditions
 
@@ -295,7 +378,7 @@ class Generator:
         return Parts(word, tuple(self.parts(forms, texts, depth + 1) for _ in range(self.random.randint(2, 3))))
 
     def test(self, forms, texts):
-        name = self.pick(self.table.types)
+        name = self.pick(self.names)
         kind = self.table.types[name]
         operators = ["is", "is not", "is any of", "is none of", "is empty", "is not empty", "contains"]
         operators += {"number": NUMBER_TESTS * 2, "date": DATE_TESTS * 2 + ["in"] * 6}.get(kind, [])
@@ -316,7 +399,7 @@ class Generator:
             return (Period(word, unit, days),), f"{word} {unit or f'{days} days'}"
         if operator == "contains":
             part = self.pick(["ı", "İ", "ŞI", "mi", "art", "5", "20", "evet"])
-            return (part,), f'"{part}"' if self.chance(0.5) else part
+            return (part,), f'"{part}"' if self.chance(0.5) else self.bare(part)
         if operator in ("is any of", "is none of"):
             values, texts = zip(*(self.literal(name, kind) for _ in range(self.random.randint(2, 3))), strict=True)
             return values, ", ".join(texts)
@@ -337,7 +420,7 @@ class Generator:
         if kind == "text":
             value = self.pick(found or ["yok"])
             bare = any(value in words for words in WORDS.values()) and "," not in value and self.chance(0.7)
-            return value, value if bare else f'"{value}"'
+            return value, self.bare(value) if bare else f'"{value}"'
         if kind == "number":
             value = self.pick(found) if found and self.chance(0.7) else Decimal(self.random.randint(-50, 2000))
             return (value, plain(value)) if not re.search(r"\.\d{3}$", plain(value)) else (Decimal(50), "50")
@@ -346,8 +429,50 @@ class Generator:
         spoken = ["today"] if not ago else [f"{ago} days ago"] if ago > 0 else []
         return day, self.pick([f"{day.day}.{day.month}.{day.year}", day.isoformat(), *spoken])
 
+    def bare(self, text):
+        return text
+
     def text(self):
-        return "\n".join(["Test", "Import mem", "Use a.mem", "Do", "  Open a.mem", *("  " + line for line in self.lines)]) + "\n"
+        """`Show` comes last, so that there is a step that sees the table of the step before it."""
+        imports = "Import mem, own" if any(line.split()[0] in STEP_WORDS for line in self.lines) else "Import mem"
+        steps = [f"Open {self.open}", *self.lines, "Show"]
+        return "\n".join(["Test", imports, f"Use {self.use}", "Do", *("  " + line for line in steps)]) + "\n"
+
+
+class Body(Generator):
+    """The `Do` of a library step. It sees the columns it is given under the names of its parameters, and those it makes."""
+
+    def __init__(self, caller):
+        self.random, self.today, self.depth = caller.random, caller.today, caller.depth + 1
+        self.forms, self.lines, self.notices, self.met_by_all = Counter(), [], [], set()
+        self.library, self.step_words, self.open = caller.library, caller.step_words, ""
+        given = dict(zip(caller.some(caller.names, 5), self.random.sample(PARAMETERS, len(PARAMETERS)), strict=False))
+        free = [name for name in caller.pool if name not in caller.table.types]
+        made = dict(zip(["result", "second"], self.random.sample(free, min(len(free), self.random.randint(0, 2))), strict=False))
+        self.parameters = [(name, "column", written(column)) for column, name in given.items()]
+        self.parameters += [(name, "new column", written(column)) for name, column in made.items()]
+        self.outside = {name: column for column, name in given.items()} | made
+        self.pool = [*made, *self.random.sample(OWN, 5)]
+        self.tables = [model.into_body(caller.table, given)]
+        for _ in range(self.random.randint(1, 4)):
+            self.step()
+
+    @property
+    def line(self):
+        return 1 + len(self.lines)
+
+    def bare(self, text):
+        return text if text.isascii() else f'"{text}"'
+
+    def literal(self, name, kind):
+        value, text = super().literal(name, kind)
+        text = text if text.isascii() or text.startswith('"') else "no"
+        taken = [name for name, _, _ in self.parameters]
+        free = [name for name in ("limit", "border") if name not in taken]
+        if not free or self.chance(0.7):
+            return value, text
+        self.parameters.append((free[0], TYPES[kind], text if kind != "text" or text.startswith('"') else f'"{text}"'))
+        return value, free[0]
 
 
 def read(cell, kind):
@@ -370,7 +495,8 @@ def every_or(condition):
 
 def generate(seed):
     drawn = Generator(seed)
-    return Case(seed, drawn.today, drawn.cells, drawn.text(), drawn.tables, drawn.notices, drawn.forms, drawn.met_by_all)
+    library = "\n".join(["Library own", "", *drawn.library])
+    return Case(seed, drawn.today, drawn.files, library, drawn.text(), drawn.tables, drawn.notices, drawn.forms, drawn.met_by_all)
 
 
 def seeds(size):
@@ -380,24 +506,34 @@ def seeds(size):
 # The comparison
 
 _ROWS = re.compile(r" is empty: (.*?)\.(?: |$)")
+_FILES = re.compile(r"(?:is '(.*?)' for the rows of | opened: )(.*?)(?:; they cannot .*)?$")
 _TIES = re.compile(r"Taken: (.*?)\. Not taken: (.*?)\.(?: |$)")
+
+
+def place(diagnostic):
+    """The line of the task; inside a library step also the line of the library."""
+    return (diagnostic.line, int(diagnostic.where.split(" line ")[1])) if diagnostic.where else diagnostic.line
 
 
 def said(diagnostic):
     """A notice of the program in the form of the model: the line, the code, and the number and places of the rows."""
     if diagnostic.code == "B10":
         found = _TIES.search(diagnostic.message).groups()
+    elif diagnostic.code in ("B12", "B13"):
+        stem, files = _FILES.search(diagnostic.message).groups()
+        files = tuple(re.split(", " if stem is None else " and ", files))
+        found = files if stem is None else (stem, files)
     else:
         found = int(re.search(r"(\d+) rows? ", diagnostic.message)[1]), _ROWS.search(diagnostic.message)[1]
-    return model.Notice(diagnostic.line, diagnostic.code, found)
+    return model.Notice(place(diagnostic), diagnostic.code, found)
 
 
 def accepted(case):
     """(the world, whether the program takes the task). It refuses only an `or` that every row meets (K314)."""
-    world = World({"a.mem": ["|".join(cells) for cells in case.cells]}, today=case.today)
+    world = World(case.files, {"own": case.library}, case.today)
     refused = [d for d in world.check(case.text).report.sorted() if d.code.startswith("K")]
-    if any(d.code != "K314" or d.line not in case.met_by_all for d in refused):
-        raise AssertionError(report(case, "The program refuses the task", [f"line {d.line}: {d.code} {d.message}" for d in refused], []))
+    if any(d.code != "K314" or place(d) not in case.met_by_all for d in refused):
+        raise AssertionError(report(case, "The program refuses the task", refused, []))
     return world, not refused
 
 
@@ -406,9 +542,11 @@ def compare_tables(case):
     world, taken = accepted(case)
     if not taken:
         return False
-    _, _, tables = world.compute(case.text)
+    compiled, tables = world.check(case.text), []
+    compute_task(compiled, world.host, lambda depth, step, before, after: depth or tables.append(before))
+    tables = tables[1:]  # what each step finds is the table of the step before it; `Open` finds nothing
     for number, (real, expected) in enumerate(zip(tables, case.tables, strict=True)):
-        real_rows = [(list(row.values.items()), sorted(n for _, n in row.origin)) for row in real.rows]
+        real_rows = [(list(row.values.items()), sorted(row.origin)) for row in real.rows]
         expected_rows = [(list(row.values.items()), list(row.origin)) for row in expected.rows]
         if list(real.columns) != list(expected.types) or real_rows != expected_rows:
             step = f"step {number}" if number else "Open"
@@ -427,5 +565,6 @@ def compare_notices(case):
 
 
 def report(case, what, real, expected):
-    return "\n".join([f"{what} (seed {case.seed}, today {case.today})", "", case.text, "a.mem:", *("|".join(cells) for cells in case.cells),
-                      "", "The program gives:", *map(str, real), "", "The separate calculation gives:", *map(str, expected)])
+    return "\n".join([f"{what} (seed {case.seed}, today {case.today})", "", case.text, "own.lib:", case.library,
+                      *(line for path, rows in case.files.items() for line in (f"{path}:", *map("|".join, rows), "")),
+                      "The program gives:", *map(str, real), "", "The separate calculation gives:", *map(str, expected)])

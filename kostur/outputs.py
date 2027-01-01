@@ -48,8 +48,8 @@ def store(env, effect, data):
     try:
         env.write_bytes(file, data)
     except BaseException as error:
-        if copy and env.exists(file):
-            _forget(env, copy)
+        if copy:
+            _forget(env, file, copy)
         if not isinstance(error, Exception):
             raise
         raise Fault("K503", f"{file} could not be written; if the file is open, close it and try again. "
@@ -57,9 +57,13 @@ def store(env, effect, data):
     return copy
 
 
-def _forget(env, copy):
-    """A copy that stays is no loss, so a failure here is not reported over the real one."""
+def _forget(env, file, copy):
+    """Removes the copy if the old result still has its own name: an interruption may come just after the new file took its place.
+
+    A copy that stays is no loss, so a failure here is not reported over the real one.
+    """
     try:
-        env.remove(copy)
+        if env.read_bytes(file) == env.read_bytes(copy):
+            env.remove(copy)
     except Exception:
         pass
