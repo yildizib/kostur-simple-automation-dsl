@@ -1,0 +1,46 @@
+=== check
+No errors.
+
+=== explain
+İki kütüphaneden tahsilat listesi
+
+It may use: faturalar.xlsx, liste.xlsx
+
+Steps:
+  - faturalar.xlsx is opened.
+  - The step Tahsil (rapor.lib):
+      - Only these rows remain: Ödendi is hayır.
+      - The step Gecikmis (tahsilat.lib):
+          - Only these rows remain: Vade Tarihi is before today.
+          - The column 'gecikme günü' is added: today - Vade Tarihi.
+          - Only these rows remain: gecikme günü is over 30.
+      - Sorted by the column 'gecikme günü', largest first.
+  - The table is saved to the file liste.xlsx.
+
+=== try
+line   7  faturalar.xlsx is opened.  → 7 rows
+line   8  The step Tahsil (rapor.lib):
+    line  10  Only these rows remain: Ödendi is hayır.  → 6 rows
+    line  11  The step Gecikmis (tahsilat.lib):
+        line   8  Only these rows remain: Vade Tarihi is before today.  → 5 rows
+        line   9  The column 'gecikme günü' is added: today - Vade Tarihi.  → 5 rows
+        line  10  Only these rows remain: gecikme günü is over 30.  → 3 rows
+    line  15  Sorted by the column 'gecikme günü', largest first.  → 3 rows
+line  12  The table is saved to the file liste.xlsx.  → 3 rows
+
+If it had run:
+- 3 rows will be written to liste.xlsx
+
+This was a rehearsal; nothing changed.
+
+=== run
+
+Done:
+- liste.xlsx written (3 rows)
+
+=== liste.xlsx
+[Sheet]
+'Fatura No' (General) | 'Müşteri Kodu' (General) | 'Tutar' (General) | 'Vade Tarihi' (General) | 'Ödendi' (General) | 'gecikme günü' (General)
+'F-201' (General) | 'M1' (General) | 12500.5 (General) | datetime.datetime(2026, 10, 17, 0, 0) (DD.MM.YYYY) | 'hayır' (General) | 75 (General)
+'F-203' (General) | 'M2' (General) | 4800 (General) | datetime.datetime(2026, 11, 21, 0, 0) (DD.MM.YYYY) | 'hayır' (General) | 40 (General)
+'F-206' (General) | 'M5' (General) | 2200 (General) | datetime.datetime(2026, 11, 26, 0, 0) (DD.MM.YYYY) | 'hayır' (General) | 35 (General)

@@ -1,0 +1,42 @@
+=== check
+No errors.
+
+=== explain
+Invoices over 60 days late
+
+It may use: invoices.xlsx, very-late.xlsx
+
+Steps:
+  - invoices.xlsx is opened.
+  - Only these rows remain: Paid is no.
+  - The step Overdue (collection.lib):
+      - Only these rows remain: Due Date is before today.
+      - The column 'days late' is added: today - Due Date.
+      - Only these rows remain: days late is over 60.
+  - Sorted by the column 'days late', largest first.
+  - The table is saved to the file very-late.xlsx.
+
+=== try
+line   7  invoices.xlsx is opened.  → 7 rows
+line   8  Only these rows remain: Paid is no.  → 6 rows
+line   9  The step Overdue (collection.lib):
+    line   8  Only these rows remain: Due Date is before today.  → 5 rows
+    line   9  The column 'days late' is added: today - Due Date.  → 5 rows
+    line  10  Only these rows remain: days late is over 60.  → 1 rows
+line  13  Sorted by the column 'days late', largest first.  → 1 rows
+line  14  The table is saved to the file very-late.xlsx.  → 1 rows
+
+If it had run:
+- 1 rows will be written to very-late.xlsx
+
+This was a rehearsal; nothing changed.
+
+=== run
+
+Done:
+- very-late.xlsx written (1 rows)
+
+=== very-late.xlsx
+[Sheet]
+'Invoice No' (General) | 'Customer Code' (General) | 'Amount' (General) | 'Due Date' (General) | 'Paid' (General) | 'days late' (General)
+'F-201' (General) | 'M1' (General) | 12500.5 (General) | datetime.datetime(2026, 10, 17, 0, 0) (DD.MM.YYYY) | 'no' (General) | 75 (General)

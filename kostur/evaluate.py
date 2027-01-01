@@ -3,7 +3,7 @@ from decimal import Decimal
 
 from .ast import BinOp, Field, Literal, Template
 from .errors import Fault
-from .schema import DATE, EMPTY, NUMBER, TEXT, TURKISH, UNKNOWN
+from .schema import DATE, EMPTY, NUMBER, TEXT, TYPE_NAMES, UNKNOWN
 from .values import NUMBERS, RelativeDay, fold, kind_of, render
 
 _NEEDS = {"over": NUMBER, "under": NUMBER, "before": DATE, "after": DATE}
@@ -25,12 +25,13 @@ def _check_comparison(part, schema):
     needed = _NEEDS.get(part.operator)
     if needed:
         if column not in (needed, EMPTY, UNKNOWN):
-            raise Fault("K303", f"'{part.column}' sütunu {TURKISH[column]}; "
-                                f"'{part.operator}' yalnızca {TURKISH[needed]} sütununda kullanılır.")
+            raise Fault("K303", f"The column '{part.column}' is {TYPE_NAMES[column]}; "
+                                f"'{part.operator}' is used only on a {TYPE_NAMES[needed]} column.")
         if literal != needed:
-            raise Fault("K303", f"'{part.operator}' kelimesinden sonra {TURKISH[needed]} gelmeli, '{part.literal.raw}' {TURKISH[literal]}.")
+            raise Fault("K303", f"After '{part.operator}' a {TYPE_NAMES[needed]} is needed, "
+                                f"but '{part.literal.raw}' is {TYPE_NAMES[literal]}.")
     elif column not in (literal, EMPTY, UNKNOWN) and not (column == TEXT and not part.literal.quoted):
-        raise Fault("K303", f"'{part.column}' sütunu {TURKISH[column]}, ama '{part.literal.raw}' {TURKISH[literal]}.")
+        raise Fault("K303", f"The column '{part.column}' is {TYPE_NAMES[column]}, but '{part.literal.raw}' is {TYPE_NAMES[literal]}.")
 
 
 def check_expression(expr, schema):
@@ -52,7 +53,7 @@ def check_expression(expr, schema):
         return EMPTY
     if left == right == NUMBER or (left == right == DATE and expr.op == "-"):
         return NUMBER
-    raise Fault("K305", f"{TURKISH[left]} ile {TURKISH[right]} arasında '{expr.op}' yapılamaz: {describe(expr)}")
+    raise Fault("K305", f"'{expr.op}' cannot be done between {TYPE_NAMES[left]} and {TYPE_NAMES[right]}: {describe(expr)}")
 
 
 # Evaluating
@@ -105,7 +106,7 @@ def evaluate(expr, row, run):
         return Decimal((left - right).days)
     if expr.op == "/":
         if right == 0:
-            raise Fault("K501", f"Sıfıra bölünüyor: {describe(expr)} ({row.place()}).")
+            raise Fault("K501", f"Division by zero: {describe(expr)} ({row.place()}).")
         return NUMBERS.divide(left, right)
     return {"+": NUMBERS.add, "-": NUMBERS.subtract, "*": NUMBERS.multiply}[expr.op](left, right)
 
@@ -126,24 +127,23 @@ def describe(expr, inner=False):
     return str(expr)
 
 
-_SENTENCES = {"is": "{c} değeri {v}", "is not": "{c} değeri {v} değil", "over": "{c}, {v} değerinden büyük",
-              "under": "{c}, {v} değerinden küçük", "contains": "{c} içinde \"{v}\" geçiyor",
-              "is empty": "{c} boş", "is not empty": "{c} dolu"}
+_SENTENCES = {"is": "{c} is {v}", "is not": "{c} is not {v}", "over": "{c} is over {v}",
+              "under": "{c} is under {v}", "contains": "{c} contains \"{v}\"",
+              "is empty": "{c} is empty", "is not empty": "{c} is not empty"}
 
 
 def _day_phrase(value, operator):
-    side = "önce" if operator == "before" else "sonra"
     if not isinstance(value, RelativeDay):
-        return f"{render(value)} tarihinden {side}"
-    return f"bugünden {side}" if value.days == 0 else f"{value.days} gün önceki tarihten {side}"
+        return f"{operator} {render(value)}"
+    return f"{operator} today" if value.days == 0 else f"{operator} {value.days} days ago"
 
 
 def explain_condition(condition):
     parts = []
     for part in condition.any_of:
         if part.operator in ("before", "after"):
-            parts.append(f"{part.column}, {_day_phrase(part.literal.value, part.operator)}")
+            parts.append(f"{part.column} is {_day_phrase(part.literal.value, part.operator)}")
         else:
-            value = part.literal and (render(part.literal.value) if isinstance(part.literal.value, bool) else part.literal.raw)
+            value = part.literal and part.literal.raw
             parts.append(_SENTENCES[part.operator].format(c=part.column, v=value))
-    return " veya ".join(parts)
+    return " or ".join(parts)

@@ -52,4 +52,6 @@ __pycache__/
 .coverage
 .coverage.*
 .kostur/
-eposta.toml
+email.toml
+# written by `uv run`; the project is installed with pip
+uv.lock

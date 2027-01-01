@@ -1,4 +1,4 @@
-"""What `dene` and `debug` print after each step (spec 14)."""
+"""What `try` and `debug` print after each step (spec 14)."""
 from . import ast
 from .effects import SaveEffect
 from .explain import sentence
@@ -17,8 +17,8 @@ class Trace:
 
     @staticmethod
     def line(depth, step, after):
-        text = f"{'    ' * depth}{step.line:>3}. satır  {sentence(step)}"
-        return text if after is None else f"{text}  → {len(after.rows)} satır"
+        text = f"{'    ' * depth}line {step.line:>3}  {sentence(step)}"
+        return text if after is None else f"{text}  → {len(after.rows)} rows"
 
 
 class DebugTrace(Trace):
@@ -34,7 +34,7 @@ class DebugTrace(Trace):
         if after is None:
             return
         if isinstance(step, (ast.Keep, ast.Remove)):
-            self.show(f"     Elenen: {len(before.rows) - len(after.rows)} satır")
+            self.show(f"     Dropped: {len(before.rows) - len(after.rows)} rows")
         if self.watched is not None:
             self._follow(step, before, after)
         self.show(format_table(after, self.fmt) + "\n")
@@ -50,24 +50,24 @@ class DebugTrace(Trace):
             if new is None and old is None:
                 continue
             if new is None:
-                state = "açılan tabloda yok" if isinstance(step, ast.Open) else "elendi"
+                state = "not in the opened table" if isinstance(step, ast.Open) else "dropped"
             elif len(new.origin) > 1 and (old is None or old.origin != new.origin):
-                state = f"{len(new.origin)} satırlık gruba katıldı"
+                state = f"joined a group of {len(new.origin)} rows"
             else:
-                state = "duruyor"
-            self.show(f"     İzlenen {origin[0]} {origin[1]}. satır: {state}")
+                state = "still there"
+            self.show(f"     Followed {origin[0]} row {origin[1]}: {state}")
 
     def finish(self):
         if self.watched is not None and not self.followed:
-            self.show(f"İzlenen değer hiçbir satırda bulunamadı: {self.watched}")
+            self.show(f"The followed value was found in no row: {self.watched}")
 
 
 def describe_effects(effects):
-    """Lines for the queued effects, as `dene` shows them."""
+    """Lines for the queued effects, as `try` shows them."""
     lines = []
     for effect in effects:
         lines.append(f"- {effect.title()}")
         if not isinstance(effect, SaveEffect):
             for message in effect.messages:
                 lines += [f"    {name}: {value}" for name, value in message.fields.items()] + [""]
-    return "\n".join(lines).rstrip() or "(dosya yazılmayacak, bir şey gönderilmeyecek)"
+    return "\n".join(lines).rstrip() or "(no file will be written, nothing will be sent)"

@@ -28,12 +28,12 @@ outbox = "kostur_libs.email.driver:DRIVER"
 regex-replace = "kostur_libs.regex.driver:REPLACE"
 regex-extract = "kostur_libs.regex.driver:EXTRACT"
 smtp = "kostur_libs.smtp.driver:DRIVER"
-mask = "kostur_libs.maskeleme.driver:DRIVER"
+mask = "kostur_libs.masking.driver:DRIVER"
 
 [tool.setuptools]
 packages = [
     "kostur", "kostur.verbs", "kostur.scheduler",
-    "kostur_libs", "kostur_libs.csv", "kostur_libs.excel", "kostur_libs.email", "kostur_libs.smtp", "kostur_libs.regex", "kostur_libs.maskeleme",
+    "kostur_libs", "kostur_libs.csv", "kostur_libs.excel", "kostur_libs.email", "kostur_libs.smtp", "kostur_libs.regex", "kostur_libs.masking",
 ]
 
 [tool.setuptools.package-dir]

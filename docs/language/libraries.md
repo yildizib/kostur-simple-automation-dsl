@@ -1,0 +1,169 @@
+# Libraries
+
+A library is a reusable piece of automation that is brought in with `Import`. Developers and AI write the libraries;
+the everyday user only imports them. The exact rules: [spec.md](spec.md), sections 16 and 18.
+
+```
+task (.task)  ─▶  library (.lib)  ─▶  driver (Python)
+what is wanted    how the part works  the lowest-level work the language cannot do
+```
+
+## Ready libraries
+
+| Import | What it brings | What does it do? |
+|---|---|---|
+| `excel` | `.xlsx` | opens and saves an Excel file; a text with line breaks is shown line by line; a text over 32,767 characters stops the task (K503) |
+| `csv` | `.csv` | opens and saves a CSV file |
+| `email` | `Email` | prepares an e-mail for every row (writes a draft to the file `outbox.csv`) |
+| `smtp` | `Email` | the same step, but **really sends** the e-mail |
+| `masking` | `Mask` | hides the middle of a value with `*` |
+| `regex` | `Rewrite`, `Extract` | replaces by a pattern, takes a part by a pattern |
+| `tr`, `en-us` | `Format` | how numbers, dates and yes/no are written in the data; `tr` if not written |
+
+### Email
+
+```
+Email  once per Fatura No every 7 days
+  to       E-posta
+  subject  "Ödeme hatırlatması"
+  body     "Sayın {Müşteri}, {Tutar} TL ödemeniz gecikti."
+```
+
+- One e-mail for **every row** of the table. It needs `Email` in `Use` and `Ask me before Email` at the end.
+- `once per` does not send to the same value a second time; with `every 7 days` it sends again after 7 days. In a scheduled task,
+  without this the same person gets an e-mail at every run.
+- If the same value is in two rows, the task stops; first combine them with `Total`.
+- If a field stays empty, the task stops. To skip instead: `Problem E-posta is empty: skip and tell me`.
+
+#### Real sending: `smtp`
+
+Write `Import smtp` instead of `Import email`; the `Email` step stays the same. The two are not imported together.
+Put `email.toml` in the task folder:
+
+```toml
+server   = "smtp.example.com"
+port     = 587
+security = "starttls"
+user     = "report@example.com"
+sender   = "Accounting <report@example.com>"
+```
+
+- **The password is never written to a file.** It is added to the macOS Keychain (the command asks for the password):
+  `security add-generic-password -s kostur-smtp.example.com -a rapor@example.com -w`.
+  On other systems the environment variable `KOSTUR_SMTP_PASSWORD` is used; if it exists it is looked at first.
+- The password may contain only ASCII characters. Accounts with two-step verification usually need an app password.
+- The connection is always encrypted. `security`: `starttls` (587) or `ssl` (465).
+- If the settings or the password are missing, the task stops without asking and writes no file.
+- If the server does not accept an address, that record is skipped and reported; it is tried again at the next run.
+- If the connection breaks in the middle, the task stops and says to whom the last message went. That message may have arrived; check before running again.
+- Drafts written with `email` do not count as sent; switching to `smtp` does not prevent the real sending.
+
+### Mask
+
+```
+Mask
+  from   Telefon
+  first  0
+  last   2
+  into   maskeli telefon
+```
+
+`05321234567` → `*********67`. If the value is very short, all of it is hidden. The original column stays in the table; drop it with `Only` before saving.
+
+Masked data is not the same as anonymous data: the first and last characters or the other columns can still give a person away.
+The screen of `try` and `debug` also shows the original values.
+
+### Rewrite and Extract
+
+```
+Extract
+  from     Açıklama
+  pattern  "F-\d{3}"
+  into     fatura no
+```
+
+If the pattern does not match, `Rewrite` leaves the text **as it is** and `Extract` leaves it empty. That is why you use `Mask` for masking.
+`Rewrite` is only for replacing a known pattern inside free text.
+
+### Regional format
+
+`1.250` in the data file is one thousand two hundred and fifty in Turkey and one point two five in the USA. The import line of the task says which one it is:
+
+```
+Import   csv, en-us
+```
+
+- It changes how text cells are read and how numbers and dates look on the screen and in messages.
+- It does not change the constants in the task: `1250.50` and `31.12.2026` are written the same everywhere.
+- A task has a single format. No Python is needed for a new region:
+
+```lib
+Library de
+
+Format
+  decimal    ","
+  thousands  "."
+  date       "DD.MM.YYYY"
+  yes        "ja"
+  no         "nein"
+```
+
+## Your own library
+
+Put the file in the task folder under `lib/`: `lib/collection.lib`.
+
+```lib
+Library tahsilat
+
+Step     Overdue
+  due    column
+  days   number
+  late   new column
+Do
+  Keep   due before today
+  Add    late: today - due
+  Keep   late over days
+```
+
+- **The only rule:** every `Step` takes the current table and leaves a new table.
+- **Parameters** are used in the body by their names. All are required.
+- **If you add a new column,** take its name from the caller with `new column`; otherwise the names clash when the step is used twice.
+- **You cannot give permission:** if the library opens a file or sends e-mail, this must also be written on the `Use` and `Ask me` lines of the task.
+- **Check:** `kostur check lib/collection.lib`
+
+| Parameter type | What does the caller write? |
+|---|---|
+| `column` | the name of an existing column |
+| `new column` | the name of the column to be added |
+| `text`, `number`, `date`, `yes/no` | a constant; in a `Native` step an expression is also possible |
+| `pattern` | the raw pattern in quotes; `\` and `{}` stay as they are |
+
+A library can import another library. For example, to hide regex behind a meaningful name:
+
+```lib
+Library fatura
+
+Import   regex
+
+Step     InvoiceNumber
+  text     column
+  number   new column
+Do
+  Extract
+    from     text
+    pattern  "F-\d{3}"
+    into     number
+```
+
+## Native: connecting to Python
+
+Work that the language cannot do is connected to an installed Python driver:
+
+| Written | What does the driver do? | Example |
+|---|---|---|
+| `Native read with x, write with x` (under `File`) | turns the file into raw rows, writes the table | excel, csv |
+| `Native send with x` | sends every row outside | e-mail, SMS |
+| `Native calculate with x, gives text` | calculates one value for every row | mask, regex |
+
+A `.lib` file cannot contain Python code; it only writes the name of the installed driver. A driver has full access to the computer; install only
+drivers you trust. Permission, approval, `once per` and the history are in the core; a new `send` step gets them ready-made.

@@ -25,7 +25,7 @@ def read_lines(data):
         try:
             data = data.decode("utf-8")
         except UnicodeDecodeError:
-            raise SyntaxFault("K101", "Dosya UTF-8 değil; düzenleyicide UTF-8 olarak kaydedin.") from None
+            raise SyntaxFault("K101", "The file is not UTF-8; save it as UTF-8 in your editor.") from None
     data = unicodedata.normalize("NFC", data.removeprefix("\ufeff"))
     found = []
     for number, raw in enumerate(data.split("\n"), 1):
@@ -77,12 +77,12 @@ def names(rest, pattern, line, what):
     found = []
     for part in Src.of(rest).split(","):
         if not re.fullmatch(pattern, part.text):
-            raise SyntaxFault("K107", f"'{part.text}' geçerli bir {what} değil.")
+            raise SyntaxFault("K107", f"'{part.text}' is not a valid {what}.")
         found.append(ast.Reference(part.text, line))
     return found
 
 
 def content(word, rest):
     if not rest:
-        raise SyntaxFault("K104", f"'{word}' satırının devamı eksik.")
+        raise SyntaxFault("K104", f"The line '{word}' is not finished.")
     return rest

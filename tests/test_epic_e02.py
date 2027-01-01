@@ -11,28 +11,30 @@ from kostur_libs.excel import driver as workbook
 from tests.memory import World, task
 from tests.spec_tables import ROOT
 
-# sha256 (first 16 characters) of the results kept for the samples of 0.1.0; they must never change
+# sha256 (first 16 characters) of the results kept for the samples; they must never change unintended.
+# E08 translated the messages (T01-T05) and the sample names (T06), and T11 moved the English set to `en/` with English data;
+# the hashes were renewed after reading the diff.
 RESULTS_OF_0_1_0 = {
-    "bolge/abd-siparisleri.txt": "6a17a2376be62178",
-    "eposta/gercek-gonderim.txt": "7f567d7d17a665dc",
-    "eposta/haftalik-tahsilat.txt": "6b6e2b4176918d65",
-    "eposta/hatirlatma.txt": "eb4ea02515500cfa",
-    "gizlilik/maskeli-liste.txt": "85222fcae80a6238",
-    "gizlilik/telefon-gizle.txt": "6883c829464e448c",
-    "kutuphane/cok-gecikenler.txt": "c3e70c64ad4cb4d7",
-    "kutuphane/ozet-liste.txt": "4390b1ba0a98a915",
-    "rapor/aciliyet.txt": "d78d4391541e9e01",
-    "rapor/temsilci-raporu.txt": "fe8f69b4cb83bd38",
-    "temel/azalan-stok.txt": "84d30128e5c49d92",
-    "temel/borc-raporu.txt": "4412de2b1870dd58",
-    "temel/odeme-durumu.txt": "6e93da8a4c94c56b",
-    "temel/stok-degeri.txt": "4602f2dcb42ec52c",
+    "region/us-orders.txt": "4e31b101a6d08498",
+    "email/real-sending.txt": "362e975ec463871d",
+    "email/weekly-collection.txt": "4626124a949e5d82",
+    "email/reminder.txt": "8dff3177b4fe277e",
+    "privacy/masked-list.txt": "ccdf59ccf21e0f76",
+    "privacy/hide-phone.txt": "3261462a8b3d131e",
+    "library/very-late.txt": "eadb75d42cd0f43b",
+    "library/summary-list.txt": "161df05984760bd5",
+    "report/urgency.txt": "684cd7cb57489432",
+    "report/representative-report.txt": "91487e82d3eb87c6",
+    "basics/low-stock.txt": "db941a8a2ccc0895",
+    "basics/debt-report.txt": "d6459c0fb33ef995",
+    "basics/payment-status.txt": "398f84b0cf97926f",
+    "basics/stock-value.txt": "d350c40bf0181e93",
 }
 
 
 def test_e02_c1_join_of_500_items_reaches_the_draft_in_file_order():
     rows = ["k|e|n"] + [f"M1|a@x|item {i}" for i in range(500)]
-    world = World({"a.mem": rows}, answers=["e"])
+    world = World({"a.mem": rows}, answers=["y"])
     text = task('Open a.mem\nJoin n by k, e\nPost once per e\n  to e\n  body "{n}"', "mem, post", "a.mem, Post", "Ask me before Post")
     assert world.run(text)[:2] == (True, [])
     (to, body), = world.sent
@@ -41,7 +43,7 @@ def test_e02_c1_join_of_500_items_reaches_the_draft_in_file_order():
 
 
 def test_e02_c2_the_results_of_the_samples_of_0_1_0_do_not_change():
-    expected = ROOT / "tests" / "expected"
+    expected = ROOT / "tests" / "expected" / "en"
     for name, digest in RESULTS_OF_0_1_0.items():
         assert hashlib.sha256((expected / name).read_bytes()).hexdigest()[:16] == digest, name
 
@@ -53,7 +55,7 @@ def test_e02_c3_a_joined_text_is_written_to_excel_whole_or_the_task_stops():
     assert workbook.read(Source("a.xlsx", env))[1][1] == [whole]
     with pytest.raises(Fault) as fault:
         workbook.write(Target("b.xlsx", env, canonical), ["n"], [["x" * 40000]])
-    assert "'n' sütunu" in fault.value.message and "b.xlsx" not in env.files
+    assert "column 'n'" in fault.value.message and "b.xlsx" not in env.files
 
 
 def test_e02_t06_c1_every_epic_criterion_has_a_test():

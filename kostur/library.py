@@ -58,7 +58,7 @@ class Libraries:
             return self.loaded[name]
         if name in self.loading:
             chain = " → ".join(self.loading[self.loading.index(name):] + [name])
-            self._fail(line, "K603", f"Kütüphaneler birbirini döngüyle import ediyor: {chain}")
+            self._fail(line, "K603", f"Libraries import each other in a loop: {chain}")
             return None
         data = self._find(name, line)
         if data is None:
@@ -79,11 +79,11 @@ class Libraries:
         own = self.folder.read_bytes(path) if self.folder.exists(path) else None
         shipped = self.standard.read(name)
         if own is not None and shipped is not None:
-            self._fail(line, "K607", f"'{name}' hem {path} hem standart kütüphanede var; kendi dosyanıza başka ad verin.")
+            self._fail(line, "K607", f"'{name}' is in both {path} and the standard libraries; give your own file another name.")
             return None
         if own is None and shipped is None:
-            self._fail(line, "K601", f"'{name}' kütüphanesi bulunamadı. Hazır olanlar: {', '.join(self.standard.names())}. "
-                                     f"Kendi kütüphaneniz {path} dosyasında olmalı.")
+            self._fail(line, "K601", f"The library '{name}' was not found. The ready ones: {', '.join(self.standard.names())}. "
+                                     f"Your own library must be in the file {path}.")
         if own is not None:
             self.files.add(path)
         return own if own is not None else shipped
@@ -106,9 +106,9 @@ class Libraries:
                 self._show(scope, reference.name, found)
         for step in library.steps:
             if step.name in CORE_VERBS:
-                self._fail(step.line, "K604", f"'{step.name}' çekirdek fiilidir, yeniden tanımlanamaz.")
+                self._fail(step.line, "K604", f"'{step.name}' is a verb of the core and cannot be defined again.")
             elif step.name in self.words:
-                self._fail(step.line, "K604", f"'{step.name}' {self.words[step.name]} içinde de tanımlı.")
+                self._fail(step.line, "K604", f"'{step.name}' is also defined in {self.words[step.name]}.")
             else:
                 self.words[step.name] = file
                 scope.steps[step.name] = (step, scope)
@@ -122,10 +122,10 @@ class Libraries:
     def _driver(self, name, job, line):
         driver = self.drivers.get(name)
         if driver is None:
-            self._fail(line, "K605", f"'{name}' sürücüsü kurulu değil.")
+            self._fail(line, "K605", f"The driver '{name}' is not installed.")
         elif getattr(driver, job) is None:
             can = [j for j in _JOBS if getattr(driver, j)]
-            self._fail(line, "K606", f"'{name}' sürücüsü '{job}' işini yapmıyor; yaptıkları: {', '.join(can)}.")
+            self._fail(line, "K606", f"The driver '{name}' does not do '{job}'; it does: {', '.join(can)}.")
         else:
             return driver
         return None
@@ -135,11 +135,11 @@ class Libraries:
         params = {p.name: p.type for p in step.params if p.type != "new column"}
         if driver and params != driver.params:
             wanted = ", ".join(f"{n} {t}" for n, t in driver.params.items())
-            self._fail(step.line, "K606", f"'{driver.name}' sürücüsünün parametreleri farklı: {wanted}.")
+            self._fail(step.line, "K606", f"The parameters of the driver '{driver.name}' are different: {wanted}.")
 
     def _define_file(self, definition, file):
         if definition.extension in self.file_types:
-            self._fail(definition.line, "K604", f".{definition.extension} dosya türü iki kez tanımlı.")
+            self._fail(definition.line, "K604", f"The file type .{definition.extension} is defined twice.")
             return
         reader = definition.reader and self._driver(definition.reader, "read", definition.line)
         writer = definition.writer and self._driver(definition.writer, "write", definition.line)

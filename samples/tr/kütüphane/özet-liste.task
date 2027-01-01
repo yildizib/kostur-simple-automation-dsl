@@ -1,0 +1,12 @@
+İki kütüphaneden tahsilat listesi
+
+Import   excel, rapor, tr
+Use      faturalar.xlsx, liste.xlsx
+
+Do
+  Open   faturalar.xlsx
+  Tahsil
+    vade      Vade Tarihi
+    gun       30
+    gecikme   gecikme günü
+  Save   as liste.xlsx

@@ -73,7 +73,7 @@ def test_fold():
 
 def test_diagnostic_text_and_order():
     first, second = Diagnostic(2, "K203", "a"), Diagnostic(10, "K104", "b")
-    assert str(first) == "Satır 2: a [K203]"
+    assert str(first) == "Line 2: a [K203]"
     assert sorted([second, first]) == [first, second]
     assert first.is_error and not Diagnostic(1, "U03", "x").is_error
 

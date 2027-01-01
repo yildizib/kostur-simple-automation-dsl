@@ -17,7 +17,7 @@ from kostur_libs import LIBRARIES
 from kostur_libs.csv import driver as delimited
 from kostur_libs.email import driver as outbox
 from kostur_libs.excel import driver as workbook
-from kostur_libs.maskeleme import driver as mask
+from kostur_libs.masking import driver as mask
 from kostur_libs.regex import driver as patterns
 from kostur_libs.smtp import driver as smtp
 from tests.memory import task
@@ -65,7 +65,7 @@ def test_csv_encodings(data):
 
 def test_csv_row_numbers_survive_line_breaks_in_cells():
     table, *_ = describe_file("a.csv", host(a_csv=b'a;b\n"x\ny";1\nz;2\n'))
-    assert [r.place() for r in table.rows] == ["a.csv 2. satır", "a.csv 4. satır"]
+    assert [r.place() for r in table.rows] == ["a.csv row 2", "a.csv row 4"]
 
 
 def test_csv_with_an_open_quote():
@@ -152,11 +152,11 @@ def test_outbox_appends():
     env = MemoryEnvironment()
     for n in "12":
         outbox.send({"to": "a@b", "subject": n, "body": "m;m"}, SendContext(env, "T", date(2026, 12, 31)))
-    lines = env.files["giden.csv"].decode("utf-8-sig").splitlines()
-    assert lines == ["tarih;adres;konu;metin", '31.12.2026;a@b;1;"m;m"', '31.12.2026;a@b;2;"m;m"']
+    lines = env.files["outbox.csv"].decode("utf-8-sig").splitlines()
+    assert lines == ["date;to;subject;body", '31.12.2026;a@b;1;"m;m"', '31.12.2026;a@b;2;"m;m"']
 
 
-# regex and maskeleme
+# regex and masking
 
 def calculate(steps, imports, cells=("x",)):
     text = task(f"Open a.csv\n{steps}\nOnly y", f"csv, {imports}", "a.csv")
@@ -189,10 +189,10 @@ def test_bad_pattern_is_found_while_checking():
 
 def test_mask():
     steps = "Mask\n  from m\n  first {}\n  last {}\n  into y"
-    assert calculate(steps.format(2, 1), "maskeleme", ("abcdef", "abc", "ab", "")) == ["ab***f", "***", "**", None]
-    assert calculate(steps.format(1, 0), "maskeleme", ("abc",)) == ["a**"]
-    assert calculate(steps.format("-1", 0), "maskeleme") == ["K507"]
-    assert calculate(steps.format("1.5", 0), "maskeleme") == ["K507"]
+    assert calculate(steps.format(2, 1), "masking", ("abcdef", "abc", "ab", "")) == ["ab***f", "***", "**", None]
+    assert calculate(steps.format(1, 0), "masking", ("abc",)) == ["a**"]
+    assert calculate(steps.format("-1", 0), "masking") == ["K507"]
+    assert calculate(steps.format("1.5", 0), "masking") == ["K507"]
 
 
 def test_mask_uses_canonical_text():

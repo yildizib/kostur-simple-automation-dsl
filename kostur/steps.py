@@ -12,7 +12,7 @@ from .verbs import CORE_VERBS
 
 def _once_per(src, name):
     """(column, days) of a library step's own line."""
-    usage = f"{name} once per <column> every <n> days; alanlar alt satırlara girintili yazılır"
+    usage = f"{name} once per <column> every <n> days; the fields are written indented on the lines below"
     if not src:
         return None, None
     rest = after(src, "once per", usage)
@@ -71,19 +71,19 @@ class StepReader:
     def _orphan(self, line, kind):
         word = line.text.split()[0].capitalize()
         if kind == "field" and word in CORE_VERBS:
-            return SyntaxFault("K104", f"Adım büyük harfle başlar: '{word}' yazın.")
-        owner = "Choose" if kind == "case" else "bir kütüphane adımı"
-        return SyntaxFault("K104", f"Bu satır yalnızca {owner} altında olabilir: {line.text}")
+            return SyntaxFault("K104", f"A step starts with a capital letter: write '{word}'.")
+        owner = "Choose" if kind == "case" else "a library step"
+        return SyntaxFault("K104", f"This line can only be under {owner}: {line.text}")
 
     def _step(self, line):
         m = re.match(rf"({STEP_WORD})(?:[ \t]+|$)", line.text)
         try:
             if not m:
-                raise SyntaxFault("K104", f"Bu satır anlaşılmadı: {line.text}")
+                raise SyntaxFault("K104", f"This line is not understood: {line.text}")
             if m[1] in LIBRARY_ONLY:
-                raise SyntaxFault("K202", f"'{m[1]}' yalnızca .lib dosyasında kullanılır.")
+                raise SyntaxFault("K202", f"'{m[1]}' is used only in a .lib file.")
             if head_of(line, SECTIONS):
-                raise SyntaxFault("K104", f"'{m[1]}' satır başında, girintisiz yazılır.")
+                raise SyntaxFault("K104", f"'{m[1]}' starts the line, without indentation.")
             src = Src.of(line.text[m.end():])
             self._verb(m[1], src, line.number)
             self.report.notes(line.number, src)
@@ -117,7 +117,7 @@ class StepReader:
 
     def _case(self, line):
         block, src = self.block, Src.of(line.text)
-        usage = usage_fault('"<template>" when <condition>  ya da  "<template>" otherwise')
+        usage = usage_fault('"<template>" when <condition>  or  "<template>" otherwise')
         found = src.find("when", "otherwise")
         if not found:
             raise usage
@@ -126,7 +126,7 @@ class StepReader:
             raise usage
         template = parse_template(left.quoted)
         if block.default is not None:
-            raise SyntaxFault("K205", "'otherwise' satırı bir kez ve en sonda yazılır.")
+            raise SyntaxFault("K205", "The 'otherwise' line is written once, at the end.")
         if found[0] == "otherwise":
             if rest:
                 raise usage
@@ -138,12 +138,12 @@ class StepReader:
     def _field(self, line):
         m = re.match(rf"({LOWER_NAME})(?:[ \t]+|$)", line.text)
         if not m:
-            raise SyntaxFault("K107", f"Alan adı küçük ASCII harflerle yazılır: {line.text}")
+            raise SyntaxFault("K107", f"A field name is written in lowercase ASCII letters: {line.text}")
         src = Src.of(line.text[m.end():])
         if not src:
-            raise SyntaxFault("K203", f"'{m[1]}' alanının değeri eksik.")
+            raise SyntaxFault("K203", f"The value of the field '{m[1]}' is missing.")
         if src.text.startswith('"') and src.quoted is None:
-            raise SyntaxFault("K203", f"Tırnaklı metnin yanında fazladan yazı var: {src.text}")
+            raise SyntaxFault("K203", f"There is extra text next to the quoted text: {src.text}")
         value = parse_expression(src) if src.quoted is None else ast.Quoted(src.quoted)
         self.block.items.append(ast.Arg(m[1], value, src.text, line.number))
         self.report.notes(line.number, src)
@@ -156,6 +156,6 @@ class StepReader:
             self.steps[block.index] = replace(block.node, args=tuple(block.items), broken=block.broken)
         elif not block.broken:
             if block.default is None:
-                self.report.add(block.line, "K205", 'Choose adımının son satırı "<template>" otherwise olmalı.')
+                self.report.add(block.line, "K205", 'The last line of a Choose step must be "<template>" otherwise.')
             else:
                 self.steps[block.index] = ast.Choose(block.node, tuple(block.items), block.default, line=block.line)

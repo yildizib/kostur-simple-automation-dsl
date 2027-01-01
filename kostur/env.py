@@ -12,7 +12,7 @@ try:
 except ImportError:  # Windows, WebAssembly: no lock
     fcntl = None
 
-TAKEN = "Bu klasörde başka bir kostur çalışıyor. O bitince yeniden deneyin; hiçbir şey yapılmadı."
+TAKEN = "Another kostur is running in this folder. Try again when it is done; nothing was done."
 
 
 class MemoryEnvironment:
@@ -89,7 +89,7 @@ class LocalEnvironment:
             return
         try:
             (self.folder / ".kostur").mkdir(exist_ok=True)
-            self._lock = open(self.folder / ".kostur" / "kilit", "a")
+            self._lock = open(self.folder / ".kostur" / "lock", "a")
         except OSError:
             return  # a read-only folder: no history or waiting file can be written there either
         try:

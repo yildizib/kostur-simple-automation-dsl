@@ -12,7 +12,7 @@ class Call(Verb):
 
     def check(self, step, schema, ctx):
         if step.name in ctx.names:
-            raise Fault("K306", f"'{step.name}' adı daha önce verilmiş.")
+            raise Fault("K306", f"The name '{step.name}' was already given.")
         ctx.names[step.name] = schema
         return schema
 
@@ -21,4 +21,4 @@ class Call(Verb):
         return table
 
     def explain(self, step):
-        return f"Bu tabloya '{step.name}' adı verilir."
+        return f"This table is named '{step.name}'."

@@ -1,6 +1,0 @@
-# Bu dosyayı eposta.toml adıyla kopyalayıp doldurun. Şifre buraya YAZILMAZ, samples/README.md dosyasına bakın.
-sunucu    = "smtp.example.com"
-port      = 587
-guvenlik  = "starttls"
-kullanici = "rapor@example.com"
-gonderen  = "Muhasebe <rapor@example.com>"

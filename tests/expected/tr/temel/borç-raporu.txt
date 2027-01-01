@@ -1,0 +1,39 @@
+=== check
+No errors.
+
+=== explain
+Ödenmemiş tutarlar müşteriye göre
+
+It may use: faturalar.xlsx, borçlar.xlsx
+
+Steps:
+  - faturalar.xlsx is opened.
+  - Only these rows remain: Ödendi is hayır.
+  - For each Müşteri Kodu, 'Tutar' is totalled; only these columns remain.
+  - Sorted by the column 'Tutar', largest first.
+  - The table is saved to the file borçlar.xlsx.
+
+=== try
+line   7  faturalar.xlsx is opened.  → 7 rows
+line   8  Only these rows remain: Ödendi is hayır.  → 6 rows
+line   9  For each Müşteri Kodu, 'Tutar' is totalled; only these columns remain.  → 4 rows
+line  10  Sorted by the column 'Tutar', largest first.  → 4 rows
+line  11  The table is saved to the file borçlar.xlsx.  → 4 rows
+
+If it had run:
+- 4 rows will be written to borçlar.xlsx
+
+This was a rehearsal; nothing changed.
+
+=== run
+
+Done:
+- borçlar.xlsx written (4 rows)
+
+=== borçlar.xlsx
+[Sheet]
+'Müşteri Kodu' (General) | 'Tutar' (General)
+'M1' (General) | 15500.5 (General)
+'M2' (General) | 6300 (General)
+'M5' (General) | 2200 (General)
+'M4' (General) | 700 (General)

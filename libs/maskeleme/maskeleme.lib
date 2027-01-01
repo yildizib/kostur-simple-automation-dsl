@@ -1,8 +1,0 @@
-Library maskeleme
-
-Step     Mask
-  from     column
-  first    number
-  last     number
-  into     new column
-Native   calculate with mask, gives text

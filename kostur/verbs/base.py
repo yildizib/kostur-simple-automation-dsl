@@ -7,7 +7,7 @@ class Verb:
     parse(src, line) -> node; src is the rest of the line after the verb
     check(step, schema, ctx) -> Schema; raises Fault
     run(step, table, ctx) -> Table; must not touch the outside world, effects go to ctx.effects
-    explain(step) -> one Turkish sentence
+    explain(step) -> one English sentence
     """
     name = usage = ""
     node = None
@@ -26,10 +26,10 @@ class Verb:
         raise NotImplementedError
 
 
-def check_columns(columns, schema, what="Sütun"):
+def check_columns(columns, schema, where=""):
     """Every column exists and is listed once."""
     from ..errors import Fault
     for index, column in enumerate(columns):
         schema.type(column)
         if column in columns[:index]:
-            raise Fault("K308", f"{what} listesinde '{column}' iki kez var.")
+            raise Fault("K308", f"The column '{column}' is listed twice{where}.")

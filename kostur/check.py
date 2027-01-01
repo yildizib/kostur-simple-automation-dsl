@@ -39,27 +39,27 @@ class _Rules:
         self._files(sends)
         self._unused(sends)
         if self.task.problems and not sends and not any(isinstance(s, ast.Invalid) for s, _ in self.steps):
-            self.report.add(self.task.problems[0].line, "K203", "'Problem' yalnızca bir gönderim adımı varsa kullanılır.")
+            self.report.add(self.task.problems[0].line, "K203", "'Problem' is used only when there is a sending step.")
 
     def _starts_with_open(self, steps):
         first = steps[0] if steps else None
         while isinstance(first, Group) and first.steps:
             first = first.steps[0]
         if first is not None and not isinstance(first, (ast.Open, ast.Invalid)):
-            self.report.add(steps[0].line, "K204", "İlk adım bir tablo açmalı: Open <file>")
+            self.report.add(steps[0].line, "K204", "The first step must open a table: Open <file>")
 
     def _sends(self, sends):
         seen = set()
         for step, frames in sends:
             if step.word not in self.words:
-                self.add(step, frames, "K310", f"'{step.word}' için izin yok; Use satırına {step.word} ekleyin.")
+                self.add(step, frames, "K310", f"'{step.word}' is not allowed; add {step.word} to the Use line.")
             if step.word not in self.approved:
-                self.add(step, frames, "K311", f"Gönderim onay ister; şunu ekleyin: Ask me before {step.word}")
+                self.add(step, frames, "K311", f"Sending needs approval; add: Ask me before {step.word}")
             if step.once_per is None and self.task.when:
-                self.add(step, frames, "U02", f"Zamanlanmış görevde 'once per' yok; her çalışmada aynı kişilere {step.word} gider.")
+                self.add(step, frames, "U02", f"A scheduled task has no 'once per'; every run sends {step.word} to the same people.")
             identity = identity_of(self.task.title, step)
             if identity in seen:
-                self.add(step, frames, "K309", f"Aynı {step.word} adımı iki kez var; geçmişleri karışır.")
+                self.add(step, frames, "K309", f"The same {step.word} step is there twice; their histories would mix.")
             seen.add(identity)
 
     def _files(self, sends):
@@ -67,18 +67,18 @@ class _Rules:
         saves = [(s.file, s, f) for s, f in self.steps if isinstance(s, ast.Save)]
         for file, step, frames in reads + saves:
             if self.identity(file) not in self.allowed:
-                self.add(step, frames, "K310", f"{file} için izin yok; Use satırına {file} ekleyin.")
+                self.add(step, frames, "K310", f"{file} is not allowed; add {file} to the Use line.")
         sources = {self.identity(file) for file, _, _ in reads}
         reserved = {self.identity(file): s.word for s, _ in sends for file in s.driver.reserved}
         targets = set()
         for file, step, frames in saves:
             identity = self.identity(file)
             if identity in sources:
-                self.add(step, frames, "K312", f"{file} bu görevin okuduğu dosya, üzerine yazılamaz. Başka bir ad verin.")
+                self.add(step, frames, "K312", f"{file} is a file this task reads and cannot be written over. Give it another name.")
             if identity in targets:
-                self.add(step, frames, "K313", f"{file} dosyasına iki kez kaydediliyor.")
+                self.add(step, frames, "K313", f"{file} is saved twice.")
             if identity in reserved:
-                self.add(step, frames, "K313", f"{file} dosyasını {reserved[identity]} kullanıyor. Başka bir ad verin.")
+                self.add(step, frames, "K313", f"{file} is already used by {reserved[identity]}. Give it another name.")
             targets.add(identity)
 
     def _unused(self, sends):
@@ -89,11 +89,11 @@ class _Rules:
                  if isinstance(s, ast.Save) or (isinstance(s, (ast.Open, ast.Match)) and s.source.kind == "file")}
         for use in self.task.uses:
             if (use.name not in words) if use.kind == "step" else (self.identity(use.name) not in files):
-                self.report.add(use.line, "U01", f"Use satırındaki {use.name} hiç kullanılmıyor.")
+                self.report.add(use.line, "U01", f"{use.name} on the Use line is never used.")
         effects = {s.word for s, _ in sends} | ({"Save"} if any(isinstance(s, ast.Save) for s, _ in self.steps) else set())
         for approval in self.task.approvals:
             if approval.name not in effects:
-                self.report.add(approval.line, "U01", f"Ask me satırındaki {approval.name} hiç kullanılmıyor.")
+                self.report.add(approval.line, "U01", f"{approval.name} on the Ask me line is never used.")
 
 
 # Schema walk (spec 10.3)

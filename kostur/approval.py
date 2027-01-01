@@ -13,7 +13,7 @@ from .values import TR, canonical
 
 
 class NotReady(Exception):
-    """There is nothing that `onayla` could apply; the message says why."""
+    """There is nothing that `approve` could apply; the message says why."""
 
 
 class Capture:
@@ -39,7 +39,7 @@ def prepare(name, task, host):
     except Fault as fault:
         extra.append(str(fault))
     except Exception as error:  # nobody is watching: the failure is stored, not lost
-        extra.append(f"Beklenmeyen hata: {type(error).__name__}: {error}")
+        extra.append(f"Unexpected error: {type(error).__name__}: {error}")
     failure = [str(d) for d in report.errors] + extra
     notices = [str(d) for d in report.sorted() if not d.is_error]
     waiting = pending.Waiting(env.today(), title, pending.digest(env, task, libs), libs, fmt, tuple(notices), tuple(failure),
@@ -54,7 +54,7 @@ def _hold(runner, effects):
         if isinstance(effect, SaveEffect):
             if not runner.asks(effect):
                 runner.write(effect, runner.env)
-                runner.env.show(f"{effect.file} yazıldı ({effect.count()} satır)")
+                runner.env.show(f"{effect.file} written ({effect.count()} rows)")
                 continue
             capture = Capture()
             runner.write(effect, capture)
@@ -80,13 +80,13 @@ def approve(name, task, host):
     env.lock()
     waiting = pending.read(env, name, host.drivers)
     if waiting is None:
-        raise NotReady("Bu görev için hazırlanmış bir şey yok. Önce hazırlayın: kostur hazirla")
+        raise NotReady("Nothing is prepared for this task. Prepare it first: kostur prepare")
     if waiting.digest != pending.digest(env, task, waiting.libs):
-        raise Fault("K510", "Görev ya da kütüphaneleri hazırlıktan sonra değişmiş; onaylayacağınız şey artık görevle uyuşmuyor. "
-                            "Yeniden hazırlayın: kostur hazirla")
+        raise Fault("K510", "The task or its libraries changed after the preparation; what you would approve no longer matches the task. "
+                            "Prepare it again: kostur prepare")
     if waiting.failure:
-        raise NotReady("Son hazırlık başarısız oldu, onaylanacak bir şey yok:\n" + "\n".join(f"  {text}" for text in waiting.failure)
-                       + "\nGörevi düzeltip yeniden hazırlayın: kostur hazirla")
+        raise NotReady("The last preparation failed, there is nothing to approve:\n" + "\n".join(f"  {text}" for text in waiting.failure)
+                       + "\nFix the task and prepare it again: kostur prepare")
     ctx = Run(waiting.title, Report(), env.today(), History(env))
     runner = HeldRunner(name, waiting, ctx, env)
     return runner, runner.start()
@@ -105,12 +105,12 @@ class HeldRunner(Applier):
     def start(self):
         """Drops what the history already has (B05), shows the notices and applies the rest. True if nothing failed."""
         if not self.effects:
-            self.env.show("Onay bekleyen bir şey yok.")
+            self.env.show("Nothing is waiting for approval.")
         for index, effect in enumerate(self.effects):
             if isinstance(effect, SendEffect):
                 self.effects[index] = self._without_sent(effect)
         if self.waiting.notices:
-            self.env.show("Hazırlık sırasındaki bildirimler:\n" + "\n".join(self.waiting.notices))
+            self.env.show("Notices from the preparation:\n" + "\n".join(self.waiting.notices))
         good = self.apply(self.effects)
         if self.effects != list(self.waiting.effects) and not self.unanswered:
             self._rewrite()  # records sent by another run do not wait any more
@@ -134,14 +134,14 @@ class HeldRunner(Applier):
 
     def _show(self, effect):
         day = canonical(self.waiting.day, self.waiting.fmt)
-        self.env.show(f"{day} tarihinde hazırlandı:\n{describe_effects([effect])}\n")
+        self.env.show(f"Prepared on {day}:\n{describe_effects([effect])}\n")
 
     def _refused(self, effect):
-        answer = self.env.ask(f"{effect.title()}. Bu işlem silinsin mi? [e/h] ")
+        answer = self.env.ask(f"{effect.title()}. Delete this? [y/n] ")
         self.unanswered = self.unanswered or answer is None
         if yes(answer):
             self.left[id(effect)].clear()
-            self.done.append(f"silindi: {effect.title()}")
+            self.done.append(f"deleted: {effect.title()}")
             self._rewrite()
 
     def _settled(self, effect, message):

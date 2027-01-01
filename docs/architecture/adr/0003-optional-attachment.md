@@ -12,7 +12,7 @@ The step `Email` needs an attachment. Today all fields of a library are required
 In the `.lib` language, a field can be written as `optional`. The step `Email` gets the field `attach  document optional`; one document is attached to an e-mail.
 
 - `Import smtp` sends the document as a real attachment.
-- `Import email` does not send: it writes the draft to the file `giden.csv` and the document to the folder `giden/`; the person can open it and look.
+- `Import email` does not send: it writes the draft to the file `outbox.csv` and the document to the folder `giden/`; the person can open it and look.
 - The approval question also tells the number of attachments. The sending history and `once per` do not change.
 
 ## Alternatives

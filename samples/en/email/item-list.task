@@ -1,0 +1,18 @@
+One reminder per customer, listing every unpaid invoice
+
+Import   excel, email, en-us
+Use      invoices.xlsx, customers.xlsx, Email
+
+Do
+  Open   invoices.xlsx
+  Keep   Paid is no
+  Match  with customers.xlsx by Customer Code
+  Add    Item: "{Invoice No} - {Amount} USD - due {Due Date}"
+  Join   Item by Customer, E-mail
+  Email  once per E-mail
+    to       E-mail
+    subject  "Your unpaid invoices"
+    body     "Dear {Customer}, your unpaid invoices:\n{Item}"
+
+Ask me   before Email
+Problem  E-mail is empty: skip and tell me

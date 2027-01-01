@@ -9,7 +9,7 @@
 
 **Tech Stack:** Python 3.11+ standard library, `launchd`; no program that stays open.
 
-**Spec:** [docs/dil/spec.md](../../dil/spec.md), sections 2, 4, 12.2, 13.3, 14; each task changes the spec (English, then Turkish) before the code.
+**Spec:** [docs/language/spec.md](../../language/spec.md), sections 2, 4, 12.2, 13.3, 14; each task changes the spec (English, then Turkish) before the code.
 
 ## Decisions
 
@@ -25,7 +25,7 @@
 
 ## Global Constraints
 
-Those of phases 1-6. `kostur/launchd.py` and `kostur/cli.py` are the only modules that may start processes; the rest stays WebAssembly-ready.
+Those of phases 1-6. `kostur/scheduler/launchd.py` and `kostur/cli.py` are the only modules that may start processes; the rest stays WebAssembly-ready.
 New files must reach the disk complete or not at all (`write_bytes` in `env.py`). Tests never call the real `launchctl`.
 
 ## Review Focus
@@ -60,7 +60,7 @@ New files must reach the disk complete or not at all (`write_bytes` in `env.py`)
 - [x] Implement; every sample goes through `hazirla` + `onayla` in `test_samples.py` with the same result as `calistir`
 
 ### Task 4: `kostur zamanla`
-**Files:** spec 14; create `kostur/launchd.py`; `kostur/cli.py`; test `test_launchd.py`
+**Files:** spec 14; create `kostur/scheduler/launchd.py`; `kostur/cli.py`; test `test_launchd.py`
 **Interfaces:** `plist(task_path, when, command) -> bytes`; commands `zamanla <task>`, `zamanla --kaldir <task>`, `zamanla --liste`.
 - [x] Test: the plist for each `When` form (`StartCalendarInterval`; weekday = five entries), with spaces and Turkish letters in the path
 - [x] Test: a task without `When` or with errors is not scheduled; scheduling twice replaces the first
@@ -69,5 +69,5 @@ New files must reach the disk complete or not at all (`write_bytes` in `env.py`)
 - [ ] Try once on this computer with the user's consent, then remove it
 
 ### Task 5: Documents
-**Files:** `docs/dil/{tanim,hatalar}.md`, `SKILL.md`, `samples/README.md`, `docs/MEMORY.md`, `docs/SESSIONS.md`
+**Files:** `docs/language/{tanim,hatalar}.md`, `SKILL.md`, `samples/README.md`, `docs/MEMORY.md`, `docs/SESSIONS.md`
 - [x] `Zamanlayıcı yok` sentences are gone; what happens when the computer is off is written

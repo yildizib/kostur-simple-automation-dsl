@@ -10,11 +10,11 @@ from . import common
 
 WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 SLOW_FOLDERS = ["Desktop", "Documents", "Downloads", "Library/Mobile Documents"]
-TITLE_KEY = "KOSTUR_BASLIK"
-TIME_KEY = "KOSTUR_ZAMAN"
+TITLE_KEY = "KOSTUR_TITLE"
+TIME_KEY = "KOSTUR_WHEN"
 
 
-MISSED = "Bilgisayar o saatte kapalıysa ya da oturum açık değilse bu çalışma kaçırılır."
+MISSED = "If the computer is off or nobody is logged in at that time, this run is missed."
 
 
 def problem():
@@ -48,8 +48,8 @@ def plist(task, title, when):
         "WorkingDirectory": str(folder),
         "StartCalendarInterval": _intervals(when),
         "RunAtLoad": False,
-        "StandardOutPath": str(folder / ".kostur" / "zamanlayici.log"),
-        "StandardErrorPath": str(folder / ".kostur" / "zamanlayici.log"),
+        "StandardOutPath": str(folder / ".kostur" / "scheduler.log"),
+        "StandardErrorPath": str(folder / ".kostur" / "scheduler.log"),
         # launchd starts with an almost empty environment; without this Turkish output fails
         "EnvironmentVariables": {"LANG": "tr_TR.UTF-8", "PYTHONIOENCODING": "utf-8", TITLE_KEY: title,
                                  TIME_KEY: when_text(when)},
@@ -67,11 +67,11 @@ def schedule(task, title, when):
         temporary.replace(path)
     except OSError as error:
         temporary.unlink(missing_ok=True)
-        raise Fault("K503", f"Zamanlama dosyası yazılamadı: {error}") from error
+        raise Fault("K503", f"The schedule file could not be written: {error}") from error
     code, reason = common.run(["launchctl", "bootstrap", _domain(), str(path)])
     if code != 0:
         path.unlink(missing_ok=True)
-        raise Fault("K503", f"Görev zamanlanamadı, sistem şunu söyledi: {reason}")
+        raise Fault("K503", f"The task could not be scheduled, the system said: {reason}")
 
 
 def unschedule(task):
@@ -102,8 +102,8 @@ def warning(task):
     resolved = task.resolve()
     home = Path.home().resolve()
     if any(resolved.is_relative_to(home / folder) for folder in SLOW_FOLDERS):
-        return ("Uyarı: Görev Masaüstü, Belgeler, İndirilenler veya iCloud Drive içinde. "
-                "macOS arka planda çalışmasına izin vermeyebilir; görevi başka bir klasöre taşıyın.")
+        return ("Warning: The task is in Desktop, Documents, Downloads or iCloud Drive. "
+                "macOS may not let it run in the background; move the task to another folder.")
     return None
 
 

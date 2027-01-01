@@ -14,7 +14,7 @@ from tests.memory import World, task
 
 PEOPLE = ["ad|adres|tutar", "Ali|ali@x|10", "Can|can@x|20", "Ece|ece@x|30"]
 STEPS = "Open a.mem\nPost once per ad\n  to adres\n  body ad"
-WAITING = ".kostur/bekleyen/t.task.json"
+WAITING = ".kostur/pending/t.task.json"
 
 
 def send(steps=STEPS, extra="Ask me before Post", imports="mem, post", use="a.mem, Post"):
@@ -25,7 +25,7 @@ def save(extra="", name="out.mem"):
     return send(f"Open a.mem\nSave as {name}", extra, "mem", f"a.mem, {name}")
 
 
-def world(rows=PEOPLE, answers=("e",) * 9, **more):
+def world(rows=PEOPLE, answers=("y",) * 9, **more):
     return World({"a.mem": rows}, answers=list(answers), **more)
 
 
@@ -200,10 +200,10 @@ def test_refused_and_then_the_deletion_question():
     w = world(answers=["h", "h"])
     w.prepare(send())
     w.approve(send())
-    assert not w.sent and len(stored(w)["effects"]) == 1 and "silinsin mi" in w.env.asked[-1]
-    w.env.answers[:] = ["h", "e"]
+    assert not w.sent and len(stored(w)["effects"]) == 1 and "Delete this" in w.env.asked[-1]
+    w.env.answers[:] = ["h", "y"]
     runner, good = w.approve(send())
-    assert good and not stored(w)["effects"] and any(d.startswith("silindi") for d in runner.done)
+    assert good and not stored(w)["effects"] and any(d.startswith("deleted") for d in runner.done)
 
 
 def test_without_a_terminal_the_file_is_byte_identical():
@@ -230,7 +230,7 @@ def test_a_failed_preparation_is_shown_and_gives_nothing_to_apply():
     w = world()
     w.prepare(send("Open yok.mem", ""))
     waiting = pending.read(w.env, "t.task", w.drivers)
-    assert waiting.failure and pending.summary(waiting)[0].startswith("Hazırlık başarısız")
+    assert waiting.failure and pending.summary(waiting)[0].startswith("The preparation failed:")
     with pytest.raises(NotReady):
         w.approve(send("Open yok.mem", ""))
     with pytest.raises(NotReady):

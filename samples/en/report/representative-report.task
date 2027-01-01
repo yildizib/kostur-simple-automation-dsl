@@ -1,0 +1,14 @@
+Overdue total by representative
+
+Import   excel, en-us
+Use      invoices.xlsx, customers.xlsx, representative-report.xlsx
+
+Do
+  Open   invoices.xlsx
+  Keep   Paid is no
+  Keep   Due Date before today
+  Match  with customers.xlsx by Customer Code
+  Total  Amount by Representative
+  Sort   by Amount, highest first
+  Show
+  Save   as representative-report.xlsx

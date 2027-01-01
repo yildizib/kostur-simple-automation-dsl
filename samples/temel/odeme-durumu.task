@@ -1,9 +1,0 @@
-Invoice count by payment state
-
-Import   excel
-Use      faturalar.xlsx
-
-Do
-  Open   faturalar.xlsx
-  Count  by Ödendi
-  Show

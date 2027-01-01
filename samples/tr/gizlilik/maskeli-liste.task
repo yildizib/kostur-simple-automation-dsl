@@ -1,0 +1,14 @@
+Maskeli müşteri listesi
+
+Import   excel, masking, tr
+Use      müşteriler.xlsx, paylasim.xlsx
+
+Do
+  Open   müşteriler.xlsx
+  Mask
+    from   E-posta
+    first  2
+    last   4
+    into   maskeli e-posta
+  Only   Müşteri Kodu, Temsilci, maskeli e-posta
+  Save   as paylasim.xlsx

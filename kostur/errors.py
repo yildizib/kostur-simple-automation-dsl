@@ -7,14 +7,14 @@ class Diagnostic:
     line: int
     code: str
     message: str
-    where: str = ""  # "x.lib, satır 8" when the fault is inside a library
+    where: str = ""  # "x.lib, line 8" when the fault is inside a library
 
     @property
     def is_error(self):
         return self.code.startswith("K")
 
     def __str__(self):
-        place = f"Satır {self.line}" + (f" ({self.where})" if self.where else "")
+        place = f"Line {self.line}" + (f" ({self.where})" if self.where else "")
         return f"{place}: {self.message} [{self.code}]"
 
 
@@ -40,7 +40,7 @@ class Report:
     def add(self, line, code, message):
         where = ""
         if self.frames:
-            where, line = f"{self.frames[-1][0]}, satır {line}", self.frames[0][1]
+            where, line = f"{self.frames[-1][0]}, line {line}", self.frames[0][1]
         diagnostic = Diagnostic(line, code, message, where)
         if diagnostic not in self.found:
             self.found.append(diagnostic)

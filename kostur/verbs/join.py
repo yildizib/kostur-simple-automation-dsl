@@ -16,9 +16,9 @@ class Join(Verb):
 
     def check(self, step, schema, ctx):
         schema.type(step.column)
-        check_columns(step.groups, schema, "'by'")
+        check_columns(step.groups, schema, " in 'by'")
         if step.column in step.groups:
-            raise Fault("K308", f"'{step.column}' hem birleştiriliyor hem gruplanıyor.")
+            raise Fault("K308", f"'{step.column}' is both joined and grouped.")
         return schema.only(step.groups).adding(step.column, TEXT)
 
     def run(self, step, table, ctx):
@@ -28,4 +28,5 @@ class Join(Verb):
         return grouped(table, step.groups, step.column, lines)
 
     def explain(self, step):
-        return f"Her {', '.join(step.groups)} için '{step.column}' değerleri alt alta tek metne birleştirilir; yalnızca bu sütunlar kalır."
+        return (f"For each {', '.join(step.groups)}, the values of '{step.column}' are joined into one text, "
+                f"one per line; only these columns remain.")

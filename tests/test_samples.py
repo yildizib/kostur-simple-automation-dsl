@@ -16,7 +16,7 @@ from tests.spec_tables import ROOT
 from tests.written import readable
 
 SAMPLES = ROOT / "samples"
-TASKS = sorted(SAMPLES.rglob("*.task"))
+TASKS = sorted(SAMPLES.rglob("*.task"))  # both sets: samples/en and samples/tr
 EXPECTED = ROOT / "tests" / "expected"
 UPDATE = os.environ.get("KOSTUR_UPDATE") == "1"
 
@@ -37,13 +37,13 @@ def today(monkeypatch):
 
 
 def copy_sample(source, folder):
-    """Without what an earlier run by hand left there, and without a real eposta.toml: a test must never send e-mail."""
+    """Without what an earlier run by hand left there, and without a real email.toml: a test must never send e-mail."""
     written = {name for task in source.glob("*.task") for name in re.findall(r"^ *Save +as +(\S+)", task.read_text("utf-8"), re.M)}
-    shutil.copytree(source, folder, ignore=shutil.ignore_patterns("eposta.toml", ".kostur", "giden.csv", *written))
+    shutil.copytree(source, folder, ignore=shutil.ignore_patterns("email.toml", ".kostur", "outbox.csv", *written))
 
 
 def contents(folder):
-    return {p.relative_to(folder): p.read_bytes() for p in folder.rglob("*") if p.is_file() and p.name != "kilit"}
+    return {p.relative_to(folder): p.read_bytes() for p in folder.rglob("*") if p.is_file() and p.name != "lock"}
 
 
 @pytest.mark.parametrize("path", TASKS, ids=lambda p: str(p.relative_to(SAMPLES)))
@@ -51,19 +51,19 @@ def test_sample(path, tmp_path, capsys, monkeypatch):
     folder = tmp_path / "is"
     copy_sample(path.parent, folder)
     before, result = contents(folder), []
-    for command in ("kontrol", "acikla", "dene"):
+    for command in ("check", "explain", "try"):
         assert cli.main([command, str(folder / path.name)]) == 0
         found = capsys.readouterr()
         assert not found.err and "[U0" not in found.out
         result.append(f"=== {command}\n{found.out}")
     assert contents(folder) == before
-    monkeypatch.setattr(env.LocalEnvironment, "ask", lambda self, question: "e")
+    monkeypatch.setattr(env.LocalEnvironment, "ask", lambda self, question: "y")
     really_sends = "smtp" in path.read_text("utf-8")  # without settings it must stop before doing anything
-    assert cli.main(["calistir", str(folder / path.name)]) == (1 if really_sends else 0)
+    assert cli.main(["run", str(folder / path.name)]) == (1 if really_sends else 0)
     ran = capsys.readouterr()
     if really_sends:
-        assert "eposta.toml" in ran.err and contents(folder) == before
-    result.append(f"=== calistir\n{ran.out}{ran.err}")
+        assert "email.toml" in ran.err and contents(folder) == before
+    result.append(f"=== run\n{ran.out}{ran.err}")
     for name, data in sorted(contents(folder).items()):
         if ".kostur" not in name.parts and before.get(name) != data:
             result.append(f"=== {name.as_posix()}\n{readable(folder / name)}")
@@ -81,7 +81,7 @@ def test_no_expected_result_without_a_sample():
 
 @pytest.mark.parametrize("path", sorted(SAMPLES.rglob("*.lib")), ids=lambda p: p.name)
 def test_sample_library(path):
-    assert cli.main(["kontrol", str(path)]) == 0
+    assert cli.main(["check", str(path)]) == 0
 
 
 def test_readme_lists_every_sample():
@@ -91,14 +91,14 @@ def test_readme_lists_every_sample():
 
 def test_masked_samples_do_not_leak(tmp_path, monkeypatch, capsys):
     folder = tmp_path / "is"
-    copy_sample(SAMPLES / "gizlilik", folder)
-    cli.main(["calistir", str(folder / "telefon-gizle.task")])
-    assert "05321234567" not in (folder / "paylasim.csv").read_text("utf-8-sig")
-    assert "0532***4567" in (folder / "paylasim.csv").read_text("utf-8-sig")
+    copy_sample(SAMPLES / "en" / "privacy", folder)
+    cli.main(["run", str(folder / "hide-phone.task")])
+    assert "05321234567" not in (folder / "shared.csv").read_text("utf-8-sig")
+    assert "0532***4567" in (folder / "shared.csv").read_text("utf-8-sig")
 
 
 def test_e02_t03_c2_examples_document_matches_the_samples():
-    text = (ROOT / "docs/dil/ornekler.md").read_text("utf-8")
+    text = (ROOT / "docs/language/examples.md").read_text("utf-8")
     shipped = {p.read_text("utf-8") for p in SAMPLES.rglob("*.*") if p.suffix in (".task", ".lib")}
     blocks = re.findall(r"```(?:task|lib)\n(.*?)```", text, re.S)
     assert blocks and all(block in shipped for block in blocks)

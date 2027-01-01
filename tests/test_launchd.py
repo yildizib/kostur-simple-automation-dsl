@@ -37,27 +37,27 @@ def read(data):
 
 
 @pytest.mark.parametrize("form, expected, text", [
-    (when("day"), [{"Hour": 9, "Minute": 0}], "her gün 09:00"),
-    (when("weekday", 8, 30), [{"Weekday": n, "Hour": 8, "Minute": 30} for n in range(1, 6)], "her hafta içi 08:30"),
-    (when("monday"), [{"Weekday": 1, "Hour": 9, "Minute": 0}], "her pazartesi 09:00"),
-    (when("sunday", 23, 5), [{"Weekday": 0, "Hour": 23, "Minute": 5}], "her pazar 23:05"),
-    (when("saturday"), [{"Weekday": 6, "Hour": 9, "Minute": 0}], "her cumartesi 09:00"),
-    (when("month", day=15), [{"Day": 15, "Hour": 9, "Minute": 0}], "her ayın 15. günü 09:00"),
+    (when("day"), [{"Hour": 9, "Minute": 0}], "every day 09:00"),
+    (when("weekday", 8, 30), [{"Weekday": n, "Hour": 8, "Minute": 30} for n in range(1, 6)], "every weekday 08:30"),
+    (when("monday"), [{"Weekday": 1, "Hour": 9, "Minute": 0}], "every Monday 09:00"),
+    (when("sunday", 23, 5), [{"Weekday": 0, "Hour": 23, "Minute": 5}], "every Sunday 23:05"),
+    (when("saturday"), [{"Weekday": 6, "Hour": 9, "Minute": 0}], "every Saturday 09:00"),
+    (when("month", day=15), [{"Day": 15, "Hour": 9, "Minute": 0}], "day 15 of every month 09:00"),
 ])
 def test_when_forms(tmp_path, form, expected, text):
     task = make_task(tmp_path)
     data = read(launchd.plist(task, "Başlık", form))
     assert data["StartCalendarInterval"] == expected
-    assert data["EnvironmentVariables"]["KOSTUR_ZAMAN"] == text
+    assert data["EnvironmentVariables"]["KOSTUR_WHEN"] == text
     assert data["RunAtLoad"] is False
 
 
 def test_plist_fields(tmp_path):
     task = make_task(tmp_path, 'a & "b" ç.task')
     data = read(launchd.plist(task, "Haftalık <rapor>", when("monday")))
-    assert data["ProgramArguments"][1:] == ["-P", "-m", "kostur.cli", "hazirla", "--bildir", str(task)]
+    assert data["ProgramArguments"][1:] == ["-P", "-m", "kostur.cli", "prepare", "--notify", str(task)]
     assert data["WorkingDirectory"] == str(task.parent)
-    log = str(task.parent / ".kostur" / "zamanlayici.log")
+    log = str(task.parent / ".kostur" / "scheduler.log")
     assert data["StandardOutPath"] == data["StandardErrorPath"] == log
     assert "UTF-8" in data["EnvironmentVariables"]["LANG"]
 
@@ -93,7 +93,7 @@ def test_schedule_twice_replaces(tmp_path, calls):
     launchd.schedule(task, "Bir", when("monday"))
     launchd.schedule(task, "İki", when("day", 7, 15))
     assert [c[1] for c in calls] == ["bootout", "bootstrap", "bootout", "bootstrap"]
-    assert launchd.scheduled() == [(task, "İki", "her gün 07:15")]
+    assert launchd.scheduled() == [(task, "İki", "every day 07:15")]
 
 
 def test_failing_bootstrap_leaves_nothing(tmp_path, calls, monkeypatch):
@@ -116,7 +116,7 @@ def test_failing_write_keeps_the_old_schedule(tmp_path, calls, monkeypatch):
     monkeypatch.setattr(Path, "write_bytes", full)
     with pytest.raises(Fault):
         launchd.schedule(task, "İki", when("day"))
-    assert calls == [] and launchd.scheduled() == [(task, "Bir", "her pazartesi 09:00")]
+    assert calls == [] and launchd.scheduled() == [(task, "Bir", "every Monday 09:00")]
 
 
 def test_unschedule(tmp_path, calls):
@@ -137,7 +137,7 @@ def test_scheduled_skips_foreign_and_corrupt(tmp_path, calls):
     (agents / "kostur.bozuk.plist").write_bytes(b"not a plist")
     (agents / "kostur.yarim.plist").write_bytes(b'<?xml version="1.0"?><plist><dict><key>a')
     (agents / "kostur.eksik.plist").write_bytes(plistlib.dumps({"Label": "kostur.eksik"}))
-    assert launchd.scheduled() == [(task, "Başlık", "her cuma 17:45")]
+    assert launchd.scheduled() == [(task, "Başlık", "every Friday 17:45")]
 
 
 def test_warning(tmp_path, calls):
@@ -170,4 +170,4 @@ def test_notification_survives_a_missing_program(monkeypatch):
 
 def test_nothing_prevents_scheduling_and_missed_runs_are_described():
     assert launchd.problem() is None
-    assert "kaçırılır" in launchd.MISSED
+    assert "is missed" in launchd.MISSED

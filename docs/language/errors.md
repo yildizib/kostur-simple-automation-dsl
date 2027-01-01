@@ -1,0 +1,74 @@
+# Error guide
+
+Both people and AI read the error message. That is why every message line names the problem and, where possible, the fix:
+
+```
+Line 9: There is no column 'Müsteri'. Did you mean 'Müşteri'? The columns are: Müşteri, Tutar, E-posta
+```
+
+The messages of the program are English: the check phase, the run phase (questions, approval, waiting work, trace, `explain`) and the scheduling. The messages of the drivers in `libs/` are English too. Approval is answered with `y` or `yes`.
+Every message ends with a code (`[K301]`). All codes: [spec.md](spec.md), section 15.
+The most common ones follow.
+
+## Found before the work starts (`check`)
+
+| Message | Cause | Fix |
+|---|---|---|
+| `'Delete' is not a known step.` | a word that is neither in the core nor in an imported library | pick a verb from the list |
+| `'Email' is not a known step. Write 'Import email'.` | the library is not imported | add it to the `Import` line |
+| `The file type .xlsx is not known. Write 'Import excel'.` | no library for the file type | add it to the `Import` line |
+| `The When line is not understood: ...` | the time does not fit one of the four patterns | write one of the patterns in the message, for example `every Monday at 09:00` |
+| `The step 'Email' is missing fields: subject.` | a field is not written | add the missing field below the step |
+| `It is written like this: Total <column> by <column>` | a line that does not fit the pattern | use the pattern shown |
+| `There is no column 'X'.` | the name is wrong, or the column was dropped after `Total` | get the name with `kostur columns`; add it to the `by` list |
+| `The column 'X' is date; 'over' is used only on a number column.` | wrong operator or value | `before`/`after` for dates, `over`/`under` for numbers |
+| `The column 'X' has values of different types: ...` | a number and a text together in Excel | fix the named line in Excel |
+| `Write '1250.50' instead of '1.250,50'; in a task the decimal sign is a point.` | Turkish number format | a point for the decimal |
+| `X is not allowed; add X to the Use line.` | the file or `Email` is not permitted | add it to `Use` if the person approves |
+| `Sending needs approval; add: Ask me before Email` | `Ask me` is missing | `Ask me before Email` |
+| `X is a file this task reads and cannot be written over. Give it another name.` | `Save` writes to the source | give another file name |
+| `The column 'X' already exists; give it another name.` | `Add` or `Choose` uses an existing name | give a new name |
+| `The last line of a Choose step must be "<template>" otherwise.` | there is no default value | add `"..." otherwise` |
+| `'Step' is used only in a .lib file.` | a library word in a task | move the definition to a `.lib` file |
+| `Line 12 (collection.lib, line 8): ...` | the error is inside the library | look at the fields in the call first, then at the `.lib` file |
+
+## Found while computing
+
+These depend on the data. The task stops before any file is written or any e-mail is prepared.
+
+| Message | Fix |
+|---|---|
+| `The value M2 of 'Müşteri Kodu' is in more than one row: customers.xlsx row 3, customers.xlsx row 9.` | fix the duplicate record in Excel |
+| `The value Demir Ltd of 'Müşteri' is in two rows (...). Join them into one row first: ...` (`once per`) | first combine with `Total ... by Müşteri, E-posta` |
+| `The field 'to' is empty because 'E-posta' is empty (customers.xlsx row 7). To skip it: ...` | `Problem E-posta is empty: skip and tell me` |
+| `invoices.xlsx has an Excel error in cell D17: #N/A` | fix the cell in Excel |
+| `Division by zero: Total / Count (stock.xlsx row 17).` | first `Remove <column> is 0` |
+| `column 'Kalem', row 3: the text has 40000 characters; one Excel cell holds at most 32767 characters.` (K503) | shorten the text, or limit the rows that are joined with `Keep`; the file was not written |
+
+## Real sending (`smtp`)
+
+| Message | What happened? | Fix |
+|---|---|---|
+| `... settings file is missing. ...` | nothing was done | put `email.toml` in the task folder: [libraries.md](libraries.md) |
+| `... no password found for <user>. ...` | nothing was done | add the password to the Keychain with the command in the message |
+| `... the connection dropped while sending to <address>; it is not known whether it arrived ...` | the earlier records were sent | before running again, check whether the last person was reached |
+
+## Later approval and scheduling
+
+With none of these errors is the content that waits for approval applied.
+
+| Code | What happened? | Fix |
+|---|---|---|
+| K510 | the task or a library it uses changed after the preparation | prepare again with `kostur prepare` |
+| K511 | the file that stores what is waiting cannot be read | prepare again with `kostur prepare` |
+| K512 | another `kostur` is running in the same folder | wait for it to finish; an approval question may have been left open |
+| K503 (`schedule`) | the system did not accept the schedule | remove the cause named in the message and try again |
+
+## Notices
+
+They do not stop the task; they are listed at the end with `!`:
+
+- `No match in customers.xlsx: M5`
+- `'E-posta' is empty, skipped (customers.xlsx row 7)`
+- `the server did not accept the address <address>: ...` (`smtp`; tried again at the next run)
+- `Sent before, skipped: 2 records (Demir Ltd, Kaya Ltd)`

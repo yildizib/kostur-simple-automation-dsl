@@ -8,14 +8,14 @@ from tests.memory import World, task
 PEOPLE = ["ad|adres|tutar", "Ali|ali@x|10", "Can|can@x|20"]
 ASK = "Ask me before Post"
 STEPS = 'Open a.mem\nPost once per ad every 7 days\n  to adres\n  body "Sayın {ad}: {tutar}"'
-HISTORY = ".kostur/gonderilen.json"
+HISTORY = ".kostur/sent.json"
 
 
 def send(steps=STEPS, extra=ASK, imports="mem, post"):
     return task(steps, imports, "a.mem, Post", extra)
 
 
-def world(rows=PEOPLE, answers=("e",) * 9, **more):
+def world(rows=PEOPLE, answers=("y",) * 9, **more):
     return World({"a.mem": rows}, answers=list(answers), **more)
 
 
@@ -53,8 +53,8 @@ def test_changing_the_field_order_sends_nothing_again():
     assert len(w.sent) == 2
 
 
-@pytest.mark.parametrize("answer", ["h", "", None, "yes"])
-def test_only_e_or_evet_approves(answer):
+@pytest.mark.parametrize("answer", ["n", "", None, "e", "evet"])
+def test_only_y_or_yes_approves(answer):
     w = world(answers=[answer])
     assert w.run(send())[:2] == (True, ["B06"])
     assert not w.sent and HISTORY not in w.env.files
@@ -76,7 +76,7 @@ def test_empty_field_message_names_the_column():
     w = world(PEOPLE + ["|ece@x|5"])
     compiled, ctx, _ = w.compute(send("Open a.mem\nPost\n  to adres\n  body \"Sayın {ad}\""))
     assert ctx is None
-    assert "'ad' boş" in compiled.report.errors[0].message and "4. satır" in compiled.report.errors[0].message
+    assert "'ad' is empty" in compiled.report.errors[0].message and "row 4" in compiled.report.errors[0].message
 
 
 def test_empty_key_and_invalid_address_are_skipped():
@@ -100,7 +100,7 @@ def test_failure_halfway_remembers_what_was_sent():
     w = world()
     w.fail_after = 1
     good, codes, runner = w.run(send())
-    assert not good and codes == ["K503"] and runner.done == ["Post: 1 kayıt gönderildi"]
+    assert not good and codes == ["K503"] and runner.done == ["Post: 1 records sent"]
     w.fail_after = None
     w.run(send())
     assert [to for to, _ in w.sent] == ["ali@x", "can@x"]
@@ -120,7 +120,7 @@ def test_refused_effect_does_not_stop_the_rest():
 
 
 def test_save_asks_only_when_needed():
-    w = world(answers=["h", "e"])
+    w = world(answers=["h", "y"])
     text = task("Open a.mem\nOnly ad\nSave as b.mem", use="a.mem, b.mem")
     w.run(text)
     assert not w.env.asked and w.rows("b.mem") == [["ad"], ["Ali"], ["Can"]]
@@ -166,4 +166,4 @@ def test_effect_error_inside_a_library_names_both_places():
     compiled, ctx, _ = w.compute(task("Open a.mem\nN", "mem, l", "a.mem, Post", ASK))
     from kostur.runner import EffectRunner
     EffectRunner(compiled.program, ctx, w.env).apply(ctx.effects)
-    assert (compiled.report.errors[0].line, compiled.report.errors[0].where) == (6, "l.lib, satır 5")
+    assert (compiled.report.errors[0].line, compiled.report.errors[0].where) == (6, "l.lib, line 5")

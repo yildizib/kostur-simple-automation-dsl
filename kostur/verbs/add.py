@@ -17,7 +17,7 @@ class Add(Verb):
             raise usage_fault(self.usage)
         inside = rest[0].quoted
         if inside is None and rest[0].text.startswith('"'):
-            raise SyntaxFault("K203", f"Tırnaklı metnin yanında fazladan yazı var: {rest[0].text}")
+            raise SyntaxFault("K203", f"There is extra text next to the quoted text: {rest[0].text}")
         value = parse_expression(rest[0]) if inside is None else parse_template(inside)
         return ast.Add(parse_name(name), value, line=line)
 
@@ -30,7 +30,7 @@ class Add(Verb):
         return add_column(table, step.name, lambda row: evaluate(step.value, row, ctx))
 
     def explain(self, step):
-        return f"'{step.name}' sütunu eklenir: {describe(step.value)}."
+        return f"The column '{step.name}' is added: {describe(step.value)}."
 
 
 def add_column(table, name, value_of):

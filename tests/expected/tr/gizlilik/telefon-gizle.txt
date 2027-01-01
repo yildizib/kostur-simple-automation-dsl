@@ -1,0 +1,38 @@
+=== check
+No errors.
+
+=== explain
+Telefon numarasız arama listesi
+
+It may use: arama-listesi.csv, paylaşım.csv
+
+Steps:
+  - arama-listesi.csv is opened.
+  - The step TelefonuGizle (gizle.lib):
+      - The column 'gizli telefon' is calculated with Rewrite (from: Telefon, pattern: \d{3}(?=\d{4}$), with: "***").
+  - The column 'sipariş' is calculated with Extract (from: Açıklama, pattern: SP-\d+).
+  - Only these columns remain: Ad, gizli telefon, sipariş.
+  - The table is saved to the file paylaşım.csv.
+
+=== try
+line   7  arama-listesi.csv is opened.  → 2 rows
+line   8  The step TelefonuGizle (gizle.lib):
+    line   9  The column 'gizli telefon' is calculated with Rewrite (from: Telefon, pattern: \d{3}(?=\d{4}$), with: "***").  → 2 rows
+line  11  The column 'sipariş' is calculated with Extract (from: Açıklama, pattern: SP-\d+).  → 2 rows
+line  15  Only these columns remain: Ad, gizli telefon, sipariş.  → 2 rows
+line  16  The table is saved to the file paylaşım.csv.  → 2 rows
+
+If it had run:
+- 2 rows will be written to paylaşım.csv
+
+This was a rehearsal; nothing changed.
+
+=== run
+
+Done:
+- paylaşım.csv written (2 rows)
+
+=== paylaşım.csv
+Ad;gizli telefon;sipariş
+Ali Er;0532***4567;SP-1042
+Ece Su;0541***6543;

@@ -8,8 +8,8 @@ from .values import canonical, fold
 
 
 def yes(answer):
-    """Only `e` or `evet` approves (spec 12.2)."""
-    return answer is not None and fold(answer.strip()) in ("e", "evet")
+    """Only `y` or `yes` approves (spec 12.2)."""
+    return answer is not None and fold(answer.strip()) in ("y", "yes")
 
 
 class Applier:
@@ -54,7 +54,7 @@ class Applier:
         line, where = effect.place
         report = self.ctx.report
         if where:
-            file, _, inner = where.partition(", satır ")
+            file, _, inner = where.partition(", line ")
             with report.enter(file, line):
                 report.add(int(inner), code, message)
         else:
@@ -74,18 +74,18 @@ class Applier:
         answer = self.env.ask(question)
         if yes(answer):
             return True
-        self.report(effect, "B06", f"Onaylanmadı, yapılmadı: {effect.title()}.")
+        self.report(effect, "B06", f"Not approved, not done: {effect.title()}.")
         self._refused(effect)
         return False
 
     def _save(self, effect):
         exists = self.env.exists(effect.file)
         if self.asks(effect):
-            note = " Dosya var, üzerine yazılacak." if exists else ""
-            if not self._approved(effect, f"{effect.title()}.{note} Onaylıyor musunuz? [e/h] "):
+            note = " The file exists and will be overwritten." if exists else ""
+            if not self._approved(effect, f"{effect.title()}.{note} Do you approve? [y/n] "):
                 return
         self._write(effect)
-        self.done.append(f"{effect.file} yazıldı ({effect.count()} satır)")
+        self.done.append(f"{effect.file} written ({effect.count()} rows)")
         self._settled(effect, None)
 
     def _prepare(self, effect):
@@ -95,16 +95,16 @@ class Applier:
         try:
             return replace(context, session=effect.driver.prepare(context))
         except Exception as error:
-            raise Fault("K503", f"{effect.word} gönderilemez: {reason(error)}") from error
+            raise Fault("K503", f"{effect.word} cannot be sent: {reason(error)}") from error
 
     def _send(self, effect):
         context = self.contexts.get(id(effect))
         if context is None:
             return
         note = f" ({context.session.note})" if context.session else ""
-        if not self._approved(effect, f"{effect.title()}{note}. Onaylıyor musunuz? [e/h] "):
+        if not self._approved(effect, f"{effect.title()}{note}. Do you approve? [y/n] "):
             return
-        done = "taslak yazıldı" if effect.driver.drafts else "kayıt gönderildi"
+        done = "drafts written" if effect.driver.drafts else "records sent"
         sent = 0
         try:
             for message in effect.messages:
@@ -113,7 +113,7 @@ class Applier:
                 except DriverFault as fault:
                     if fault.code != "B04":
                         raise
-                    self.report(effect, "B04", f"Atlandı, {fault.message} ({message.origin})")
+                    self.report(effect, "B04", f"Skipped, {fault.message} ({message.origin})")
                     self._settled(effect, message)
                     continue
                 sent += 1
@@ -121,15 +121,15 @@ class Applier:
                     self.ctx.history.record(effect.identity, message.key, self.ctx.today)
                 self._settled(effect, message)
         except Exception as error:
-            raise Fault("K503", f"{effect.word} durdu: {reason(error)} ({message.origin}). "
-                                f"{len(effect.messages)} kayıttan {sent} tanesi tamamlandı.") from error
+            raise Fault("K503", f"{effect.word} stopped: {reason(error)} ({message.origin}). "
+                                f"{sent} of {len(effect.messages)} records are done.") from error
         finally:
             if sent:
                 self.done.append(f"{effect.word}: {sent} {done}")
 
 
 class EffectRunner(Applier):
-    """Applies the effects of a computed task (`calistir`)."""
+    """Applies the effects of a computed task (`run`)."""
 
     def __init__(self, program, ctx, env):
         super().__init__(ctx, env)
@@ -148,7 +148,8 @@ class EffectRunner(Applier):
         try:
             writer.write(target, list(effect.table.columns), rows)
         except Exception as error:
-            raise Fault("K503", f"{effect.file} yazılamadı; dosya açıksa kapatıp yeniden deneyin. ({reason(error)})") from error
+            raise Fault("K503", f"{effect.file} could not be written; if the file is open, close it and try again. "
+                         f"({reason(error)})") from error
 
     def _write(self, effect):
         self.write(effect, self.env)

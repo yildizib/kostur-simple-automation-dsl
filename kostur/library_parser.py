@@ -48,14 +48,14 @@ class _LibraryParser:
 
     def read(self, lines):
         if not lines:
-            raise SyntaxFault("K602", "Kütüphane boş; ilk satır 'Library <name>' olmalı.")
+            raise SyntaxFault("K602", "The library is empty; the first line must be 'Library <name>'.")
         first, head = lines[0], head_of(lines[0], ("Library",))
         if head and not lines[0].indented:
             lines = lines[1:]
             if head[1] != self.name:
-                self.report.add(first.number, "K602", f"Kütüphane adı dosya adıyla aynı olmalı: Library {self.name}")
+                self.report.add(first.number, "K602", f"The library name must equal the file name: Library {self.name}")
         else:
-            self.report.add(first.number, "K602", f"İlk satır 'Library {self.name}' olmalı.")
+            self.report.add(first.number, "K602", f"The first line must be 'Library {self.name}'.")
         for line in lines:
             try:
                 self._line(line)
@@ -65,44 +65,44 @@ class _LibraryParser:
                     self.current.broken = True
         self._finish()
         if not self.defined:
-            self.report.add(first.number, "K602", "Kütüphane hiçbir şey tanımlamıyor; Step, File ya da Format ekleyin.")
+            self.report.add(first.number, "K602", "The library defines nothing; add Step, File or Format.")
 
     def _line(self, line):
         if line.indented:
             return self._inside(line)
         head = head_of(line, self.WORDS)
         if not head:
-            raise SyntaxFault("K104", f"Bu satır kütüphanede kullanılamaz: {line.text}")
+            raise SyntaxFault("K104", f"This line cannot be used in a library: {line.text}")
         word, rest = head
         if word in ("Do", "Native"):
             return self._body(word, rest, line.number)
         self._finish()
         if word == "Library":
-            raise SyntaxFault("K103", "'Library' yalnızca ilk satırda yazılır.")
+            raise SyntaxFault("K103", "'Library' is written on the first line only.")
         if word == "Import":
             if self.defined or self.imported:
-                raise SyntaxFault("K103", "'Import' bir kez ve tanımlardan önce yazılır.")
+                raise SyntaxFault("K103", "'Import' is written once, before the definitions.")
             self.imported = True
-            self.imports += names(content(word, rest), LOWER_NAME, line.number, "kütüphane adı")
+            self.imports += names(content(word, rest), LOWER_NAME, line.number, "library name")
             return
         self.defined = True
         self.current = _Definition(word, line.number, rest)
         if word == "Step" and not re.fullmatch(STEP_WORD, rest):
-            raise SyntaxFault("K107", f"Adım kelimesi büyük harfle başlar ve yalnızca ASCII harf içerir: '{rest}'")
+            raise SyntaxFault("K107", f"A step word starts with a capital letter and has only ASCII letters: '{rest}'")
         if word == "File":
             if not re.fullmatch(r"\.[A-Za-z0-9]{1,5}", rest):
-                raise SyntaxFault("K107", f"Uzantı noktayla yazılır, örneğin .txt: '{rest}'")
+                raise SyntaxFault("K107", f"An extension is written with a point, for example .txt: '{rest}'")
             self.current.name = rest[1:].lower()
         if word == "Format":
             if rest:
-                raise SyntaxFault("K104", "'Format' satırına başka bir şey yazılmaz.")
+                raise SyntaxFault("K104", "Nothing else goes on the 'Format' line.")
             if self.format:
-                raise SyntaxFault("K604", "Bir kütüphanede yalnızca bir 'Format' olur.")
+                raise SyntaxFault("K604", "A library has only one 'Format'.")
 
     def _inside(self, line):
         current = self.current
         if not current:
-            raise SyntaxFault("K104", f"Bu satır bir tanımın içinde değil: {line.text}")
+            raise SyntaxFault("K104", f"This line is not inside a definition: {line.text}")
         if isinstance(current.body, StepReader):
             current.body.feed(line)
         elif current.kind == "Format":
@@ -110,15 +110,15 @@ class _LibraryParser:
         elif current.kind == "Step" and current.body is None:
             self._param(line)
         else:
-            raise SyntaxFault("K104", f"Bu satır burada olamaz: {line.text}")
+            raise SyntaxFault("K104", f"This line cannot be here: {line.text}")
 
     def _param(self, line):
         m = re.fullmatch(rf"({LOWER_NAME})[ \t]+(.+)", line.text)
         kind = re.sub(r"[ \t]+", " ", m[2]) if m else None
         if kind not in PARAM_TYPES:
-            raise SyntaxFault("K203", f"Parametre şöyle yazılır: <name> <type>. Tipler: {', '.join(PARAM_TYPES)}.")
+            raise SyntaxFault("K203", f"A parameter is written like this: <name> <type>. The types: {', '.join(PARAM_TYPES)}.")
         if m[1] in [p.name for p in self.current.params]:
-            raise SyntaxFault("K608", f"'{m[1]}' parametresi iki kez yazılmış.")
+            raise SyntaxFault("K608", f"The parameter '{m[1]}' is written twice.")
         self.current.params.append(ast.Param(m[1], kind, line.number))
 
     def _format_field(self, line):
@@ -126,7 +126,7 @@ class _LibraryParser:
         names = ("decimal", "thousands", "date", "yes", "no")
         inside = Src.of(m[2]).quoted if m else None
         if inside is None or m[1] not in names or m[1] in self.current.fields:
-            raise SyntaxFault("K609", f"Format alanları birer kez ve tırnaklı yazılır: {', '.join(names)}.")
+            raise SyntaxFault("K609", f"The fields of Format are written once each, in quotes: {', '.join(names)}.")
         try:
             self.current.fields[m[1]] = parse_plain(inside)
         except SyntaxFault as fault:
@@ -135,11 +135,11 @@ class _LibraryParser:
     def _body(self, word, rest, number):
         current = self.current
         if not current or current.body is not None or current.kind == "Format" or (word == "Do" and current.kind != "Step"):
-            raise SyntaxFault("K104", f"'{word}' burada olamaz.")
+            raise SyntaxFault("K104", f"'{word}' cannot be here.")
         if word == "Do":
             current.body, current.body_line = StepReader(self.report), number
             if rest:
-                raise SyntaxFault("K104", "'Do' satırına başka bir şey yazılmaz.")
+                raise SyntaxFault("K104", "Nothing else goes on the 'Do' line.")
             return
         rest = re.sub(r"[ \t]+", " ", rest)
         current.body = ()
@@ -151,7 +151,7 @@ class _LibraryParser:
             return ast.Native("send", m[1], None, number)
         m = re.fullmatch(rf"calculate with ({LOWER_NAME}) ?, ?gives (.+)", text)
         if not m or m[2] not in RESULT_TYPES:
-            raise usage_fault("Native send with <driver>  ya da  Native calculate with <driver>, gives <result-type>")
+            raise usage_fault("Native send with <driver>  or  Native calculate with <driver>, gives <result-type>")
         return ast.Native("calculate", m[1], m[2], number)
 
     @staticmethod
@@ -175,7 +175,7 @@ class _LibraryParser:
         elif current.kind == "Step":
             self._finish_step(current)
         elif current.body is None and not current.broken:
-            self.report.add(current.line, "K602", "'File' altında bir 'Native' satırı olmalı.")
+            self.report.add(current.line, "K602", "There must be a 'Native' line under 'File'.")
         elif isinstance(current.body, dict):
             self.files.append(ast.FileDef(current.name, current.body.get("read"), current.body.get("write"), current.line))
 
@@ -184,10 +184,10 @@ class _LibraryParser:
         if isinstance(body, StepReader):
             seen, body = body.seen, body.finish()
             if not seen:
-                self.report.add(current.body_line, "K105", "'Do' altında en az bir adım olmalı.")
+                self.report.add(current.body_line, "K105", "There must be at least one step under 'Do'.")
         if body is None or body == ():
             if body is None and not current.broken:
-                self.report.add(current.line, "K105", f"'{current.name}' adımının 'Do' ya da 'Native' kısmı eksik.")
+                self.report.add(current.line, "K105", f"The step '{current.name}' has no 'Do' or 'Native' part.")
             return
         self._check_params(current, body)
         self.steps.append(ast.StepDef(current.name, tuple(current.params), body, current.line))
@@ -196,19 +196,20 @@ class _LibraryParser:
         native = body if isinstance(body, ast.Native) else None
         for param in current.params:
             if native is None and (param.name in RESERVED or param.name in ("yes", "no", "evet", "today")):
-                self.report.add(param.line, "K608", f"'{param.name}' dilin kelimesi; 'Do' gövdeli adımda parametre adı olamaz.")
+                self.report.add(param.line, "K608", f"'{param.name}' is a word of the language; "
+                                 "it cannot be a parameter name in a step with a 'Do' body.")
             if native and native.job == "send" and param.type in ("column", "new column"):
-                self.report.add(param.line, "K608", f"'send' adımında '{param.type}' parametresi olmaz; 'text' kullanın.")
+                self.report.add(param.line, "K608", f"A 'send' step has no parameter of type '{param.type}'; use 'text'.")
         if native and native.job == "calculate" and not current.broken:
             if [p.type for p in current.params].count("new column") != 1:
-                self.report.add(current.line, "K608", "'calculate' adımında tam bir 'new column' parametresi olmalı.")
+                self.report.add(current.line, "K608", "A 'calculate' step must have exactly one 'new column' parameter.")
 
     def _finish_format(self, current):
         if current.broken:
             return
         missing = [n for n in ("decimal", "thousands", "date", "yes", "no") if n not in current.fields]
         if missing:
-            self.report.add(current.line, "K609", f"Format alanı eksik: {', '.join(missing)}.")
+            self.report.add(current.line, "K609", f"A field of Format is missing: {', '.join(missing)}.")
             return
         found = Format(**current.fields)
         if problem := _format_problem(found):
@@ -219,13 +220,13 @@ class _LibraryParser:
 
 def _format_problem(fmt):
     if fmt.decimal not in (".", ","):
-        return "decimal '.' ya da ',' olmalı."
+        return "decimal must be '.' or ','."
     if fmt.thousands not in (".", ",", "'", " ", "") or fmt.thousands == fmt.decimal:
-        return "thousands '.', ',', \"'\", boşluk ya da boş metin olmalı ve decimal ile aynı olmamalı."
+        return "thousands '.', ',', \"'\", a space or an empty text, and it must differ from decimal."
     m = re.fullmatch(r"(DD|MM|YYYY)([./-])(DD|MM|YYYY)\2(DD|MM|YYYY)", fmt.date)
     if not m or len({m[1], m[3], m[4]}) != 3:
-        return "date içinde DD, MM ve YYYY birer kez, aynı ayırıcıyla yazılır: DD.MM.YYYY"
+        return "date holds DD, MM and YYYY once each, with the same separator: DD.MM.YYYY"
     yes, no = fold(fmt.yes.strip()), fold(fmt.no.strip())
     if not yes or not no or yes == no or yes == "no" or no == "yes":
-        return "yes ve no boş ya da aynı olamaz, anlamları ters çevrilemez."
+        return "yes and no cannot be empty or equal, and their meanings cannot be reversed."
     return None

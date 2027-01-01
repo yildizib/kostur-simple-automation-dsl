@@ -19,4 +19,4 @@ class Save(Verb):
         return table
 
     def explain(self, step):
-        return f"Tablo {step.file} dosyasına kaydedilir."
+        return f"The table is saved to the file {step.file}."

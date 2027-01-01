@@ -27,7 +27,7 @@ Out of scope: A separator of choice, the largest and the smallest value, the ave
 Notes: Decision 0001. Order: the two specs, documents, AI guide, code, sample.
 
 ### E08 english-interface
-status: planned | depends: E02
+status: completed | depends: E02
 Goal: A person meets only English in Koştur: messages, commands, settings, library names, sample tasks and the project page.
 Out of scope: Support for the old names; a choice of language for the messages; the keywords of the language, which are English already; the Turkish `Format` and the reading of Turkish data; the Turkish part of `README.md` and of the project page, where only the names change.
 Notes: Decided by the developer on 2027-01-01. The old names (`dene`, `calistir`, `onayla` and the others) stop working at once, without a transition. Besides the commands this covers `eposta.toml`, `giden.csv`, `KOSTUR_SMTP_SIFRE`, the library `maskeleme`, the names of every file and directory (`docs/dil/`, the folders and files of `samples/`, the files of `libs/` and the like) and the commands and outputs on the branch `gh-pages`. The library `turkce` of E05 gets an English name from the start. The release note says what a user of 0.1.0 has to do: schedule again, rename the settings and the imports. It comes before E03, so that later messages and samples are written in English from the start.
@@ -67,3 +67,4 @@ Notes: Which OCR tool is used is decided before the epic is opened.
 - 2027-01-01: 0.2.0, E02, E03, E04, E05, E06, E07: Translate the plan into English; the content does not change
 - 2027-01-01: E08: The developer decided that E08 replaces the Turkish names at once, without support for the old ones, and covers settings, library and file names and the project page too
 - 2027-01-01: E08: The developer decided that file names and directory names become English too
+- 2027-01-01: E08: The developer asked for a task that gives the files in `.kostur/` (lock, pending approvals, send history, scheduler log) English names; added as T10, between T04 and T05; no epic criterion changes

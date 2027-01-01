@@ -1,0 +1,6 @@
+# Copy this file under the name email.toml and fill it in. The password is NEVER written here, see samples/README.md.
+server   = "smtp.example.com"
+port     = 587
+security = "starttls"
+user     = "report@example.com"
+sender   = "Accounting <report@example.com>"

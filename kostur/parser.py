@@ -43,11 +43,12 @@ class _TaskParser:
 
     def read(self, lines):
         if not lines:
-            self.report.add(1, "K102", "Görev boş; ilk satıra görevin adını yazın.")
+            self.report.add(1, "K102", "The task is empty; write the name of the task on the first line.")
             return
         first = lines[0]
         if head_of(first, SECTIONS):
-            self.report.add(first.number, "K102", "Görevin adı eksik; ilk satır görevin adıdır ve bir bölüm kelimesiyle başlamaz.")
+            self.report.add(first.number, "K102", "The name of the task is missing; "
+                            "the first line is the name and does not start with a section word.")
         else:
             self.title = re.sub(r"[ \t]+", " ", first.text)
             lines = lines[1:]
@@ -68,17 +69,17 @@ class _TaskParser:
                 self.report.fault(line.number, fault)
         self.steps.finish()
         if not self.steps.seen:
-            self.report.add(do_line or first.number, "K105", "Görevde adım yok; 'Do' altına en az bir adım yazın.", always=True)
+            self.report.add(do_line or first.number, "K105", "The task has no step; write at least one step under 'Do'.", always=True)
 
     def _stray(self, line):
         if head := head_of(line, LIBRARY_ONLY):
-            return SyntaxFault("K202", f"'{head[0]}' yalnızca .lib dosyasında kullanılır.")
+            return SyntaxFault("K202", f"'{head[0]}' is used only in a .lib file.")
         if line.indented and head_of(line, SECTIONS):
-            return SyntaxFault("K104", f"Bölüm kelimesi satır başında, girintisiz yazılır: {line.text}")
+            return SyntaxFault("K104", f"A section word starts the line, without indentation: {line.text}")
         if not line.indented and self.section == "Do":
             self.steps.seen = True
-            return SyntaxFault("K104", f"Adımlar girintili yazılır; satırın başına iki boşluk koyun: {line.text}")
-        return SyntaxFault("K104", f"Bu satır anlaşılmadı: {line.text}")
+            return SyntaxFault("K104", f"Steps are indented; put two spaces at the start of the line: {line.text}")
+        return SyntaxFault("K104", f"This line is not understood: {line.text}")
 
     def _section(self, word, rest, number):
         order = SECTIONS.index(word)
@@ -87,16 +88,16 @@ class _TaskParser:
         self.used.add(word)
         self.last = max(self.last, order)
         if repeated:
-            raise SyntaxFault("K103", f"'{word}' ikinci kez yazılmış; tek satırda birleştirin.")
+            raise SyntaxFault("K103", f"'{word}' is written twice; join them on one line.")
         if misplaced:
-            raise SyntaxFault("K103", f"'{word}' yanlış yerde. Sıra: {', '.join(SECTIONS)}.")
+            raise SyntaxFault("K103", f"'{word}' is in the wrong place. The order is: {', '.join(SECTIONS)}.")
         if word == "Do":
             if rest:
-                raise SyntaxFault("K104", "'Do' satırına başka bir şey yazılmaz; adımlar alt satırlara gelir.")
+                raise SyntaxFault("K104", "Nothing else goes on the 'Do' line; the steps go on the lines below.")
             return
         content(word, rest)
         if word == "Import":
-            self.imports += names(rest, LOWER_NAME, number, "kütüphane adı")
+            self.imports += names(rest, LOWER_NAME, number, "library name")
         elif word == "When":
             self.when = _when(rest, number)
         elif word == "Use":
@@ -104,8 +105,8 @@ class _TaskParser:
         elif word == "Ask me":
             m = re.match(r"before[ \t]+", rest)
             if not m:
-                raise SyntaxFault("K104", "Şöyle yazılır: Ask me before <effect>, ...")
-            self.approvals += names(rest[m.end():], STEP_WORD, number, "etki adı")
+                raise SyntaxFault("K104", "It is written like this: Ask me before <effect>, ...")
+            self.approvals += names(rest[m.end():], STEP_WORD, number, "effect name")
         else:
             self.problems.append(self._problem(Src.of(rest), number))
 
@@ -114,14 +115,14 @@ class _TaskParser:
         if re.fullmatch(STEP_WORD, src.text):
             return ast.Resource("step", src.text, number)
         if not is_file_name(parse_name(src)):
-            raise SyntaxFault("K107", f"'{src.text}' ne bir dosya adı ne de bir adım kelimesi; dosyayı uzantısıyla yazın.")
+            raise SyntaxFault("K107", f"'{src.text}' is neither a file name nor a step word; write the file with its extension.")
         return ast.Resource("file", parse_file(src), number)
 
     @staticmethod
     def _problem(src, number):
         m = re.fullmatch(r"(.+) is empty ?: ?skip and tell me", src.mask)
         if not m:
-            raise SyntaxFault("K104", "Şöyle yazılır: Problem <column> is empty: skip and tell me")
+            raise SyntaxFault("K104", "It is written like this: Problem <column> is empty: skip and tell me")
         return ast.Problem(parse_name(src[:m.end(1)].strip()), number)
 
 
@@ -133,4 +134,4 @@ def _when(rest, number):
         return ast.When("month", int(m["day"]), int(m["hour"]), int(m["minute"]), line=number)
     if m and (m["days"] in ("day", "weekday") or fold(m["days"]) in DAY_NAMES):
         return ast.When(fold(m["days"]), None, int(m["hour"]), int(m["minute"]), line=number)
-    raise SyntaxFault("K113", f"When satırı anlaşılmadı: '{text}'. Geçerli biçimler: {', '.join(WHEN_FORMS)}.")
+    raise SyntaxFault("K113", f"The When line is not understood: '{text}'. Valid forms: {', '.join(WHEN_FORMS)}.")

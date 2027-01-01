@@ -1,0 +1,6 @@
+# Bu dosyayı email.toml adıyla kopyalayın ve doldurun. Parola ASLA buraya yazılmaz, bkz. samples/README.md.
+server   = "smtp.example.com"
+port     = 587
+security = "starttls"
+user     = "rapor@example.com"
+sender   = "Tahsilat <rapor@example.com>"

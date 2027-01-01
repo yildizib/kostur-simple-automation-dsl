@@ -22,4 +22,4 @@ def label(task):
 
 def command(task):
     # -P: a file such as json.py in the task folder must not replace a Python module
-    return [sys.executable, "-P", "-m", "kostur.cli", "hazirla", "--bildir", str(task)]
+    return [sys.executable, "-P", "-m", "kostur.cli", "prepare", "--notify", str(task)]

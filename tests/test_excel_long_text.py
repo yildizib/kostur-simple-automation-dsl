@@ -28,7 +28,7 @@ def test_e02_t05_c1_a_text_at_the_limit_is_written_whole():
 def test_e02_t05_c1_a_longer_text_stops_the_task_and_names_column_and_row():
     with pytest.raises(Fault) as fault:
         write([["x", "short"], ["z", "y" * (LIMIT + 1)]])
-    assert "'Kalem' sütunu, 3. satır" in fault.value.message
+    assert "column 'Kalem', row 3" in fault.value.message
     assert str(LIMIT + 1) in fault.value.message
 
 
