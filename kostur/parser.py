@@ -35,14 +35,14 @@ def parse_task(data, file=""):
 class _TaskParser:
     def __init__(self, report):
         self.report, self.steps = report, StepReader(report)
-        self.title, self.when = "", None
+        self.title, self.when, self.unasked = "", None, None
         self.imports, self.uses, self.approvals = [], [], []
         self.section, self.last, self.used = None, -1, set()
         self.comma = None  # the number of a `Use` line that ends with a comma
 
     def task(self, file):
         return ast.Task(self.title, tuple(self.imports), self.when, tuple(self.uses), self.steps.finish(),
-                        tuple(self.approvals), file)
+                        tuple(self.approvals), file, self.unasked)
 
     def read(self, lines):
         if not lines:
@@ -120,6 +120,8 @@ class _TaskParser:
             if not m:
                 raise SyntaxFault("K104", "It is written like this: Ask me before <effect>, ...")
             self.approvals += names(rest[m.end():], rf"{SENDING}|{STEP_WORD}", number, "effect name", "Ask me")
+        elif word == "Send without asking":
+            self.unasked = _unasked(rest, number)
 
     def _use(self, text, number):
         """One line of `Use`; after a comma at its end the next indented line goes on."""
@@ -163,6 +165,24 @@ class _TaskParser:
             raise SyntaxFault("K107", f"'{src.text}' is neither a file name nor a step word; write the file with its extension.")
         return ast.Resource("file", parse_file(src), number, role.text.split(" ")[0] if role else None,
                             role is not None and "replacing" in role.text)
+
+
+def _unasked(rest, number):
+    """The line `Send without asking` (spec 4): channels or step words, then the limit."""
+    m = re.fullmatch(r"(.+?)[ \t]*,[ \t]*at[ \t]+most[ \t]+([0-9]+)", rest)
+    if not m or int(m[2]) == 0:
+        raise SyntaxFault("K104", "It is written like this, with the largest number of messages for one run: "
+                                  "Send without asking <channel>, at most <number>")
+    found = []
+    for part in Src.of(m[1]).split(","):
+        if part.text == "Save":
+            raise SyntaxFault("K107", "'Save' sends nothing. To write a file without a question, write on the Use line: <file> as output")
+        if re.fullmatch(SENDING, part.text):
+            raise SyntaxFault("K107", f"Write only the channel: Send without asking {part.text.removeprefix('Send ')}, at most {m[2]}")
+        if not re.fullmatch(rf"{LOWER_NAME}|{STEP_WORD}", part.text):
+            raise SyntaxFault("K107", f"'{part.text}' is not a valid channel.")
+        found.append(f"Send {part.text}" if re.fullmatch(LOWER_NAME, part.text) else part.text)
+    return ast.Unasked(tuple(found), int(m[2]), number)
 
 
 def _when(rest, number):

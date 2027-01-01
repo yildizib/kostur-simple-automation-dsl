@@ -7,7 +7,7 @@ from . import ast
 from .errors import Diagnostic, SyntaxFault
 from .text import RESERVED, Src
 
-SECTIONS = ("Import", "When", "Use", "Do", "Ask me")
+SECTIONS = ("Import", "When", "Use", "Do", "Ask me", "Send without asking")
 LIBRARY_ONLY = ("Library", "Step", "File", "Channel", "Format", "Native")
 STEP_WORD = r"[A-Z][A-Za-z]*"
 LOWER_NAME = r"[a-z][a-z0-9-]*"

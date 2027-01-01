@@ -113,6 +113,7 @@ Step and field names of a library stay ASCII (K107), so the library steps there 
 | | `kalem-listesi.task` | `item-list.task` |
 | | `haftalik-tahsilat.task` | `weekly-collection.task` |
 | | `açık-toplam.task` | `open-total.task` |
+| | `ekip-raporu.task` | `team-report.task` |
 | | `gerçek-gönderim.task` | `real-sending.task` |
 | `kütüphane` | `çok-geciken.task` | `very-late.task` |
 | | `özet-liste.task` | `summary-list.task` |

@@ -59,7 +59,7 @@ Do
 Ask me   before Send email
 ```
 
-- It needs `Send email` in `Use` and `Ask me before Send email` at the end.
+- It needs `Send email` in `Use` and `Ask me before Send email` at the end. A small report to known addresses may have `Send without asking   email, at most 20` instead ([overview](overview.md#sending-without-a-question)).
 - It always says how often the same person may get it. `once per Fatura No` does not send to the same value a second time; with `every 7 days` it sends again after 7 days;
   `every time` sends at every run.
 - Capital and small letters make no difference: `a@x.com` and `A@X.com` are the same person.
@@ -165,7 +165,7 @@ Do
   name of your own is gone after the step and never mixes with a column of the task, even if both have the same name. The same step can be called twice.
 - **A library names no file.** `Open`, `Match with` and `Save` with a file are written in the task, where the reader sees them. A table that the
   library itself named with `Call it` can be opened and matched in it.
-- **You cannot give permission:** if the library sends e-mail, this must also be written on the `Use` and `Ask me` lines of the task.
+- **You cannot give permission:** if the library sends e-mail, this must also be written on the `Use` line of the task and on its `Ask me` or `Send without asking` line.
 - **Check:** `kostur check lib/collection.lib`
 - **A way to send** that has a driver of its own is a `Channel`. The task imports the library and writes `Send` with the name of the channel:
 

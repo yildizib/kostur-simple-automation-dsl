@@ -27,6 +27,7 @@ class Compiled:
     program: Program
     report: Report
     sources: Sources
+    data: bytes  # the task file
     libs: tuple = ()  # the lib/ files that were read
 
     @property
@@ -54,7 +55,7 @@ def compile_task(data, host, with_data=True):
     check_rules(program, host.env, report)
     sources = Sources(host.env, libraries.file_types, fmt)
     check_schemas(program.steps, CheckContext(report, sources if with_data else None))
-    return Compiled(program, report, sources, tuple(sorted(libraries.files)))
+    return Compiled(program, report, sources, data, tuple(sorted(libraries.files)))
 
 
 def _hidden_use(program):

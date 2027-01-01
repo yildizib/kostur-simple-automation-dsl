@@ -33,6 +33,7 @@ class _Rules:
                 self.roles.setdefault(self.identity(use.name), use)
         self.words = {u.name for u in task.uses if u.kind == "step"}
         self.approved = {a.name for a in task.approvals}
+        self.unasked = set(task.unasked.names) if task.unasked else set()
 
     def _place(self, every):
         return every.extension, self.identity(every.folder)
@@ -71,8 +72,14 @@ class _Rules:
         for step, frames in sends:
             if step.word not in self.words:
                 self.add(step, frames, "K310", f"'{step.word}' is not allowed; add {step.word} to the Use line.")
-            if step.word not in self.approved:
+            if step.word in self.approved & self.unasked:
+                self.add(step, frames, "K319", f"'{step.word}' is on the line 'Ask me' and on the line 'Send without asking'. "
+                         "Delete it from one of them.")
+            elif step.word not in self.approved | self.unasked:
                 self.add(step, frames, "K311", f"Sending needs approval; add: Ask me before {step.word}")
+            elif step.word in self.unasked and not step.once_per:
+                self.add(step, frames, "U02", "A second run on the same day sends everything again, and nobody is asked. "
+                         f"Write instead: {step.word} once per {_first_column(step)} every 1 days")
             identity = identity_of(self.task.title, step)
             if identity in seen:
                 self.add(step, frames, "K309", f"The same {step.word} step is there twice; their histories would mix.")
@@ -171,6 +178,14 @@ class _Rules:
         for approval in self.task.approvals:
             if approval.name not in effects:
                 self.report.add(approval.line, "U01", f"{approval.name} on the Ask me line is never used.")
+        for name in sorted(self.unasked - effects):
+            self.report.add(self.task.unasked.line, "U01", f"{name} on the line 'Send without asking' is never used.")
+
+
+def _first_column(step):
+    """The column that says who gets it, or a placeholder if that is not a column."""
+    first = next(iter(step.values.values()), None)
+    return str(first.column) if isinstance(first, ast.Field) else "<column>"
 
 
 def _titles(folder):

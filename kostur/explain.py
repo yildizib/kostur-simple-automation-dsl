@@ -57,4 +57,8 @@ def explain(program, today):
     if task.approvals:
         lines.append("")
         lines.append(f"You are asked first: {', '.join(a.name for a in task.approvals)}")
+    if task.unasked:
+        lines.append("")
+        lines.append(f"Sent without a question: {', '.join(task.unasked.names)}, at most {task.unasked.limit} in one run. "
+                     "You are asked the first time, after every change of the task, and about every new address.")
     return "\n".join(lines)

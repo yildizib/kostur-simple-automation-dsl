@@ -1,0 +1,23 @@
+Ödenmemiş faturaların ekibe günlük raporu
+
+Import   tr
+When     every weekday at 08:00
+Use      faturalar.xlsx as input, Send email
+
+Do
+  Open   faturalar.xlsx
+  Keep   Ödendi is hayır
+  Summarize by Ödendi
+    count        as Adet
+    total Tutar  as Toplam
+  Add    Ekip: "muhasebe@example.com"
+
+  # günde bir kez, görev iki kez çalışsa da
+  Send email  once per Ekip every 1 days
+    to        Ekip
+    subject   "Bugün ödenmemiş faturalar"
+    body      "{Adet} fatura henüz ödenmedi, toplamı {Toplam} TL."
+    if empty  stop
+
+# ilk seferinde size sorar; evet dedikten sonra sormadan gider
+Send without asking   email, at most 1

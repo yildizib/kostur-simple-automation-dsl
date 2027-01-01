@@ -14,10 +14,18 @@ from .outputs import ASK, KEEP, REPLACE
 from .values import Format, canonical
 
 FOLDER = ".kostur/pending"
+NOT_FREE = "B14"  # the warning that says why a record was not sent without a question
 
 
 def path_of(name):
     return f"{FOLDER}/{name}.json"
+
+
+@dataclass(frozen=True)
+class Unasked:
+    """What went out without a question right after a preparation (spec 12.6)."""
+    sent: tuple = ()  # (step word, address) of every record
+    stopped: str = ""  # why the sending stopped, or nothing
 
 
 @dataclass(frozen=True)
@@ -31,6 +39,7 @@ class Waiting:
     notices: tuple  # texts
     failure: tuple  # texts; empty if the preparation worked
     effects: tuple  # StoredSave and SendEffect
+    unasked: Unasked = Unasked()
 
 
 def digest(env, task, libs):
@@ -108,16 +117,32 @@ def summary(waiting):
     """Lines for `pending`; no table data."""
     if waiting.failure:
         return ["The preparation failed:"] + [f"  {text}" for text in waiting.failure]
-    if not waiting.effects:
-        return ["Nothing is waiting for approval."]
-    return [f"- {effect.title()}" for effect in waiting.effects]
+    return _went_out(waiting.unasked) + (waits(waiting) or ["Nothing is waiting for approval."])
+
+
+def waits(waiting):
+    """One line for every effect that waits, and why it was not sent without a question."""
+    lines = []
+    for effect in waiting.effects:
+        lines += [f"- {effect.title()}"] + [f"  {text}." for code, text in effect.warnings if code == NOT_FREE]
+    return lines
+
+
+def _went_out(unasked):
+    """To whom it went, for every step; the addresses are ones that a person approved."""
+    whom = {}
+    for word, address in unasked.sent:
+        whom.setdefault(word, []).append(address)
+    lines = [f"- {word}: {len(names)} records sent without a question, to {', '.join(names)}" for word, names in whom.items()]
+    return lines + ([f"The sending stopped: {unasked.stopped}"] if unasked.stopped else [])
 
 
 def _encode(waiting):
     return {"day": waiting.day.isoformat(), "planned": waiting.planned.isoformat(),
             "title": waiting.title, "digest": waiting.digest, "libs": list(waiting.libs),
             "format": asdict(waiting.fmt), "notices": list(waiting.notices), "failure": list(waiting.failure),
-            "effects": [_encode_effect(effect) for effect in waiting.effects]}
+            "effects": [_encode_effect(effect) for effect in waiting.effects],
+            "unasked": {"sent": [list(one) for one in waiting.unasked.sent], "stopped": waiting.unasked.stopped}}
 
 
 def _encode_effect(effect):
@@ -168,7 +193,9 @@ def _decode(data, drivers):
     return Waiting(date.fromisoformat(data["day"]), date.fromisoformat(data["planned"]),
                    _text(data["title"]), _text(data["digest"]), tuple(map(_text, data["libs"])), fmt,
                    tuple(map(_text, data["notices"])), tuple(map(_text, data["failure"])),
-                   tuple(_decode_effect(effect, fmt, drivers) for effect in data["effects"]))
+                   tuple(_decode_effect(effect, fmt, drivers) for effect in data["effects"]),
+                   Unasked(tuple((_text(word), _text(address)) for word, address in data["unasked"]["sent"]),
+                           _text(data["unasked"]["stopped"])))
 
 
 def _text(value):

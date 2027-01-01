@@ -34,9 +34,10 @@ class Applier:
 
     remarks = ()  # warnings for every screen
 
-    def __init__(self, ctx, env):
-        self.ctx, self.env = ctx, env
+    def __init__(self, ctx, env, permission=None):
+        self.ctx, self.env, self.permission = ctx, env, permission
         self.done = []
+        self.sent = []  # (word, address) of every record that went out without a question
         self.contexts = {}  # (word, place) of a send step -> its context, once prepared
 
     def unclear_apart(self, effects):
@@ -155,8 +156,11 @@ class Applier:
             return
         session = f" ({context.session.note})" if context.session else ""
         question = self._unclear_question(effect) if effect.unclear else "Do you approve?"
-        if not self._approved(effect, f"{effect.title()}{session}.", question):
-            return
+        if not effect.free:
+            if not self._approved(effect, f"{effect.title()}{session}.", question):
+                return
+            if self.permission:
+                self.permission.approve(effect)
         sent, history, attempt = 0, self.ctx.history, Attempt(self.ctx.today, self.ctx.planned)
         try:
             for message in effect.messages:
@@ -172,6 +176,8 @@ class Applier:
                     self._settled(effect, message)
                     continue
                 sent += 1
+                if effect.free:
+                    self.sent.append((effect.word, canonical(address_of(message.fields), self.ctx.fmt)))
                 self._settled(effect, message)
                 history.arrived(effect.identity, message)  # last: an interruption before it leaves the record unclear
         except Exception as error:
@@ -179,7 +185,8 @@ class Applier:
                                 f"{sent} of {len(effect.messages)} records are done.") from error
         finally:
             if sent:
-                self.done.append(f"{effect.word}: {sent} records sent")
+                whom = f" without a question, to {', '.join(address for _, address in self.sent[-sent:])}" if effect.free else ""
+                self.done.append(f"{effect.word}: {sent} records sent{whom}")
 
     def _unclear_question(self, effect):
         names = [canonical(address_of(m.fields), self.ctx.fmt) for m in effect.messages]
@@ -191,13 +198,14 @@ class Applier:
 class EffectRunner(Applier):
     """Applies the effects of a computed task (`run`)."""
 
-    def __init__(self, program, ctx, env):
-        super().__init__(ctx, env)
+    def __init__(self, program, ctx, env, permission=None):
+        super().__init__(ctx, env, permission)
         self.program = program
         self.approvals = {a.name for a in program.task.approvals}
 
     def apply(self, effects):
-        return super().apply(self.unclear_apart(effects))
+        effects = self.unclear_apart(effects)
+        return super().apply(self.permission.split(effects) if self.permission else effects)
 
     def asks(self, effect):
         """Spec 12.2: a `Save` asks if it is named in `Ask me`, or if the file exists and is not `as output`."""

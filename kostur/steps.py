@@ -136,8 +136,8 @@ class StepReader:
                 raise no_problem()
             if m[1] in LIBRARY_ONLY:
                 raise SyntaxFault("K202", f"'{m[1]}' is used only in a .lib file.")
-            if head_of(line, SECTIONS):
-                raise SyntaxFault("K104", f"'{m[1]}' starts the line, without indentation.")
+            if head := head_of(line, SECTIONS):
+                raise SyntaxFault("K104", f"'{head[0]}' starts the line, without indentation.")
             src = Src.of(line.text[m.end():])
             self._verb(m[1], src, line.number)
             self.report.notes(line.number, src)

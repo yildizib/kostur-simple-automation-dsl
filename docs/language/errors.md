@@ -51,7 +51,10 @@ The most common ones follow.
 | `X could not be written; if the file is open, close it and try again. ... The old result is still there: X.` (K503) | the file is open in Excel, or the folder cannot be written to | close it and run the task again; nothing is lost |
 | `The old X could not be moved to the folder 'old', so nothing was written. ...` (K503) | the folder `old` cannot be made or written to | correct the folder, or write `as output replacing old` if no copy is needed |
 | `X is not allowed; add X to the Use line.` | the file or `Send email` is not permitted | add it to `Use` if the person approves |
-| `Sending needs approval; add: Ask me before Send email` | `Ask me` is missing | `Ask me before Send email` |
+| `Sending needs approval; add: Ask me before Send email` | `Ask me` is missing | `Ask me before Send email`. Only for a small message to known addresses, and only if the person wants it: `Send without asking   email, at most 20` |
+| `'Send email' is on the line 'Ask me' and on the line 'Send without asking'. Delete it from one of them.` (K319) | the task says two different things | keep `Ask me`, unless the person wants it to go out without a question |
+| `It is written like this, with the largest number of messages for one run: ...` (K104) | the limit is missing on the line `Send without asking`, or it is 0 | `Send without asking   email, at most 20` |
+| `A second run on the same day sends everything again, and nobody is asked. Write instead: ...` (U02) | `every time` together with `Send without asking` | `once per <column> every 1 days` |
 | `X is a file this task reads and cannot be written over. Give it another name.` | `Save` writes to the source | give another file name |
 | `The column 'X' already exists; give it another name.` | `Add` or `Choose` uses an existing name | give a new name |
 | `The last line of a Choose step must be "<template>" otherwise.` | there is no default value | add `"..." otherwise` |
@@ -129,6 +132,9 @@ With none of these errors is the content that waits for approval applied.
 |---|---|---|
 | `This is from an older preparation, of <date>. The situation may have changed since then; ...` | the records were prepared earlier, were not approved, and are not in the last preparation | look whether they are still right, for example whether the invoice is still open; after `n` you are asked whether to delete them |
 | `... records from <date> wait in their old form. ...` | the task changed after they were prepared | `y` deletes them; otherwise they stay. Whoever should still get the message is in the next preparation if the task still finds them |
+| `Nobody has approved this step since the task was written or changed. ...` | the task has `Send without asking`, and this is the first time | read the screen; after `y` these addresses get it without a question |
+| `Nobody has approved sending this to <address> yet. ...` | the address is new | look for a typing error in the address; `y` approves it from now on |
+| `This run has ... records to send, and the task allows at most ... without a question. ...` | more than the limit | look why there are so many; if that is right, a higher limit in the task |
 | `The last preparation failed, but something waits from before:` | the messages below it say why; the older records are still there | fix the task and prepare again; you can approve the older ones now |
 
 ## Notices

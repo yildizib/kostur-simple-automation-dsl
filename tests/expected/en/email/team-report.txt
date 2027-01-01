@@ -1,0 +1,57 @@
+=== check
+No errors.
+
+=== explain
+Daily report of the unpaid invoices to the team
+
+When: every weekday 08:00 (to set it up: kostur schedule)
+It may read: invoices.xlsx
+It may send with: Send email
+
+Steps:
+  - invoices.xlsx is opened.
+  - Only these rows remain: Paid is no.
+  - For each Paid: 'Invoices' is the number of rows, 'Total' is the total of 'Amount'; only these columns remain.
+  - The column 'Team' is added: "accounting@example.com".
+  - One email is sent for every row (to: Team; subject: "Unpaid invoices today"; body: "{Invoices} invoices are not paid yet, {Total} USD in total."). For the same 'Team', at most once in 1 days. An empty value in it stops the task.
+
+Sent without a question: Send email, at most 1 in one run. You are asked the first time, after every change of the task, and about every new address.
+
+=== try
+line   8  invoices.xlsx is opened.  → 7 rows
+line   9  Only these rows remain: Paid is no.  → 6 rows
+line  10  For each Paid: 'Invoices' is the number of rows, 'Total' is the total of 'Amount'; only these columns remain.  → 1 rows
+line  13  The column 'Team' is added: "accounting@example.com".  → 1 rows
+line  16  One email is sent for every row (to: Team; subject: "Unpaid invoices today"; body: "{Invoices} invoices are not paid yet, {Total} USD in total."). For the same 'Team', at most once in 1 days. An empty value in it stops the task.  → 1 rows
+
+If it had run:
+- Send email: 1 records will be sent
+    to: accounting@example.com
+    subject: Unpaid invoices today
+    body: 6 invoices are not paid yet, 24,700.50 USD in total.
+
+This was a rehearsal; nothing changed.
+
+=== run
+Send email: 1 records will be sent.
+
+Look at this first:
+- Nobody has approved this step since the task was written or changed. After your yes these addresses get it without a question
+- The only address never got anything from this task before: accounting@example.com
+
+Who is included:
+- Only these rows remain: Paid is no.
+
+The only one:
+    to: accounting@example.com
+    subject: Unpaid invoices today
+    body: 6 invoices are not paid yet, 24,700.50 USD in total.
+
+
+Done:
+- Send email: 1 records sent
+
+=== sent
+    to: accounting@example.com
+    subject: Unpaid invoices today
+    body: 6 invoices are not paid yet, 24,700.50 USD in total.

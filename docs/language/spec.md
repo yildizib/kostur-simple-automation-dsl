@@ -56,7 +56,7 @@ Each line is of the first kind that matches:
 | other | error K104 |
 
 - If the title line starts with a section word, the title is missing (K102).
-- Section words: `Import`, `When`, `Use`, `Do`, `Ask me`, in this order (K103). Each appears at
+- Section words: `Import`, `When`, `Use`, `Do`, `Ask me`, `Send without asking`, in this order (K103). Each appears at
   most once (K103). `Do` is required and has at least one step (K105).
 - `Library`, `Step`, `File`, `Channel`, `Format` and `Native` are only valid in `.lib` files; in a task they are K202.
 - Nothing else is written on the `Do` line. The other sections have their content on the same line, and it cannot be empty (K104).
@@ -145,7 +145,7 @@ A period is written only after `in`, in a condition. It is a run of whole days, 
 EBNF: `[ ]` optional, `{ }` zero or more, `|` alternative. Words are separated by at least one whitespace.
 
 ```ebnf
-task          = title-line , [ import ] , [ when ] , [ use ] , do , [ ask-me ] ;
+task          = title-line , [ import ] , [ when ] , [ use ] , do , [ ask-me ] , [ unasked ] ;
 import        = "Import" , library-name , { "," , library-name } ;
 when          = "When" , "every" , ( "day" | "weekday" | day-name | "month" , "on" , "day" , day ) , "at" , time ;
 day-name      = "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday" | "Sunday" ;
@@ -157,6 +157,7 @@ every-file    = "every" , "." , extension , "in" , folder ;
 do            = "Do" , step , { step } ;
 ask-me        = "Ask me" , "before" , effect , { "," , effect } ;
 effect        = step-word | "Send" , channel | "Save" ;
+unasked       = "Send without asking" , ( channel | step-word ) , { "," , ( channel | step-word ) } , "," , "at most" , positive-integer ;
 
 step          = open | call | match | keep | pick | remove | fill | add | choose
               | sort | total | average | count | summarize | join | show | save | only | send | draft | word ;
@@ -509,7 +510,9 @@ All stages run, and everything found is listed in line order, then code order. W
 | The first step must be `Open`. A library step works on a table that is open already, so it cannot be the first | K204 |
 | Every file used must be in `Use` | K310 |
 | Every send step used (`Native send`) must be in `Use`, a channel as `Send <channel>` | K310 |
-| Every send step used needs `Ask me before <step>` | K311 |
+| Every send step used needs `Ask me before <step>`, or its channel on the line `Send without asking` (12.6) | K311 |
+| A send step is on both lines | K319 |
+| `every time` in a step that is on the line `Send without asking`; `once per <column> every 1 days` is suggested | U02 |
 | `Draft <channel>` in `Use` or `Ask me`: a draft sends nothing, so it needs neither; only the file of `Draft ... as` is in `Use` (K310) | K203 |
 | `When` and a `Draft` without a file: nobody would see the drafts | K318 |
 | A file `as input` cannot be a `Save` target, a file `as output` cannot be read with `Open` or `Match`, and a file has one role | K316 |
@@ -517,15 +520,15 @@ All stages run, and everything found is listed in line order, then code order. W
 | Two `Save` steps cannot share a target | K313 |
 | Two send steps cannot have the same identity (13.3) | K309 |
 | `if empty` under a step that is neither a `Send` nor a `Draft` (13.2) | K203 |
-| A name in `Use` or `Ask me` is never used; an imported library is never used | U01 |
+| A name in `Use`, `Ask me` or `Send without asking` is never used; an imported library is never used | U01 |
 | `When every month`, and a `Keep` with `in last <n> days`, n from 28 to 31; `in last month` is suggested | U04 |
 | `When every weekday`, and a `Keep` with `is today`; `When every day` and `in last 3 days` are suggested | U04 |
 | A send step starts without a history, and the history holds the same step under an older name (13.3) | U05 |
 
 The file of `Draft ... as` is a `Save` target in these rules.
 
-These rules apply **after** `Step` bodies are expanded: a step that a library sends with must be named in the task's own `Use` and `Ask me`
-lines. A library cannot grant permission, and it names no file at all (16.5).
+These rules apply **after** `Step` bodies are expanded: a step that a library sends with must be named in the task's own `Use` line and in its `Ask me`
+or `Send without asking`. A library cannot grant permission, and it names no file at all (16.5).
 
 The role of a file in `Use` is optional: none, some or all files may have one. `as input` says that the file is only read, `as output` that it is only written.
 A file without a role may be either. `as output` is also the permission to write without a question (12.2), and says what becomes of an older file (12.3).
@@ -694,7 +697,7 @@ A `Word` node is bound to the `Step` definition with its name.
 
 - Every effect that asks has its own question, asked immediately before it, below the approval screen (12.5). It names the kind of the effect and the number of records.
   Only `y` or `yes` approves; `list` shows every record and asks again; everything else, also an empty answer, does not approve.
-- Sending always asks. `Save` asks if it is named in `Ask me`, or if the target file already exists and is not `as output`.
+- Sending asks, unless the task has the line `Send without asking` and 12.6 lets the record go. `Save` asks if it is named in `Ask me`, or if the target file already exists and is not `as output`.
 - Without a terminal the answer is no. A refused effect is skipped with notice B06; later effects continue.
 - A send step with no remaining records does not ask.
 - The question of a send step holds the note of the driver's session (16.6), such as server and sender.
@@ -777,6 +780,27 @@ Before each question of 12.2, `run` and `approve` show the same screen, in this 
 5. **The question.**
 
 `list` writes every record with all its fields, also its address, and asks the same question again. Numbers and dates are written in the format of the task.
+
+### 12.6 Sending without a question
+
+`Send without asking   email, at most 20` names channels, written without `Send`, or send steps of a library with a word of their own, and after `at most` the most records that one run may
+send without a question. A line without a limit, or with 0, is K104; `Save` and `Send <channel>` on it are K107. The line means the same in `run` and in `prepare`.
+
+A record of a named step goes out without a question only if all of this holds:
+
+1. The run has at most as many records to send as the line allows. All steps on the line are counted together, also the records that will be asked about. Above the limit **no** record goes without a question.
+2. A person has said yes to its address in this step (13.3, the same identity), for this version of the task: the same digest (12.4) over the task file and its `lib/` files. So the first run asks, and
+   so does the first run after every change. Addresses are compared as in 13.3.
+3. It is not unclear (13.3).
+4. It belongs to this run. A record of an older preparation is asked about, also if its address was approved since.
+
+- Everything else is asked about: in `run` at once, in `prepare` it waits (12.4). The screen (12.5) says first why: the limit, no approval yet, or the addresses that nobody has approved. That is the warning B14.
+- Every yes to a send step on this line, in `run` or `approve`, approves the addresses of its records. What was approved is in `.kostur/approved/<task file name>.json`. If the file is missing, cannot be
+  read or belongs to another version, nothing is approved.
+- **`prepare` stores everything as waiting first and then sends**, in the way of 12.2 and 13.3; each record leaves the waiting file when it was sent. So an interruption loses nothing and sends nothing twice.
+  If the sending stops (K503), the rest waits and the exit code is 1.
+- **The person is told after every run:** `run` and `prepare` write how many records each step sent and to whom, what waits and why, and why the sending stopped. The waiting file keeps this until the next
+  preparation, and `pending` shows it. The notification (14.1) has the numbers only.
 
 ## 13. Send steps
 
@@ -872,11 +896,11 @@ The output schema is `S`, the result the remaining rows. One send per remaining 
 
 - The schedule belongs to the scheduler of the system, for this user only; no Koştur process stays open. macOS: a `launchd` agent. Linux: a `systemd`
   user timer. On any other system, or on Linux without a `systemd` user session, `schedule` says so and exits with 1; all other commands work.
-- A scheduled run only **prepares**. It never sends and never asks.
+- A scheduled run only **prepares** and never asks. It sends nothing, except what 12.6 allows if the task has the line `Send without asking`.
 - `schedule` requires a task without errors (section 10) that has a `When` line. Scheduling the same file again replaces the schedule.
 - If the computer sleeps at that time, the run happens when it wakes. If it is off or the user is not logged in: on macOS the run is missed; on Linux
   it happens once at the next login, however many were missed. Scheduling a task never makes up for a time before it was scheduled.
-- The notification gives the task title and how many effects wait, or that the preparation failed or could not start (K512, task file missing). It contains no data from the table.
+- The notification gives the task title, how many records were sent without a question and how many effects wait, or that the sending stopped, or that the preparation failed or could not start (K512, task file missing). It contains no data from the table.
 - `schedule` warns on macOS if the task is in Desktop, Documents, Downloads or iCloud Drive (the system may refuse access to a background run), and on
   Linux if `notify-send` is missing (no notification; `pending` shows the result).
 - `--remove` also works when the task file no longer exists.
@@ -932,6 +956,7 @@ contain the line, the offending text and, where there is one, the fix.
 | K316 | file used against its role in `Use`, or with two roles |
 | K317 | the same file twice in one `Open` |
 | K318 | `Draft` without a file in a task with `When` |
+| K319 | a send step on both lines, `Ask me` and `Send without asking` |
 | **4xx** | **Files** |
 | K401 | no library knows this file type, or writing is not supported |
 | K402 | path not allowed |
@@ -967,7 +992,8 @@ contain the line, the offending text and, where there is one, the fix.
 | K611 | a library uses a column that it was not given and did not make |
 | K612 | a library opens, matches or saves a file, or drafts into one |
 | **Warnings** | |
-| U01 | unused name in `Use` or `Ask me`, or unused library |
+| U01 | unused name in `Use`, `Ask me` or `Send without asking`, or unused library |
+| U02 | `every time` in a step that is sent without a question |
 | U03 | a number with three decimals may have been meant as thousands |
 | U04 | with this `When` line a condition leaves out days that no run ever looks at |
 | U05 | the send history starts from zero, because the name of the task, `once per` or the first field changed |
@@ -985,6 +1011,7 @@ contain the line, the offending text and, where there is one, the fix.
 | B11 | an empty cell was left out of a total, an average or another result of a group |
 | B12 | two files opened together give the same value to `file name as` |
 | B13 | the files that `Open every` opened |
+| B14 | why a record on the line `Send without asking` is asked about; only on the approval screen and in `pending` |
 
 ## 16. Libraries
 
@@ -1194,6 +1221,9 @@ With the `tr` format; 17.6 has the same for `en-us`.
 | the same with `every time` | both preparations are asked about, each with all its records |
 | the task changed between two preparations | the last one is asked about; for the first one only whether to delete it |
 | the last preparation failed | its messages, then the question about what waits from before |
+| `Send without asking`, at most 5: first run with A and B, approved; prepared the next day with A, B and C | A and B get it without a question, C waits |
+| the same with at most 2 | nothing is sent, A, B and C wait |
+| the same, and the task was changed in between | nothing is sent, A, B and C wait |
 | `When every Monday`, `every 7 days`: prepared on Tuesday 5 January 2027, approved on Thursday 7 January; prepared on Monday 11 January | sent both times |
 | the same without `When`, prepared on 5 January, approved on 7 January; prepared on 11 and on 12 January | the record is B05 on the 11th and is sent on the 12th |
 | the title `Reminder` becomes `Reminders` after a sending | U05, names `Reminder`; not if another `.task` file is still called `Reminder` |
