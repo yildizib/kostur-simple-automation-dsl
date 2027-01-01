@@ -18,7 +18,7 @@ cannot understand when reading it has failed. A step that is not on this page or
    The error message names the line and often the fix. `try` shows row counts; to look at the produced values add a temporary `Show`, then remove it.
 4. **Present it to the person:** the task text, the row counts and notices of the `try` result, and your assumptions.
    If you wrote `When`, say this: the person sets up the schedule with `kostur schedule gorev.task` (macOS and Linux); at that time the task is only
-   prepared and sends nothing; the person approves it with `kostur approve gorev.task`; if the computer is off, that run is
+   prepared and sends nothing, except what the line `Send without asking` lets go; the person approves the rest with `kostur approve gorev.task`; if the computer is off, that run is
    missed on macOS and done at the next login on Linux.
    What nobody approved keeps waiting beside the next preparation: with `once per` a new record takes the place of the old one with the same key, with `every time` both wait and
    both are asked about. So write `once per <column>` in a scheduled task unless everybody must really get every message. After a change of the task older records can only be deleted.

@@ -12,7 +12,7 @@ Every folder comes with its own data and runs by itself. From the project root:
 .venv/bin/kostur try   samples/en/basics/debt-report.task
 ```
 
-`try` changes nothing. `run` writes files. Tasks with `Draft email` send nothing; they show the e-mails or write them to a file. `real-sending.task`, `weekly-collection.task` and `open-total.task`, which use `Send email`, really send, after your approval.
+`try` changes nothing. `run` writes files. Tasks with `Draft email` send nothing; they show the e-mails or write them to a file. `real-sending.task`, `weekly-collection.task` and `open-total.task`, which use `Send email`, really send, after your approval. So does `team-report.task`, but it asks only the first time, after a change and about a new address.
 
 | Folder | Task | What it shows |
 |---|---|---|
