@@ -1,6 +1,6 @@
 ---
 name: writing-kostur-tasks
-description: Use when writing, editing, explaining or fixing a Koştur automation task (.task file), or a Koştur library (.lib file), when a user describes a recurring Excel, CSV, e-mail or data masking job to automate with Koştur, or when `kostur kontrol` reports an error (`sütunu yok`, `izin yok`, `diye bir adım yok`, `tanınmıyor`).
+description: Use when writing, editing, explaining or fixing a Koştur automation task (.task file), or a Koştur library (.lib file), when a user describes a recurring Excel, CSV, e-mail or data masking job to automate with Koştur, or when `kostur check` reports an error (`sütunu yok`, `izin yok`, `diye bir adım yok`, `tanınmıyor`).
 ---
 
 # Writing Koştur tasks
@@ -10,18 +10,18 @@ cannot understand when reading it has failed. A step that is not on this page or
 
 ## Order of work
 
-1. **Learn the columns:** `kostur sutunlar dosya.xlsx`. If the command is missing, ask the person for the header row.
+1. **Learn the columns:** `kostur columns dosya.xlsx`. If the command is missing, ask the person for the header row.
    Names and types are enough; do not ask for customer data. The count of `boş hücre` (empty cells) in the output shows that you must decide what happens to those rows.
-   For a foreign file try `kostur sutunlar dosya.csv --format en-us`; if dates show as `metin` (text) and numbers as `karışık` (mixed), the format is wrong.
+   For a foreign file try `kostur columns dosya.csv --format en-us`; if dates show as `metin` (text) and numbers as `karışık` (mixed), the format is wrong.
 2. **Write the task.** Use the column names exactly as they are in the header, letter by letter.
-3. **Check:** `kostur kontrol gorev.task`, then `kostur dene gorev.task`. Neither writes a file or sends an e-mail.
-   The error message names the line and often the fix. `dene` shows row counts; to look at the produced values add a temporary `Show`, then remove it.
-4. **Present it to the person:** the task text, the row counts and notices of the `dene` result, and your assumptions.
-   If you wrote `When`, say this: the person sets up the schedule with `kostur zamanla gorev.task` (macOS and Linux); at that time the task is only
-   prepared and sends nothing; the person approves it with `kostur onayla gorev.task`; if the computer is off, that run is
+3. **Check:** `kostur check gorev.task`, then `kostur try gorev.task`. Neither writes a file or sends an e-mail.
+   The error message names the line and often the fix. `try` shows row counts; to look at the produced values add a temporary `Show`, then remove it.
+4. **Present it to the person:** the task text, the row counts and notices of the `try` result, and your assumptions.
+   If you wrote `When`, say this: the person sets up the schedule with `kostur schedule gorev.task` (macOS and Linux); at that time the task is only
+   prepared and sends nothing; the person approves it with `kostur approve gorev.task`; if the computer is off, that run is
    missed on macOS and done at the next login on Linux.
 
-The person gives the commands `kostur calistir`, `onayla` and `zamanla`. If `kostur` is not installed, say clearly that the task was not tried.
+The person gives the commands `kostur run`, `approve` and `schedule`. If `kostur` is not installed, say clearly that the task was not tried.
 
 ## Template
 
@@ -178,7 +178,7 @@ The check command cannot catch these, because the task runs without an error:
 | Is a person in more than one row? | first combine with `Total`; for two people with the same name look at a unique column such as `E-posta`, not the name |
 | Is the needed column still there after `Total`? | write the `E-posta` column in the `by` list |
 | Does the file carry more personal data than needed (ID number, salary, telephone)? Did it stay in the shared file? | `Mask` does not delete the original column; drop it with `Only`. `Mask` does the hiding; `Rewrite` is only for deleting separators before it, because if the pattern does not match the data stays visible |
-| What happens to an empty or unmatched row? | tell the person your assumption. In the notices of `dene`, `B01` is a row skipped because it is empty, `B02` one with no counterpart in the other table |
+| What happens to an empty or unmatched row? | tell the person your assumption. In the notices of `try`, `B01` is a row skipped because it is empty, `B02` one with no counterpart in the other table |
 | Can the request be read in two ways? | is "total debt" only the late ones or all unpaid ones? Say which one you chose |
 
 ## When the language has no equivalent

@@ -1,4 +1,4 @@
-"""What `dene` and `debug` print after each step (spec 14)."""
+"""What `try` and `debug` print after each step (spec 14)."""
 from . import ast
 from .effects import SaveEffect
 from .explain import sentence
@@ -63,7 +63,7 @@ class DebugTrace(Trace):
 
 
 def describe_effects(effects):
-    """Lines for the queued effects, as `dene` shows them."""
+    """Lines for the queued effects, as `try` shows them."""
     lines = []
     for effect in effects:
         lines.append(f"- {effect.title()}")

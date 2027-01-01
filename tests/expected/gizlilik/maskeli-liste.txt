@@ -1,7 +1,7 @@
-=== kontrol
-Hata yok.
+=== check
+No errors.
 
-=== acikla
+=== explain
 Masked customer list
 
 It may use: musteriler.xlsx, paylasim.xlsx
@@ -12,20 +12,20 @@ Steps:
   - Only these columns remain: Müşteri Kodu, Temsilci, maskeli e-posta.
   - The table is saved to the file paylasim.xlsx.
 
-=== dene
+=== try
 line   7  musteriler.xlsx is opened.  → 4 rows
 line   8  The column 'maskeli e-posta' is calculated with Mask (from: E-posta, first: 2, last: 4).  → 4 rows
 line  13  Only these columns remain: Müşteri Kodu, Temsilci, maskeli e-posta.  → 4 rows
 line  14  The table is saved to the file paylasim.xlsx.  → 4 rows
 
-Çalıştırılsaydı:
+If it had run:
 - 4 rows will be written to paylasim.xlsx
 
-Bu bir denemeydi; hiçbir şey değişmedi.
+This was a rehearsal; nothing changed.
 
-=== calistir
+=== run
 
-Yapılanlar:
+Done:
 - paylasim.xlsx written (4 rows)
 
 === paylasim.xlsx

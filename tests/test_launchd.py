@@ -55,7 +55,7 @@ def test_when_forms(tmp_path, form, expected, text):
 def test_plist_fields(tmp_path):
     task = make_task(tmp_path, 'a & "b" ç.task')
     data = read(launchd.plist(task, "Haftalık <rapor>", when("monday")))
-    assert data["ProgramArguments"][1:] == ["-P", "-m", "kostur.cli", "hazirla", "--bildir", str(task)]
+    assert data["ProgramArguments"][1:] == ["-P", "-m", "kostur.cli", "prepare", "--notify", str(task)]
     assert data["WorkingDirectory"] == str(task.parent)
     log = str(task.parent / ".kostur" / "zamanlayici.log")
     assert data["StandardOutPath"] == data["StandardErrorPath"] == log

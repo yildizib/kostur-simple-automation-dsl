@@ -44,7 +44,7 @@ def answer(monkeypatch, reply):
 
 def test_weekly_collection_dry_run(folder, capsys):
     before = contents(folder)
-    assert cli.main(["dene", str(folder / "haftalik-tahsilat.task")]) == 0
+    assert cli.main(["try", str(folder / "haftalik-tahsilat.task")]) == 0
     out = capsys.readouterr().out
     counts = [int(line.split("→ ")[1].split()[0]) for line in out.splitlines() if "→" in line]
     assert counts == [7, 6, 5, 5, 5, 5, 5, 5, 5, 5, 3, 3, 2]
@@ -58,18 +58,18 @@ def test_weekly_collection_run_twice_and_a_week_later(folder, capsys, monkeypatc
 
     def sent():
         return len((folder / "giden.csv").read_text("utf-8-sig").splitlines()) - 1
-    assert cli.main(["calistir", job]) == 0 and sent() == 2
+    assert cli.main(["run", job]) == 0 and sent() == 2
     assert (folder / "tahsilat.xlsx").exists()
     capsys.readouterr()
-    assert cli.main(["calistir", job]) == 0 and sent() == 2
+    assert cli.main(["run", job]) == 0 and sent() == 2
     assert "2 records" in capsys.readouterr().out
     monkeypatch.setattr(Day, "now", date(2027, 1, 7))
-    assert cli.main(["calistir", job]) == 0 and sent() == 4
+    assert cli.main(["run", job]) == 0 and sent() == 4
     assert not list(folder.glob(".kostur-*"))
 
 
 def test_without_a_terminal_nothing_is_sent(folder):
-    done = subprocess.run([sys.executable, "-m", "kostur.cli", "calistir", "haftalik-tahsilat.task"], cwd=folder,
+    done = subprocess.run([sys.executable, "-m", "kostur.cli", "run", "haftalik-tahsilat.task"], cwd=folder,
                           stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8")
     assert done.returncode == 0 and "[B06]" in done.stdout and not (folder / "giden.csv").exists()
 
@@ -78,7 +78,7 @@ def test_errors_go_to_standard_error(folder, capsys):
     job = folder / "haftalik-tahsilat.task"
     job.write_text(job.read_text("utf-8").replace("Save   as tahsilat.xlsx", "Save   as faturalar.xlsx"), "utf-8")
     before = contents(folder)
-    for command in ("kontrol", "dene", "debug", "calistir"):
+    for command in ("check", "try", "debug", "run"):
         assert cli.main([command, str(job)]) == 1
         found = capsys.readouterr()
         assert "[K312]" in found.err and "→" not in found.out
@@ -86,41 +86,41 @@ def test_errors_go_to_standard_error(folder, capsys):
 
 
 def test_check_a_task_and_a_library(capsys):
-    assert cli.main(["kontrol", str(SAMPLES / "kutuphane/cok-gecikenler.task")]) == 0
-    assert cli.main(["kontrol", str(SAMPLES / "kutuphane/lib/rapor.lib")]) == 0
-    assert capsys.readouterr().out == "Hata yok.\nHata yok.\n"
+    assert cli.main(["check", str(SAMPLES / "kutuphane/cok-gecikenler.task")]) == 0
+    assert cli.main(["check", str(SAMPLES / "kutuphane/lib/rapor.lib")]) == 0
+    assert capsys.readouterr().out == "No errors.\nNo errors.\n"
 
 
 def test_explain_needs_no_data(folder, capsys):
     for file in folder.glob("*.xlsx"):
         file.unlink()
-    assert cli.main(["acikla", str(folder / "haftalik-tahsilat.task")]) == 0
+    assert cli.main(["explain", str(folder / "haftalik-tahsilat.task")]) == 0
     assert "You are asked first: Email" in capsys.readouterr().out
 
 
 def test_debug_follows_a_row(folder, capsys):
-    assert cli.main(["debug", str(folder / "haftalik-tahsilat.task"), "--izle", "f-204"]) == 0
+    assert cli.main(["debug", str(folder / "haftalik-tahsilat.task"), "--watch", "f-204"]) == 0
     out = capsys.readouterr().out
     assert "Followed faturalar.xlsx row 7: still there" in out and "row 7: dropped" in out
-    cli.main(["debug", str(folder / "haftalik-tahsilat.task"), "--izle", "F-201"])
+    cli.main(["debug", str(folder / "haftalik-tahsilat.task"), "--watch", "F-201"])
     assert "still there" in capsys.readouterr().out
-    cli.main(["debug", str(folder / "haftalik-tahsilat.task"), "--izle", "F-999"])
+    cli.main(["debug", str(folder / "haftalik-tahsilat.task"), "--watch", "F-999"])
     assert "was found in no row" in capsys.readouterr().out
 
 
 def test_columns(capsys):
-    assert cli.main(["sutunlar", str(SAMPLES / "eposta/musteriler.xlsx")]) == 0
-    assert "1 boş hücre" in capsys.readouterr().out
+    assert cli.main(["columns", str(SAMPLES / "eposta/musteriler.xlsx")]) == 0
+    assert "empty cells: 1" in capsys.readouterr().out
     orders = str(SAMPLES / "bolge/orders.csv")
-    cli.main(["sutunlar", orders, "--format", "en-us"])
+    cli.main(["columns", orders, "--format", "en-us"])
     assert "Date    date" in capsys.readouterr().out
-    assert cli.main(["sutunlar", orders, "--format", "yok"]) == 1
-    assert cli.main(["sutunlar", str(SAMPLES / "README.md")]) == 1
+    assert cli.main(["columns", orders, "--format", "yok"]) == 1
+    assert cli.main(["columns", str(SAMPLES / "README.md")]) == 1
 
 
 def test_wrong_usage(folder, capsys):
-    assert cli.main(["dene", "yok.task"]) == 2
-    assert cli.main(["dene", str(folder / "faturalar.xlsx")]) == 2
+    assert cli.main(["try", "yok.task"]) == 2
+    assert cli.main(["try", str(folder / "faturalar.xlsx")]) == 2
     for argv in ([], ["bilinmeyen", "x"]):
         with pytest.raises(SystemExit) as stop:
             cli.main(argv)
@@ -155,18 +155,18 @@ def test_e02_t01_c1_prepare_then_approve_equals_a_normal_run(folder, tmp_path, m
     shutil.copytree(folder, other)
     job = "haftalik-tahsilat.task"
     answer(monkeypatch, "y")
-    assert cli.main(["calistir", str(other / job)]) == 0
+    assert cli.main(["run", str(other / job)]) == 0
     write_excel_files_later(monkeypatch)
-    assert cli.main(["hazirla", str(folder / job)]) == 0
-    assert not (folder / "giden.csv").exists() and "2 drafts" in capsys.readouterr().out.split("Hazırlandı:")[1]
-    assert cli.main(["bekleyenler", str(folder)]) == 0
+    assert cli.main(["prepare", str(folder / job)]) == 0
+    assert not (folder / "giden.csv").exists() and "2 drafts" in capsys.readouterr().out.split("Prepared:")[1]
+    assert cli.main(["pending", str(folder)]) == 0
     assert job in capsys.readouterr().out
-    assert cli.main(["onayla", str(folder / job)]) == 0
+    assert cli.main(["approve", str(folder / job)]) == 0
     assert (folder / "giden.csv").read_bytes() == (other / "giden.csv").read_bytes()
     ours, theirs = folder / "tahsilat.xlsx", other / "tahsilat.xlsx"
     assert ours.read_bytes() != theirs.read_bytes()  # the time in the file
     assert readable(ours) == readable(theirs)
-    assert cli.main(["bekleyenler", str(folder)]) == 0
+    assert cli.main(["pending", str(folder)]) == 0
     assert "Nothing is waiting for approval." in capsys.readouterr().out
 
 
@@ -183,11 +183,11 @@ def test_e02_t01_c2_one_different_cell_is_found(folder, tmp_path):
 
 def test_approving_without_preparation_or_after_a_change(folder, capsys):
     job = folder / "haftalik-tahsilat.task"
-    assert cli.main(["onayla", str(job)]) == 1 and "Nothing is prepared for this task" in capsys.readouterr().err
-    assert cli.main(["hazirla", str(job)]) == 0
+    assert cli.main(["approve", str(job)]) == 1 and "Nothing is prepared for this task" in capsys.readouterr().err
+    assert cli.main(["prepare", str(job)]) == 0
     job.write_text(job.read_text("utf-8") + "\n", "utf-8")
     kept = contents(folder)
-    assert cli.main(["onayla", str(job)]) == 1 and "[K510]" in capsys.readouterr().err
+    assert cli.main(["approve", str(job)]) == 1 and "[K510]" in capsys.readouterr().err
     assert contents(folder) == kept
 
 
@@ -195,14 +195,14 @@ def test_prepare_notifies_only_when_asked(folder, monkeypatch, capsys):
     shown = []
     monkeypatch.setattr(scheduler, "current", lambda: SimpleNamespace(notify=lambda title, text: shown.append((title, text))))
     job = folder / "haftalik-tahsilat.task"
-    assert cli.main(["hazirla", str(job)]) == 0 and not shown
+    assert cli.main(["prepare", str(job)]) == 0 and not shown
     assert "tahsilat.xlsx written" in capsys.readouterr().out
-    assert cli.main(["hazirla", str(job), "--bildir"]) == 0
-    assert len(shown) == 1 and "işlem onayınızı bekliyor" in shown[0][1] and "Ayşe" not in shown[0][1]
+    assert cli.main(["prepare", str(job), "--notify"]) == 0
+    assert len(shown) == 1 and "waiting for your approval" in shown[0][1] and "Ayşe" not in shown[0][1]
     (folder / "faturalar.xlsx").unlink()
-    assert cli.main(["hazirla", str(job), "--bildir"]) == 1
-    assert shown[-1][1] == "Hazırlık başarısız oldu." and "Hazırlık başarısız" in capsys.readouterr().err
-    assert cli.main(["bekleyenler", str(folder)]) == 0 and "The preparation failed:" in capsys.readouterr().out
+    assert cli.main(["prepare", str(job), "--notify"]) == 1
+    assert shown[-1][1] == "The preparation failed." and "The preparation failed" in capsys.readouterr().err
+    assert cli.main(["pending", str(folder)]) == 0 and "The preparation failed:" in capsys.readouterr().out
 
 
 def test_a_scheduled_preparation_that_cannot_start_is_notified(folder, monkeypatch):
@@ -213,11 +213,11 @@ def test_a_scheduled_preparation_that_cannot_start_is_notified(folder, monkeypat
     (folder / ".kostur").mkdir()
     with open(folder / ".kostur/kilit", "a") as held:
         fcntl.flock(held, fcntl.LOCK_EX)
-        assert cli.main(["hazirla", str(job), "--bildir"]) == 1
-    assert shown == [(job.name, "Hazırlık yapılamadı.")]
+        assert cli.main(["prepare", str(job), "--notify"]) == 1
+    assert shown == [(job.name, "The preparation failed.")]
     job.unlink()
-    assert cli.main(["hazirla", str(job), "--bildir"]) == 2
-    assert shown[1:] == [(job.name, "Görev dosyası bulunamadı, hazırlık yapılamadı.")]
+    assert cli.main(["prepare", str(job), "--notify"]) == 2
+    assert shown[1:] == [(job.name, "The task file was not found; nothing was prepared.")]
 
 
 def test_a_read_only_folder_still_runs_a_task_without_files(folder):
@@ -236,24 +236,24 @@ def test_a_failing_notification_is_only_a_warning(folder, monkeypatch, capsys):
     def broken(title, text):
         raise OSError("yok")
     monkeypatch.setattr(scheduler, "current", lambda: SimpleNamespace(notify=broken))
-    assert cli.main(["hazirla", str(folder / "haftalik-tahsilat.task"), "--bildir"]) == 0
-    assert "bildirim gösterilemedi" in capsys.readouterr().err
+    assert cli.main(["prepare", str(folder / "haftalik-tahsilat.task"), "--notify"]) == 0
+    assert "the notification could not be shown" in capsys.readouterr().err
 
 
 def test_a_system_without_a_scheduler_cannot_notify(folder, monkeypatch, capsys):
     monkeypatch.setattr(scheduler, "current", lambda: None)
-    assert cli.main(["hazirla", str(folder / "haftalik-tahsilat.task"), "--bildir"]) == 0
-    assert "bildirim gösterilemedi" in capsys.readouterr().err
+    assert cli.main(["prepare", str(folder / "haftalik-tahsilat.task"), "--notify"]) == 0
+    assert "the notification could not be shown" in capsys.readouterr().err
 
 
 def test_a_damaged_waiting_file_is_listed_as_an_error(folder, capsys):
     job = folder / "haftalik-tahsilat.task"
-    cli.main(["hazirla", str(job)])
+    cli.main(["prepare", str(job)])
     (folder / ".kostur/bekleyen" / f"{job.name}.json").write_bytes(b"{")
     capsys.readouterr()
-    assert cli.main(["bekleyenler", str(folder)]) == 1 and "[K511]" in capsys.readouterr().err
-    assert cli.main(["onayla", str(job)]) == 1
-    assert cli.main(["bekleyenler", str(folder / "yok")]) == 2
+    assert cli.main(["pending", str(folder)]) == 1 and "[K511]" in capsys.readouterr().err
+    assert cli.main(["approve", str(job)]) == 1
+    assert cli.main(["pending", str(folder / "yok")]) == 2
 
 
 def test_two_real_processes_cannot_run_together(folder):
@@ -262,12 +262,12 @@ def test_two_real_processes_cannot_run_together(folder):
     with open(folder / ".kostur/kilit", "a") as held:
         fcntl.flock(held, fcntl.LOCK_EX)
         before = contents(folder)
-        for command in ("calistir", "hazirla", "onayla"):
+        for command in ("run", "prepare", "approve"):
             done = subprocess.run([sys.executable, "-m", "kostur.cli", command, "haftalik-tahsilat.task"], cwd=folder,
                                   stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8")
             assert done.returncode == 1 and "[K512]" in done.stderr
         assert contents(folder) == before
-    done = subprocess.run([sys.executable, "-m", "kostur.cli", "hazirla", "haftalik-tahsilat.task"], cwd=folder,
+    done = subprocess.run([sys.executable, "-m", "kostur.cli", "prepare", "haftalik-tahsilat.task"], cwd=folder,
                           stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8")
     assert done.returncode == 0
 
@@ -275,7 +275,7 @@ def test_two_real_processes_cannot_run_together(folder):
 class FakeScheduler:
     """Stands in for a kostur.scheduler module and records what the command asks of it."""
 
-    MISSED = "Kaçırılan çalışma şöyle ele alınır (deneme cümlesi)."
+    MISSED = "The missed run is handled like this (a test sentence)."
 
     def __init__(self):
         self.calls = []
@@ -318,123 +318,123 @@ def launch(monkeypatch):
     return fake
 
 
-def test_zamanla_schedules_a_task(folder, launch, capsys):
+def test_schedule_schedules_a_task(folder, launch, capsys):
     job = folder / "haftalik-tahsilat.task"
-    assert cli.main(["zamanla", str(job)]) == 0
+    assert cli.main(["schedule", str(job)]) == 0
     assert len(launch.calls) == 1
     kind, path, title, when = launch.calls[0]
     assert (kind, path, title) == ("schedule", job, "Weekly collection follow-up")
     assert when.days == "monday" and when.hour == 9 and when.minute == 0
     out = capsys.readouterr().out
-    assert "every Monday 09:00" in out and "hiçbir şey gönderilmez" in out
-    assert f"kostur onayla {job}" in out and FakeScheduler.MISSED in out
+    assert "every Monday 09:00" in out and "nothing is sent" in out
+    assert f"kostur approve {job}" in out and FakeScheduler.MISSED in out
     assert "Uyarı" not in out
 
 
 def test_relative_path_becomes_absolute(folder, launch, monkeypatch):
     monkeypatch.chdir(folder)
-    assert cli.main(["zamanla", "haftalik-tahsilat.task"]) == 0
+    assert cli.main(["schedule", "haftalik-tahsilat.task"]) == 0
     scheduled_path = launch.calls[0][1]
     assert scheduled_path.is_absolute() and scheduled_path == Path.cwd() / "haftalik-tahsilat.task"
 
 
 def test_rescheduling_is_passed_on(folder, launch):
     job = str(folder / "haftalik-tahsilat.task")
-    assert cli.main(["zamanla", job]) == 0 and cli.main(["zamanla", job]) == 0
+    assert cli.main(["schedule", job]) == 0 and cli.main(["schedule", job]) == 0
     assert [call[0] for call in launch.calls] == ["schedule", "schedule"]
 
 
 def test_warning_is_printed(folder, launch, capsys):
     launch.note = "Uyarı: Görev Masaüstü içinde."
-    assert cli.main(["zamanla", str(folder / "haftalik-tahsilat.task")]) == 0
+    assert cli.main(["schedule", str(folder / "haftalik-tahsilat.task")]) == 0
     assert "Uyarı: Görev Masaüstü içinde." in capsys.readouterr().out
 
 
 def test_errors_schedule_nothing(folder, launch, capsys):
     job = folder / "haftalik-tahsilat.task"
     job.write_text(job.read_text("utf-8").replace("Save   as tahsilat.xlsx", "Save   as faturalar.xlsx"), "utf-8")
-    assert cli.main(["zamanla", str(job)]) == 1
+    assert cli.main(["schedule", str(job)]) == 1
     assert "[K312]" in capsys.readouterr().err and launch.calls == []
 
 
 def test_a_task_without_when_is_refused(folder, launch, capsys):
     job = folder / "haftalik-tahsilat.task"
     job.write_text("\n".join(line for line in job.read_text("utf-8").splitlines() if not line.startswith("When")), "utf-8")
-    assert cli.main(["zamanla", str(job)]) == 1
+    assert cli.main(["schedule", str(job)]) == 1
     err = capsys.readouterr().err
     assert "When every Monday at 09:00" in err and launch.calls == []
 
 
 def test_a_file_that_is_not_a_task_is_wrong_usage(folder, launch, capsys):
-    assert cli.main(["zamanla", str(folder / "faturalar.xlsx")]) == 2
-    assert "Beklenen dosya türü .task" in capsys.readouterr().err
-    assert cli.main(["zamanla", str(folder / "yok.task")]) == 2
-    assert launch.calls == [] and "Dosya bulunamadı" in capsys.readouterr().err
+    assert cli.main(["schedule", str(folder / "faturalar.xlsx")]) == 2
+    assert "Expected a .task file" in capsys.readouterr().err
+    assert cli.main(["schedule", str(folder / "yok.task")]) == 2
+    assert launch.calls == [] and "File not found" in capsys.readouterr().err
 
 
 def test_schedule_fault_is_reported(folder, launch, capsys):
-    launch.fault = Fault("K503", "Görev zamanlanamadı, sistem şunu söyledi: hata")
-    assert cli.main(["zamanla", str(folder / "haftalik-tahsilat.task")]) == 1
+    launch.fault = Fault("K503", "The task could not be scheduled, the system said: error")
+    assert cli.main(["schedule", str(folder / "haftalik-tahsilat.task")]) == 1
     assert capsys.readouterr().err.strip().endswith("[K503]")
 
 
-def test_kaldir_removes_a_schedule(folder, launch, capsys):
+def test_remove_removes_a_schedule(folder, launch, capsys):
     job = folder / "haftalik-tahsilat.task"
-    assert cli.main(["zamanla", "--kaldir", str(job)]) == 0
-    assert launch.calls == [("unschedule", job)] and "kaldırıldı" in capsys.readouterr().out
+    assert cli.main(["schedule", "--remove", str(job)]) == 0
+    assert launch.calls == [("unschedule", job)] and "removed" in capsys.readouterr().out
 
 
-def test_kaldir_without_a_schedule_says_so(folder, launch, capsys):
+def test_remove_without_a_schedule_says_so(folder, launch, capsys):
     launch.removed = False
-    assert cli.main(["zamanla", "--kaldir", str(folder / "haftalik-tahsilat.task")]) == 1
-    assert "yok" in capsys.readouterr().err
+    assert cli.main(["schedule", "--remove", str(folder / "haftalik-tahsilat.task")]) == 1
+    assert "no schedule" in capsys.readouterr().err
 
 
-def test_kaldir_works_after_the_task_is_deleted(folder, launch, monkeypatch):
+def test_remove_works_after_the_task_is_deleted(folder, launch, monkeypatch):
     job = folder / "haftalik-tahsilat.task"
     job.unlink()
     monkeypatch.chdir(folder)
-    assert cli.main(["zamanla", "--kaldir", "haftalik-tahsilat.task"]) == 0
+    assert cli.main(["schedule", "--remove", "haftalik-tahsilat.task"]) == 0
     assert launch.calls == [("unschedule", Path.cwd() / "haftalik-tahsilat.task")]
 
 
-def test_liste_marks_deleted_tasks(folder, launch, capsys):
+def test_list_marks_deleted_tasks(folder, launch, capsys):
     gone = folder / "silinmis.task"
-    launch.schedules = [(folder / "haftalik-tahsilat.task", "Haftalık", "her pazartesi 09:00"), (gone, "Eski", "her gün 07:15")]
-    assert cli.main(["zamanla", "--liste"]) == 0
+    launch.schedules = [(folder / "haftalik-tahsilat.task", "Weekly", "every Monday 09:00"), (gone, "Old", "every day 07:15")]
+    assert cli.main(["schedule", "--list"]) == 0
     lines = capsys.readouterr().out.splitlines()
     assert len(lines) == 2
-    assert "Haftalık" in lines[0] and "her pazartesi 09:00" in lines[0] and "(dosya yok)" not in lines[0]
-    assert "Eski" in lines[1] and "her gün 07:15" in lines[1] and str(gone) in lines[1] and "(dosya yok)" in lines[1]
+    assert "Weekly" in lines[0] and "every Monday 09:00" in lines[0] and "(file missing)" not in lines[0]
+    assert "Old" in lines[1] and "every day 07:15" in lines[1] and str(gone) in lines[1] and "(file missing)" in lines[1]
 
 
-def test_liste_when_empty(launch, capsys):
-    assert cli.main(["zamanla", "--liste"]) == 0
-    assert "Zamanlanmış görev yok." in capsys.readouterr().out
+def test_list_when_empty(launch, capsys):
+    assert cli.main(["schedule", "--list"]) == 0
+    assert "No task is scheduled." in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("argv", [
-    ["zamanla"], ["zamanla", "--liste", "x.task"], ["zamanla", "--kaldir"],
-    ["zamanla", "--kaldir", "--liste"], ["zamanla", "--kaldir", "--liste", "x.task"],
+    ["schedule"], ["schedule", "--list", "x.task"], ["schedule", "--remove"],
+    ["schedule", "--remove", "--list"], ["schedule", "--remove", "--list", "x.task"],
 ])
-def test_zamanla_wrong_usage(launch, capsys, argv):
+def test_schedule_wrong_usage(launch, capsys, argv):
     assert cli.main(argv) == 2
-    assert "Kullanım" in capsys.readouterr().err and launch.calls == []
+    assert "Usage" in capsys.readouterr().err and launch.calls == []
 
 
 @pytest.mark.parametrize("argv", [
-    ["zamanla", "x.task"], ["zamanla", "--kaldir", "x.task"], ["zamanla", "--liste"],
+    ["schedule", "x.task"], ["schedule", "--remove", "x.task"], ["schedule", "--list"],
 ])
 def test_a_system_without_a_scheduler(folder, launch, capsys, argv):
     launch.available = False
     assert cli.main(argv) == 1
-    assert "yalnızca macOS ve Linux" in capsys.readouterr().err and launch.calls == []
+    assert "only on macOS and Linux" in capsys.readouterr().err and launch.calls == []
 
 
 @pytest.mark.parametrize("argv", [
-    ["zamanla", "x.task"], ["zamanla", "--kaldir", "x.task"], ["zamanla", "--liste"],
+    ["schedule", "x.task"], ["schedule", "--remove", "x.task"], ["schedule", "--list"],
 ])
 def test_a_scheduler_that_cannot_work_here(folder, launch, capsys, argv):
-    launch.reason = "Bu Linux'ta systemd kullanıcı oturumu yok."
+    launch.reason = "This Linux has no systemd user session."
     assert cli.main(argv) == 1
-    assert "systemd kullanıcı oturumu yok" in capsys.readouterr().err and launch.calls == []
+    assert "no systemd user session" in capsys.readouterr().err and launch.calls == []

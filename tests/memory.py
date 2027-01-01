@@ -99,7 +99,7 @@ class World:
         return approval.prepare(name, text.encode(), self.host)
 
     def approve(self, text, name="t.task"):
-        """(runner, good); raises what `onayla` would report."""
+        """(runner, good); raises what `approve` would report."""
         return approval.approve(name, text.encode(), self.host)
 
     def rows(self, file):

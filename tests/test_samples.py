@@ -51,7 +51,7 @@ def test_sample(path, tmp_path, capsys, monkeypatch):
     folder = tmp_path / "is"
     copy_sample(path.parent, folder)
     before, result = contents(folder), []
-    for command in ("kontrol", "acikla", "dene"):
+    for command in ("check", "explain", "try"):
         assert cli.main([command, str(folder / path.name)]) == 0
         found = capsys.readouterr()
         assert not found.err and "[U0" not in found.out
@@ -59,11 +59,11 @@ def test_sample(path, tmp_path, capsys, monkeypatch):
     assert contents(folder) == before
     monkeypatch.setattr(env.LocalEnvironment, "ask", lambda self, question: "y")
     really_sends = "smtp" in path.read_text("utf-8")  # without settings it must stop before doing anything
-    assert cli.main(["calistir", str(folder / path.name)]) == (1 if really_sends else 0)
+    assert cli.main(["run", str(folder / path.name)]) == (1 if really_sends else 0)
     ran = capsys.readouterr()
     if really_sends:
         assert "eposta.toml" in ran.err and contents(folder) == before
-    result.append(f"=== calistir\n{ran.out}{ran.err}")
+    result.append(f"=== run\n{ran.out}{ran.err}")
     for name, data in sorted(contents(folder).items()):
         if ".kostur" not in name.parts and before.get(name) != data:
             result.append(f"=== {name.as_posix()}\n{readable(folder / name)}")
@@ -81,7 +81,7 @@ def test_no_expected_result_without_a_sample():
 
 @pytest.mark.parametrize("path", sorted(SAMPLES.rglob("*.lib")), ids=lambda p: p.name)
 def test_sample_library(path):
-    assert cli.main(["kontrol", str(path)]) == 0
+    assert cli.main(["check", str(path)]) == 0
 
 
 def test_readme_lists_every_sample():
@@ -92,7 +92,7 @@ def test_readme_lists_every_sample():
 def test_masked_samples_do_not_leak(tmp_path, monkeypatch, capsys):
     folder = tmp_path / "is"
     copy_sample(SAMPLES / "gizlilik", folder)
-    cli.main(["calistir", str(folder / "telefon-gizle.task")])
+    cli.main(["run", str(folder / "telefon-gizle.task")])
     assert "05321234567" not in (folder / "paylasim.csv").read_text("utf-8-sig")
     assert "0532***4567" in (folder / "paylasim.csv").read_text("utf-8-sig")
 

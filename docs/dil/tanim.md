@@ -46,7 +46,7 @@ Problem  E-posta is empty: skip and tell me
 |---|---|---|
 | first line | What is this task called? | yes |
 | `Import` | Which ready parts does it use? | if there is a file, e-mail or another part |
-| `When` | When will it run? | no; `kostur zamanla` sets up the schedule (section 9) |
+| `When` | When will it run? | no; `kostur schedule` sets up the schedule (section 9) |
 | `Use` | What may it touch? | if a file or e-mail is used |
 | `Do` | What will it do? | yes |
 | `Ask me` | Where will it ask me? | if there is an `Email` |
@@ -161,20 +161,20 @@ A task can be prepared while you are not at the computer, and you approve it lat
 
 | Command | What does it do? |
 |---|---|
-| `kostur hazirla gorev.task` | computes, writes the files that need no question, and stores everything else for your approval |
-| `kostur bekleyenler` | shows what is waiting in the folder, or a preparation that failed |
-| `kostur onayla gorev.task` | shows the whole stored content, asks, and applies it if you say yes |
-| `kostur zamanla gorev.task` | has the preparation done by itself at the time on the `When` line (macOS and Linux) |
-| `kostur zamanla --liste`, `kostur zamanla --kaldir gorev.task` | lists the schedules, removes one |
+| `kostur prepare gorev.task` | computes, writes the files that need no question, and stores everything else for your approval |
+| `kostur pending` | shows what is waiting in the folder, or a preparation that failed |
+| `kostur approve gorev.task` | shows the whole stored content, asks, and applies it if you say yes |
+| `kostur schedule gorev.task` | has the preparation done by itself at the time on the `When` line (macOS and Linux) |
+| `kostur schedule --list`, `kostur schedule --remove gorev.task` | lists the schedules, removes one |
 
 - **A scheduled task never sends by itself.** It only prepares and shows a notification. The notification contains no customer data.
-- What you approve is what was prepared; even if the Excel file changes later, the stored content is sent. That is why `onayla` shows the date of the preparation.
-- If the task or a `lib/` file it uses changed afterwards, `onayla` does not apply it and asks you to prepare again.
+- What you approve is what was prepared; even if the Excel file changes later, the stored content is sent. That is why `approve` shows the date of the preparation.
+- If the task or a `lib/` file it uses changed afterwards, `approve` does not apply it and asks you to prepare again.
 - A new preparation replaces the previous one; old content that was not approved does not pile up.
 - If you say "no", you are asked separately whether to delete it. If you do not delete it, it keeps waiting.
 - If the computer is asleep at that time, the preparation is done when it wakes up. **If the computer is off or you are not logged in**, that run is
   missed on macOS; on Linux it is done once at the next login.
-- If the task is in Desktop, Documents, Downloads or iCloud Drive, macOS may not allow access in the background; `zamanla` tells you so.
+- If the task is in Desktop, Documents, Downloads or iCloud Drive, macOS may not allow access in the background; `schedule` tells you so.
 - Linux needs `systemd`; most desktop distributions have it. For notifications `notify-send` must be installed.
 
 ## 10. Grammar

@@ -10,7 +10,7 @@ The messages of the program are English: the check phase, the run phase (questio
 Every message ends with a code (`[K301]`). All codes: [spec.md](spec.md), section 15.
 The most common ones follow.
 
-## Found before the work starts (`kontrol`)
+## Found before the work starts (`check`)
 
 | Message | Cause | Fix |
 |---|---|---|
@@ -20,7 +20,7 @@ The most common ones follow.
 | `The When line is not understood: ...` | the time does not fit one of the four patterns | write one of the patterns in the message, for example `every Monday at 09:00` |
 | `The step 'Email' is missing fields: subject.` | a field is not written | add the missing field below the step |
 | `It is written like this: Total <column> by <column>` | a line that does not fit the pattern | use the pattern shown |
-| `There is no column 'X'.` | the name is wrong, or the column was dropped after `Total` | get the name with `kostur sutunlar`; add it to the `by` list |
+| `There is no column 'X'.` | the name is wrong, or the column was dropped after `Total` | get the name with `kostur columns`; add it to the `by` list |
 | `The column 'X' is date; 'over' is used only on a number column.` | wrong operator or value | `before`/`after` for dates, `over`/`under` for numbers |
 | `The column 'X' has values of different types: ...` | a number and a text together in Excel | fix the named line in Excel |
 | `Write '1250.50' instead of '1.250,50'; in a task the decimal sign is a point.` | Turkish number format | a point for the decimal |
@@ -59,10 +59,10 @@ With none of these errors is the content that waits for approval applied.
 
 | Code | What happened? | Fix |
 |---|---|---|
-| K510 | the task or a library it uses changed after the preparation | prepare again with `kostur hazirla` |
-| K511 | the file that stores what is waiting cannot be read | prepare again with `kostur hazirla` |
+| K510 | the task or a library it uses changed after the preparation | prepare again with `kostur prepare` |
+| K511 | the file that stores what is waiting cannot be read | prepare again with `kostur prepare` |
 | K512 | another `kostur` is running in the same folder | wait for it to finish; an approval question may have been left open |
-| K503 (`zamanla`) | the system did not accept the schedule | remove the cause named in the message and try again |
+| K503 (`schedule`) | the system did not accept the schedule | remove the cause named in the message and try again |
 
 ## Notices
 

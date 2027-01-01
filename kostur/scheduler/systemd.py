@@ -12,8 +12,8 @@ DAYS = {"monday": "Mon", "tuesday": "Tue", "wednesday": "Wed", "thursday": "Thu"
 INFO_KEY = "X-Kostur"  # systemd ignores keys that start with X-
 DESCRIPTION = "Koştur scheduled task preparation"
 MISSED = "If the computer is off or nobody is logged in at that time, the missed run is made once at the next login."
-NO_SESSION = ("This Linux has no systemd user session, so `zamanla` cannot work. "
-              "You can start `kostur hazirla` by hand or with another scheduler.")
+NO_SESSION = ("This Linux has no systemd user session, so `schedule` cannot work. "
+              "You can start `kostur prepare` by hand or with another scheduler.")
 ESCAPES = {"\\": "\\\\", '"': '\\"', "\n": "\\n", "\t": "\\t", "%": "%%", "$": "$$"}
 
 
@@ -163,7 +163,7 @@ def scheduled():
 def warning(task):
     if shutil.which("notify-send") is None:
         return ("Warning: notify-send was not found, so no notice can be shown. "
-                "You can see the result of the preparation with `kostur bekleyenler`.")
+                "You can see the result of the preparation with `kostur pending`.")
     return None
 
 

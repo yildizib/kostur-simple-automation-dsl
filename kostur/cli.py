@@ -32,7 +32,7 @@ def installed_host(folder):
         try:
             drivers[point.name] = point.load()
         except ImportError as error:
-            print(f"Uyarı: '{point.name}' sürücüsü yüklenemedi: {error}", file=sys.stderr)
+            print(f"Warning: the driver '{point.name}' could not be loaded: {error}", file=sys.stderr)
     standard = next((point.load() for point in entry_points(group="kostur.libraries")), NoLibraries())
     return Host(LocalEnvironment(folder), drivers, standard)
 
@@ -43,11 +43,11 @@ def _print_report(report):
 
 
 def _summary(report):
-    print(f"\n{len(report.errors)} hata bulundu, görev çalıştırılmadı.", file=sys.stderr)
+    print(f"\nErrors found: {len(report.errors)}. The task was not run.", file=sys.stderr)
     return 1
 
 
-def kontrol(path, options):
+def check(path, options):
     if path.suffix == ".lib":
         folder = path.parent.parent if path.parent.name == "lib" else path.parent
         report = check_library(path.read_bytes(), path.stem, installed_host(folder))
@@ -55,13 +55,13 @@ def kontrol(path, options):
         report = compile_task(path.read_bytes(), installed_host(path.parent)).report
     _print_report(report)
     if report.errors:
-        print(f"\n{len(report.errors)} hata bulundu.", file=sys.stderr)
+        print(f"\nErrors found: {len(report.errors)}.", file=sys.stderr)
         return 1
-    print("Hata yok.")
+    print("No errors.")
     return 0
 
 
-def acikla(path, options):
+def explain_task(path, options):
     compiled = compile_task(path.read_bytes(), installed_host(path.parent), with_data=False)
     print(explain(compiled.program))
     if compiled.ok:
@@ -84,7 +84,7 @@ def _compute(host, path, make_trace):
     if ctx is None:
         print()
         _print_report(compiled.report)
-        print("\nGörev durdu; hiçbir dosya yazılmadı, hiçbir şey gönderilmedi.", file=sys.stderr)
+        print("\nThe task stopped; no file was written and nothing was sent.", file=sys.stderr)
     return compiled, ctx, trace
 
 
@@ -94,16 +94,16 @@ def _rehearse(path, make_trace):
         trace.finish()
     if ctx is None:
         return 1
-    print("\nÇalıştırılsaydı:")
+    print("\nIf it had run:")
     print(describe_effects(ctx.effects))
     if compiled.report.found:
-        print("\nBildirimler:")
+        print("\nNotices:")
         _print_report(compiled.report)
-    print("\nBu bir denemeydi; hiçbir şey değişmedi.")
+    print("\nThis was a rehearsal; nothing changed.")
     return 0
 
 
-def dene(path, options):
+def try_(path, options):
     return _rehearse(path, lambda env, fmt: Trace(env.show))
 
 
@@ -111,8 +111,8 @@ def debug(path, options):
     interactive = sys.stdin.isatty()
 
     def make(env, fmt):
-        pause = (lambda: env.ask("Devam için Enter ")) if interactive else (lambda: None)
-        return DebugTrace(env.show, fmt, pause, options.izle)
+        pause = (lambda: env.ask("Press Enter to continue ")) if interactive else (lambda: None)
+        return DebugTrace(env.show, fmt, pause, options.watch)
     return _rehearse(path, make)
 
 
@@ -126,13 +126,13 @@ def _finish(runner, good, report, seen):
     for diagnostic in report.sorted():
         if diagnostic not in seen:
             print(diagnostic, file=sys.stderr if diagnostic.is_error else sys.stdout)
-    print("\nYapılanlar:" if runner.done else "\nHiçbir dosya yazılmadı, hiçbir şey gönderilmedi.")
+    print("\nDone:" if runner.done else "\nNo file was written and nothing was sent.")
     for done in runner.done:
         print(f"- {done}")
     return 0 if good else 1
 
 
-def calistir(path, options):
+def run(path, options):
     host = installed_host(path.parent)
     try:
         host.env.lock()
@@ -153,39 +153,39 @@ def _notify(title, text):
     try:
         system = scheduler.current()
         if system is None:
-            raise OSError("bu sistemde bildirim yok")
+            raise OSError("this system has no notifications")
         system.notify(title, text)
     except Exception as error:
-        print(f"Uyarı: bildirim gösterilemedi: {error}", file=sys.stderr)
+        print(f"Warning: the notification could not be shown: {error}", file=sys.stderr)
 
 
-def hazirla(path, options):
+def prepare(path, options):
     host = installed_host(path.parent)
     try:
         waiting = approval.prepare(path.name, path.read_bytes(), host)
     except Fault as fault:
-        if options.bildir:
-            _notify(path.name, "Hazırlık yapılamadı.")
+        if options.notify:
+            _notify(path.name, "The preparation failed.")
         return _fail(fault)
     finally:
         host.env.unlock()
     for text in waiting.notices:
         print(text)
     if waiting.failure:
-        print("Hazırlık başarısız oldu; hiçbir şey gönderilmedi.", file=sys.stderr)
+        print("The preparation failed; nothing was sent.", file=sys.stderr)
         for text in waiting.failure:
             print(text, file=sys.stderr)
-        result = "Hazırlık başarısız oldu."
+        result = "The preparation failed."
     else:
-        print("\nHazırlandı:" if waiting.effects else "\nOnay bekleyen bir şey yok.")
+        print("\nPrepared:" if waiting.effects else "\nNothing is waiting for approval.")
         print("\n".join(pending.summary(waiting)[:len(waiting.effects)]))
-        result = f"{len(waiting.effects)} işlem onayınızı bekliyor." if waiting.effects else "Onay bekleyen bir şey yok."
-    if options.bildir:
+        result = f"Actions waiting for your approval: {len(waiting.effects)}." if waiting.effects else "Nothing is waiting for approval."
+    if options.notify:
         _notify(waiting.title, result)
     return 1 if waiting.failure else 0
 
 
-def onayla(path, options):
+def approve(path, options):
     host = installed_host(path.parent)
     try:
         runner, good = approval.approve(path.name, path.read_bytes(), host)
@@ -199,7 +199,7 @@ def onayla(path, options):
         host.env.unlock()
 
 
-def bekleyenler(folder, options):
+def pending_tasks(folder, options):
     host = installed_host(folder)
     bad = 0
     for name in pending.names(host.env):
@@ -209,23 +209,23 @@ def bekleyenler(folder, options):
             print(f"{name}: {fault.message} [{fault.code}]", file=sys.stderr)
             bad = 1
             continue
-        print(f"{name} ({canonical(waiting.day, waiting.fmt)} tarihinde hazırlandı)")
+        print(f"{name} (prepared on {canonical(waiting.day, waiting.fmt)})")
         print("\n".join(f"  {line}" for line in pending.summary(waiting)))
     return bad
 
 
-def sutunlar(path, options):
+def columns(path, options):
     host = installed_host(path.parent)
     try:
         table, schema, notices, _ = describe_file(path.name, host, options.format)
     except Fault as fault:
         print(f"{fault.message} [{fault.code}]", file=sys.stderr)
         return 1
-    print(f"{path.name}: {len(table.rows)} satır, {len(table.columns)} sütun\n")
+    print(f"{path.name}: rows: {len(table.rows)}, columns: {len(table.columns)}\n")
     width = max(map(len, table.columns), default=0)
     for column in table.columns:
         empty = sum(row.values[column] is None for row in table.rows)
-        note = f", {empty} boş hücre" if empty else ""
+        note = f", empty cells: {empty}" if empty else ""
         mixed = f" ({schema.examples[column]})" if column in schema.examples else ""
         print(f"  {column.ljust(width)}  {TYPE_NAMES[schema.types[column]]}{note}{mixed}")
     for code, message in notices:
@@ -233,39 +233,39 @@ def sutunlar(path, options):
     return 0
 
 
-ZAMANLA_USAGE = "Kullanım: kostur zamanla <görev> | kostur zamanla --kaldir <görev> | kostur zamanla --liste"
+SCHEDULE_USAGE = "Usage: kostur schedule <task> | kostur schedule --remove <task> | kostur schedule --list"
 
 
-def _zamanla_form_ok(options):
-    """Exactly one form: a task, --kaldir with a task, or --liste alone."""
-    if options.liste:
-        return options.path is None and not options.kaldir
+def _schedule_form_ok(options):
+    """Exactly one form: a task, --remove with a task, or --list alone."""
+    if options.list:
+        return options.path is None and not options.remove
     return options.path is not None
 
 
-def zamanla(path, options):
+def schedule(path, options):
     system = scheduler.current()
     if system is None:
-        print("Görev zamanlaması yalnızca macOS ve Linux'ta çalışır.", file=sys.stderr)
+        print("Scheduling works only on macOS and Linux.", file=sys.stderr)
         return 1
     if system.problem():
         print(system.problem(), file=sys.stderr)
         return 1
-    if options.liste:
+    if options.list:
         return _list_schedules(system)
     # One name per task: the folder without links, but not the task itself, whose data lies next to it.
     absolute = path.parent.resolve() / path.name
-    if options.kaldir:
+    if options.remove:
         return _unschedule(system, absolute)
     return _schedule(system, absolute)
 
 
 def _schedule(system, path):
     if not path.is_file():
-        print(f"Dosya bulunamadı: {path}", file=sys.stderr)
+        print(f"File not found: {path}", file=sys.stderr)
         return 2
     if path.suffix != ".task":
-        print(f"Beklenen dosya türü .task: {path}", file=sys.stderr)
+        print(f"Expected a .task file: {path}", file=sys.stderr)
         return 2
     compiled = compile_task(path.read_bytes(), installed_host(path.parent))
     if not compiled.ok:
@@ -273,15 +273,15 @@ def _schedule(system, path):
         return _summary(compiled.report)
     task = compiled.program.task
     if task.when is None:
-        print("Bu görevde When satırı yok; zamanlamak için bir tane ekleyin, örneğin: When every Monday at 09:00", file=sys.stderr)
+        print("This task has no When line; add one to schedule it, for example: When every Monday at 09:00", file=sys.stderr)
         return 1
     try:
         system.schedule(path, task.title or path.name, task.when)
     except Fault as fault:
         return _fail(fault)
-    print(f"Zamanlandı: {task.title or path.name}, {when_text(task.when)}.")
-    print("O saatte görev yalnızca hazırlanır; hiçbir şey gönderilmez, hiçbir şey sorulmaz.")
-    print(f"Hazırlanan işlemleri onaylamak için: kostur onayla {shlex.quote(str(path))}")
+    print(f"Scheduled: {task.title or path.name}, {when_text(task.when)}.")
+    print("At that time the task is only prepared; nothing is sent and nothing is asked.")
+    print(f"To approve the prepared actions: kostur approve {shlex.quote(str(path))}")
     print(system.MISSED)
     warning = system.warning(path)
     if warning:
@@ -291,76 +291,79 @@ def _schedule(system, path):
 
 def _unschedule(system, path):
     if system.unschedule(path):
-        print(f"Zamanlama kaldırıldı: {path}")
+        print(f"Schedule removed: {path}")
         return 0
-    print(f"Bu görev için zamanlama yok: {path}", file=sys.stderr)
+    print(f"This task has no schedule: {path}", file=sys.stderr)
     return 1
 
 
 def _list_schedules(system):
     found = system.scheduled()
     if not found:
-        print("Zamanlanmış görev yok.")
+        print("No task is scheduled.")
         return 0
     for task, title, text in found:
-        note = "" if task.is_file() else " (dosya yok)"
+        note = "" if task.is_file() else " (file missing)"
         print(f"{title}: {text}, {task}{note}")
     return 0
 
 
 def _parser():
-    parser = argparse.ArgumentParser(prog="kostur", description="Koştur görevlerini denetler ve çalıştırır.")
-    commands = parser.add_subparsers(dest="command", required=True, metavar="<komut>")
-    for run, text in ((kontrol, "görevi ya da kütüphaneyi denetler"), (acikla, "görevi Türkçe cümlelerle anlatır"),
-                      (dene, "hiçbir şey değiştirmeden dener"), (debug, "adım adım tabloyu gösterir"),
-                      (calistir, "çalıştırır; göndermeden önce sorar"), (hazirla, "kimse yokken hazırlar; onay gerekenleri bekletir"),
-                      (onayla, "hazırlanmış işlemleri gösterir, sorar ve yapar"), (sutunlar, "veri dosyasının sütunlarını listeler")):
-        command = commands.add_parser(run.__name__, help=text, description=text)
-        command.add_argument("path", type=Path, metavar="<dosya>")
-        command.set_defaults(run=run)
-        if run is hazirla:
-            command.add_argument("--bildir", action="store_true", help="sonucu sistem bildirimi olarak da gösterir")
-        if run is debug:
-            command.add_argument("--izle", metavar="<değer>", help="bu değeri taşıyan satırları izler")
-        if run is sutunlar:
-            command.add_argument("--format", metavar="<kütüphane>", help="bölge biçimi, örneğin en-us")
-    text = "hazırlanıp onay bekleyen görevleri listeler"
-    command = commands.add_parser("bekleyenler", help=text, description=text)
-    command.add_argument("path", type=Path, metavar="<klasör>", nargs="?", default=Path("."))
-    command.set_defaults(run=bekleyenler)
-    text = "görevi sistem zamanlamasına alır, zamanlamasını kaldırır ya da listeler"
-    command = commands.add_parser("zamanla", help=text, description=text)
-    command.add_argument("path", type=Path, metavar="<dosya>", nargs="?")
-    command.add_argument("--kaldir", action="store_true", help="görevin zamanlamasını kaldırır; görev dosyası silinmiş olabilir")
-    command.add_argument("--liste", action="store_true", help="zamanlanmış görevleri listeler")
-    command.set_defaults(run=zamanla)
+    parser = argparse.ArgumentParser(prog="kostur", description="Checks and runs Kostur tasks.")
+    commands = parser.add_subparsers(dest="command", required=True, metavar="<command>")
+    table = (("check", check, "checks a task or a library"), ("explain", explain_task, "describes the task in plain sentences"),
+             ("try", try_, "rehearses the task without changing anything"), ("debug", debug, "shows the table step by step"),
+             ("run", run, "runs the task; asks before it sends"),
+             ("prepare", prepare, "prepares the task when nobody is there; keeps what needs approval waiting"),
+             ("approve", approve, "shows the prepared actions, asks, and does them"),
+             ("columns", columns, "lists the columns of a data file"))
+    for name, function, text in table:
+        command = commands.add_parser(name, help=text, description=text)
+        command.add_argument("path", type=Path, metavar="<file>")
+        command.set_defaults(run=function)
+        if function is prepare:
+            command.add_argument("--notify", action="store_true", help="also shows the result as a system notification")
+        if function is debug:
+            command.add_argument("--watch", metavar="<value>", help="watches the rows that carry this value")
+        if function is columns:
+            command.add_argument("--format", metavar="<library>", help="region format, for example en-us")
+    text = "lists the tasks that were prepared and wait for approval"
+    command = commands.add_parser("pending", help=text, description=text)
+    command.add_argument("path", type=Path, metavar="<folder>", nargs="?", default=Path("."))
+    command.set_defaults(run=pending_tasks)
+    text = "puts a task on the system schedule, removes it from the schedule, or lists the schedule"
+    command = commands.add_parser("schedule", help=text, description=text)
+    command.add_argument("path", type=Path, metavar="<file>", nargs="?")
+    command.add_argument("--remove", action="store_true", help="removes the schedule of the task; the task file may be gone")
+    command.add_argument("--list", action="store_true", help="lists the scheduled tasks")
+    command.set_defaults(run=schedule)
     return parser
 
 
 def main(argv=None):
     options = _parser().parse_args(argv)
-    if options.run is zamanla:
-        if not _zamanla_form_ok(options):
-            print(ZAMANLA_USAGE, file=sys.stderr)
+    if options.run is schedule:
+        if not _schedule_form_ok(options):
+            print(SCHEDULE_USAGE, file=sys.stderr)
             return 2
-        return zamanla(options.path, options)
-    if options.run is bekleyenler:
+        return schedule(options.path, options)
+    if options.run is pending_tasks:
         if not options.path.is_dir():
-            print(f"Klasör bulunamadı: {options.path}", file=sys.stderr)
+            print(f"Folder not found: {options.path}", file=sys.stderr)
             return 2
     elif not options.path.is_file():
-        print(f"Dosya bulunamadı: {options.path}", file=sys.stderr)
-        if options.run is hazirla and options.bildir:  # a scheduled task was moved or deleted
-            _notify(options.path.name, "Görev dosyası bulunamadı, hazırlık yapılamadı.")
+        print(f"File not found: {options.path}", file=sys.stderr)
+        if options.run is prepare and options.notify:  # a scheduled task was moved or deleted
+            _notify(options.path.name, "The task file was not found; nothing was prepared.")
         return 2
-    suffixes = (".task", ".lib") if options.run is kontrol else (".task",)
-    if options.run not in (sutunlar, bekleyenler) and options.path.suffix not in suffixes:
-        print(f"Beklenen dosya türü .task: {options.path}", file=sys.stderr)
+    suffixes = (".task", ".lib") if options.run is check else (".task",)
+    if options.run not in (columns, pending_tasks) and options.path.suffix not in suffixes:
+        print(f"Expected a .task file: {options.path}", file=sys.stderr)
         return 2
     try:
         return options.run(options.path, options)
     except KeyboardInterrupt:
-        print("\nDurduruldu.", file=sys.stderr)
+        print("\nStopped.", file=sys.stderr)
         return 1
 
 

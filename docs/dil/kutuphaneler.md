@@ -71,7 +71,7 @@ Mask
 `05321234567` → `*********67`. If the value is very short, all of it is hidden. The original column stays in the table; drop it with `Only` before saving.
 
 Masked data is not the same as anonymous data: the first and last characters or the other columns can still give a person away.
-The screen of `dene` and `debug` also shows the original values.
+The screen of `try` and `debug` also shows the original values.
 
 ### Rewrite and Extract
 
@@ -129,7 +129,7 @@ Do
 - **Parameters** are used in the body by their names. All are required.
 - **If you add a new column,** take its name from the caller with `new column`; otherwise the names clash when the step is used twice.
 - **You cannot give permission:** if the library opens a file or sends e-mail, this must also be written on the `Use` and `Ask me` lines of the task.
-- **Check:** `kostur kontrol lib/tahsilat.lib`
+- **Check:** `kostur check lib/tahsilat.lib`
 
 | Parameter type | What does the caller write? |
 |---|---|

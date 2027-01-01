@@ -117,10 +117,10 @@ def test_when_not_understood(text):
 
 
 @pytest.mark.parametrize("text, sentence", [
-    ("every day at 09:00", "When: every day 09:00 (to set it up: kostur zamanla)"),
-    ("every weekday at 09:00", "When: every weekday 09:00 (to set it up: kostur zamanla)"),
-    ("every Monday at 09:00", "When: every Monday 09:00 (to set it up: kostur zamanla)"),
-    ("every month on day 1 at 08:00", "When: day 1 of every month 08:00 (to set it up: kostur zamanla)"),
+    ("every day at 09:00", "When: every day 09:00 (to set it up: kostur schedule)"),
+    ("every weekday at 09:00", "When: every weekday 09:00 (to set it up: kostur schedule)"),
+    ("every Monday at 09:00", "When: every Monday 09:00 (to set it up: kostur schedule)"),
+    ("every month on day 1 at 08:00", "When: day 1 of every month 08:00 (to set it up: kostur schedule)"),
 ])
 def test_when_explained(text, sentence):
     task, _ = parse_task(f"T\nWhen {text}\nDo\n  Show")

@@ -1,7 +1,7 @@
-=== kontrol
-Hata yok.
+=== check
+No errors.
 
-=== acikla
+=== explain
 Unpaid total by customer
 
 It may use: faturalar.xlsx, borclar.xlsx
@@ -13,21 +13,21 @@ Steps:
   - Sorted by the column 'Tutar', largest first.
   - The table is saved to the file borclar.xlsx.
 
-=== dene
+=== try
 line   7  faturalar.xlsx is opened.  → 7 rows
 line   8  Only these rows remain: Ödendi is hayır.  → 6 rows
 line   9  For each Müşteri Kodu, 'Tutar' is totalled; only these columns remain.  → 4 rows
 line  10  Sorted by the column 'Tutar', largest first.  → 4 rows
 line  11  The table is saved to the file borclar.xlsx.  → 4 rows
 
-Çalıştırılsaydı:
+If it had run:
 - 4 rows will be written to borclar.xlsx
 
-Bu bir denemeydi; hiçbir şey değişmedi.
+This was a rehearsal; nothing changed.
 
-=== calistir
+=== run
 
-Yapılanlar:
+Done:
 - borclar.xlsx written (4 rows)
 
 === borclar.xlsx

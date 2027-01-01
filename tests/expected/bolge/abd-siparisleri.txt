@@ -1,7 +1,7 @@
-=== kontrol
-Hata yok.
+=== check
+No errors.
 
-=== acikla
+=== explain
 Unpaid orders in US format
 
 It may use: orders.csv, unpaid.csv
@@ -13,21 +13,21 @@ Steps:
   - The column 'note' is added: "{Order}: {Amount} USD, {Date}".
   - The table is saved to the file unpaid.csv.
 
-=== dene
+=== try
 line   7  orders.csv is opened.  → 3 rows
 line   8  Only these rows remain: Paid is hayır.  → 2 rows
 line   9  Only these rows remain: Date is before 31.12.2026.  → 2 rows
 line  10  The column 'note' is added: "{Order}: {Amount} USD, {Date}".  → 2 rows
 line  11  The table is saved to the file unpaid.csv.  → 2 rows
 
-Çalıştırılsaydı:
+If it had run:
 - 2 rows will be written to unpaid.csv
 
-Bu bir denemeydi; hiçbir şey değişmedi.
+This was a rehearsal; nothing changed.
 
-=== calistir
+=== run
 
-Yapılanlar:
+Done:
 - unpaid.csv written (2 rows)
 
 === unpaid.csv
