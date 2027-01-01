@@ -60,10 +60,10 @@ class _Rules:
 
     def _starts_with_open(self, steps):
         first = steps[0] if steps else None
-        while isinstance(first, Group) and first.steps:
-            first = first.steps[0]
-        if first is not None and not isinstance(first, (ast.Open, ast.Invalid)):
-            self.report.add(steps[0].line, "K204", "The first step must open a table: Open <file>")
+        if isinstance(first, (Group, Calculate, Send)):
+            self.report.add(first.line, "K204", f"'{first.word}' works on a table that is open already. Write first: Open <file>")
+        elif first is not None and not isinstance(first, (ast.Open, ast.Invalid)):
+            self.report.add(first.line, "K204", "The first step must open a table: Open <file>")
 
     def _sends(self, sends):
         seen = set()
@@ -210,7 +210,7 @@ class LibraryContext(CheckContext):
 
     def _not_given(self, column):
         name = parameter_name(column)
-        fix = (f"Write '{name}'." if name in self.seen else
+        fix = (f"Write '{name}'." if name in map(str, self.seen) else
                f"Add a parameter, for example '{name}  column', and write '{name}' here; the task then writes '{name}  {column}'.")
         return f"The library does not know the column '{column}'; it has only its parameters and the columns it makes. {fix}"
 
@@ -242,4 +242,4 @@ def _check_group(step, schema, ctx):
     with ctx.report.enter(step.file, step.line):
         result = check_schemas(step.steps, ctx, schema)
     ctx.names = outer
-    return result
+    return result.without(step.own(result.types))

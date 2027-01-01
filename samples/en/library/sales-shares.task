@@ -1,0 +1,17 @@
+The share of every sale in its region and of its seller
+
+Import   share, en-us
+Use      sales.csv, shares.csv as output
+
+Do
+  Open   sales.csv
+  Share
+    amount   Amount
+    group    Region
+    percent  share of region
+  Share
+    amount   Amount
+    group    Seller
+    percent  share of seller
+  Sort   by share of region, highest first
+  Save   as shares.csv

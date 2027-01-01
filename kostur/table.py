@@ -33,6 +33,12 @@ class Table:
     def with_rows(self, rows):
         return Table(self.columns, tuple(rows))
 
+    def without(self, columns):
+        if not columns:
+            return self
+        return Table(tuple(c for c in self.columns if c not in columns), tuple(
+            Row({c: v for c, v in row.values.items() if c not in columns}, row.origin) for row in self.rows))
+
 
 def clean(text):
     return " ".join(unicodedata.normalize("NFC", text).split())

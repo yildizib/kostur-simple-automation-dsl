@@ -21,6 +21,26 @@ class Name(str):
         return f"[{self}]" if self.bracketed else str(self)
 
 
+class OwnName(Name):
+    """A column or word of a library step itself. It equals no name outside the step, even one that is written the same (spec 16.5)."""
+    owner = ""  # the step word
+
+    @classmethod
+    def within(cls, owner, text):
+        name = cls.of(text, getattr(text, "bracketed", False))
+        name.owner = owner
+        return name
+
+    def __eq__(self, other):
+        return isinstance(other, OwnName) and self.owner == other.owner and str(self) == str(other)
+
+    def __ne__(self, other):
+        return not self == other
+
+    def __hash__(self):
+        return hash((self.owner, str(self)))
+
+
 # Expressions and conditions
 
 @dataclass(frozen=True)

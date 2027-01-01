@@ -141,8 +141,8 @@ def test_e10_t06_c3_two_column_parameters_are_compared():
 
 
 def test_e10_t06_c3_a_column_of_the_task_with_the_name_of_a_parameter_is_not_meant():
-    text = library("Keep [left] is [right]\nAdd m: [left]", "left column,right column")
-    rows = World({"a.mem": ROWS}, {"l": text}).table(task("Open a.mem\nS\n  left debt\n  right debt\nOnly m", "mem, l"))[1]
+    text = library("Keep [left] is [right]\nAdd m: [left]", "left column,right column,m new column")
+    rows = World({"a.mem": ROWS}, {"l": text}).table(task("Open a.mem\nS\n  left debt\n  right debt\n  m m\nOnly m", "mem, l"))[1]
     assert [str(row[0]) for row in rows] == ["5", "6", "7"]
 
 

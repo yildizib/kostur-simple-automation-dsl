@@ -50,6 +50,7 @@ def compute(steps, table, ctx, observe=None, depth=0):
             with ctx.report.enter(step.file, step.line):
                 table = compute(step.steps, table, ctx, observe, depth + 1)
             ctx.names = outer
+            table = table.without(step.own(table.columns))
             continue
         try:
             table = STEP_OF[type(step)].run(step, table, ctx)

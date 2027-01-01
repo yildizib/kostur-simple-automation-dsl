@@ -501,7 +501,7 @@ All stages run, and everything found is listed in line order, then code order. W
 
 | Rule | Code |
 |---|---|
-| The first step must be `Open`, or a `Step` whose body starts with `Open` | K204 |
+| The first step must be `Open`. A library step works on a table that is open already, so it cannot be the first | K204 |
 | Every file used must be in `Use` | K310 |
 | Every send step used (`Native send`) must be in `Use` | K310 |
 | Every send step used needs `Ask me before <step>` | K311 |
@@ -515,8 +515,8 @@ All stages run, and everything found is listed in line order, then code order. W
 | `When every month`, and a `Keep` with `in last <n> days`, n from 28 to 31; `in last month` is suggested | U04 |
 | `When every weekday`, and a `Keep` with `is today`; `When every day` and `in last 3 days` are suggested | U04 |
 
-These rules apply **after** `Step` bodies are expanded: everything a library reads, writes or sends must be named in the task's own
-`Use` and `Ask me` lines. A library cannot grant permission.
+These rules apply **after** `Step` bodies are expanded: a step that a library sends with must be named in the task's own `Use` and `Ask me`
+lines. A library cannot grant permission, and it names no file at all (16.5).
 
 The role of a file in `Use` is optional: none, some or all files may have one. `as input` says that the file is only read, `as output` that it is only written.
 A file without a role may be either. `as output` is also the permission to write without a question (12.2), and says what becomes of an older file (12.3).
@@ -884,6 +884,7 @@ contain the line, the offending text and, where there is one, the fix.
 | K609 | invalid `Format` definition |
 | K610 | `Import` of a library that brings only file types; the message shows the line without it |
 | K611 | a library uses a column that it was not given and did not make |
+| K612 | a library opens, matches or saves a file |
 | **Warnings** | |
 | U01 | unused name in `Use` or `Ask me`, or unused library |
 | U02 | scheduled sending without `once per` |
@@ -969,9 +970,12 @@ Indirect imports are not visible. `Use` and `Ask me` are the exception: they may
   `[name]` is the same parameter, so `Keep left is [right]` compares two `column` parameters (4.1); a real column of that name is never meant.
 - **A body knows only the columns it is given or makes itself.** Any other column, also one in a `{name}`, is K611, even if the data of the task has
   it; the message suggests a parameter. A column that was given or made and is no longer there, for example after `Total`, is K301.
-- If the body starts with `Open` the input table is dropped; such a step can be the first step of a task.
+- **A body names no file.** `Open` and `Match` with a file, `Open every` and `Save` are K612; the message says to write them in the task, where the
+  reader sees every file. A table that the body itself named with `Call it` can be opened and matched. A library step cannot be the first step of a task (K204).
 - A name given with `Call it` is visible only inside that call, and outside names are not visible inside.
-- Columns added in the body remain after the call. To avoid clashes with the caller's columns, use a `new column` parameter.
+- **Only the columns named by the task leave the step.** A column that the body makes under a name of its own ends with the step, so the same step can
+  be called twice. Such a column never meets a column of the task with the same name: that one stays as it is, and it is no error. To give a column to the
+  task, use a `new column` parameter. A bare value in a body is likewise never taken for a column of the task (K315).
 - A `Step` cannot call itself directly or indirectly (K603). Every task therefore terminates.
 
 ### 16.6 Drivers (`Native`)
@@ -1157,6 +1161,11 @@ With the `tr` format; 17.6 has the same for `en-us`.
 | parameter `days` and a real column `days` | `days` and `[days]` are both the parameter |
 | `Keep left is [right]` with two `column` parameters | the rows where the two columns are equal |
 | `Keep Paid is no` in a library without such a parameter | K611, `paid  column` suggested; also when the data has the column `Paid` |
+| a library adds a column `sum` for itself, and the task has a column `sum` | that of the task is unchanged, that of the library is gone after the step |
+| the same library step twice, with two names for the `new column` | both columns are in the table |
+| `Open a.xlsx`, `Match with a.xlsx by c` or `Save as b.xlsx` in a library | K612 |
+| `Call it all`, then `Open all` in a library | the table is opened |
+| a library step as the first step of a task | K204, `Open <file>` suggested |
 | a letter outside ASCII in a name of a library | K602 (K107); in a quoted text or a comment no error |
 | `Mask`, value no longer than `first + last` | all `*` |
 | `pattern "\d{4}"` | passed raw; no K108 |

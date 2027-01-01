@@ -172,7 +172,7 @@ Written in `Add`.
 1. **Checking comes first.** All writing, column, type and permission errors are listed before the work begins.
 2. **First compute, then take effect.** `Save` and sending are applied in order after all steps have been computed
    successfully. If there is an error while computing, no file is written.
-3. **Permission:** a file or e-mail that is not on the `Use` line cannot be reached. A library cannot give itself permission.
+3. **Permission:** a file or e-mail that is not on the `Use` line cannot be reached. A library cannot give itself permission, and it names no file: every file stands in the task.
 4. **Approval:** `Email` does not run without approval. `Save` asks if it would write over an existing file that is not `as output`; the old file of an `as output` moves to the folder `old`.
    If the question cannot be asked, the answer counts as "no".
 5. **The source is protected:** `Save` cannot write to a file that the task opens or matches with.
