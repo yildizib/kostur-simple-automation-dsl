@@ -75,7 +75,7 @@ def compute_task(compiled, host, observe=None, show=None):
 def describe_file(file, host, format_name=None):
     """(Table, Schema, notices, Format) of a data file, using the standard file types."""
     libraries = Libraries(host.env, host.standard, host.drivers, Report())
-    scope, formats = libraries.task_scope([ast.Reference(n, 0) for n in host.standard.names() if not libraries.only_file_types(n)])
+    scope, formats = libraries.task_scope([ast.Reference(n, 0) for n in host.standard.names() if not libraries.needs_no_import(n)])
     if format_name and format_name not in formats:
         _, formats = libraries.task_scope([ast.Reference(format_name, 0)])
         if format_name not in formats:

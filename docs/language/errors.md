@@ -15,9 +15,11 @@ The most common ones follow.
 | Message | Cause | Fix |
 |---|---|---|
 | `'Delete' is not a known step.` | a word that is neither in the core nor in an imported library | pick a verb from the list |
-| `'Email' is not a known step. Write 'Import email'.` | the library is not imported | add it to the `Import` line |
+| `'Email' is not a known step. Write: Send email` | the old word for sending | write `Send email` in `Use`, in `Do` and after `Ask me before` |
+| `'Mask' is not a known step. Write 'Import masking'.` | the library is not imported | add it to the `Import` line |
 | `The file type .xls is not known. The known ones: .csv, .xlsx` | no library for the file type | save the file as `.xlsx` or `.csv` in Excel |
 | `.xlsx files are known without an import. Write: Import email` | `excel` or `csv` is on the `Import` line | use the line in the message |
+| `'Send email' is known without an import. Delete the Import line; ...` | `smtp` is on the `Import` line | do what the message says: no `Import smtp`, and `Send email` where `Email` stood |
 | `Files opened together must have the same columns as the first one, izmir.xlsx. ankara.xlsx: missing 'Tutar'; extra 'Tutar TL'.` | a header is written differently in one of the files | give the columns the same name in the files |
 | `There is no .xlsx file in the folder branches.` | `Open every` found nothing to read | put the files there, or correct the folder and the extension |
 | `branches/summary.xlsx would be read by 'Open every .xlsx in branches' in the next run.` | the result is saved into the folder that is read | save it in another folder |
@@ -88,7 +90,7 @@ These depend on the data. The task stops before any file is written or any e-mai
 | `Division by zero: Total / Count (stock.xlsx row 17).` | first `Remove <column> is 0` |
 | `column 'Kalem', row 3: the text has 40000 characters; one Excel cell holds at most 32767 characters.` (K503) | shorten the text, or limit the rows that are joined with `Keep`; the file was not written |
 
-## Real sending (`smtp`)
+## Real sending (`Send email`)
 
 | Message | What happened? | Fix |
 |---|---|---|
@@ -113,7 +115,7 @@ They do not stop the task; they are listed at the end with `!`:
 
 - `No match in customers.xlsx: M5`
 - `'E-posta' is empty, skipped (customers.xlsx row 7)`
-- `the server did not accept the address <address>: ...` (`smtp`; tried again at the next run)
+- `the server did not accept the address <address>: ...` (`Send email`; tried again at the next run)
 - `Sent before, skipped: 2 records (Demir Ltd, Kaya Ltd)`
 - `3 rows were left out because 'Paid' is empty: invoices.xlsx rows 4, 7, 9. To keep such rows, write: Keep Paid is no or Paid is empty` (B08). If the rows
   are left out on purpose, say so and the notice goes: `Keep Paid is no and Paid is not empty`

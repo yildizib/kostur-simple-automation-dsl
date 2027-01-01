@@ -12,7 +12,7 @@ Every folder comes with its own data and runs by itself. From the project root:
 .venv/bin/kostur try   samples/en/basics/debt-report.task
 ```
 
-`try` changes nothing. `run` writes files. Tasks that use `Import email` do not send e-mail; they take your approval and add a draft to the file `outbox.csv`. `real-sending.task`, which uses `Import smtp`, really sends.
+`try` changes nothing. `run` writes files. Tasks that use `Import email` do not send e-mail; they take your approval and add a draft to the file `outbox.csv`. `real-sending.task`, which uses `Send email`, really sends.
 
 | Folder | Task | What it shows |
 |---|---|---|
@@ -37,7 +37,7 @@ Every folder comes with its own data and runs by itself. From the project root:
 | `email` | `reminder.task` | one e-mail for every invoice, once |
 | | `item-list.task` | one e-mail per customer listing all their unpaid invoices, with `Join` |
 | | `weekly-collection.task` | report and e-mail together; at most once a week; the report of last week moves to the folder `old` |
-| | `real-sending.task` | the same reminder, really sent with `Import smtp` (needs settings) |
+| | `real-sending.task` | the same reminder, really sent with `Send email` (needs settings) |
 | `library` | `very-late.task` | writing and using your own `Step` (`lib/collection.lib`) |
 | | `summary-list.task` | a library that uses another library (`lib/report.lib`) |
 | | `sales-shares.task` | the same `Step` twice; the columns and tables that it makes for itself stay inside it (`lib/share.lib`) |

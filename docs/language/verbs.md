@@ -23,6 +23,7 @@ General rules: [overview.md](overview.md) · Exact behaviour: [spec.md](spec.md)
 | [Show](#show) | shows the table on the screen | - |
 | [Save](#save) | saves to a new file | save as |
 | [Only](#only) | leaves only the listed columns | deleting columns |
+| [Send](#send) | sends an e-mail for every row, after you approve | mail merge |
 
 ## Open
 
@@ -299,7 +300,19 @@ Only <column>, <column>, ...
 - Only the listed columns remain, in the order they are written. The others are dropped.
 - Use it before `Save` to take personal data out of a file that will be shared.
 
+## Send
+
+```
+Send email  once per E-posta every 7 days
+  to       E-posta
+  subject  "Ödeme hatırlatması"
+  body     "Sayın {Müşteri}, {Tutar} TL ödemeniz gecikti."
+```
+
+- Really sends one e-mail for every row, after you approve. `Use` has `Send email`, and the task ends with `Ask me   before Send email`.
+- `once per E-posta` sends only once to the same value; with `every 7 days` again after 7 days.
+- Nothing is imported. The server and the sender are in the file `email.toml`: [libraries.md](libraries.md#real-sending-send-email).
+
 ## Email, Mask and others
 
-These are not core verbs but steps that come from a library: [libraries.md](libraries.md). A step that sends can be limited:
-`Email once per E-posta every 7 days`.
+These are not core verbs but steps that come from a library: [libraries.md](libraries.md).

@@ -350,6 +350,7 @@ class StepDef:
     params: tuple
     body: Any  # tuple of steps | Native
     line: int
+    channel: str | None = None  # the name after `Send`, which is then part of `name`
 
 
 @dataclass(frozen=True)

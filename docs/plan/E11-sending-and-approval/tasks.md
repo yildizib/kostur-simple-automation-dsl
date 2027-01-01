@@ -1,7 +1,7 @@
 # E11 sending-and-approval: tasks
 
 ## T01 send-email
-status: planned | issue: | branch: | pr: | depends: none
+status: in_progress | issue: github#96 | branch: feature/E11-T01-send-email | pr: | depends: none
 Goal: A person reads in the step itself that an e-mail is really sent.
 - [ ] E11-T01-C1: `Send email` with `to`, `subject` and `body` really sends, without an `Import`; it is named as `Send email` in `Use` and in `Ask me   before Send email`.
 - [ ] E11-T01-C2: `Import smtp` is refused, and the message shows the lines to write instead.
@@ -9,7 +9,7 @@ Goal: A person reads in the step itself that an e-mail is really sent.
 - [ ] E11-T01-C4: Settings, password and server certificate work as before; no message, waiting file or history holds the password.
 - [ ] E11-T01-C5: The word of a channel comes from an installed library; the core does not name e-mail.
 Out of scope: `Draft email` (T02); `Send without asking` (T08).
-Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/errors.md`, `docs/language/examples.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `docs/language/libraries.md`, `libs/README.md`, `README.md`, `samples/`
+Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/errors.md`, `docs/language/verbs.md`, `docs/language/libraries.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `libs/README.md`, `samples/`
 
 ## T02 draft-email
 status: planned | issue: | branch: | pr: | depends: T01

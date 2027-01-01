@@ -5,7 +5,7 @@ from dataclasses import dataclass, field, replace
 from . import ast
 from .errors import SyntaxFault
 from .expr import parse_condition, parse_expression, parse_result
-from .lines import LIBRARY_ONLY, LOWER_NAME, SECTIONS, STEP_WORD, head_of
+from .lines import LIBRARY_ONLY, LOWER_NAME, SECTIONS, SENDING, STEP_WORD, head_of
 from .text import Src, after, parse_name, usage_fault
 from .verbs import CORE_VERBS
 from .verbs.summarize import no_lines, parse_summary
@@ -25,6 +25,15 @@ def _once_per(src, name):
     if not m or not int(m[1]):
         raise usage_fault(usage)
     return parse_name(column), int(m[1])
+
+
+def _channel(src):
+    """`Send <channel>` is the word of the step; the rest of the line follows it."""
+    m = re.match(r"\S*", src.mask)
+    word = f"Send {m[0]}"
+    if not re.fullmatch(SENDING, word):
+        raise SyntaxFault("K203", "It is written like this: Send <channel> once per <column>; the channel is one word in lowercase letters")
+    return word, src[m.end():].strip()
 
 
 _RESULT = '"<template>"'
@@ -123,6 +132,8 @@ class StepReader:
                 node = ast.Invalid(line=number)
             self.steps.append(node)
         else:
+            if word == "Send":
+                word, src = _channel(src)
             once_per = every_days = fault = None
             try:
                 once_per, every_days = _once_per(src, word)

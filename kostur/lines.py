@@ -8,9 +8,10 @@ from .errors import Diagnostic, SyntaxFault
 from .text import RESERVED, Src
 
 SECTIONS = ("Import", "When", "Use", "Do", "Ask me", "Problem")
-LIBRARY_ONLY = ("Library", "Step", "File", "Format", "Native")
+LIBRARY_ONLY = ("Library", "Step", "File", "Channel", "Format", "Native")
 STEP_WORD = r"[A-Z][A-Za-z]*"
 LOWER_NAME = r"[a-z][a-z0-9-]*"
+SENDING = rf"Send {LOWER_NAME}"  # the word of a step that sends through a channel
 
 
 @dataclass(frozen=True)

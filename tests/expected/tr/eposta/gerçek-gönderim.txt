@@ -5,16 +5,16 @@ No errors.
 Geciken fatura hatırlatmaları, gerçekten gönderilir
 
 It may read: faturalar.xlsx, müşteriler.xlsx
-It may send with: Email
+It may send with: Send email
 
 Steps:
   - faturalar.xlsx is opened.
   - Only these rows remain: Ödendi is hayır.
   - Only these rows remain: Vade Tarihi is before 30 days ago.
   - The information of the row with the same 'Müşteri Kodu' is added from müşteriler.xlsx.
-  - One Email is sent for every row (to: E-posta; subject: "Ödeme hatırlatması: {Fatura No}"; body: "Sayın {Müşteri}, {Fatura No} numaralı {Tutar} TL tutarındaki faturanızın vadesi geçti."). For the same 'Fatura No', only once.
+  - One email is sent for every row (to: E-posta; subject: "Ödeme hatırlatması: {Fatura No}"; body: "Sayın {Müşteri}, {Fatura No} numaralı {Tutar} TL tutarındaki faturanızın vadesi geçti."). For the same 'Fatura No', only once.
 
-You are asked first: Email
+You are asked first: Send email
 A row where 'E-posta' is empty is skipped when sending, and you are told.
 
 === try
@@ -22,10 +22,10 @@ line   7  faturalar.xlsx is opened.  → 7 rows
 line   8  Only these rows remain: Ödendi is hayır.  → 6 rows
 line   9  Only these rows remain: Vade Tarihi is before 30 days ago.  → 3 rows
 line  10  The information of the row with the same 'Müşteri Kodu' is added from müşteriler.xlsx.  → 3 rows
-line  11  One Email is sent for every row (to: E-posta; subject: "Ödeme hatırlatması: {Fatura No}"; body: "Sayın {Müşteri}, {Fatura No} numaralı {Tutar} TL tutarındaki faturanızın vadesi geçti."). For the same 'Fatura No', only once.  → 2 rows
+line  11  One email is sent for every row (to: E-posta; subject: "Ödeme hatırlatması: {Fatura No}"; body: "Sayın {Müşteri}, {Fatura No} numaralı {Tutar} TL tutarındaki faturanızın vadesi geçti."). For the same 'Fatura No', only once.  → 2 rows
 
 If it had run:
-- Email: 2 records will be sent
+- Send email: 2 records will be sent
     to: demir@example.com
     subject: Ödeme hatırlatması: F-201
     body: Sayın Demir Ltd, F-201 numaralı 12.500,50 TL tutarındaki faturanızın vadesi geçti.
@@ -45,4 +45,4 @@ Line 10: No match in müşteriler.xlsx: M5 [B02]
 Line 11: 'E-posta' is empty, skipped (faturalar.xlsx row 9) [B01]
 
 No file was written and nothing was sent.
-Line 11: Email cannot be sent: settings file is missing. Create email.toml in the task folder; it must name the server and the sender [K503]
+Line 11: Send email cannot be sent: settings file is missing. Create email.toml in the task folder; it must name the server and the sender [K503]

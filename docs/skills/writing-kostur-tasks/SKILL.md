@@ -60,12 +60,12 @@ Problem  E-posta is empty: skip and tell me
 ```
 
 The order of sections is fixed: `Import`, `When`, `Use`, `Do`, `Ask me`, `Problem`. `Ask me` and `Problem` are written **after** all steps, at the end of the file.
-`Use` contains every file named in the task (including the one that `Save` will write) and, if needed, the word `Email`; `outbox.csv` is not written there, the library creates it.
+`Use` contains every file named in the task (including the one that `Save` will write) and, if needed, `Send email` or the word `Email`; `outbox.csv` is not written there, the library creates it.
 Give every file its role, so that the reader sees what it is for: `faturalar.xlsx as input` is only read, `tahsilat.xlsx as output` is only written. A file with the wrong role is K316.
 `as output` also means that the file is written without a question and that an older one moves to `old/tahsilat 2027.01.04.xlsx`. Write `as output replacing old` only if the user says that no copy is needed,
 and `Ask me before Save` if they want to be asked. A result without a role is written over after a question, without a copy; a scheduled task then waits for approval every time.
 When the `Use` line gets long, end it with a comma and go on in the next line, indented; no other section can do this.
-`When` and `Problem` are optional. An e-mail sent from inside a library must also be written on the `Use` and `Ask me` lines. If there is an `Email`, `Ask me before Email` is required.
+`When` and `Problem` are optional. An e-mail sent from inside a library must also be written on the `Use` and `Ask me` lines. If there is a `Send email`, `Ask me before Send email` is required; for `Email` it is `Ask me before Email`.
 The only pattern for `Problem` is the one in the template. The `When` patterns are only these: `every day at 09:00`, `every weekday at 09:00`, `every Monday at 09:00`, `every month on day 1 at 09:00` (day 1-28).
 
 ## Verbs
@@ -95,12 +95,12 @@ The only pattern for `Problem` is the one in the template. The `When` patterns a
 
 ## Libraries
 
-`.xlsx` and `.csv` files are known by their extension and are **never** imported; writing `excel` or `csv` on the `Import` line is an error. A task that needs nothing from the table below has no `Import` line. A library step is written with `field  value` lines below it; all fields are required.
+`.xlsx` and `.csv` files are known by their extension and are **never** imported; and neither is `Send email`; writing `excel`, `csv` or `smtp` on the `Import` line is an error. A task that needs nothing from the table below has no `Import` line. A library step is written with `field  value` lines below it; all fields are required.
 
 | Import | What it brings |
 |---|---|
 | `email` | `Email [once per <column> [every <n> days]]` fields: `to`, `subject`, `body`; one e-mail for every row of the table; does not send, writes a draft to the file `outbox.csv` |
-| `smtp` | the same `Email` step, **really sends**; write it only if the person asked for real sending, and do not import it together with `email`. Do not ask for the password, do not write it to any file. The person puts `email.toml` in the task folder: `server`, `port`, `security` (`starttls`/`ssl`), `user`, `sender`; and adds the password with `security add-generic-password -s kostur-<server> -a <user> -w` |
+| nothing (no import) | `Send email [once per <column> [every <n> days]]` with the same fields `to`, `subject`, `body`; it **really sends**, so write it only if the person asked for real sending. `Use` has `Send email`, and the end has `Ask me   before Send email`. Do not ask for the password, do not write it to any file. The person puts `email.toml` in the task folder: `server`, `port`, `security` (`starttls`/`ssl`), `user`, `sender`; and adds the password with `security add-generic-password -s kostur-<server> -a <user> -w` |
 | `masking` | `Mask` fields: `from`, `first`, `last`, `into`; all characters are `*` except the first `first` and the last `last`; also works on a number column |
 | `regex` | `Rewrite` (`from`, `pattern`, `with`, `into`): replaces the matches, `with ""` deletes them, if there is no match the text stays as it is. `Extract` (`from`, `pattern`, `into`): the first match, empty if none |
 | `tr`, `en-us` | the format of numbers, dates, yes/no in the data; `tr` if not written. Does not change the constants in the task; at most one is imported |
@@ -166,11 +166,15 @@ is gone after it and never clashes with the data, so give every result a `new co
 
 Parameter types: `text`, `number`, `date`, `yes/no`, `column`, `new column`, `pattern`. `Native` instead of `Do` only connects to an installed Python
 driver; do not invent the name of a driver that does not exist, tell the person if one is needed. A `Step` has
-`Native send with <driver>` or `Native calculate with <driver>, gives <text | number | date | yes/no>`, and a file type of your own is written so:
+`Native send with <driver>` or `Native calculate with <driver>, gives <text | number | date | yes/no>`, and a file type or a channel (for `Send <channel>`) of your own is written so:
 
 ```
 File     .<extension>
 Native   read with <driver>, write with <driver>
+
+Channel  <channel>
+  to       text
+Native   send with <driver>
 ```
 
 If the numbers and dates of the files follow neither `tr` nor `en-us`, write a library with the format and import it instead of them:

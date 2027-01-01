@@ -158,4 +158,4 @@ class SendStep:
             often = f"at most once in {step.every_days} days" if step.every_days else "only once"
             limit = f" For the same '{step.once_per}', {often}."
         fields = "; ".join(f"{n}: {describe(v)}" for n, v in step.values.items())
-        return f"One {step.word} is sent for every row ({fields}).{limit}"
+        return f"One {step.word.removeprefix('Send ')} is sent for every row ({fields}).{limit}"
