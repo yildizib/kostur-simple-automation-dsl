@@ -1,0 +1,43 @@
+Month end 2: payments against invoices
+
+# Second task of the month end. It lays the payments beside the invoices
+# and says for each invoice whether it is paid. Task 3 reads the file
+# invoice-state.csv.
+Import   share, en-us
+When     every month on day 1 at 06:10
+Use      payments.csv as input, invoices.xlsx as input,
+         invoice-state.csv as output, payment-check.xlsx as output
+
+Do
+  # an invoice may be paid in parts: first one line for each invoice
+  Open   payments.csv
+  Summarize by Invoice No
+    total Received       as Received
+    latest Payment Date  as Last Payment
+  Call it payments so far
+
+  Open   invoices.xlsx
+  Match  with payments so far by Invoice No
+  Fill   Received with 0
+  Add    Difference: Amount - Received
+
+  # a few cents or dollars less are not worth a reminder, but somebody should know
+  Choose State
+    "paid"            when Difference at most 0
+    "not paid"        when Received is 0
+    "a little short"  when Difference at most 3
+    "partly paid"     otherwise
+  Call it checked
+  Save   as invoice-state.csv
+
+  # how much money is in which state
+  Open   checked
+  Summarize by State
+    count             as Invoices
+    total Amount      as Amount
+    total Difference  as Still Open
+  PartOfAll
+    amount   Amount
+    percent  Share of Amount
+  Sort   by Amount, highest first
+  Save   as payment-check.xlsx

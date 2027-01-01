@@ -5,7 +5,7 @@ it uses the American format (`Import en-us`). `tr/` is the same set written whol
 a task may name its files, columns and messages in Turkish. The keywords, settings and commands stay English in both.
 The tables below describe the English set; the [Turkish set](#the-turkish-set) is listed at the end.
 
-Every folder comes with its own data and runs by itself. From the project root:
+Every folder comes with its own data and runs by itself; only the tasks of `company` build on each other. From the project root:
 
 ```
 .venv/bin/kostur explain samples/en/basics/debt-report.task
@@ -45,6 +45,9 @@ Every folder comes with its own data and runs by itself. From the project root:
 | `office` | `branch-report.task` | a monthly report of medium size: one file for each branch, two result files, and the share of each branch and of its best product group; the library uses one of its own steps in the other (`lib/share.lib`) |
 | | `order-proposal.task` | a proposal of what to order, of medium size: stock and rules in two files, an urgency, a total for each supplier; a library with a `yes/no` parameter (`lib/stock.lib`) |
 | | `weekly-follow-up.task` | a large task in five numbered parts: what is open after the payments, how late it is, a list, a line for each representative, one e-mail for each customer after approval; two libraries, one with a `date` parameter (`lib/balance.lib`, `lib/delay.lib`); the approval screen warns about an unknown customer and a missing address |
+| `company` | `1-sales.task` | the month end of a company, first task: the sales of six branches in one table, with price and cost from the list of products; writes the file that later tasks read (`lib/sales.lib`, `lib/share.lib`) |
+| | `2-payments.task` | payments in parts against 1,400 invoices, and the state of each invoice |
+| | `3-overdue.task` | reads what `2-payments.task` wrote: customers with overdue invoices and what to do next; a library that uses another one (`lib/closing.lib`, `lib/balance.lib`) |
 | `privacy` | `masked-list.task` | taking personal data out with `Mask` and `Only`; `replacing old`, so that no copy is kept |
 | | `hide-phone.task` | hiding a pattern behind a step with a meaningful name (`lib/hide.lib`) |
 | `region` | `us-orders.task` | US number and date format, csv with commas (`Import en-us`) |
@@ -59,6 +62,9 @@ Nobody in it exists, and every address ends in `example.com`. The script `make_c
 .venv/bin/python samples/make_company.py
 ```
 
+Its tasks are the month end of the company, and run in the order of their numbers, because a task reads what an earlier one has written. A task that starts too early stops and names the file that is missing.
+The data ends on 31 December 2026 and the tasks look at `last month`, so their results in `tests/expected/` are those of 1 January 2027; later in that month the sales stay the same and the delays grow.
+
 ## Trying them all at once
 
 ```
@@ -66,7 +72,7 @@ Nobody in it exists, and every address ends in `example.com`. The script `make_c
 ```
 
 All the samples are checked, tried and run in a temporary folder; the screen output and the written files are compared with those in `tests/expected/en/` and `tests/expected/tr/`.
-The date always counts as 31.12.2026, and no e-mail is sent. Every core verb and every ready library must appear in at least one sample.
+The date always counts as 31.12.2026, for the tasks of `company` as 01.01.2027, and no e-mail is sent. Of a written file with more than 200 rows the first 20 are kept, with the number of rows and the totals. Every core verb and every ready library must appear in at least one sample.
 
 If you changed something in the language on purpose, or added a new sample, renew the expected results and **read the difference**:
 
@@ -134,6 +140,9 @@ Step and field names of a library stay ASCII (K107), so the library steps there 
 | `ofis` | `şube-raporu.task` | `branch-report.task` |
 | | `sipariş-önerisi.task` | `order-proposal.task` |
 | | `haftalik-takip.task` | `weekly-follow-up.task` |
+| `şirket` | `1-satışlar.task` | `1-sales.task` |
+| | `2-ödemeler.task` | `2-payments.task` |
+| | `3-gecikenler.task` | `3-overdue.task` |
 | `gizlilik` | `maskeli-liste.task` | `masked-list.task` |
 | | `telefon-gizle.task` | `hide-phone.task` |
 | `bölge` | `odenmemis-siparisler.task` | `us-orders.task` (Turkish format, `Import tr`) |

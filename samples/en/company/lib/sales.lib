@@ -1,0 +1,16 @@
+Library sales
+
+# what was really earned with a sale: goods that came back count for nothing
+Step     NetSales
+  returned  column
+  quantity  column
+  price     column
+  cost      column
+  discount  column
+  net       new column
+  profit    new column
+Do
+  Keep     returned is no
+  Fill     discount with 0
+  Add      net: quantity * price - discount
+  Add      profit: net - quantity * cost

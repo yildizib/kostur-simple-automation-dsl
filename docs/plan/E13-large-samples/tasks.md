@@ -39,11 +39,11 @@ Out of scope: The tasks of the company.
 Documents: `samples/README.md`, `samples/`
 
 ## T05 company-first-half
-status: planned | issue: | branch: | pr: | depends: T04
+status: verified | issue: github#124 | branch: feature/E13-T05-company-first-half | pr: | depends: T04
 Goal: A person runs the first three tasks of the month end: sales of all branches, payments against invoices, overdue customers.
-- [ ] E13-T05-C1: The three tasks run in their order in both sets, each on the files written before it, and give their kept results.
-- [ ] E13-T05-C2: Each has 30 to 80 lines and imports a library; one library is used by at least two tasks, and one library calls another.
-- [ ] E13-T05-C3: A task started before the one it depends on stops, and the message names the missing file.
+- [x] E13-T05-C1: The three tasks run in their order in both sets, each on the files written before it, and give their kept results.
+- [x] E13-T05-C2: Each has 30 to 80 lines and imports a library; one library is used by at least two tasks, and one library calls another.
+- [x] E13-T05-C3: A task started before the one it depends on stops, and the message names the missing file.
 Out of scope: Targets and the report.
 Documents: `samples/README.md`, `samples/`
 

@@ -1,0 +1,47 @@
+Month end 3: customers with overdue invoices
+
+# Third task of the month end. It takes the invoices that task 2 has checked
+# and lists the customers who are late. Task 6 reads the file
+# overdue-by-branch.csv.
+Import   closing, share, en-us
+When     every month on day 1 at 06:20
+Use      invoice-state.csv as input, customers.xlsx as input,
+         overdue-customers.xlsx as output, overdue-by-branch.csv as output
+
+Do
+  Open   invoice-state.csv
+  Keep   State is any of not paid, partly paid
+  Overdue
+    amount    Amount
+    received  Received
+    due       Due Date
+    on        today
+    rest      Open Amount
+    days      Days Late
+  Match  with customers.xlsx by Customer Code
+  Call it overdue invoices
+
+  # one line for each customer, the largest debt first
+  Summarize by Customer Code, Customer, Branch
+    count              as Invoices
+    total Open Amount  as Open Amount
+    highest Days Late  as Longest Delay
+  PartOfGroup
+    amount   Open Amount
+    group    Branch
+    percent  Share of Branch
+  Choose Next Step
+    "lawyer"       when Longest Delay over 90 and Open Amount over 5000
+    "phone call"   when Longest Delay over 45
+    "e-mail"       otherwise
+  Sort   by Open Amount, highest first
+  Save   as overdue-customers.xlsx
+
+  # one line for each branch, for the report of the month
+  Open   overdue invoices
+  Remove Branch is empty
+  Summarize by Branch
+    count              as Overdue Invoices
+    total Open Amount  as Overdue
+  Sort   by Branch
+  Save   as overdue-by-branch.csv
