@@ -2,6 +2,30 @@
 
 The newest session is on top. The decisions in force are listed in [MEMORY.md](MEMORY.md).
 
+## 2027-01-02: what the large samples showed
+
+For the developer, to be talked over; nothing of it is decided and the language was not changed. Nine tasks of 30 to 65 lines were written in each language (E13).
+The results are right: a separate calculation gives the same rows for every file of the company. These are the places where the language made the task longer or its result less readable.
+
+1. **Nothing rounds.** A percent or an average goes into a csv file with up to 28 digits, such as `90.05772368421052631578947368`, and into an Excel cell with 16.
+   Written instead: `Add percent: amount / sum * 100`, and the digits stay. A reader would expect `90.06`.
+2. **The share of the whole table needs a trick.** `Total ... as` without `by` leaves one row, which `Match` cannot join to the others, because there is no common column.
+   Written instead: `Add everything: "all"`, a column with the same word in every row, only to group by it.
+3. **`Match` warns about what is normal.** An invoice without any payment is no mistake, but every one of them is listed in a notice, 346 invoices in the company, and hides a notice that matters.
+   Written instead: `Fill Received with 0`, which says what the gap means, but the notice stays.
+4. **There is no last day of last month.** `before last day of last month` is not understood, so the month end must run on the first day or its delays grow.
+   Written instead: `on today`, and the hope that the task runs on time.
+5. **`once per` counts only in days.** "Once for each month" cannot be said.
+   Written instead: `once per E-mail every 20 days`, and a comment that explains it.
+6. **Ways of writing a name are not brought together.** `STORE` and `store`, or a payer written in capitals, cannot be made one. `Count by Channel` gives four rows for two channels.
+   Written instead: `Match with payments so far by Invoice No`, so that the number counts and the name is left out of the work.
+7. **A name cannot hold `by` or `in`.** `Call it sales by branch` is K107, although it is how a person would name the table.
+   Written instead: `Call it branch sales`.
+8. **Excel files are always Turkish in their dates and yes/no.** With `Import en-us` too, a date cell gets the format `DD.MM.YYYY` and yes/no becomes `evet` or `hayır` (`spec.md` 18.2).
+   Written instead: `Only Invoice No, Customer, Representative, Due Date, Days Late, Degree, Open Amount`, which leaves yes/no columns out; the format of the date cannot be changed.
+
+The long numbers (1) and the long notice (3) are what a reader meets first; the developer may want to look at these two before the reading test.
+
 ## 2027-01-01 15:06: simulation of the new grammar
 
 Continues 14:01. Nothing is implemented; the spec and the code were not changed. A small model of the decided grammar was written outside the repository and

@@ -30,7 +30,7 @@ The commands of all checks are in `.devflow/config.yml`.
 | [language/verbs.md](language/verbs.md) | everyone | how the 13 verbs of the core are written and what they do |
 | [language/libraries.md](language/libraries.md) | who writes a library | `Import`, `Step`, `File`, `Native`; the ready libraries |
 | [language/errors.md](language/errors.md) | everyone | error messages and their solutions |
-| [language/examples.md](language/examples.md) | everyone | five examples: a report, e-mail, a combined job, a library of your own, masking |
+| [language/examples.md](language/examples.md) | everyone | six examples: a report, e-mail, a combined job, a library of your own, masking, the month end of a company |
 | [../libs/](../libs/README.md) | who writes a library | the standard libraries and how to add one |
 | [../samples/](../samples/README.md) | everyone | samples that run, sorted into categories |
 | [skills/writing-kostur-tasks/SKILL.md](skills/writing-kostur-tasks/SKILL.md) | AI | a summary that is enough on its own to write a task |

@@ -177,3 +177,58 @@ Do
 ```
 
 Without the `Only` line the original `E-mail` column would stay in the file too.
+
+## 6. Large job: the month end of a company
+
+> "At the end of the month, tell every branch manager what their branch sold, earned and still has to collect."
+
+Such a job is not one long task. It is six tasks of 40 to 50 lines, and each reads what the earlier ones have written. This is the last of them;
+the others, their libraries and the data are in [samples/en/company/](../../samples/en/company/README.md).
+
+```task
+Month end 6: the report to the branches
+
+# Last task of the month end. It puts the results of the tasks 1, 3 and 5 side
+# by side, one line for each branch, and sends every manager the numbers of
+# their own branch. Nothing is sent before you have said yes.
+Import   share, en-us
+When     every month on day 1 at 07:00
+Use      month-sales.csv as input, target-by-branch.csv as input,
+         overdue-by-branch.csv as input, branches.xlsx as input,
+         month-report.xlsx as output, Send email
+
+Do
+  Open   month-sales.csv
+  Summarize by Branch
+    count         as Receipts
+    total Profit  as Profit
+  Match  with target-by-branch.csv by Branch
+  Match  with overdue-by-branch.csv by Branch
+
+  # a branch without late customers is not in the list of task 3
+  Fill   Overdue with 0
+  Fill   Overdue Invoices with 0
+  PartOfAll
+    amount   Sales
+    percent  Share of Sales
+  Choose Result
+    "target reached"  when Reached at least 100
+    "close to it"     when Reached at least 90
+    "below target"    otherwise
+  Sort   by Sales, highest first
+  Save   as month-report.xlsx
+
+  # the e-mail goes to the manager of the branch, once for each month
+  Match  with branches.xlsx by Branch
+  Send email  once per E-mail every 20 days
+    to        E-mail
+    subject   "Month end {Branch}: {Result}"
+    body      "Dear {Manager}, {Branch} sold {Sales} USD against a target of {Target} USD and earned {Profit} USD. Still overdue: {Overdue} USD in {Overdue Invoices} invoices."
+    if empty  stop
+
+Ask me   before Send email
+```
+
+- The first three files come from other tasks. If one of them is missing, the task stops and names it.
+- `PartOfAll` is a step of a library of the company, `lib/share.lib`; five of the six tasks use it.
+- A branch without late customers has no row in `overdue-by-branch.csv`. Without the two `Fill` lines its manager would get an empty amount, and `if empty  stop` would stop the task.

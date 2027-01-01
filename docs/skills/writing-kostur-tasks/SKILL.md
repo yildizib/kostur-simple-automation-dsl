@@ -268,4 +268,6 @@ Loops, variables, `If`, "last quarter", attachments, moving files, reading PDF a
 do not exist. If such a request comes, tell the person the missing part and write the remaining
 part. If nothing remains, do not produce another result under the name of the requested file; ask the person first. For "last quarter" two fixed dates can be used; say that they must be changed every quarter.
 
-Instead of growing a long job in one file, split it into small tasks.
+Instead of growing a long job in one file, split it into small tasks of at most 80 lines. Each writes a csv or Excel file `as output`, and a later one reads it `as input`.
+Begin the file names with the number of the order (`1-sales.task`), say in the comment at the top which task reads the file, and put a calculation that several tasks need into a library.
+`samples/en/company/` is a whole example with six tasks and five libraries, `samples/en/office/weekly-follow-up.task` one large task with a library for each calculation.
