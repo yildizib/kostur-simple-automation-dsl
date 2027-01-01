@@ -1,0 +1,43 @@
+Ay sonu 1: bütün şubelerin satışları
+
+# Ay sonunun ilk görevi. Altı şubenin fişlerini bir araya getirir, ne
+# kazanıldığını hesaplar ve ayın satışlarını yazar.
+# ay-satışları.csv dosyasını 4, 5 ve 6 numaralı görevler okur.
+Import   satis, pay, tr
+When     every month on day 1 at 06:00
+Use      every .csv in satışlar as input, ürünler.xlsx as input,
+         ay-satışları.csv as output, şubeye-göre-satış.xlsx as output
+
+Do
+  # her şube için bir dosya; dosyanın adı şubenin adıdır
+  Open   every .csv in satışlar, file name as Şube
+  Keep   Tarih in last month
+
+  # fiyat ve maliyet ürün listesinden gelir
+  Match  with ürünler.xlsx by Ürün Kodu
+  NetSatis
+    iade     İade
+    adet     Adet
+    fiyat    Birim Fiyat
+    maliyet  Alış Fiyatı
+    indirim  İndirim
+    net      Satış
+    kar      Kâr
+  Call it satılanlar
+
+  # sonraki görevlerin okuduğu dosya
+  Only   Şube, Tarih, Fiş No, Ürün Kodu, Ürün, Grup, Temsilci Kodu, Kanal, Adet, Satış, Kâr
+  Save   as ay-satışları.csv
+
+  # her şube için bir satır
+  Open   satılanlar
+  Summarize by Şube
+    count          as Fiş Sayısı
+    total Satış    as Satış
+    total Kâr      as Kâr
+    average Satış  as Ortalama Fiş
+  GenelPay
+    tutar  Satış
+    yuzde  Toplamdaki Payı
+  Sort   by Satış, highest first
+  Save   as şubeye-göre-satış.xlsx

@@ -1,0 +1,25 @@
+# how big a part is, in percent: of the whole table, or of its own group
+Library share
+
+Step     PartOfAll
+  amount   column
+  percent  new column
+Do
+  # the same word in every row makes the whole table one group
+  Add      everything: "all"
+  PartOfGroup
+    amount   amount
+    group    everything
+    percent  percent
+
+Step     PartOfGroup
+  amount   column
+  group    column
+  percent  new column
+Do
+  Call it  rows
+  Total    amount by group as sum
+  Call it  totals
+  Open     rows
+  Match    with totals by group
+  Add      percent: amount / sum * 100

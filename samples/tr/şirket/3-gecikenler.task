@@ -1,0 +1,47 @@
+Ay sonu 3: vadesi geçmiş faturası olan müşteriler
+
+# Ay sonunun üçüncü görevi. 2 numaralı görevin kontrol ettiği faturaları
+# alır ve geciken müşterileri listeler. şubeye-göre-geciken.csv dosyasını
+# 6 numaralı görev okur.
+Import   kapanis, pay, tr
+When     every month on day 1 at 06:20
+Use      fatura-durumu.csv as input, müşteriler.xlsx as input,
+         geciken-müşteriler.xlsx as output, şubeye-göre-geciken.csv as output
+
+Do
+  Open   fatura-durumu.csv
+  Keep   Durum is any of ödenmedi, kısmen ödendi
+  Gecikmis
+    tutar  Tutar
+    gelen  Gelen
+    vade   Vade
+    gunde  today
+    kalan  Açık Tutar
+    gun    Gecikme Günü
+  Match  with müşteriler.xlsx by Cari Kodu
+  Call it geciken faturalar
+
+  # her müşteri için bir satır, en büyük borç en üstte
+  Summarize by Cari Kodu, Müşteri, Şube
+    count                 as Fatura Sayısı
+    total Açık Tutar      as Açık Tutar
+    highest Gecikme Günü  as En Uzun Gecikme
+  GrupPay
+    tutar  Açık Tutar
+    grup   Şube
+    yuzde  Şubedeki Payı
+  Choose Sonraki Adım
+    "avukat"   when En Uzun Gecikme over 90 and Açık Tutar over 5000
+    "telefon"  when En Uzun Gecikme over 45
+    "e-posta"  otherwise
+  Sort   by Açık Tutar, highest first
+  Save   as geciken-müşteriler.xlsx
+
+  # ayın raporu için her şubeye bir satır
+  Open   geciken faturalar
+  Remove Şube is empty
+  Summarize by Şube
+    count             as Geciken Fatura
+    total Açık Tutar  as Geciken Tutar
+  Sort   by Şube
+  Save   as şubeye-göre-geciken.csv

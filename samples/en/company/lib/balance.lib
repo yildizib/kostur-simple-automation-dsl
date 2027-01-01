@@ -1,0 +1,11 @@
+Library balance
+
+# what is still to be paid; an invoice without any payment is open in full, a paid one leaves the list
+Step     OpenBalance
+  amount    column
+  received  column
+  rest      new column
+Do
+  Fill     received with 0
+  Add      rest: amount - received
+  Keep     rest over 0

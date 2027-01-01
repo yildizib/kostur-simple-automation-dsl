@@ -1,0 +1,19 @@
+# kapanış günündeki açık kalemler; neyin açık olduğunu bakiye kütüphanesi söyler
+Library kapanis
+Import   bakiye
+
+# yalnızca o gün vadesi geçmiş olanlar kalır
+Step     Gecikmis
+  tutar  column
+  gelen  column
+  vade   column
+  gunde  date
+  kalan  new column
+  gun    new column
+Do
+  AcikBakiye
+    tutar  tutar
+    gelen  gelen
+    kalan  kalan
+  Keep     vade before gunde
+  Add      gun: gunde - vade

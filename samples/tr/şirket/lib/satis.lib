@@ -1,0 +1,16 @@
+Library satis
+
+# bir satıştan gerçekten ne kazanıldı: geri gelen mal sayılmaz
+Step     NetSatis
+  iade     column
+  adet     column
+  fiyat    column
+  maliyet  column
+  indirim  column
+  net      new column
+  kar      new column
+Do
+  Keep     iade is no
+  Fill     indirim with 0
+  Add      net: adet * fiyat - indirim
+  Add      kar: net - adet * maliyet

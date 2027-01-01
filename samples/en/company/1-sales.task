@@ -1,0 +1,43 @@
+Month end 1: the sales of all branches
+
+# First task of the month end. It brings the receipts of the six branches
+# together, works out what was earned, and writes the sales of the month.
+# The tasks 4, 5 and 6 read the file month-sales.csv.
+Import   sales, share, en-us
+When     every month on day 1 at 06:00
+Use      every .csv in sales as input, products.xlsx as input,
+         month-sales.csv as output, sales-by-branch.xlsx as output
+
+Do
+  # one file for each branch; the name of the file is the branch
+  Open   every .csv in sales, file name as Branch
+  Keep   Date in last month
+
+  # price and cost come from the list of products
+  Match  with products.xlsx by Product Code
+  NetSales
+    returned  Returned
+    quantity  Quantity
+    price     Unit Price
+    cost      Purchase Price
+    discount  Discount
+    net       Sales
+    profit    Profit
+  Call it sold
+
+  # the file for the next tasks
+  Only   Branch, Date, Receipt No, Product Code, Product, Group, Rep Code, Channel, Quantity, Sales, Profit
+  Save   as month-sales.csv
+
+  # one line for each branch
+  Open   sold
+  Summarize by Branch
+    count          as Receipts
+    total Sales    as Sales
+    total Profit   as Profit
+    average Sales  as Average Receipt
+  PartOfAll
+    amount   Sales
+    percent  Share of All
+  Sort   by Sales, highest first
+  Save   as sales-by-branch.xlsx
