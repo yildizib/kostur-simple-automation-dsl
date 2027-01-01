@@ -12,22 +12,22 @@ from tests.memory import World, task
 from tests.spec_tables import ROOT
 
 # sha256 (first 16 characters) of the results kept for the samples; they must never change unintended.
-# E08 translated the messages of the program, so the hashes were renewed after reading the diff of tests/expected.
+# E08 translated the messages (T01-T05) and the sample names (T06); the hashes were renewed after reading the diff.
 RESULTS_OF_0_1_0 = {
-    "bolge/abd-siparisleri.txt": "73bd341ec7afaa49",
-    "eposta/gercek-gonderim.txt": "b6b2e4a1abb4d395",
-    "eposta/haftalik-tahsilat.txt": "3787ad531afab04a",
-    "eposta/hatirlatma.txt": "7dbd47825361a386",
-    "gizlilik/maskeli-liste.txt": "2a1ac478937d2301",
-    "gizlilik/telefon-gizle.txt": "cedaea5ebdb66a21",
-    "kutuphane/cok-gecikenler.txt": "0df100f580ee5a1b",
-    "kutuphane/ozet-liste.txt": "5025f87f142407db",
-    "rapor/aciliyet.txt": "a19caedfa99d4dc4",
-    "rapor/temsilci-raporu.txt": "3c274a410a056e3b",
-    "temel/azalan-stok.txt": "c87085b8cdd722a5",
-    "temel/borc-raporu.txt": "8445cb0a6fc4f2e5",
-    "temel/odeme-durumu.txt": "b2e16c592ba7f96d",
-    "temel/stok-degeri.txt": "e38aceb5f239a6e1",
+    "region/us-orders.txt": "73bd341ec7afaa49",
+    "email/real-sending.txt": "113fd8dc5cb0e600",
+    "email/weekly-collection.txt": "4b1b8f26a086a9b8",
+    "email/reminder.txt": "f94c2b95197c529a",
+    "privacy/masked-list.txt": "d49d51a4f3750813",
+    "privacy/hide-phone.txt": "d0c633ddf4a8cc88",
+    "library/very-late.txt": "0abda367251f57ba",
+    "library/summary-list.txt": "96d0c5c4e5a5fee4",
+    "report/urgency.txt": "015a1f09cb56335e",
+    "report/representative-report.txt": "5cfa60c4931d5622",
+    "basics/low-stock.txt": "320909ac5a9ad478",
+    "basics/debt-report.txt": "23c6775c61c14e84",
+    "basics/payment-status.txt": "6744a35ef7f8b832",
+    "basics/stock-value.txt": "2be5ce96fc891c60",
 }
 
 

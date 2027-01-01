@@ -1,0 +1,37 @@
+=== check
+No errors.
+
+=== explain
+Masked customer list
+
+It may use: customers.xlsx, shared.xlsx
+
+Steps:
+  - customers.xlsx is opened.
+  - The column 'masked e-mail' is calculated with Mask (from: E-mail, first: 2, last: 4).
+  - Only these columns remain: Customer Code, Representative, masked e-mail.
+  - The table is saved to the file shared.xlsx.
+
+=== try
+line   7  customers.xlsx is opened.  → 4 rows
+line   8  The column 'masked e-mail' is calculated with Mask (from: E-mail, first: 2, last: 4).  → 4 rows
+line  13  Only these columns remain: Customer Code, Representative, masked e-mail.  → 4 rows
+line  14  The table is saved to the file shared.xlsx.  → 4 rows
+
+If it had run:
+- 4 rows will be written to shared.xlsx
+
+This was a rehearsal; nothing changed.
+
+=== run
+
+Done:
+- shared.xlsx written (4 rows)
+
+=== shared.xlsx
+[Sheet]
+'Customer Code' (General) | 'Representative' (General) | 'masked e-mail' (General)
+'M1' (General) | 'Selin' (General) | 'de***********.com' (General)
+'M2' (General) | 'Selin' (General) | 'ay**********.com' (General)
+'M3' (General) | 'Murat' (General) | 'ca*********.com' (General)
+'M4' (General) | 'Murat' (General) | None (General)

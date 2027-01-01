@@ -110,7 +110,7 @@ Format
 
 ## Your own library
 
-Put the file in the task folder under `lib/`: `lib/tahsilat.lib`.
+Put the file in the task folder under `lib/`: `lib/collection.lib`.
 
 ```lib
 Library tahsilat
@@ -129,7 +129,7 @@ Do
 - **Parameters** are used in the body by their names. All are required.
 - **If you add a new column,** take its name from the caller with `new column`; otherwise the names clash when the step is used twice.
 - **You cannot give permission:** if the library opens a file or sends e-mail, this must also be written on the `Use` and `Ask me` lines of the task.
-- **Check:** `kostur check lib/tahsilat.lib`
+- **Check:** `kostur check lib/collection.lib`
 
 | Parameter type | What does the caller write? |
 |---|---|

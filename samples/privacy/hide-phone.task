@@ -1,0 +1,16 @@
+Call list without phone numbers
+
+Import   csv, regex, hide
+Use      call-list.csv, shared.csv
+
+Do
+  Open   call-list.csv
+  HidePhone
+    from   Phone
+    into   hidden phone
+  Extract
+    from     Note
+    pattern  "SP-\d+"
+    into     order
+  Only   Name, hidden phone, order
+  Save   as shared.csv

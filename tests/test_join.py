@@ -69,7 +69,7 @@ def test_e02_t04_c4_a_column_dropped_by_join_is_gone():
 
 
 def test_e02_t04_c5_the_sample_writes_one_draft_per_customer():
-    sample = ROOT / "samples" / "eposta" / "kalem-listesi.task"
+    sample = ROOT / "samples" / "email" / "item-list.task"
     assert "Join" in sample.read_text("utf-8")
-    kept = (ROOT / "tests" / "expected" / "eposta" / "kalem-listesi.txt").read_text("utf-8")
+    kept = (ROOT / "tests" / "expected" / "email" / "item-list.txt").read_text("utf-8")
     assert kept.count("demir@example.com") >= 1 and kept.count("ayse@example.com") >= 1

@@ -8,7 +8,7 @@ from kostur.scheduler import launchd
 from tests.test_cli import answer, folder  # noqa: F401
 
 OLD_NAMES = ["kilit", "bekleyen", "gonderilen", "zamanlayici"]
-TASK = "haftalik-tahsilat.task"
+TASK = "weekly-collection.task"
 
 
 def test_e08_t10_c1_the_names_of_the_files_are_english():

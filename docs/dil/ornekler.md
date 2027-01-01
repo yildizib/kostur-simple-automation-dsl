@@ -4,8 +4,8 @@ The columns used in the examples:
 
 | File | Columns |
 |---|---|
-| `faturalar.xlsx` | `Fatura No` (text), `Müşteri Kodu` (text), `Tutar` (number), `Son Ödeme` (date), `Ödendi` (yes/no) |
-| `musteriler.xlsx` | `Müşteri Kodu` (text), `Müşteri` (text), `E-posta` (text), `Temsilci` (text) |
+| `invoices.xlsx` | `Invoice No` (text), `Customer Code` (text), `Amount` (number), `Due Date` (date), `Paid` (yes/no) |
+| `customers.xlsx` | `Customer Code` (text), `Customer` (text), `E-mail` (text), `Representative` (text) |
 
 ## 1. Report: who owes the most
 
@@ -15,14 +15,14 @@ The columns used in the examples:
 Unpaid total by customer
 
 Import   excel
-Use      faturalar.xlsx, borclar.xlsx
+Use      invoices.xlsx, debts.xlsx
 
 Do
-  Open   faturalar.xlsx
-  Keep   Ödendi is no
-  Total  Tutar by Müşteri Kodu
-  Sort   by Tutar, highest first
-  Save   as borclar.xlsx
+  Open   invoices.xlsx
+  Keep   Paid is no
+  Total  Amount by Customer Code
+  Sort   by Amount, highest first
+  Save   as debts.xlsx
 ```
 
 ## 2. Reminder: one e-mail for every invoice
@@ -34,20 +34,20 @@ Late invoice reminders
 
 Import   excel, email
 When     every weekday at 09:00
-Use      faturalar.xlsx, musteriler.xlsx, Email
+Use      invoices.xlsx, customers.xlsx, Email
 
 Do
-  Open   faturalar.xlsx
-  Keep   Ödendi is no
-  Keep   Son Ödeme before today
-  Match  with musteriler.xlsx by Müşteri Kodu
-  Email  once per Fatura No
-    to       E-posta
-    subject  "Ödeme hatırlatması: {Fatura No}"
-    body     "Sayın {Müşteri}, {Fatura No} numaralı {Tutar} TL faturanızın vadesi geçti."
+  Open   invoices.xlsx
+  Keep   Paid is no
+  Keep   Due Date before today
+  Match  with customers.xlsx by Customer Code
+  Email  once per Invoice No
+    to       E-mail
+    subject  "Payment reminder: {Invoice No}"
+    body     "Dear {Customer}, your invoice {Invoice No} of {Amount} TL is overdue."
 
 Ask me   before Email
-Problem  E-posta is empty: skip and tell me
+Problem  E-mail is empty: skip and tell me
 ```
 
 ## 2b. One e-mail per customer with every invoice
@@ -58,24 +58,24 @@ Problem  E-posta is empty: skip and tell me
 One reminder per customer, listing every unpaid invoice
 
 Import   excel, email
-Use      faturalar.xlsx, musteriler.xlsx, Email
+Use      invoices.xlsx, customers.xlsx, Email
 
 Do
-  Open   faturalar.xlsx
-  Keep   Ödendi is no
-  Match  with musteriler.xlsx by Müşteri Kodu
-  Add    Kalem: "{Fatura No} - {Tutar} TL - son ödeme {Son Ödeme}"
-  Join   Kalem by Müşteri, E-posta
-  Email  once per E-posta
-    to       E-posta
-    subject  "Ödenmemiş faturalarınız"
-    body     "Sayın {Müşteri}, ödenmemiş faturalarınız:\n{Kalem}"
+  Open   invoices.xlsx
+  Keep   Paid is no
+  Match  with customers.xlsx by Customer Code
+  Add    Item: "{Invoice No} - {Amount} TL - due {Due Date}"
+  Join   Item by Customer, E-mail
+  Email  once per E-mail
+    to       E-mail
+    subject  "Your unpaid invoices"
+    body     "Dear {Customer}, your unpaid invoices:\n{Item}"
 
 Ask me   before Email
-Problem  E-posta is empty: skip and tell me
+Problem  E-mail is empty: skip and tell me
 ```
 
-`Join` puts the `Kalem` lines of one customer below each other; `E-posta` is in the `by` list so the e-mail step can still use it.
+`Join` puts the `Item` lines of one customer below each other; `E-mail` is in the `by` list so the e-mail step can still use it.
 
 ## 3. Combined job: weekly collection follow-up
 
@@ -86,49 +86,49 @@ Weekly collection follow-up
 
 Import   excel, email
 When     every Monday at 09:00
-Use      faturalar.xlsx, musteriler.xlsx, tahsilat.xlsx, Email
+Use      invoices.xlsx, customers.xlsx, collection.xlsx, Email
 
 Do
-  Open   faturalar.xlsx
-  Keep   Ödendi is no
-  Keep   Son Ödeme before today
-  Add    gecikme: today - Son Ödeme
-  Match  with musteriler.xlsx by Müşteri Kodu
-  Choose durum
-    "acil"        when gecikme over 60
-    "uyarı"       when gecikme over 30
-    "hatırlatma"  otherwise
-  Call   it geciken faturalar
+  Open   invoices.xlsx
+  Keep   Paid is no
+  Keep   Due Date before today
+  Add    days late: today - Due Date
+  Match  with customers.xlsx by Customer Code
+  Choose status
+    "urgent"      when days late over 60
+    "warning"     when days late over 30
+    "reminder"    otherwise
+  Call   it late invoices
 
-  Sort   by gecikme, highest first
-  Save   as tahsilat.xlsx
+  Sort   by days late, highest first
+  Save   as collection.xlsx
 
-  # yalnızca 30 günü geçenlere yazılır
-  Open   geciken faturalar
-  Keep   durum is acil or durum is uyarı
-  Total  Tutar by Müşteri, E-posta
-  Email  once per E-posta every 7 days
-    to       E-posta
-    subject  "Ödeme hatırlatması"
-    body     "Sayın {Müşteri}, 30 günden fazla gecikmiş {Tutar} TL ödemeniz var."
+  # only the invoices more than 30 days late get an e-mail
+  Open   late invoices
+  Keep   status is urgent or status is warning
+  Total  Amount by Customer, E-mail
+  Email  once per E-mail every 7 days
+    to       E-mail
+    subject  "Payment reminder"
+    body     "Dear {Customer}, you have {Amount} TL that is more than 30 days overdue."
 
 Ask me   before Email
-Problem  E-posta is empty: skip and tell me
+Problem  E-mail is empty: skip and tell me
 ```
 
 Three places to notice:
 
-- The `Total` line also has `E-posta`; without it the `Email` step could not find the address.
+- The `Total` line also has `E-mail`; without it the `Email` step could not find the address.
 - The message says "more than 30 days late" because `Keep` removed the newer delays. If it said "your total overdue
   debt", the task would run without an error but the customer would get wrong information.
 - An invoice without a customer record enters the report, its e-mail is skipped and reported.
 
 ## 4. Writing your own part and reusing it
 
-"Those that are so many days past due" is needed in many tasks. It is written once in `lib/tahsilat.lib`:
+"Those that are so many days past due" is needed in many tasks. It is written once in `lib/collection.lib`:
 
 ```lib
-Library tahsilat
+Library collection
 
 Step     Overdue
   due    column
@@ -145,18 +145,18 @@ The task only uses it:
 ```task
 Invoices over 60 days late
 
-Import   excel, tahsilat
-Use      faturalar.xlsx, cok-gecikenler.xlsx
+Import   excel, collection
+Use      invoices.xlsx, very-late.xlsx
 
 Do
-  Open   faturalar.xlsx
-  Keep   Ödendi is no
+  Open   invoices.xlsx
+  Keep   Paid is no
   Overdue
-    due    Son Ödeme
+    due    Due Date
     days   60
-    late   gecikme
-  Sort   by gecikme, highest first
-  Save   as cok-gecikenler.xlsx
+    late   days late
+  Sort   by days late, highest first
+  Save   as very-late.xlsx
 ```
 
 ## 5. Masking and sharing
@@ -167,17 +167,17 @@ Do
 Masked customer list
 
 Import   excel, masking
-Use      musteriler.xlsx, paylasim.xlsx
+Use      customers.xlsx, shared.xlsx
 
 Do
-  Open   musteriler.xlsx
+  Open   customers.xlsx
   Mask
-    from   E-posta
+    from   E-mail
     first  2
     last   4
-    into   maskeli e-posta
-  Only   Müşteri Kodu, Temsilci, maskeli e-posta
-  Save   as paylasim.xlsx
+    into   masked e-mail
+  Only   Customer Code, Representative, masked e-mail
+  Save   as shared.xlsx
 ```
 
-Without the `Only` line the original `E-posta` column would stay in the file too.
+Without the `Only` line the original `E-mail` column would stay in the file too.

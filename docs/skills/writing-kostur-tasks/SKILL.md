@@ -30,14 +30,14 @@ Weekly collection follow-up
 
 Import   excel, email
 When     every Monday at 09:00
-Use      faturalar.xlsx, musteriler.xlsx, tahsilat.xlsx, Email
+Use      faturalar.xlsx, customers.xlsx, tahsilat.xlsx, Email
 
 Do
   Open   faturalar.xlsx
   Keep   Ödendi is no
   Keep   Son Ödeme before today
   Add    gecikme: today - Son Ödeme
-  Match  with musteriler.xlsx by Müşteri Kodu
+  Match  with customers.xlsx by Müşteri Kodu
   Choose durum
     "acil"        when gecikme over 60
     "uyarı"       when gecikme over 30

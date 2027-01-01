@@ -34,15 +34,15 @@ def test_weekly_task():
     assert task.title == "Weekly collection follow-up"
     assert [i.name for i in task.imports] == ["excel", "email"]
     assert task.when == ast.When("monday", None, 9, 0, line=4)
-    assert [(u.kind, u.name) for u in task.uses][-2:] == [("file", "tahsilat.xlsx"), ("step", "Email")]
+    assert [(u.kind, u.name) for u in task.uses][-2:] == [("file", "collection.xlsx"), ("step", "Email")]
     assert len(task.steps) == 13
     assert [a.name for a in task.approvals] == ["Email"]
-    assert [p.column for p in task.problems] == ["E-posta"]
+    assert [p.column for p in task.problems] == ["E-mail"]
     choose, email = task.steps[5], task.steps[12]
     assert isinstance(choose, ast.Choose) and len(choose.cases) == 2
-    assert (email.name, email.once_per, email.every_days) == ("Email", "E-posta", 7)
+    assert (email.name, email.once_per, email.every_days) == ("Email", "E-mail", 7)
     assert [a.name for a in email.args] == ["to", "subject", "body"]
-    assert email.args[1].value == ast.Quoted("Ödeme hatırlatması")
+    assert email.args[1].value == ast.Quoted("Payment reminder")
 
 
 def test_encoding_and_line_ends():

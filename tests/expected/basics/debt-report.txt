@@ -1,0 +1,39 @@
+=== check
+No errors.
+
+=== explain
+Unpaid total by customer
+
+It may use: invoices.xlsx, debts.xlsx
+
+Steps:
+  - invoices.xlsx is opened.
+  - Only these rows remain: Paid is hayır.
+  - For each Customer Code, 'Amount' is totalled; only these columns remain.
+  - Sorted by the column 'Amount', largest first.
+  - The table is saved to the file debts.xlsx.
+
+=== try
+line   7  invoices.xlsx is opened.  → 7 rows
+line   8  Only these rows remain: Paid is hayır.  → 6 rows
+line   9  For each Customer Code, 'Amount' is totalled; only these columns remain.  → 4 rows
+line  10  Sorted by the column 'Amount', largest first.  → 4 rows
+line  11  The table is saved to the file debts.xlsx.  → 4 rows
+
+If it had run:
+- 4 rows will be written to debts.xlsx
+
+This was a rehearsal; nothing changed.
+
+=== run
+
+Done:
+- debts.xlsx written (4 rows)
+
+=== debts.xlsx
+[Sheet]
+'Customer Code' (General) | 'Amount' (General)
+'M1' (General) | 15500.5 (General)
+'M2' (General) | 6300 (General)
+'M5' (General) | 2200 (General)
+'M4' (General) | 700 (General)

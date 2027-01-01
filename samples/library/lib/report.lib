@@ -1,0 +1,15 @@
+# a library that uses a step of another library
+Library report
+Import  collection
+
+Step     Collect
+  due    column
+  days   number
+  late   new column
+Do
+  Keep   Paid is no
+  Overdue
+    due    due
+    days   days
+    late   late
+  Sort   by late, highest first

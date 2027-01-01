@@ -55,13 +55,13 @@ Out of scope: The library `turkish` of E05.
 Documents: `docs/dil/kutuphaneler.md`, `docs/dil/spec.md` (the library names), `docs/dil/hatalar.md` (one message), `docs/dil/ornekler.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `libs/README.md`
 
 ## T06 english-sample-names
-status: planned | issue: | branch: | pr: | depends: T05
+status: verified | issue: github#42 | branch: feature/E08-T06-english-sample-names | pr: | depends: T05
 Goal: The samples, their data and their kept results have English names and English text.
-- [ ] E08-T06-C1: The folders of `samples/` and of `tests/expected/` are `basics`, `email`, `report`, `library`, `privacy`, `region` and `orders`, and every file inside has an English name.
-- [ ] E08-T06-C2: Every sample task, its column names in the data files and its comments are English.
-- [ ] E08-T06-C3: The result of every sample equals its kept result, after the words of the messages and the column names are renamed; the numbers and the drafts are the same.
+- [x] E08-T06-C1: The folders of `samples/` and of `tests/expected/` are `basics`, `email`, `report`, `library`, `privacy`, `region` and `orders`, and every file inside has an English name.
+- [x] E08-T06-C2: Every sample task, its column names in the data files and its comments are English.
+- [x] E08-T06-C3: The result of every sample equals its kept result, after the words of the messages and the column names are renamed; the numbers and the drafts are the same.
 Out of scope: New samples; the values in the data.
-Documents: `samples/README.md`, `docs/dil/ornekler.md` (the examples equal the samples)
+Documents: `samples/README.md`, `docs/dil/ornekler.md` (the examples equal the samples), `README.md`, `docs/README.md`, `docs/dil/spec.md`, `docs/dil/kutuphaneler.md`, `docs/dil/tanim.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `libs/README.md` (paths of the samples)
 
 ## T07 english-document-names
 status: planned | issue: | branch: | pr: | depends: T06
