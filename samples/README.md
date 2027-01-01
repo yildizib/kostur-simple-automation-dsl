@@ -68,6 +68,12 @@ Nobody in it exists, and every address ends in `example.com`. The script `make_c
 Its [six tasks](en/company/README.md) are the month end of the company, and run in the order of their numbers, because a task reads what an earlier one has written. A task that starts too early stops and names the file that is missing.
 The data ends on 31 December 2026 and the tasks look at `last month`, so their results in `tests/expected/` are those of 1 January 2027; later in that month the sales stay the same and the delays grow.
 
+Every row that the six tasks write, in both sets, is compared with a separate calculation, `tests/company_calculation.py`, which uses nothing of Koştur:
+
+```
+.venv/bin/pytest tests/test_epic_e13.py
+```
+
 ## Trying them all at once
 
 ```
