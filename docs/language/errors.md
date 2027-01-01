@@ -60,6 +60,8 @@ The most common ones follow.
 | `'2 weeks' cannot be written. ...` (K203) | only days can be added to a date | `Due Date + 14 days` |
 | `'month of' needs a date column; ...` (K303) | `month of` or `year of` a text or a number | look whether the dates in the file are real dates |
 | `'Step' is used only in a .lib file.` | a library word in a task | move the definition to a `.lib` file |
+| `The library does not know the column 'Paid'; ...` (K611) | a `.lib` file uses a column of the data that it was not given | add a parameter `paid  column`, write `paid` in the library and `paid  Paid` in the task |
+| `A name in a library has only the letters a-z and A-Z: ...` (K602) | a name of your data, or a text without quotes, in a `.lib` file | a parameter for the column; quotes around the text |
 | `Line 12 (collection.lib, line 8): ...` | the error is inside the library | look at the fields in the call first, then at the `.lib` file |
 
 ## Warnings

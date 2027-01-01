@@ -4,6 +4,7 @@ from .calls import CalculateStep, SendStep
 from .errors import Fault
 from .evaluate import comparisons
 from .history import identity_of
+from .lines import parameter_name
 from .program import Calculate, Group, Send, walk
 from .schema import Schema
 from .values import Period, RelativeDay
@@ -185,6 +186,33 @@ class CheckContext:
         if self.sources is None:
             return Schema.unknown()
         return self.sources.schema(files, self.add)
+
+
+class LibraryContext(CheckContext):
+    """Checks the body of a step for every task that may call it: only the columns it is given exist (spec 16.5)."""
+
+    def __init__(self, report, columns):
+        super().__init__(report, None)
+        self.seen = set(columns)  # given or made so far
+
+    def attempt(self, action, otherwise):
+        try:
+            result = action()
+        except Fault as fault:
+            if fault.column is None or fault.column in self.seen:
+                self.report.fault(self.line, fault)
+            else:
+                self.add("K611", self._not_given(fault.column))
+            return otherwise
+        if isinstance(result, Schema):
+            self.seen |= set(result.types)
+        return result
+
+    def _not_given(self, column):
+        name = parameter_name(column)
+        fix = (f"Write '{name}'." if name in self.seen else
+               f"Add a parameter, for example '{name}  column', and write '{name}' here; the task then writes '{name}  {column}'.")
+        return f"The library does not know the column '{column}'; it has only its parameters and the columns it makes. {fix}"
 
 
 def check_schemas(steps, ctx, schema=None):

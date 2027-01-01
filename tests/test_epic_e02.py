@@ -25,7 +25,7 @@ RESULTS_OF_0_1_0 = {
     "privacy/masked-list.txt": "825a08e98de94545",
     "privacy/hide-phone.txt": "51afa45916afa3f2",
     "library/very-late.txt": "8306f1c0f3a96df8",
-    "library/summary-list.txt": "c7bf75a0d1f0b368",
+    "library/summary-list.txt": "9851a6f3f108187d",
     "report/urgency.txt": "e8f0142bea43dbda",
     "report/representative-report.txt": "136aa74d7d4b5558",
     "basics/low-stock.txt": "b5724ed759af7b0a",

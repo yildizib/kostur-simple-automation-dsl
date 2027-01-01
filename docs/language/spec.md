@@ -883,6 +883,7 @@ contain the line, the offending text and, where there is one, the fix.
 | K608 | invalid parameter definition |
 | K609 | invalid `Format` definition |
 | K610 | `Import` of a library that brings only file types; the message shows the line without it |
+| K611 | a library uses a column that it was not given and did not make |
 | **Warnings** | |
 | U01 | unused name in `Use` or `Ask me`, or unused library |
 | U02 | scheduled sending without `once per` |
@@ -930,6 +931,9 @@ format-field  = ( "decimal" | "thousands" | "date" | "yes" | "no" ) , string ;
 
 Every syntax error in a `.lib` file is K602; its message also gives the original code.
 
+Outside quoted texts and comments a library has only ASCII letters, so names and bare values are ASCII; any other letter is K602 (K107). `hayır` is
+written `no`, and a text such as `"İzmir"` stands in quotes. The names of the data belong to the task, which gives them to the library as parameters.
+
 ### 16.2 Finding and loading
 
 - `Import x` looks for `lib/x.lib` in the task folder, then in the standard library folder. Found in both: K607;
@@ -962,7 +966,9 @@ Indirect imports are not visible. `Use` and `Ask me` are the exception: they may
 
 - A call means the same as expanding the body in its place: the input table enters the first step of the body, and the table of the last step is the result.
 - In the body, a bare name, a bare value in a condition or in `Fill`, or a `{name}` that is **exactly** a parameter name stands for the parameter's value.
-  The parameter always wins; a real column of the same name is reached with `[name]`.
+  `[name]` is the same parameter, so `Keep left is [right]` compares two `column` parameters (4.1); a real column of that name is never meant.
+- **A body knows only the columns it is given or makes itself.** Any other column, also one in a `{name}`, is K611, even if the data of the task has
+  it; the message suggests a parameter. A column that was given or made and is no longer there, for example after `Total`, is K301.
 - If the body starts with `Open` the input table is dropped; such a step can be the first step of a task.
 - A name given with `Call it` is visible only inside that call, and outside names are not visible inside.
 - Columns added in the body remain after the call. To avoid clashes with the caller's columns, use a `new column` parameter.
@@ -989,7 +995,8 @@ Indirect imports are not visible. `Use` and `Ask me` are the exception: they may
 
 ### 16.7 Checking a library on its own
 
-The input schema is taken as `unknown`. Syntax, imports, drivers, parameters, literal types and step words are checked.
+The input schema of each step has its `column` parameters, with the type `unknown`, and nothing else. Syntax, imports, drivers, parameters, literal
+types, step words and columns (K611) are checked. A task that calls the step gets the same K611, once per step.
 
 ### 16.8 Not in 0.1
 
@@ -1147,7 +1154,10 @@ With the `tr` format; 17.6 has the same for `en-us`.
 | driver not installed | K605 |
 | field missing; field name wrong | K208; K207 |
 | type error in a body | the message has both the task line and the `.lib` line |
-| parameter `days` and a real column `days` | `days` is the parameter, `[days]` the column |
+| parameter `days` and a real column `days` | `days` and `[days]` are both the parameter |
+| `Keep left is [right]` with two `column` parameters | the rows where the two columns are equal |
+| `Keep Paid is no` in a library without such a parameter | K611, `paid  column` suggested; also when the data has the column `Paid` |
+| a letter outside ASCII in a name of a library | K602 (K107); in a quoted text or a comment no error |
 | `Mask`, value no longer than `first + last` | all `*` |
 | `pattern "\d{4}"` | passed raw; no K108 |
 | `pattern "("` | K209 while checking |

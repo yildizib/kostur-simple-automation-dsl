@@ -101,12 +101,13 @@ def test_e09_t02_c3_every_spelling_of_the_message_is_accepted(step):
     assert errors(step, CLASH) == []
 
 
-LIB = "Library l\n\nStep S\n  who text\n  low number\n  other column\nDo\n  Keep (city is who and row over low) or row over other\n"
+LIB = ("Library l\n\nStep S\n  who text\n  low number\n  other column\n  city column\n  row column\nDo\n"
+       "  Keep (city is who and row over low) or row over other\n")
 
 
 def test_e09_t02_c3_a_value_given_to_a_library_step_is_never_taken_for_a_column():
     table = ["row|city|Van|2026", "1|Van|x|5", "2027|Van|x|6", "8|Bursa|x|7"]
-    call = 'Open a.mem\nS\n  who "Van"\n  low 2026\n  other [2026]'
+    call = 'Open a.mem\nS\n  who "Van"\n  low 2026\n  other [2026]\n  city city\n  row row'
     found = World({"a.mem": table}, {"l": LIB}).table(task(call, "mem, l"))[1]
     assert [str(row[0]) for row in found] == ["2027", "8"]
 

@@ -1,10 +1,9 @@
 """The pipeline: parse, load libraries, bind, check (spec 10.1), then compute."""
 from dataclasses import dataclass
-from decimal import Decimal
 from typing import Any
 
 from . import ast
-from .bind import Binder, Bound
+from .bind import Binder
 from .check import CheckContext, check_rules, check_schemas
 from .engine import EMPTY_TABLE, RunContext, Stopped, compute
 from .errors import Fault, Report
@@ -12,7 +11,7 @@ from .library import Libraries
 from .parser import parse_library, parse_task
 from .program import Program
 from .sources import Sources, read_table
-from .values import TR, RelativeDay
+from .values import TR
 
 
 @dataclass(frozen=True)
@@ -106,16 +105,5 @@ def check_library(data, name, host):
             continue
         binder = Binder(libraries, report)
         binder.calls.append(step.name)
-        body = binder.steps(step.body, scope, {p.name: _sample(p) for p in step.params})
-        check_schemas(body, CheckContext(report, None))
+        binder.check_body(step, scope)
     return report
-
-
-def _sample(param):
-    """A stand-in value: columns stand for themselves, constants for any value of the type."""
-    samples = {"text": "metin", "number": Decimal(1), "date": RelativeDay(0), "yes/no": True}
-    if param.type in ("column", "new column"):
-        return Bound(param.type, ast.Name.of(param.name, bracketed=True))
-    if param.type == "pattern":
-        return Bound("pattern", None)
-    return Bound(param.type, ast.Literal(samples[param.type], param.name, given=True))

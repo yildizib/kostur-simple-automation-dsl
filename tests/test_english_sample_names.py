@@ -27,7 +27,7 @@ NUMBERS_OF_RESULTS = {
     "privacy/masked-list": "1a02de4dc5c322f7",
     "privacy/hide-phone": "3361d2f444fa596f",
     "library/very-late": "81928bd48630f6e2",
-    "library/summary-list": "f5d91ee6be5bb6e9",
+    "library/summary-list": "b808699fc14ecec5",
     "report/urgency": "f62a49ed84d4002b",
     "report/representative-report": "10012d3675302a30",
     "basics/low-stock": "6242e41c6dd0d06d",
