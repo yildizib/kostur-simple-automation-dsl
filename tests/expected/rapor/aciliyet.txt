@@ -4,9 +4,9 @@ Hata yok.
 === acikla
 Overdue invoices by urgency
 
-Kullanabildikleri: faturalar.xlsx, aciliyet.xlsx
+It may use: faturalar.xlsx, aciliyet.xlsx
 
-Adımlar:
+Steps:
   - faturalar.xlsx is opened.
   - Only these rows remain: Ödendi is hayır.
   - Only these rows remain: Son Ödeme is before today.
@@ -19,24 +19,24 @@ Adımlar:
   - The table is shown on the screen.
 
 === dene
-  7. satır  faturalar.xlsx is opened.  → 7 satır
-  8. satır  Only these rows remain: Ödendi is hayır.  → 6 satır
-  9. satır  Only these rows remain: Son Ödeme is before today.  → 5 satır
- 10. satır  The column 'gecikme' is added: today - Son Ödeme.  → 5 satır
- 11. satır  The column 'durum' is chosen: gecikme is over 60 ise "acil"; gecikme is over 30 ise "uyarı"; if none applies, "hatırlatma".  → 5 satır
- 15. satır  This table is named 'gecikenler'.  → 5 satır
- 16. satır  The table is saved to the file aciliyet.xlsx.  → 5 satır
- 18. satır  Back to the table 'gecikenler'.  → 5 satır
- 19. satır  For each durum, the number of rows is written to the column 'count'.  → 3 satır
+line   7  faturalar.xlsx is opened.  → 7 rows
+line   8  Only these rows remain: Ödendi is hayır.  → 6 rows
+line   9  Only these rows remain: Son Ödeme is before today.  → 5 rows
+line  10  The column 'gecikme' is added: today - Son Ödeme.  → 5 rows
+line  11  The column 'durum' is chosen: gecikme is over 60 ise "acil"; gecikme is over 30 ise "uyarı"; if none applies, "hatırlatma".  → 5 rows
+line  15  This table is named 'gecikenler'.  → 5 rows
+line  16  The table is saved to the file aciliyet.xlsx.  → 5 rows
+line  18  Back to the table 'gecikenler'.  → 5 rows
+line  19  For each durum, the number of rows is written to the column 'count'.  → 3 rows
 durum       count
 ----------  -----
 acil            1
 hatırlatma      2
 uyarı           2
- 20. satır  The table is shown on the screen.  → 3 satır
+line  20  The table is shown on the screen.  → 3 rows
 
 Çalıştırılsaydı:
-- aciliyet.xlsx dosyasına 5 satır yazılacak
+- 5 rows will be written to aciliyet.xlsx
 
 Bu bir denemeydi; hiçbir şey değişmedi.
 
@@ -48,7 +48,7 @@ hatırlatma      2
 uyarı           2
 
 Yapılanlar:
-- aciliyet.xlsx yazıldı (5 satır)
+- aciliyet.xlsx written (5 rows)
 
 === aciliyet.xlsx
 [Sheet]

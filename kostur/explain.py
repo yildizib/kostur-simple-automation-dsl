@@ -1,39 +1,38 @@
-"""Describes a task in Turkish sentences, without reading data (`acikla`)."""
+"""Describes a task in English sentences, without reading data (`acikla`)."""
 from . import ast
 from .check import STEP_OF
 from .program import Group, walk
 
 
-TURKISH_DAYS = {"day": "gün", "weekday": "hafta içi", "monday": "pazartesi", "tuesday": "salı",
-                "wednesday": "çarşamba", "thursday": "perşembe", "friday": "cuma", "saturday": "cumartesi",
-                "sunday": "pazar"}
+DAYS = {"day": "day", "weekday": "weekday", "monday": "Monday", "tuesday": "Tuesday", "wednesday": "Wednesday",
+        "thursday": "Thursday", "friday": "Friday", "saturday": "Saturday", "sunday": "Sunday"}
 
 
 def when_text(when):
-    which = f"her ayın {when.day}. günü" if when.days == "month" else f"her {TURKISH_DAYS[when.days]}"
+    which = f"day {when.day} of every month" if when.days == "month" else f"every {DAYS[when.days]}"
     return f"{which} {when.hour:02d}:{when.minute:02d}"
 
 
 def sentence(step):
     """One sentence for one bound step."""
     if isinstance(step, Group):
-        return f"{step.word} adımı ({step.file}):"
+        return f"The step {step.word} ({step.file}):"
     if isinstance(step, ast.Invalid):
-        return "(anlaşılamayan adım)"
+        return "(a step that is not understood)"
     return STEP_OF[type(step)].explain(step)
 
 
 def explain(program):
     task = program.task
-    lines = [task.title or "(başlıksız görev)", ""]
+    lines = [task.title or "(task without a title)", ""]
     if task.when is not None:
-        lines.append(f"Ne zaman: {when_text(task.when)} (kurmak için: kostur zamanla)")
-    lines.append(f"Kullanabildikleri: {', '.join(u.name for u in task.uses) or 'hiçbir dosya ya da gönderim'}")
-    lines += ["", "Adımlar:"]
+        lines.append(f"When: {when_text(task.when)} (to set it up: kostur zamanla)")
+    lines.append(f"It may use: {', '.join(u.name for u in task.uses) or 'no file and no sending'}")
+    lines += ["", "Steps:"]
     lines += [f"  {'    ' * len(frames)}- {sentence(step)}" for step, frames in walk(program.steps)]
     if task.approvals or task.problems:
         lines.append("")
     if task.approvals:
-        lines.append(f"Önce size sorulur: {', '.join(a.name for a in task.approvals)}")
-    lines += [f"'{p.column}' boş olan satır gönderimde atlanır ve bildirilir." for p in task.problems]
+        lines.append(f"You are asked first: {', '.join(a.name for a in task.approvals)}")
+    lines += [f"A row where '{p.column}' is empty is skipped when sending, and you are told." for p in task.problems]
     return "\n".join(lines)

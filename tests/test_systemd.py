@@ -127,17 +127,17 @@ def test_service_fields(tmp_path):
 
 
 @pytest.mark.parametrize("form, expected, text", [
-    (when("day"), "*-*-* 09:00:00", "her gün 09:00"),
-    (when("weekday", 8, 30), "Mon..Fri *-*-* 08:30:00", "her hafta içi 08:30"),
-    (when("monday"), "Mon *-*-* 09:00:00", "her pazartesi 09:00"),
-    (when("tuesday"), "Tue *-*-* 09:00:00", "her salı 09:00"),
-    (when("wednesday"), "Wed *-*-* 09:00:00", "her çarşamba 09:00"),
-    (when("thursday"), "Thu *-*-* 09:00:00", "her perşembe 09:00"),
-    (when("friday", 17, 45), "Fri *-*-* 17:45:00", "her cuma 17:45"),
-    (when("saturday"), "Sat *-*-* 09:00:00", "her cumartesi 09:00"),
-    (when("sunday", 23, 5), "Sun *-*-* 23:05:00", "her pazar 23:05"),
-    (when("month", day=15), "*-*-15 09:00:00", "her ayın 15. günü 09:00"),
-    (when("month", 0, 0, day=1), "*-*-01 00:00:00", "her ayın 1. günü 00:00"),
+    (when("day"), "*-*-* 09:00:00", "every day 09:00"),
+    (when("weekday", 8, 30), "Mon..Fri *-*-* 08:30:00", "every weekday 08:30"),
+    (when("monday"), "Mon *-*-* 09:00:00", "every Monday 09:00"),
+    (when("tuesday"), "Tue *-*-* 09:00:00", "every Tuesday 09:00"),
+    (when("wednesday"), "Wed *-*-* 09:00:00", "every Wednesday 09:00"),
+    (when("thursday"), "Thu *-*-* 09:00:00", "every Thursday 09:00"),
+    (when("friday", 17, 45), "Fri *-*-* 17:45:00", "every Friday 17:45"),
+    (when("saturday"), "Sat *-*-* 09:00:00", "every Saturday 09:00"),
+    (when("sunday", 23, 5), "Sun *-*-* 23:05:00", "every Sunday 23:05"),
+    (when("month", day=15), "*-*-15 09:00:00", "day 15 of every month 09:00"),
+    (when("month", 0, 0, day=1), "*-*-01 00:00:00", "day 1 of every month 00:00"),
 ])
 def test_when_forms(tmp_path, form, expected, text):
     task = make_task(tmp_path)
@@ -156,7 +156,7 @@ def test_timer_fields(tmp_path):
     assert len(description) == 1 and "Haftalık" not in description[0]
     (line,) = value(timer, "X-Kostur")
     assert line.isascii() and "\n" not in line
-    assert json.loads(line) == {"task": str(task), "title": 'Haftalık "rapor" \\ %', "time": "her pazartesi 09:00"}
+    assert json.loads(line) == {"task": str(task), "title": 'Haftalık "rapor" \\ %', "time": "every Monday 09:00"}
     assert timer.index("X-Kostur=") < timer.index("[Timer]")
 
 
@@ -208,7 +208,7 @@ def test_schedule_twice_replaces_and_forgets_the_stamp(tmp_path, calls):
     systemd.schedule(task, "İki", when("day", 7, 15))
     assert calls.words() == [["stop", timer], ["daemon-reload"], ["clean", "--what=state", timer], ["enable", "--now", timer]]
     assert value(old, "OnCalendar") == ["Mon *-*-* 09:00:00"]
-    assert systemd.scheduled() == [(task, "İki", "her gün 07:15")]
+    assert systemd.scheduled() == [(task, "İki", "every day 07:15")]
     assert not list(systemd._unit_dir().glob("*.tmp"))
 
 
@@ -217,7 +217,7 @@ def test_a_failing_clean_does_not_matter(tmp_path, calls):
     calls.fail["clean"] = (1, "Unit has no state")
     calls.fail["stop"] = (5, "not loaded")
     systemd.schedule(task, "Başlık", when("day"))
-    assert systemd.scheduled() == [(task, "Başlık", "her gün 09:00")]
+    assert systemd.scheduled() == [(task, "Başlık", "every day 09:00")]
     assert calls.calls[-1][2:4] == ["enable", "--now"]
 
 
@@ -240,7 +240,7 @@ def test_failing_write_keeps_the_old_schedule(tmp_path, calls, monkeypatch, fail
     assert caught.value.code == "K503" and "disk dolu" in caught.value.message
     assert calls.calls == []
     assert {path.name: path.read_bytes() for path in systemd._unit_dir().iterdir()} == before
-    assert systemd.scheduled() == [(task, "Bir", "her pazartesi 09:00")]
+    assert systemd.scheduled() == [(task, "Bir", "every Monday 09:00")]
 
 
 def test_failing_replace_leaves_no_temporary_file(tmp_path, calls, monkeypatch):
@@ -261,7 +261,7 @@ def test_a_failing_command_leaves_nothing(tmp_path, calls, failing):
     calls.fail[failing] = (1, "Failed to connect to bus")
     with pytest.raises(Fault) as caught:
         systemd.schedule(task, "Başlık", when("day"))
-    assert caught.value.code == "K503" and "Görev zamanlanamadı, sistem şunu söyledi: Failed to connect to bus" in caught.value.message
+    assert caught.value.code == "K503" and "the system said: Failed to connect to bus" in caught.value.message
     assert list(systemd._unit_dir().iterdir()) == []
     assert systemd.scheduled() == []
     assert calls.words()[-1] == ["daemon-reload"]
@@ -319,7 +319,7 @@ def test_scheduled_skips_foreign_and_corrupt(tmp_path, calls):
     (folder / "kostur.bos.timer").write_bytes(b"")
     (folder / f"{common.label(other)}.timer").write_text(good, "utf-8")  # right content, name of another task
     (folder / "kostur.0123456789abcdef.timer").write_text(good, "utf-8")  # right content, name not from its task
-    assert systemd.scheduled() == [(task, "Başlık", "her cuma 17:45")]
+    assert systemd.scheduled() == [(task, "Başlık", "every Friday 17:45")]
 
 
 def test_scheduled_without_a_folder(calls):
@@ -329,7 +329,7 @@ def test_scheduled_without_a_folder(calls):
 def test_scheduled_keeps_turkish_text(tmp_path, calls):
     task = make_task(tmp_path, 'ğüşiöç "x" %.task')
     systemd.schedule(task, "Çalışma ŞİĞÜ \"x\" 100%", when("month", day=3))
-    assert systemd.scheduled() == [(task, "Çalışma ŞİĞÜ \"x\" 100%", "her ayın 3. günü 09:00")]
+    assert systemd.scheduled() == [(task, "Çalışma ŞİĞÜ \"x\" 100%", "day 3 of every month 09:00")]
 
 
 def test_problem(calls):
@@ -365,4 +365,4 @@ def test_notify_survives_a_missing_program(monkeypatch):
 
 
 def test_missed_runs_are_described_for_linux():
-    assert "oturum" in systemd.MISSED and "bir kez" in systemd.MISSED
+    assert "logged in" in systemd.MISSED and "once" in systemd.MISSED

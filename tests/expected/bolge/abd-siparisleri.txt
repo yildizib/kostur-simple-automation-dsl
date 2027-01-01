@@ -4,9 +4,9 @@ Hata yok.
 === acikla
 Unpaid orders in US format
 
-Kullanabildikleri: orders.csv, unpaid.csv
+It may use: orders.csv, unpaid.csv
 
-Adımlar:
+Steps:
   - orders.csv is opened.
   - Only these rows remain: Paid is hayır.
   - Only these rows remain: Date is before 31.12.2026.
@@ -14,21 +14,21 @@ Adımlar:
   - The table is saved to the file unpaid.csv.
 
 === dene
-  7. satır  orders.csv is opened.  → 3 satır
-  8. satır  Only these rows remain: Paid is hayır.  → 2 satır
-  9. satır  Only these rows remain: Date is before 31.12.2026.  → 2 satır
- 10. satır  The column 'note' is added: "{Order}: {Amount} USD, {Date}".  → 2 satır
- 11. satır  The table is saved to the file unpaid.csv.  → 2 satır
+line   7  orders.csv is opened.  → 3 rows
+line   8  Only these rows remain: Paid is hayır.  → 2 rows
+line   9  Only these rows remain: Date is before 31.12.2026.  → 2 rows
+line  10  The column 'note' is added: "{Order}: {Amount} USD, {Date}".  → 2 rows
+line  11  The table is saved to the file unpaid.csv.  → 2 rows
 
 Çalıştırılsaydı:
-- unpaid.csv dosyasına 2 satır yazılacak
+- 2 rows will be written to unpaid.csv
 
 Bu bir denemeydi; hiçbir şey değişmedi.
 
 === calistir
 
 Yapılanlar:
-- unpaid.csv yazıldı (2 satır)
+- unpaid.csv written (2 rows)
 
 === unpaid.csv
 Order,Date,Amount,Paid,note

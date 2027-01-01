@@ -13,7 +13,7 @@ class SaveEffect:
         return len(self.table.rows)
 
     def title(self):
-        return f"{self.file} dosyasına {self.count()} satır yazılacak"
+        return f"{self.count()} rows will be written to {self.file}"
 
 
 @dataclass(frozen=True)
@@ -44,5 +44,5 @@ class SendEffect:
 
     def title(self):
         if self.driver.drafts:
-            return f"{self.word}: {len(self.messages)} taslak yazılacak"
-        return f"{self.word}: {len(self.messages)} kayıt gönderilecek"
+            return f"{self.word}: {len(self.messages)} drafts will be written"
+        return f"{self.word}: {len(self.messages)} records will be sent"

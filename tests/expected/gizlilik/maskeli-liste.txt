@@ -4,29 +4,29 @@ Hata yok.
 === acikla
 Masked customer list
 
-Kullanabildikleri: musteriler.xlsx, paylasim.xlsx
+It may use: musteriler.xlsx, paylasim.xlsx
 
-Adımlar:
+Steps:
   - musteriler.xlsx is opened.
   - The column 'maskeli e-posta' is calculated with Mask (from: E-posta, first: 2, last: 4).
   - Only these columns remain: Müşteri Kodu, Temsilci, maskeli e-posta.
   - The table is saved to the file paylasim.xlsx.
 
 === dene
-  7. satır  musteriler.xlsx is opened.  → 4 satır
-  8. satır  The column 'maskeli e-posta' is calculated with Mask (from: E-posta, first: 2, last: 4).  → 4 satır
- 13. satır  Only these columns remain: Müşteri Kodu, Temsilci, maskeli e-posta.  → 4 satır
- 14. satır  The table is saved to the file paylasim.xlsx.  → 4 satır
+line   7  musteriler.xlsx is opened.  → 4 rows
+line   8  The column 'maskeli e-posta' is calculated with Mask (from: E-posta, first: 2, last: 4).  → 4 rows
+line  13  Only these columns remain: Müşteri Kodu, Temsilci, maskeli e-posta.  → 4 rows
+line  14  The table is saved to the file paylasim.xlsx.  → 4 rows
 
 Çalıştırılsaydı:
-- paylasim.xlsx dosyasına 4 satır yazılacak
+- 4 rows will be written to paylasim.xlsx
 
 Bu bir denemeydi; hiçbir şey değişmedi.
 
 === calistir
 
 Yapılanlar:
-- paylasim.xlsx yazıldı (4 satır)
+- paylasim.xlsx written (4 rows)
 
 === paylasim.xlsx
 [Sheet]

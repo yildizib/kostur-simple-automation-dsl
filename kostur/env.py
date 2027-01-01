@@ -12,7 +12,7 @@ try:
 except ImportError:  # Windows, WebAssembly: no lock
     fcntl = None
 
-TAKEN = "Bu klasörde başka bir kostur çalışıyor. O bitince yeniden deneyin; hiçbir şey yapılmadı."
+TAKEN = "Another kostur is running in this folder. Try again when it is done; nothing was done."
 
 
 class MemoryEnvironment:

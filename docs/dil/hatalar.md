@@ -6,7 +6,7 @@ Both people and AI read the error message. That is why every message line names 
 Line 9: There is no column 'Müsteri'. Did you mean 'Müşteri'? The columns are: Müşteri, Tutar, E-posta
 ```
 
-The messages of the check phase are English. Those of the run phase (the second table onwards) are still Turkish; E08 makes them English too. The tables quote them as they are printed today.
+The messages of the program are English: the check phase, the run phase (questions, approval, waiting work, trace, `explain`) and the scheduling. The messages of the drivers in `libs/` (the rows quoted in Turkish below) become English in E08-T05. Approval is answered with `y` or `yes`.
 Every message ends with a code (`[K301]`). All codes: [spec.md](spec.md), section 15.
 The most common ones follow.
 

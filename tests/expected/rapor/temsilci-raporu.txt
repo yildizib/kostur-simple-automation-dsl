@@ -4,9 +4,9 @@ Hata yok.
 === acikla
 Overdue total by representative
 
-Kullanabildikleri: faturalar.xlsx, musteriler.xlsx, temsilci-raporu.xlsx
+It may use: faturalar.xlsx, musteriler.xlsx, temsilci-raporu.xlsx
 
-Adımlar:
+Steps:
   - faturalar.xlsx is opened.
   - Only these rows remain: Ödendi is hayır.
   - Only these rows remain: Son Ödeme is before today.
@@ -17,22 +17,22 @@ Adımlar:
   - The table is saved to the file temsilci-raporu.xlsx.
 
 === dene
-  7. satır  faturalar.xlsx is opened.  → 7 satır
-  8. satır  Only these rows remain: Ödendi is hayır.  → 6 satır
-  9. satır  Only these rows remain: Son Ödeme is before today.  → 5 satır
- 10. satır  The information of the row with the same 'Müşteri Kodu' is added from musteriler.xlsx.  → 5 satır
- 11. satır  For each Temsilci, 'Tutar' is totalled; only these columns remain.  → 3 satır
- 12. satır  Sorted by the column 'Tutar', largest first.  → 3 satır
+line   7  faturalar.xlsx is opened.  → 7 rows
+line   8  Only these rows remain: Ödendi is hayır.  → 6 rows
+line   9  Only these rows remain: Son Ödeme is before today.  → 5 rows
+line  10  The information of the row with the same 'Müşteri Kodu' is added from musteriler.xlsx.  → 5 rows
+line  11  For each Temsilci, 'Tutar' is totalled; only these columns remain.  → 3 rows
+line  12  Sorted by the column 'Tutar', largest first.  → 3 rows
 Temsilci      Tutar
 --------  ---------
 Selin     20.300,50
               2.200
 Murat           700
- 13. satır  The table is shown on the screen.  → 3 satır
- 14. satır  The table is saved to the file temsilci-raporu.xlsx.  → 3 satır
+line  13  The table is shown on the screen.  → 3 rows
+line  14  The table is saved to the file temsilci-raporu.xlsx.  → 3 rows
 
 Çalıştırılsaydı:
-- temsilci-raporu.xlsx dosyasına 3 satır yazılacak
+- 3 rows will be written to temsilci-raporu.xlsx
 
 Bildirimler:
 Line 10: No match in musteriler.xlsx: M5 [B02]
@@ -48,7 +48,7 @@ Murat           700
 Line 10: No match in musteriler.xlsx: M5 [B02]
 
 Yapılanlar:
-- temsilci-raporu.xlsx yazıldı (3 satır)
+- temsilci-raporu.xlsx written (3 rows)
 
 === temsilci-raporu.xlsx
 [Sheet]

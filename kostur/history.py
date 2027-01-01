@@ -10,11 +10,11 @@ PATH = ".kostur/gonderilen.json"
 
 def identity_of(title, step):
     first = next(iter(step.values.values()), "")
-    return " | ".join([title, step.word, describe(first), str(step.once_per or ""), "taslak" if step.driver.drafts else "gerçek"])
+    return " | ".join([title, step.word, describe(first), str(step.once_per or ""), "draft" if step.driver.drafts else "real"])
 
 
 def sent_notice(keys):
-    return f"Daha önce gönderildi, atlandı: {len(keys)} kayıt ({', '.join(keys[:5])})"
+    return f"Sent before, skipped: {len(keys)} records ({', '.join(keys[:5])})"
 
 
 class History:
@@ -34,8 +34,8 @@ class History:
             data = json.loads(self.folder.read_bytes(PATH).decode("utf-8"))
             return {identity: {key: date.fromisoformat(day) for key, day in keys.items()} for identity, keys in data.items()}
         except (OSError, ValueError, AttributeError, TypeError):
-            raise Fault("K506", f"Gönderim geçmişi okunamıyor: {PATH}. "
-                                "Herkese yeniden göndermemek için duruldu; dosyayı düzeltin.") from None
+            raise Fault("K506", f"The history of sending cannot be read: {PATH}. "
+                                "Stopped so that nobody gets it twice; fix the file.") from None
 
     def last(self, identity, key):
         return self.sent.get(identity, {}).get(key)

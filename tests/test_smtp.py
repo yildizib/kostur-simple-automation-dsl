@@ -63,7 +63,7 @@ def folder(text=None, people=PEOPLE):
     files = {"a.csv": people.encode()}
     if text is not None:
         files["eposta.toml"] = text.encode()
-    return MemoryEnvironment(files, answers=["e"] * 9)
+    return MemoryEnvironment(files, answers=["y"] * 9)
 
 
 def run(env, library="smtp", steps=STEPS, use="a.csv, Email"):
@@ -80,7 +80,7 @@ def run(env, library="smtp", steps=STEPS, use="a.csv, Email"):
 def test_messages_arrive(server, security):
     there = server(implicit=security == "ssl")
     env = folder(settings(there.port, security))
-    assert run(env) == (True, [], ["Email: 2 kayıt gönderildi"])
+    assert run(env) == (True, [], ["Email: 2 records sent"])
     assert there.connections == 1 and there.plain_logins == 0
     assert "gerçek gönderim, localhost üzerinden, gönderen rapor@x.com" in env.asked[0]
     to, raw = there.messages[0]
@@ -107,14 +107,14 @@ def test_refused_recipient_is_skipped_and_not_remembered(server):
     there = server(refuse=("isik@x.com",))
     env = folder(settings(there.port))
     good, found, done = run(env)
-    assert good and "[B04]" in found[0] and "a.csv row 2" in found[0] and done == ["Email: 1 kayıt gönderildi"]
+    assert good and "[B04]" in found[0] and "a.csv row 2" in found[0] and done == ["Email: 1 records sent"]
     assert [list(keys) for keys in json.loads(env.files[HISTORY]).values()] == [["Can"]]
 
 
 def test_dropped_connection_names_the_recipient(server):
     env = folder(settings(server(drop_at=1).port))
     good, found, done = run(env)
-    assert not good and "can@x.com" in found[0] and "bilinmiyor" in found[0] and done == ["Email: 1 kayıt gönderildi"]
+    assert not good and "can@x.com" in found[0] and "bilinmiyor" in found[0] and done == ["Email: 1 records sent"]
     assert [list(keys) for keys in json.loads(env.files[HISTORY]).values()] == [["Işık"]]
 
 
@@ -127,8 +127,8 @@ def test_unreachable_server(server):
 
 def test_drafts_do_not_count_as_sent(server):
     env = folder(settings(server().port))
-    assert run(env, "email")[2] == ["Email: 2 taslak yazıldı"]
-    assert run(env)[2] == ["Email: 2 kayıt gönderildi"]
+    assert run(env, "email")[2] == ["Email: 2 drafts written"]
+    assert run(env)[2] == ["Email: 2 records sent"]
 
 
 def test_missing_settings_stop_every_effect():

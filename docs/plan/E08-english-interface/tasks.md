@@ -9,13 +9,13 @@ Out of scope: Messages of the run and of the commands; the names of commands, fi
 Documents: `docs/dil/hatalar.md` (the rows of the check phase)
 
 ## T02 run-messages-english
-status: planned | issue: | branch: | pr: | depends: T01
+status: verified | issue: github#32 | branch: feature/E08-T02-run-messages-english | pr: | depends: T01
 Goal: What a person reads while a task runs, and the explanation of a task, is English.
-- [ ] E08-T02-C1: The messages of K4xx and K5xx errors, of the questions before sending, of the approval, of the list of waiting work and of the trace are English.
-- [ ] E08-T02-C2: `explain` describes every verb in English sentences; the words of `Format` (`evet`, `hayır`) are data and stay.
-- [ ] E08-T02-C3: The test of T01 covers every module of `kostur/` except `cli.py`.
+- [x] E08-T02-C1: The messages of K4xx and K5xx errors, of the questions before sending, of the approval, of the list of waiting work and of the trace are English.
+- [x] E08-T02-C2: `explain` describes every verb in English sentences; the words of `Format` (`evet`, `hayır`) are data and stay.
+- [x] E08-T02-C3: The test of T01 covers every module of `kostur/` except `cli.py`.
 Out of scope: Help text and names of commands; settings.
-Documents: `docs/dil/hatalar.md` (the rest of the rows), `docs/dil/fiiller.md` (the sentences of `explain`)
+Documents: `docs/dil/hatalar.md` (the rest of the rows), `docs/dil/fiiller.md` (no change: it does not quote the sentences of `explain`)
 
 ## T03 english-commands
 status: planned | issue: | branch: | pr: | depends: T02

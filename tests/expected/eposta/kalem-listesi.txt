@@ -4,9 +4,9 @@ Hata yok.
 === acikla
 One reminder per customer, listing every unpaid invoice
 
-Kullanabildikleri: faturalar.xlsx, musteriler.xlsx, Email
+It may use: faturalar.xlsx, musteriler.xlsx, Email
 
-Adımlar:
+Steps:
   - faturalar.xlsx is opened.
   - Only these rows remain: Ödendi is hayır.
   - The information of the row with the same 'Müşteri Kodu' is added from musteriler.xlsx.
@@ -15,20 +15,20 @@ Adımlar:
   - One Email is sent for every row (to: E-posta; subject: "Ödenmemiş faturalarınız"; body: "Sayın {Müşteri}, ödenmemiş faturalarınız:
 {Kalem}"). For the same 'E-posta', only once.
 
-Önce size sorulur: Email
-'E-posta' boş olan satır gönderimde atlanır ve bildirilir.
+You are asked first: Email
+A row where 'E-posta' is empty is skipped when sending, and you are told.
 
 === dene
-  7. satır  faturalar.xlsx is opened.  → 7 satır
-  8. satır  Only these rows remain: Ödendi is hayır.  → 6 satır
-  9. satır  The information of the row with the same 'Müşteri Kodu' is added from musteriler.xlsx.  → 6 satır
- 10. satır  The column 'Kalem' is added: "{Fatura No} - {Tutar} TL - son ödeme {Son Ödeme}".  → 6 satır
- 11. satır  For each Müşteri, E-posta, the values of 'Kalem' are joined into one text, one per line; only these columns remain.  → 4 satır
- 12. satır  One Email is sent for every row (to: E-posta; subject: "Ödenmemiş faturalarınız"; body: "Sayın {Müşteri}, ödenmemiş faturalarınız:
-{Kalem}"). For the same 'E-posta', only once.  → 2 satır
+line   7  faturalar.xlsx is opened.  → 7 rows
+line   8  Only these rows remain: Ödendi is hayır.  → 6 rows
+line   9  The information of the row with the same 'Müşteri Kodu' is added from musteriler.xlsx.  → 6 rows
+line  10  The column 'Kalem' is added: "{Fatura No} - {Tutar} TL - son ödeme {Son Ödeme}".  → 6 rows
+line  11  For each Müşteri, E-posta, the values of 'Kalem' are joined into one text, one per line; only these columns remain.  → 4 rows
+line  12  One Email is sent for every row (to: E-posta; subject: "Ödenmemiş faturalarınız"; body: "Sayın {Müşteri}, ödenmemiş faturalarınız:
+{Kalem}"). For the same 'E-posta', only once.  → 2 rows
 
 Çalıştırılsaydı:
-- Email: 2 taslak yazılacak
+- Email: 2 drafts will be written
     to: demir@example.com
     subject: Ödenmemiş faturalarınız
     body: Sayın Demir Ltd, ödenmemiş faturalarınız:
@@ -54,7 +54,7 @@ Line 12: 'E-posta' is empty, skipped (faturalar.xlsx row 8) [B01]
 Line 12: 'E-posta' is empty, skipped (faturalar.xlsx row 9) [B01]
 
 Yapılanlar:
-- Email: 2 taslak yazıldı
+- Email: 2 drafts written
 
 === giden.csv
 tarih;adres;konu;metin

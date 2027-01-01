@@ -4,29 +4,29 @@ Hata yok.
 === acikla
 Products running low
 
-Kullanabildikleri: stok.csv, azalan.csv
+It may use: stok.csv, azalan.csv
 
-Adımlar:
+Steps:
   - stok.csv is opened.
   - Only these rows remain: Stok is under 100 or Stok is empty.
   - Sorted by the column 'Ürün', smallest first.
   - The table is saved to the file azalan.csv.
 
 === dene
-  7. satır  stok.csv is opened.  → 4 satır
-  8. satır  Only these rows remain: Stok is under 100 or Stok is empty.  → 3 satır
-  9. satır  Sorted by the column 'Ürün', smallest first.  → 3 satır
- 10. satır  The table is saved to the file azalan.csv.  → 3 satır
+line   7  stok.csv is opened.  → 4 rows
+line   8  Only these rows remain: Stok is under 100 or Stok is empty.  → 3 rows
+line   9  Sorted by the column 'Ürün', smallest first.  → 3 rows
+line  10  The table is saved to the file azalan.csv.  → 3 rows
 
 Çalıştırılsaydı:
-- azalan.csv dosyasına 3 satır yazılacak
+- 3 rows will be written to azalan.csv
 
 Bu bir denemeydi; hiçbir şey değişmedi.
 
 === calistir
 
 Yapılanlar:
-- azalan.csv yazıldı (3 satır)
+- azalan.csv written (3 rows)
 
 === azalan.csv
 Ürün Kodu;Ürün;Stok;Birim Fiyat
