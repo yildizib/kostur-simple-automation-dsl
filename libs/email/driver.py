@@ -1,19 +1,19 @@
-"""`outbox` driver: drafts in giden.csv instead of real sending (spec 18.3)."""
+"""`outbox` driver: drafts in outbox.csv instead of real sending (spec 18.3)."""
 import re
 
 from kostur.drivers import Driver
 
 from ..csv.driver import encode
 
-FILE = "giden.csv"
+FILE = "outbox.csv"
 
 
 def validate(fields):
     to = fields["to"]
     if not re.fullmatch(r"[^@\s,;\x00-\x1f\x7f]+@[^@\s,;\x00-\x1f\x7f]+", to):
-        return f"geçersiz adres: {to!r}"
+        return f"not a valid address: {to!r}"
     if len(fields["subject"].splitlines()) > 1:
-        return "konu tek satır olmalı"
+        return "the subject must be one line"
     return None
 
 
@@ -25,7 +25,7 @@ def send(fields, context):
             old += b"\r\n"
         data = old + encode([row], new=False)
     else:
-        data = encode([["tarih", "adres", "konu", "metin"], row])
+        data = encode([["date", "to", "subject", "body"], row])
     context.folder.write_bytes(FILE, data)
 
 

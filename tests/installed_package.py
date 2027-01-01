@@ -70,8 +70,8 @@ def test_e01_c1_e01_t03_c2_e01_t04_c2_from_excel_to_the_draft_of_an_email(clean,
         os.close(keyboard)
         os.close(terminal)
     days.add(date.today())
-    assert (tmp_path / "giden.csv").read_bytes().decode("utf-8-sig") in {
-        "tarih;adres;konu;metin\r\n"
+    assert (tmp_path / "outbox.csv").read_bytes().decode("utf-8-sig") in {
+        "date;to;subject;body\r\n"
         f"{day:%d.%m.%Y};demir@example.com;Açık faturalarınız;Sayın Demir Ltd, açık faturalarınızın toplamı 15.500,50 TL.\r\n"
         f"{day:%d.%m.%Y};ayse@example.com;Açık faturalarınız;Sayın Ayşe Yılmaz, açık faturalarınızın toplamı 6.300 TL.\r\n"
         for day in days

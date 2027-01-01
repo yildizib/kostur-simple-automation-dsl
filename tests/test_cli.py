@@ -57,7 +57,7 @@ def test_weekly_collection_run_twice_and_a_week_later(folder, capsys, monkeypatc
     job = str(folder / "haftalik-tahsilat.task")
 
     def sent():
-        return len((folder / "giden.csv").read_text("utf-8-sig").splitlines()) - 1
+        return len((folder / "outbox.csv").read_text("utf-8-sig").splitlines()) - 1
     assert cli.main(["run", job]) == 0 and sent() == 2
     assert (folder / "tahsilat.xlsx").exists()
     capsys.readouterr()
@@ -71,7 +71,7 @@ def test_weekly_collection_run_twice_and_a_week_later(folder, capsys, monkeypatc
 def test_without_a_terminal_nothing_is_sent(folder):
     done = subprocess.run([sys.executable, "-m", "kostur.cli", "run", "haftalik-tahsilat.task"], cwd=folder,
                           stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8")
-    assert done.returncode == 0 and "[B06]" in done.stdout and not (folder / "giden.csv").exists()
+    assert done.returncode == 0 and "[B06]" in done.stdout and not (folder / "outbox.csv").exists()
 
 
 def test_errors_go_to_standard_error(folder, capsys):
@@ -158,11 +158,11 @@ def test_e02_t01_c1_prepare_then_approve_equals_a_normal_run(folder, tmp_path, m
     assert cli.main(["run", str(other / job)]) == 0
     write_excel_files_later(monkeypatch)
     assert cli.main(["prepare", str(folder / job)]) == 0
-    assert not (folder / "giden.csv").exists() and "2 drafts" in capsys.readouterr().out.split("Prepared:")[1]
+    assert not (folder / "outbox.csv").exists() and "2 drafts" in capsys.readouterr().out.split("Prepared:")[1]
     assert cli.main(["pending", str(folder)]) == 0
     assert job in capsys.readouterr().out
     assert cli.main(["approve", str(folder / job)]) == 0
-    assert (folder / "giden.csv").read_bytes() == (other / "giden.csv").read_bytes()
+    assert (folder / "outbox.csv").read_bytes() == (other / "outbox.csv").read_bytes()
     ours, theirs = folder / "tahsilat.xlsx", other / "tahsilat.xlsx"
     assert ours.read_bytes() != theirs.read_bytes()  # the time in the file
     assert readable(ours) == readable(theirs)

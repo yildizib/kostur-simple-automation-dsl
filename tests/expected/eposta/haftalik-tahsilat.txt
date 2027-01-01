@@ -65,8 +65,8 @@ Done:
 - tahsilat.xlsx written (5 rows)
 - Email: 2 drafts written
 
-=== giden.csv
-tarih;adres;konu;metin
+=== outbox.csv
+date;to;subject;body
 31.12.2026;demir@example.com;Ödeme hatırlatması;Sayın Demir Ltd, 30 günden fazla gecikmiş 12.500,50 TL ödemeniz var.
 31.12.2026;ayse@example.com;Ödeme hatırlatması;Sayın Ayşe Yılmaz, 30 günden fazla gecikmiş 4.800 TL ödemeniz var.
 

@@ -49,9 +49,9 @@ These depend on the data. The task stops before any file is written or any e-mai
 
 | Message | What happened? | Fix |
 |---|---|---|
-| `Email gönderilemez: ayar dosyası yok. ...` | nothing was done | put `eposta.toml` in the task folder: [kutuphaneler.md](kutuphaneler.md) |
-| `Email gönderilemez: ... için şifre bulunamadı. ...` | nothing was done | add the password to the Keychain with the command in the message |
-| `Email durdu: ... bağlantı koptu, ulaşıp ulaşmadığı bilinmiyor ...` | the earlier records were sent | before running again, check whether the last person was reached |
+| `... settings file is missing. ...` | nothing was done | put `email.toml` in the task folder: [kutuphaneler.md](kutuphaneler.md) |
+| `... no password found for <user>. ...` | nothing was done | add the password to the Keychain with the command in the message |
+| `... the connection dropped while sending to <address>; it is not known whether it arrived ...` | the earlier records were sent | before running again, check whether the last person was reached |
 
 ## Later approval and scheduling
 
@@ -70,5 +70,5 @@ They do not stop the task; they are listed at the end with `!`:
 
 - `musteriler.xlsx içinde bulunamadı: M5`
 - `'E-posta' boş, atlandı: <kayıt>`
-- `sunucu <adres> adresini kabul etmedi: ...` (`smtp`; tried again at the next run)
+- `the server did not accept the address <address>: ...` (`smtp`; tried again at the next run)
 - `2 kayda daha önce gönderilmiş, tekrar gönderilmedi`

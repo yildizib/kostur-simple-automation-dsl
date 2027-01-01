@@ -48,7 +48,7 @@ def test_when_forms(tmp_path, form, expected, text):
     task = make_task(tmp_path)
     data = read(launchd.plist(task, "Başlık", form))
     assert data["StartCalendarInterval"] == expected
-    assert data["EnvironmentVariables"]["KOSTUR_ZAMAN"] == text
+    assert data["EnvironmentVariables"]["KOSTUR_WHEN"] == text
     assert data["RunAtLoad"] is False
 
 

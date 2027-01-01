@@ -37,9 +37,9 @@ def today(monkeypatch):
 
 
 def copy_sample(source, folder):
-    """Without what an earlier run by hand left there, and without a real eposta.toml: a test must never send e-mail."""
+    """Without what an earlier run by hand left there, and without a real email.toml: a test must never send e-mail."""
     written = {name for task in source.glob("*.task") for name in re.findall(r"^ *Save +as +(\S+)", task.read_text("utf-8"), re.M)}
-    shutil.copytree(source, folder, ignore=shutil.ignore_patterns("eposta.toml", ".kostur", "giden.csv", *written))
+    shutil.copytree(source, folder, ignore=shutil.ignore_patterns("email.toml", ".kostur", "outbox.csv", *written))
 
 
 def contents(folder):
@@ -62,7 +62,7 @@ def test_sample(path, tmp_path, capsys, monkeypatch):
     assert cli.main(["run", str(folder / path.name)]) == (1 if really_sends else 0)
     ran = capsys.readouterr()
     if really_sends:
-        assert "eposta.toml" in ran.err and contents(folder) == before
+        assert "email.toml" in ran.err and contents(folder) == before
     result.append(f"=== run\n{ran.out}{ran.err}")
     for name, data in sorted(contents(folder).items()):
         if ".kostur" not in name.parts and before.get(name) != data:

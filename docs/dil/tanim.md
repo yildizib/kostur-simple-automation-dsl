@@ -145,7 +145,7 @@ Written in `Add`.
 5. **The source is protected:** `Save` cannot write to a file that the task opens or matches with.
 6. **Everything skipped is told:** an empty address, a record without a match, an e-mail that was sent before.
 
-`Import email` does not send the e-mail, it writes a draft to the file `giden.csv`. To really send, write `Import smtp`
+`Import email` does not send the e-mail, it writes a draft to the file `outbox.csv`. To really send, write `Import smtp`
 ([kutuphaneler.md](kutuphaneler.md)). The approval question says which of the two it is.
 
 ## 8. Reading a table

@@ -52,4 +52,4 @@ __pycache__/
 .coverage
 .coverage.*
 .kostur/
-eposta.toml
+email.toml

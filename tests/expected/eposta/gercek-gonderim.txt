@@ -44,4 +44,4 @@ Line 10: No match in musteriler.xlsx: M5 [B02]
 Line 11: 'E-posta' is empty, skipped (faturalar.xlsx row 9) [B01]
 
 No file was written and nothing was sent.
-Line 11: Email cannot be sent: ayar dosyası yok. Görev klasöründe eposta.toml oluşturun; sunucu ve gonderen yazılmalı [K503]
+Line 11: Email cannot be sent: settings file is missing. Create email.toml in the task folder; it must name the server and the sender [K503]

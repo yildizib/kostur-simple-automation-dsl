@@ -6,7 +6,7 @@ Every library is in its own folder: the definition `<name>/<name>.lib` and, if t
 |---|---|---|
 | `csv` | `.csv` files | `csv` |
 | `excel` | `.xlsx` files | `xlsx` |
-| `email` | the `Email` step; writes a draft to the file `giden.csv` | `outbox` |
+| `email` | the `Email` step; writes a draft to the file `outbox.csv` | `outbox` |
 | `smtp` | the `Email` step; really sends | `smtp` |
 | `regex` | `Rewrite`, `Extract` | `regex-replace`, `regex-extract` |
 | `maskeleme` | `Mask` | `mask` |

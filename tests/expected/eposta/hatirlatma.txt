@@ -53,8 +53,8 @@ Line 12: 'E-posta' is empty, skipped (faturalar.xlsx row 9) [B01]
 Done:
 - Email: 3 drafts written
 
-=== giden.csv
-tarih;adres;konu;metin
+=== outbox.csv
+date;to;subject;body
 31.12.2026;demir@example.com;Ödeme hatırlatması: F-201;Sayın Demir Ltd, F-201 numaralı 12.500,50 TL faturanızın vadesi geçti.
 31.12.2026;demir@example.com;Ödeme hatırlatması: F-202;Sayın Demir Ltd, F-202 numaralı 3.000 TL faturanızın vadesi geçti.
 31.12.2026;ayse@example.com;Ödeme hatırlatması: F-203;Sayın Ayşe Yılmaz, F-203 numaralı 4.800 TL faturanızın vadesi geçti.

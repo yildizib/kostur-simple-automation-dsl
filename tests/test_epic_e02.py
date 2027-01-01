@@ -15,9 +15,9 @@ from tests.spec_tables import ROOT
 # E08 translated the messages of the program, so the hashes were renewed after reading the diff of tests/expected.
 RESULTS_OF_0_1_0 = {
     "bolge/abd-siparisleri.txt": "73bd341ec7afaa49",
-    "eposta/gercek-gonderim.txt": "70f9474bda75d35f",
-    "eposta/haftalik-tahsilat.txt": "8ded83a2ceed87c3",
-    "eposta/hatirlatma.txt": "875c07af1c9f8e28",
+    "eposta/gercek-gonderim.txt": "b6b2e4a1abb4d395",
+    "eposta/haftalik-tahsilat.txt": "3787ad531afab04a",
+    "eposta/hatirlatma.txt": "7dbd47825361a386",
     "gizlilik/maskeli-liste.txt": "2a1ac478937d2301",
     "gizlilik/telefon-gizle.txt": "cedaea5ebdb66a21",
     "kutuphane/cok-gecikenler.txt": "0df100f580ee5a1b",
