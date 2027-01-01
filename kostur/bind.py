@@ -197,21 +197,26 @@ def _expression(expr, bindings):
     return expr
 
 
-def _comparison(part, bindings):
-    literal = part.literal
-    if literal and not literal.quoted and literal.raw in bindings:
-        found = bindings[literal.raw]
-        if found.type not in _CONSTANTS:
-            raise Fault("K303", f"A fixed value goes on the right of a condition; the parameter '{literal.raw}' is {found.type}.")
-        literal = found.value
-    return ast.Comparison(_name(part.column, bindings), part.operator, literal)
+def _fixed_value(literal, bindings):
+    if literal.quoted or literal.raw not in bindings:
+        return literal
+    found = bindings[literal.raw]
+    if found.type not in _CONSTANTS:
+        raise Fault("K303", f"A fixed value goes on the right of a condition; the parameter '{literal.raw}' is {found.type}.")
+    return found.value
+
+
+def _condition(part, bindings):
+    if isinstance(part, ast.Joined):
+        return ast.Joined(part.word, tuple(_condition(p, bindings) for p in part.parts))
+    return ast.Comparison(_name(part.column, bindings), part.operator, tuple(_fixed_value(v, bindings) for v in part.values))
 
 
 def _substitute(node, bindings):
     if not bindings:
         return node
     if isinstance(node, ast.Condition):
-        return ast.Condition(tuple(_comparison(p, bindings) for p in node.any_of))
+        return _condition(node, bindings)
     if isinstance(node, (ast.Field, ast.BinOp, ast.Template, ast.Literal)):
         return _expression(node, bindings)
     if isinstance(node, ast.Name):

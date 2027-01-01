@@ -48,7 +48,7 @@ Do
   Save   as tahsilat.xlsx
 
   Open   geciken faturalar
-  Keep   durum is acil or durum is uyarı
+  Keep   durum is any of acil, uyarı
   Total  Tutar by Müşteri, E-posta
   Email  once per E-posta every 7 days
     to       E-posta
@@ -150,10 +150,13 @@ driver; do not invent the name of a driver that does not exist, tell the person 
 
 ## Conditions and values
 
-- Operators: `is`, `is not`, `over`, `under`, `before`, `after`, `contains`, `is empty`, `is not empty`.
-- Or: `şehir is Aydın or şehir is İzmir` (both sides are a complete condition). And: two `Keep` lines, one below the other.
-- `over`, `under`, `before`, `after` do not include the limit. "100 and above": `Remove Tutar under 100`. In `Choose`, for "500 and above is large, 100 and above is medium"
-  start from the small one: first `"küçük"  when Tutar under 100`, then `"orta"  when Tutar under 500`, last `"büyük"  otherwise`. Do not write an approximate limit such as `499.99`.
+- Operators: `is`, `is not`, `is any of`, `is none of`, `over`, `under`, `at least`, `at most`, `before`, `after`, `contains`, `is empty`, `is not empty`.
+- And, or: both sides are a complete condition, `Ödendi is no and gecikme over 60`. When a line has both, parentheses are required:
+  `Ödendi is no and (Tutar at least 3000 or gecikme over 60)`. If such a line gets long, two `Keep` lines are easier to read; they mean `and`.
+- Several values of one column: `şehir is any of Aydın, İzmir`, and for neither of them `şehir is none of Aydın, İzmir`.
+  Never `is not ... or ... is not ...`: every row meets it (K314). Put a space after each comma of a list of numbers: `is any of 100, 250`.
+- `over`, `under`, `before`, `after` do not include the limit; `at least` and `at most` do, and are only for numbers. "100 and above": `Keep Tutar at least 100`.
+  In `Choose`, for "500 and above is large, 100 and above is medium": first `"büyük"  when Tutar at least 500`, then `"orta"  when Tutar at least 100`, last `"küçük"  otherwise`.
   `otherwise` also takes the empty value; if the column has empty cells, let the first option be `"bilinmiyor"  when Tutar is empty`.
 - The right side of a condition is a constant. To compare two columns, first calculate the difference with `Add`.
 - Date: `31.12.2026`, `today`, `30 days ago`; there is no month or year unit (5 years: `before 1825 days ago`, say that it is approximate; 3 years is 1095 days).
@@ -162,9 +165,10 @@ driver; do not invent the name of a driver that does not exist, tell the person 
 - Number: `1250.50`. A decimal point, no thousands separator.
 - Calculation: `+ - * /` and parentheses, with a space on both sides. `date - date` gives the number of days; a number is not added to a date.
 - Text: `"Sayın {Müşteri}"`; `""` for a quote, `\n` for a new line.
-- A column whose name contains `by`, `to`, `is`, `or`, a comma or a colon: `[Paid by]`. Names with parentheses in a calculation too: `[Tutar (TL)]`.
+- A column whose name contains `by`, `to`, `is`, `and`, `or`, `in`, `at`, `as`, `per`, `from`, `until`, a comma or a colon: `[Paid by]`, `[Check in]`. Names with parentheses in a condition or calculation too: `[Tutar (TL)]`.
+- A value with a comma, a parenthesis, `and`, `or` or an operator goes in quotes: `Ünvan is "Ak ve Oğlu (Van)"`.
 - Files are in the same folder as the task or in a subfolder; an absolute path and `..` cannot be written.
-- An empty cell satisfies only the conditions `is empty` and `is not <literal>`. A calculation or text made with an empty value is empty.
+- An empty cell satisfies only the conditions `is empty`, `is not <literal>` and `is none of <literals>`. A calculation or text made with an empty value is empty.
 - A line that begins with `#` is a comment.
 
 ## Look before presenting to the person
@@ -183,8 +187,8 @@ The check command cannot catch these, because the task runs without an error:
 
 ## When the language has no equivalent
 
-Loops, variables, `If`, `and`, largest/smallest, "last month", attachments, moving files, reading PDF and web requests
-do not exist in 0.1. If such a request comes, tell the person the missing part and write the remaining
+Loops, variables, `If`, largest/smallest, "last month", attachments, moving files, reading PDF and web requests
+do not exist. If such a request comes, tell the person the missing part and write the remaining
 part. If nothing remains, do not produce another result under the name of the requested file; ask the person first. For "last month" two fixed dates can be used; say that they must be changed every month.
 
 Instead of growing a long job in one file, split it into small tasks.

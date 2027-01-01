@@ -50,14 +50,20 @@ class Quoted:
 
 @dataclass(frozen=True)
 class Comparison:
+    """`values` is empty for `is empty`, and has one literal or more for `is any of` and `is none of`."""
     column: Name
     operator: str
-    literal: Literal | None = None
+    values: tuple = ()
 
 
 @dataclass(frozen=True)
-class Condition:
-    any_of: tuple
+class Joined:
+    """Conditions joined by one word; a part in parentheses may be `Joined` itself."""
+    word: str  # "and" | "or"
+    parts: tuple
+
+
+Condition = Comparison | Joined
 
 
 @dataclass(frozen=True)

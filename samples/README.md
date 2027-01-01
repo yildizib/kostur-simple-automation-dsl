@@ -22,6 +22,7 @@ Every folder comes with its own data and runs by itself. From the project root:
 | | `stock-value.task` | `Remove`, multiplication, writing the regional format openly with `Import en-us` |
 | `report` | `representative-report.task` | combining two files with `Match` |
 | | `urgency.task` | `Add`, `Choose`, naming a table and returning to it |
+| | `call-first.task` | `and` and `or` with parentheses, `at least`, `at most`, `is none of` |
 | `email` | `reminder.task` | one e-mail for every invoice, once |
 | | `item-list.task` | one e-mail per customer listing all their unpaid invoices, with `Join` |
 | | `weekly-collection.task` | report and e-mail together; at most once a week |
@@ -83,6 +84,7 @@ Step and field names of a library stay ASCII (K107), so the library steps there 
 | | `stok-değeri.task` | `stock-value.task` |
 | `rapor` | `temsilci-raporu.task` | `representative-report.task` |
 | | `aciliyet.task` | `urgency.task` |
+| | `önce-aranacaklar.task` | `call-first.task` |
 | `eposta` | `hatırlatma.task` | `reminder.task` |
 | | `kalem-listesi.task` | `item-list.task` |
 | | `haftalik-tahsilat.task` | `weekly-collection.task` |

@@ -19,22 +19,22 @@ def code(parse, text):
 
 @pytest.mark.parametrize("text, column, operator, value", rows("17.3"))
 def test_conditions_from_spec(text, column, operator, value):
-    [found] = parse_condition(Src.of(text)).any_of
+    found = parse_condition(Src.of(text))
     assert (found.column, found.operator) == (column, operator)
-    assert (found.literal.raw if found.literal else "-") == value
+    assert (", ".join(v.raw for v in found.values) or "-") == value
 
 
 def test_or_and_typed_literals():
     condition = parse_condition(Src.of('Tutar over 1000 or Son Ödeme before 30 days ago or ad is "a or b"'))
-    assert [c.literal.value for c in condition.any_of] == [Decimal(1000), RelativeDay(30), "a or b"]
-    assert [c.literal.quoted for c in condition.any_of] == [False, False, True]
+    assert [c.values[0].value for c in condition.parts] == [Decimal(1000), RelativeDay(30), "a or b"]
+    assert [c.values[0].quoted for c in condition.parts] == [False, False, True]
 
 
 @pytest.mark.parametrize("text, expected", [
     ("Keep", "K203"), ("a is", "K203"), ("is x", "K203"), ("a is not", "K203"), ("a over", "K203"),
     ("a is x or", "K203"), ('a is "x" y', "K203"), ('a is y "x"', "K203"), ('a is empty "x"', "K203"),
     ('a is ""', "K111"), ('a is "  "', "K111"), ("a is x, y", "K112"), ("a over 1.250,50", "K109"),
-    ("a is x and b is y", "K112"), ("a over 5 before today", "K112"),
+    ("a is x and y", "K112"), ("a is x or y", "K112"), ("a over 5 before today", "K112"),
     ("a is 31.02.2026", "K110"), ("Paid by is Ali", "K107"), ('a is "x', "K106"), ("[a is x", "K106"),
     (r'a is "\d"', "K108"),
 ])
