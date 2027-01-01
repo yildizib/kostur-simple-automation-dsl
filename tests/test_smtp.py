@@ -18,7 +18,7 @@ from tests.test_std import DRIVERS
 
 STEPS = 'Open a.csv\nEmail once per ad\n  to adres\n  subject "Hatırlatma: {ad}"\n  body "Sayın {ad},\\nİyi günler."'
 PEOPLE = "ad;adres\nIşık;isik@x.com\nCan;can@x.com\n"
-HISTORY = ".kostur/gonderilen.json"
+HISTORY = ".kostur/sent.json"
 
 
 @pytest.fixture(autouse=True)

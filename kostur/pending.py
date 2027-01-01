@@ -11,7 +11,7 @@ from .effects import Message, SendEffect, StoredSave
 from .errors import Fault
 from .values import Format, canonical
 
-FOLDER = ".kostur/bekleyen"
+FOLDER = ".kostur/pending"
 
 
 def path_of(name):

@@ -8,7 +8,7 @@ from tests.memory import World, task
 PEOPLE = ["ad|adres|tutar", "Ali|ali@x|10", "Can|can@x|20"]
 ASK = "Ask me before Post"
 STEPS = 'Open a.mem\nPost once per ad every 7 days\n  to adres\n  body "Sayın {ad}: {tutar}"'
-HISTORY = ".kostur/gonderilen.json"
+HISTORY = ".kostur/sent.json"
 
 
 def send(steps=STEPS, extra=ASK, imports="mem, post"):

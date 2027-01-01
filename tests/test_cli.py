@@ -35,7 +35,7 @@ def folder(tmp_path, monkeypatch):
 
 
 def contents(folder):
-    return {p.relative_to(folder): p.read_bytes() for p in sorted(folder.rglob("*")) if p.is_file() and p.name != "kilit"}
+    return {p.relative_to(folder): p.read_bytes() for p in sorted(folder.rglob("*")) if p.is_file() and p.name != "lock"}
 
 
 def answer(monkeypatch, reply):
@@ -211,7 +211,7 @@ def test_a_scheduled_preparation_that_cannot_start_is_notified(folder, monkeypat
     monkeypatch.setattr(scheduler, "current", lambda: SimpleNamespace(notify=lambda title, text: shown.append((title, text))))
     job = folder / "haftalik-tahsilat.task"
     (folder / ".kostur").mkdir()
-    with open(folder / ".kostur/kilit", "a") as held:
+    with open(folder / ".kostur/lock", "a") as held:
         fcntl.flock(held, fcntl.LOCK_EX)
         assert cli.main(["prepare", str(job), "--notify"]) == 1
     assert shown == [(job.name, "The preparation failed.")]
@@ -249,7 +249,7 @@ def test_a_system_without_a_scheduler_cannot_notify(folder, monkeypatch, capsys)
 def test_a_damaged_waiting_file_is_listed_as_an_error(folder, capsys):
     job = folder / "haftalik-tahsilat.task"
     cli.main(["prepare", str(job)])
-    (folder / ".kostur/bekleyen" / f"{job.name}.json").write_bytes(b"{")
+    (folder / ".kostur/pending" / f"{job.name}.json").write_bytes(b"{")
     capsys.readouterr()
     assert cli.main(["pending", str(folder)]) == 1 and "[K511]" in capsys.readouterr().err
     assert cli.main(["approve", str(job)]) == 1
@@ -259,7 +259,7 @@ def test_a_damaged_waiting_file_is_listed_as_an_error(folder, capsys):
 def test_two_real_processes_cannot_run_together(folder):
     import fcntl
     (folder / ".kostur").mkdir()
-    with open(folder / ".kostur/kilit", "a") as held:
+    with open(folder / ".kostur/lock", "a") as held:
         fcntl.flock(held, fcntl.LOCK_EX)
         before = contents(folder)
         for command in ("run", "prepare", "approve"):

@@ -48,8 +48,8 @@ def plist(task, title, when):
         "WorkingDirectory": str(folder),
         "StartCalendarInterval": _intervals(when),
         "RunAtLoad": False,
-        "StandardOutPath": str(folder / ".kostur" / "zamanlayici.log"),
-        "StandardErrorPath": str(folder / ".kostur" / "zamanlayici.log"),
+        "StandardOutPath": str(folder / ".kostur" / "scheduler.log"),
+        "StandardErrorPath": str(folder / ".kostur" / "scheduler.log"),
         # launchd starts with an almost empty environment; without this Turkish output fails
         "EnvironmentVariables": {"LANG": "tr_TR.UTF-8", "PYTHONIOENCODING": "utf-8", TITLE_KEY: title,
                                  TIME_KEY: when_text(when)},

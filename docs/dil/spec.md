@@ -529,7 +529,7 @@ A task can be prepared while nobody is there and approved later.
   nothing is sent, `prepare` (16.6) is not called and the send history does not change. A send step without records does not wait.
 - What waits is stored complete: for a send step the word, driver name, identity, `every n days`, and for each record its fields, key and origin; for a `Save`
   the file name, row count and the bytes to write. Approval therefore applies what was computed, even if the data files have changed since.
-- The file is `.kostur/bekleyen/<task file name>.json`. It also holds the date, the notices and the **digest**: SHA-256 over the task file and the `lib/`
+- The file is `.kostur/pending/<task file name>.json`. It also holds the date, the notices and the **digest**: SHA-256 over the task file and the `lib/`
   files it loaded. It is written on every preparation and **replaces** the previous one, even if nothing waits or the preparation failed; a failure is stored
   with its messages.
 
@@ -546,7 +546,7 @@ A task can be prepared while nobody is there and approved later.
 - When the command ends, records dropped as B05 have left the waiting file.
 - Without an answer to a question (no terminal) nothing is applied or deleted and the file stays as it is.
 
-**One at a time:** `run`, `prepare` and `approve` hold a lock on the task folder (`.kostur/kilit`) that the system releases when the process ends. If it is taken: K512,
+**One at a time:** `run`, `prepare` and `approve` hold a lock on the task folder (`.kostur/lock`) that the system releases when the process ends. If it is taken: K512,
 nothing is done.
 
 ## 13. Send steps
@@ -572,7 +572,7 @@ The output schema is `S`, the result the remaining rows. One send per remaining 
 
 ### 13.3 History
 
-- `.kostur/gonderilen.json` in the task folder. The **identity** of a send step is: task title, step word, the written form of the first
+- `.kostur/sent.json` in the task folder. The **identity** of a send step is: task title, step word, the written form of the first
   field, the `once per` column, and whether the driver writes drafts or really sends. A draft therefore never counts as sent. A record maps the identity plus the key to the date of the last send. The key is
   written independently of the `Format`: Number with a decimal dot, Date as `YYYY-MM-DD`, Bool as `yes`/`no`. Changing the `Format` therefore sends nothing again.
 - It is written immediately after each send. Without `once per` no history is kept.
