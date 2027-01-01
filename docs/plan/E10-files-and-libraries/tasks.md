@@ -22,7 +22,7 @@ Out of scope: Another date pattern; deleting old copies after some time.
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/language/verbs.md`, `docs/language/examples.md`, `docs/release-notes/0.2.0.md`, `samples/`
 
 ## T03 file-types-without-import
-status: verified | issue: github#81 | branch: feature/E10-T03-file-types-without-import | pr: | depends: T02
+status: completed | issue: github#81 | branch: feature/E10-T03-file-types-without-import | pr: #82 (143b645) | depends: T02
 Goal: A person who opens an Excel or CSV file writes no `Import` for it.
 - [x] E10-T03-C1: `.xlsx` and `.csv` are read and written without an `Import` line, also in a task that has none.
 - [x] E10-T03-C2: `Import excel` and `Import csv` are refused, and the message shows the line without them.
