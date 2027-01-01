@@ -76,7 +76,7 @@ Out of scope: Keeping the prepared files of more than one `Save`.
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `docs/MEMORY.md`
 
 ## T08 send-without-asking
-status: verified | issue: github#110 | branch: feature/E11-T08-send-without-asking | pr: | depends: T07
+status: completed | issue: github#110 | branch: feature/E11-T08-send-without-asking | pr: #111 (da5b0e0) | depends: T07
 Goal: A small daily report goes out by itself, and only because the task says so.
 - [x] E11-T08-C1: A task that sends has either `Send without asking   email, at most <n>` or `Ask me   before Send email`; neither, both, or a missing limit is refused by `check`.
 - [x] E11-T08-C2: The first run asks, and so does the first run after the task or one of its libraries changed.
