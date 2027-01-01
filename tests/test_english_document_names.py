@@ -21,6 +21,7 @@ SKIPPED = (
     "tests/test_english_document_names.py", "docs/release-notes/0.2.0.md", "docs/SESSIONS.md", "AGENTS.md",
     "tests/test_checks.py", "tests/test_docs.py",
 )
+CACHES = {"__pycache__", ".pytest_cache"}
 LINK = re.compile(r"\]\(([^)\s#]+)(?:#[^)]*)?\)")
 PATH = re.compile(
     r"[\"'`]((?:docs|samples|libs|tests|kostur|checks|\.github)/[\w./-]+\.(?:md|py|task|lib|csv|xlsx|toml|yml|sh|json|txt))[\"'`]"
@@ -32,11 +33,17 @@ def tracked():
     return out.splitlines()
 
 
+def only_a_cache(path):
+    """A folder that git removed, where Python left its cache."""
+    inside = list(path.rglob("*")) if path.is_dir() else []
+    return bool(inside) and all(p.name in CACHES or CACHES.intersection(p.relative_to(path).parts) or only_a_cache(p) for p in inside)
+
+
 def names_on_disk():
     paths = set(tracked())
     for folder in (".kostur", "samples", "libs", "tests"):
         for path in (ROOT / folder).rglob("*"):
-            if "__pycache__" not in path.parts and ".pytest_cache" not in path.parts:
+            if not CACHES.intersection(path.parts) and not only_a_cache(path):
                 paths.add(str(path.relative_to(ROOT)))
     return sorted(p for p in paths if not p.startswith(RECORD + TURKISH_SET))
 

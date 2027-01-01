@@ -15,7 +15,7 @@ class Count(Verb):
         return ast.Count(tuple(parse_columns(after(src, "by", self.usage))), line=line)
 
     def check(self, step, schema, ctx):
-        check_columns(step.groups, schema, "'by'")
+        check_columns(step.groups, schema, " in 'by'")
         if "count" in step.groups:
             raise Fault("K308", "'count' is the name of the result column and cannot be a group.")
         return schema.only(step.groups).adding("count", NUMBER)

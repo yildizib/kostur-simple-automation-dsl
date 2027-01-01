@@ -117,7 +117,7 @@ class StepReader:
 
     def _case(self, line):
         block, src = self.block, Src.of(line.text)
-        usage = usage_fault('"<template>" when <condition>  ya da  "<template>" otherwise')
+        usage = usage_fault('"<template>" when <condition>  or  "<template>" otherwise')
         found = src.find("when", "otherwise")
         if not found:
             raise usage

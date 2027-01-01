@@ -108,11 +108,11 @@ Out of scope: Any change of the language, its spec or its code.
 Documents: `docs/SESSIONS.md`, `docs/MEMORY.md` (decisions of 2027-01-01, marked as not implemented)
 
 ## T13 findings-of-the-epic-review
-status: planned | issue: | branch: | pr: | depends: T12
+status: verified | issue: github#52 | branch: feature/E08-T13-findings-of-the-epic-review | pr: | depends: T12
 Goal: What the review and the verification of the epic found is corrected.
-- [ ] E08-T13-C1: `docs/language/errors.md` and section 15 of `docs/language/spec.md` quote the messages as the program prints them; a test fails when one of the old Turkish messages is in them.
-- [ ] E08-T13-C2: A folder that holds nothing but `__pycache__` does not count as a file or directory of the repository in the tests of the names; a folder with any other file still does.
-- [ ] E08-T13-C3: `uv.lock` is not in the repository, and `.gitignore` names it, so that `uv run` does not bring it back.
-- [ ] E08-T13-C4: The six messages that still hold Turkish words without a Turkish letter are English: K503 (sending stops), K308 (a column listed twice), K110 (a date that does not exist), K104 (a word that cannot stand here) and the two usage lines of `Choose` and `Native`; a test fails when such a word is in a text of `kostur/` or `libs/`.
+- [x] E08-T13-C1: `docs/language/errors.md` and section 15 of `docs/language/spec.md` quote the messages as the program prints them; a test fails when one of the old Turkish messages is in them.
+- [x] E08-T13-C2: A folder that holds nothing but `__pycache__` does not count as a file or directory of the repository in the tests of the names; a folder with any other file still does.
+- [x] E08-T13-C3: `uv.lock` is not in the repository, and `.gitignore` names it, so that `uv run` does not bring it back.
+- [x] E08-T13-C4: The six messages that still hold Turkish words without a Turkish letter are English: K503 (sending stops), K308 (a column listed twice), K110 (a date that does not exist), K104 (a word that cannot stand here) and the two usage lines of `Choose` and `Native`; a test fails when such a word is in a text of `kostur/` or `libs/`.
 Out of scope: Any change of the language, or of any other message.
 Documents: `docs/language/errors.md`, `docs/language/spec.md` (section 15, the quoted format only)
