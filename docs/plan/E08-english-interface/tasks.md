@@ -73,7 +73,7 @@ Out of scope: The content of the documents, which is English already.
 Documents: all that name a path: `AGENTS.md` (no change: devflow does not count this file; only its project line with the path of the spec was edited), `README.md`, `docs/`, `samples/README.md`, `libs/README.md`
 
 ## T08 epic-criteria-and-release-note
-status: planned | issue: | branch: | pr: | depends: T07
+status: in_progress | issue: github#46 | branch: feature/E08-T08-epic-criteria-and-release-note | pr: | depends: T07
 Goal: The epic criteria are proven by tests with their IDs, and a user of 0.1.0 learns what to change.
 - [ ] E08-T08-C1: A test named for each of E08-C1 to E08-C6 exists and passes.
 - [ ] E08-T08-C2: `docs/release-notes/0.2.0.md` lists every old name with its new one (commands, options, settings, variable, library, folders) and says: schedule again, rename the settings and the imports.

@@ -60,7 +60,7 @@ def test_e08_t10_c3_the_documents_name_the_new_files_and_no_old_one():
     spec = (ROOT / "docs" / "language" / "spec.md").read_text("utf-8")
     for new in (".kostur/lock", ".kostur/sent.json", ".kostur/pending/"):
         assert new in spec, new
-    skipped = ("plan", "superpowers", "SESSIONS.md")
+    skipped = ("plan", "superpowers", "release-notes", "SESSIONS.md")
     for path in (ROOT / "docs").rglob("*.md"):
         if any(part in skipped or path.name == "SESSIONS.md" for part in path.relative_to(ROOT / "docs").parts):
             continue
