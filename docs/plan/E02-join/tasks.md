@@ -37,9 +37,9 @@ Out of scope: A separator of choice, removing duplicates, an option to sort; wri
 Documents: `docs/dil/spec.md`, `docs/dil/fiiller.md`, `docs/dil/ornekler.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `samples/README.md`
 
 ## T05 long-text-in-excel
-status: in_progress | issue: github#24 | branch: feature/E02-T05-long-text-in-excel | pr: | depends: T04
+status: verified | issue: github#24 | branch: feature/E02-T05-long-text-in-excel | pr: | depends: T04
 Goal: A joined text can be read line by line in Excel and is never written in part.
-- [ ] E02-T05-C1: If a text of more than 32,767 characters would go into an Excel cell, the task stops and the file is not written; the message names the column and the row.
-- [ ] E02-T05-C2: A cell with line breaks is shown line by line in Excel, and reading it again gives the same text.
+- [x] E02-T05-C1: If a text of more than 32,767 characters would go into an Excel cell, the task stops and the file is not written; the message names the column and the row.
+- [x] E02-T05-C2: A cell with line breaks is shown line by line in Excel, and reading it again gives the same text.
 Out of scope: Splitting a long text over several cells; csv files.
 Documents: `docs/dil/spec.md`, `docs/dil/hatalar.md`, `docs/dil/kutuphaneler.md`
