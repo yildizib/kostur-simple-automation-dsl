@@ -1,0 +1,13 @@
+Satış No;Müşteri;Ürün;Şehir;Teslim Şehri;Adet;Tutar;Kargo;Satış Tarihi
+S-01;Aydın Gıda;Ofis koltuğu;Ankara;Ankara;4;1.000;40;14.02.2025
+S-02;Meşe Market;Masa;İzmir;Ankara;2;1.500;60;03.06.2025
+S-03;Tepe Otel;Bahçe koltuğu;Bursa;Bursa;10;2.400;100;22.09.2025
+S-04;Göl Kafe;Lamba;İzmir;İzmir;5;300;15;29.12.2025
+S-05;Aydın Gıda;Masa;Ankara;İzmir;1;800;45;12.01.2026
+S-06;Tepe Otel;Lamba;Bursa;Bursa;20;1.100;30;09.03.2026
+S-07;Meşe Market;Ofis koltuğu;İzmir;İzmir;3;780;35;30.06.2026
+S-08;Göl Kafe;Bahçe koltuğu;İzmir;Bursa;8;1.960;90;20.10.2026
+S-09;Aydın Gıda;Lamba;Ankara;Ankara;6;372;15;04.12.2026
+S-10;Meşe Market;Ofis koltuğu;İzmir;Ankara;5;1.250,50;60;21.12.2026
+S-11;Tepe Otel;Masa;Bursa;Ankara;3;2.250;80;27.12.2026
+S-12;Göl Kafe;Bahçe koltuğu;İzmir;İzmir;2;487,50;25;28.12.2026

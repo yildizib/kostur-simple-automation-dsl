@@ -1,0 +1,19 @@
+Recent sales for the Monday meeting
+
+Import   csv, en-us
+When     every Monday at 08:30
+Use      sales.csv, last-week.csv, to-another-city.csv, chairs.csv
+
+Do
+  Open   sales.csv
+  Keep   Sale Date in last week
+  Save   as last-week.csv
+
+  # delivered to a city other than the city of the customer
+  Open   sales.csv
+  Keep   Sale Date in this month and City is not [Delivery City]
+  Save   as to-another-city.csv
+
+  Open   sales.csv
+  Keep   Sale Date in last 90 days and Product contains chair
+  Save   as chairs.csv

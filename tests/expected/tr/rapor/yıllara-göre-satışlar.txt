@@ -1,0 +1,36 @@
+=== check
+No errors.
+
+=== explain
+Her yılın satışları tek satırda
+
+It may use: satışlar.csv, yıllara-göre-satışlar.csv
+
+Steps:
+  - satışlar.csv is opened.
+  - The column 'yıl' is added: year of Satış Tarihi.
+  - The column 'Faturalanan' is added: Tutar + Kargo.
+  - For each yıl: 'Toplam Fatura' is the total of 'Faturalanan', 'Ortalama Satış' is the average of 'Tutar', 'En Küçük Satış' is the lowest 'Tutar', 'İlk Satış' is the earliest 'Satış Tarihi'; only these columns remain.
+  - The table is saved to the file yıllara-göre-satışlar.csv.
+
+=== try
+line   7  satışlar.csv is opened.  → 12 rows
+line   8  The column 'yıl' is added: year of Satış Tarihi.  → 12 rows
+line   9  The column 'Faturalanan' is added: Tutar + Kargo.  → 12 rows
+line  10  For each yıl: 'Toplam Fatura' is the total of 'Faturalanan', 'Ortalama Satış' is the average of 'Tutar', 'En Küçük Satış' is the lowest 'Tutar', 'İlk Satış' is the earliest 'Satış Tarihi'; only these columns remain.  → 2 rows
+line  15  The table is saved to the file yıllara-göre-satışlar.csv.  → 2 rows
+
+If it had run:
+- 2 rows will be written to yıllara-göre-satışlar.csv
+
+This was a rehearsal; nothing changed.
+
+=== run
+
+Done:
+- yıllara-göre-satışlar.csv written (2 rows)
+
+=== yıllara-göre-satışlar.csv
+yıl;Toplam Fatura;Ortalama Satış;En Küçük Satış;İlk Satış
+2025;5415;1300;300;14.02.2025
+2026;9380;1125;372;12.01.2026

@@ -1,0 +1,19 @@
+Pazartesi toplantısı için son satışlar
+
+Import   csv, tr
+When     every Monday at 08:30
+Use      satışlar.csv, geçen-hafta.csv, başka-şehre.csv, koltuklar.csv
+
+Do
+  Open   satışlar.csv
+  Keep   Satış Tarihi in last week
+  Save   as geçen-hafta.csv
+
+  # müşterinin şehrinden başka bir şehre teslim edilenler
+  Open   satışlar.csv
+  Keep   Satış Tarihi in this month and Şehir is not [Teslim Şehri]
+  Save   as başka-şehre.csv
+
+  Open   satışlar.csv
+  Keep   Satış Tarihi in last 90 days and Ürün contains koltuğu
+  Save   as koltuklar.csv
