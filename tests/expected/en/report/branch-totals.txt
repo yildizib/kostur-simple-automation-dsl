@@ -1,0 +1,50 @@
+=== check
+No errors.
+
+=== explain
+The sales of the branches, each in its own file
+
+It may read: branches/boston.csv, branches/denver.xlsx
+
+Steps:
+  - branches/boston.csv, branches/denver.xlsx are opened as one table, one below the other. 'Branch' is the name of the file without its extension.
+  - This table is named 'all sales'.
+  - For each Branch, the total of 'Amount' is written to the column 'Total Sales'; only these columns remain.
+  - The table is shown on the screen.
+  - Back to the table 'all sales'.
+  - Only the 2 rows with the highest 'Amount' remain.
+  - The table is shown on the screen.
+
+=== try
+line   8  branches/boston.csv, branches/denver.xlsx are opened as one table, one below the other. 'Branch' is the name of the file without its extension.  → 5 rows
+line   9  This table is named 'all sales'.  → 5 rows
+line  10  For each Branch, the total of 'Amount' is written to the column 'Total Sales'; only these columns remain.  → 2 rows
+Branch  Total Sales
+------  -----------
+boston     4,130.50
+denver     4,140.25
+line  11  The table is shown on the screen.  → 2 rows
+line  13  Back to the table 'all sales'.  → 5 rows
+line  14  Only the 2 rows with the highest 'Amount' remain.  → 2 rows
+Sale No  Customer       Amount  Sale Date   Branch
+-------  -----------  --------  ----------  ------
+B-03     Hill Hotel      2,100  12/21/2026  boston
+D-02     Lake School  3,200.25  12/15/2026  denver
+line  15  The table is shown on the screen.  → 2 rows
+
+If it had run:
+(no file will be written, nothing will be sent)
+
+This was a rehearsal; nothing changed.
+
+=== run
+Branch  Total Sales
+------  -----------
+boston     4,130.50
+denver     4,140.25
+Sale No  Customer       Amount  Sale Date   Branch
+-------  -----------  --------  ----------  ------
+B-03     Hill Hotel      2,100  12/21/2026  boston
+D-02     Lake School  3,200.25  12/15/2026  denver
+
+No file was written and nothing was sent.

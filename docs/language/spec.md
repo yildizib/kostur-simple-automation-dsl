@@ -161,7 +161,7 @@ problem       = "Problem" , column , "is empty: skip and tell me" ;
 step          = open | call | match | keep | pick | remove | fill | add | choose
               | sort | total | average | count | summarize | join | show | save | only | word ;
 
-open          = "Open" , table ;
+open          = "Open" , ( file , { "," , file } , [ "," , "file name as" , new-column ] | given-name ) ;
 call          = "Call" , "it" , given-name ;
 match         = "Match" , "with" , table , "by" , column ;
 keep          = "Keep" , condition ;
@@ -367,7 +367,22 @@ So with `tr`, `1.250` is one thousand two hundred and fifty, while `0.250` and `
 
 Every row carries the file it came from and the set of its real row numbers there. Filtering and sorting keep the identity, `Total`,
 `Average`, `Count`, `Summarize` and `Join` merge the identities of a group (none for the one row of a table without rows), `Match` keeps the left row's identity.
-Error messages and `debug --watch` use it. Tasks cannot access it.
+Error messages and `debug --watch` use it. A task reaches only the name of the file, with `file name as` (7.5).
+
+### 7.5 Several files as one table
+
+`Open izmir.xlsx, ankara.csv` reads several files as one table.
+
+- Each file goes through 7.1 and 7.2 on its own, so the header may be in another row and the file of another type.
+- The rows stand one below the other, in the order in which the files are written; within a file in their own order.
+- The column names of every file must be the same as those of the first one; otherwise K409, whose message lists for each file what is missing
+  and what is extra. The order of the columns may differ; the table has that of the first file.
+- The cells of all files together decide the type of a column (6.2), so a column of digit strings in one file makes it one in the others too.
+  In the message of K304 the examples name their file.
+- The same file twice in one `Open` is K317; two `Open`s may read the same file.
+- `, file name as <new-column>` comes last and adds a Text column at the end: the name of the file of each row, without folder and extension
+  (`branches/izmir.xlsx` gives `izmir`). It works with one file too. An existing column is K307. If two files give the same value: B12.
+- Every row keeps its own file and row number (7.4), so each message names the right file.
 
 ## 8. Conditions
 
@@ -510,7 +525,7 @@ Notation: `S` input schema, `T` input table.
 
 ### 11.1 Open
 
-- **Check:** a given name must have been defined by an earlier `Call` (K302). For files, section 7.
+- **Check:** a given name must have been defined by an earlier `Call` (K302). For files, section 7; for several files, 7.5.
 - **Schema:** that of the source. **Result:** the source table; `T` is dropped. The file type is determined by the `File` definition.
 - A file is read once per run; every `Open` sees the same content.
 
@@ -819,6 +834,7 @@ contain the line, the offending text and, where there is one, the fix.
 | K314 | condition that every row meets |
 | K315 | bare word that is a value and the name of a column; brackets or quotes are asked for |
 | K316 | file used against its role in `Use`, or with two roles |
+| K317 | the same file twice in one `Open` |
 | **4xx** | **Files** |
 | K401 | no library knows this file type, or writing is not supported |
 | K402 | path not allowed |
@@ -828,6 +844,7 @@ contain the line, the offending text and, where there is one, the fix.
 | K406 | repeated header |
 | K407 | formula without a computed value; open and save it in Excel |
 | K408 | Excel error in a cell |
+| K409 | files opened together have different columns |
 | **5xx** | **Runtime** |
 | K501 | division by zero |
 | K502 | `Match` key repeated in the other table |
@@ -867,6 +884,7 @@ contain the line, the offending text and, where there is one, the fix.
 | B09 | a value could not be calculated because of an empty cell |
 | B10 | rows with the same value, the one higher in the table was taken |
 | B11 | an empty cell was left out of a total, an average or another result of a group |
+| B12 | two files opened together give the same value to `file name as` |
 
 ## 16. Libraries
 

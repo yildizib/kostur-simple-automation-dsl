@@ -1,0 +1,50 @@
+=== check
+No errors.
+
+=== explain
+Her biri kendi dosyasında duran şube satışları
+
+It may read: şubeler/izmir.csv, şubeler/ankara.xlsx
+
+Steps:
+  - şubeler/izmir.csv, şubeler/ankara.xlsx are opened as one table, one below the other. 'Şube' is the name of the file without its extension.
+  - This table is named 'bütün satışlar'.
+  - For each Şube, the total of 'Tutar' is written to the column 'Toplam Satış'; only these columns remain.
+  - The table is shown on the screen.
+  - Back to the table 'bütün satışlar'.
+  - Only the 2 rows with the highest 'Tutar' remain.
+  - The table is shown on the screen.
+
+=== try
+line   8  şubeler/izmir.csv, şubeler/ankara.xlsx are opened as one table, one below the other. 'Şube' is the name of the file without its extension.  → 5 rows
+line   9  This table is named 'bütün satışlar'.  → 5 rows
+line  10  For each Şube, the total of 'Tutar' is written to the column 'Toplam Satış'; only these columns remain.  → 2 rows
+Şube    Toplam Satış
+------  ------------
+izmir       4.130,50
+ankara      4.140,25
+line  11  The table is shown on the screen.  → 2 rows
+line  13  Back to the table 'bütün satışlar'.  → 5 rows
+line  14  Only the 2 rows with the highest 'Tutar' remain.  → 2 rows
+Satış No  Müşteri       Tutar  Satış Tarihi  Şube
+--------  ---------  --------  ------------  ------
+B-03      Tepe Otel     2.100  21.12.2026    izmir
+D-02      Göl Okulu  3.200,25  15.12.2026    ankara
+line  15  The table is shown on the screen.  → 2 rows
+
+If it had run:
+(no file will be written, nothing will be sent)
+
+This was a rehearsal; nothing changed.
+
+=== run
+Şube    Toplam Satış
+------  ------------
+izmir       4.130,50
+ankara      4.140,25
+Satış No  Müşteri       Tutar  Satış Tarihi  Şube
+--------  ---------  --------  ------------  ------
+B-03      Tepe Otel     2.100  21.12.2026    izmir
+D-02      Göl Okulu  3.200,25  15.12.2026    ankara
+
+No file was written and nothing was sent.

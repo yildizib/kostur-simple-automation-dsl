@@ -116,7 +116,8 @@ def parse_given_name(src):
 
 def parse_table(src):
     if is_file_name(parse_name(src)):
-        return TableRef("file", parse_file(src))
+        file = parse_file(src)
+        return TableRef("file", file, (file,))
     return TableRef("name", parse_given_name(src))
 
 

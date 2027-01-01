@@ -32,7 +32,7 @@ Out of scope: New file types.
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/verbs.md`, `docs/language/libraries.md`, `docs/language/examples.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `README.md`, `libs/README.md`, `samples/`
 
 ## T04 open-several-files
-status: planned | issue: | branch: | pr: | depends: T03
+status: in_progress | issue: github#83 | branch: feature/E10-T04-open-several-files | pr: | depends: T03
 Goal: A person opens the files of several branches as one table.
 - [ ] E10-T04-C1: `Open a.xlsx, b.xlsx` gives the rows of the files one below the other, in the order written; the files may be of different types.
 - [ ] E10-T04-C2: When the column names differ, the task stops and says which column is missing or extra in which file; another order of the columns is accepted.
@@ -40,7 +40,7 @@ Goal: A person opens the files of several branches as one table.
 - [ ] E10-T04-C4: An error or a notice about a row names its own file and the row number in it.
 - [ ] E10-T04-C5: The same file twice is refused.
 Out of scope: All files of a folder (T05); several files after `Match with`.
-Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/verbs.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `samples/`
+Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/verbs.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `samples/`
 
 ## T05 open-every-file
 status: planned | issue: | branch: | pr: | depends: T04

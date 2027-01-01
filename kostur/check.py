@@ -76,11 +76,17 @@ class _Rules:
                     self.add(step, frames, "U04", message)
 
     def _files(self, sends):
-        reads = [(s.source.name, s, f) for s, f in self.steps if isinstance(s, (ast.Open, ast.Match)) and s.source.kind == "file"]
+        reads = [(file, s, f) for s, f in self.steps for file in ast.files_read(s)]
         saves = [(s.file, s, f) for s, f in self.steps if isinstance(s, ast.Save)]
         for file, step, frames in reads + saves:
             if self.identity(file) not in self.allowed:
                 self.add(step, frames, "K310", f"{file} is not allowed; add {file} to the Use line.")
+        for step, frames in self.steps:
+            seen = set()
+            for file in ast.files_read(step):
+                if self.identity(file) in seen:
+                    self.add(step, frames, "K317", f"{file} is written twice in this step, so its rows would count twice. Write it once.")
+                seen.add(self.identity(file))
         self._roles(reads, saves)
         sources = {self.identity(file) for file, _, _ in reads}
         reserved = {self.identity(file): s.word for s, _ in sends for file in s.driver.reserved}
@@ -111,8 +117,8 @@ class _Rules:
         words = {s.word for s, _ in self.steps if isinstance(s, (Send, Calculate, Group))}
         if any(isinstance(s, ast.Invalid) for s, _ in self.steps):
             return
-        files = {self.identity(getattr(s, "file", None) if isinstance(s, ast.Save) else s.source.name) for s, _ in self.steps
-                 if isinstance(s, ast.Save) or (isinstance(s, (ast.Open, ast.Match)) and s.source.kind == "file")}
+        files = {self.identity(file) for s, _ in self.steps
+                 for file in ([s.file] if isinstance(s, ast.Save) else ast.files_read(s))}
         for use in self.task.uses:
             if (use.name not in words) if use.kind == "step" else (self.identity(use.name) not in files):
                 self.report.add(use.line, "U01", f"{use.name} on the Use line is never used.")
@@ -153,10 +159,10 @@ class CheckContext:
             self.report.fault(self.line, fault)
             return otherwise
 
-    def source_schema(self, file):
+    def source_schema(self, files):
         if self.sources is None:
             return Schema.unknown()
-        return self.sources.schema(file, self.add)
+        return self.sources.schema(files, self.add)
 
 
 def check_schemas(steps, ctx, schema=None):
