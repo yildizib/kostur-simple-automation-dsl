@@ -55,7 +55,7 @@ def clean(tmp_path_factory):
     return base / "clean" / "bin"
 
 
-def test_e01_c1_e01_t03_c2_e01_t04_c2_from_excel_to_the_draft_of_an_email(clean, tmp_path):
+def test_e01_c1_e01_t03_c2_e01_t04_c2_e08_t12_c1_from_excel_to_the_draft_of_an_email(clean, tmp_path):
     where = run(clean / "python", "-c", "import kostur, kostur_libs; print(kostur.__file__, kostur_libs.__file__)", folder=tmp_path)
     assert all(str(clean.parent) in path for path in where.split())
     for name in ("invoices.xlsx", "customers.xlsx"):
@@ -64,7 +64,7 @@ def test_e01_c1_e01_t03_c2_e01_t04_c2_from_excel_to_the_draft_of_an_email(clean,
     days = {date.today()}
     keyboard, terminal = os.openpty()  # the approval is asked only at a terminal
     try:
-        os.write(keyboard, b"e\n")
+        os.write(keyboard, b"y\n")
         run(clean / "kostur", "run", "acik.task", folder=tmp_path, stdin=terminal, timeout=60)
     finally:
         os.close(keyboard)
