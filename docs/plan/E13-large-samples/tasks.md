@@ -39,7 +39,7 @@ Out of scope: The tasks of the company.
 Documents: `samples/README.md`, `samples/`
 
 ## T05 company-first-half
-status: verified | issue: github#124 | branch: feature/E13-T05-company-first-half | pr: | depends: T04
+status: completed | issue: github#124 | branch: feature/E13-T05-company-first-half | pr: #125 (bfd2df1) | depends: T04
 Goal: A person runs the first three tasks of the month end: sales of all branches, payments against invoices, overdue customers.
 - [x] E13-T05-C1: The three tasks run in their order in both sets, each on the files written before it, and give their kept results.
 - [x] E13-T05-C2: Each has 30 to 80 lines and imports a library; one library is used by at least two tasks, and one library calls another.
