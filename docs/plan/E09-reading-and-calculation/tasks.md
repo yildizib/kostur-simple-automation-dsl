@@ -55,7 +55,7 @@ Out of scope: Plus or minus months; filling with the value of another column.
 Documents: `docs/language/spec.md`, `docs/language/verbs.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `samples/`
 
 ## T06 keep-per-group
-status: verified | issue: github#67 | branch: feature/E09-T06-keep-per-group | pr: | depends: T05
+status: completed | issue: github#67 | branch: feature/E09-T06-keep-per-group | pr: #68 (544c08e) | depends: T05
 Goal: A person keeps the highest, newest or first row of each customer in one line.
 - [x] E09-T06-C1: `Keep highest`, `lowest`, `latest`, `earliest` and `first ... per <column>` keep one row of each group, with all its columns and in the order of the table.
 - [x] E09-T06-C2: `Keep <n> highest <column>` works for the whole table and with `per` for each group; a group with fewer rows keeps them all.
