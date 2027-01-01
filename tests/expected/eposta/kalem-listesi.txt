@@ -1,0 +1,66 @@
+=== kontrol
+Hata yok.
+
+=== acikla
+One reminder per customer, listing every unpaid invoice
+
+Kullanabildikleri: faturalar.xlsx, musteriler.xlsx, Email
+
+Adımlar:
+  - faturalar.xlsx açılır.
+  - Yalnızca şu satırlar kalır: Ödendi değeri hayır.
+  - 'Müşteri Kodu' değeri aynı olan satırın bilgileri musteriler.xlsx içinden eklenir.
+  - 'Kalem' sütunu eklenir: "{Fatura No} - {Tutar} TL - son ödeme {Son Ödeme}".
+  - Her Müşteri, E-posta için 'Kalem' değerleri alt alta tek metne birleştirilir; yalnızca bu sütunlar kalır.
+  - Her satır için bir Email gönderilir (to: E-posta; subject: "Ödenmemiş faturalarınız"; body: "Sayın {Müşteri}, ödenmemiş faturalarınız:
+{Kalem}"). Aynı 'E-posta' için yalnızca bir kez.
+
+Önce size sorulur: Email
+'E-posta' boş olan satır gönderimde atlanır ve bildirilir.
+
+=== dene
+  7. satır  faturalar.xlsx açılır.  → 7 satır
+  8. satır  Yalnızca şu satırlar kalır: Ödendi değeri hayır.  → 6 satır
+  9. satır  'Müşteri Kodu' değeri aynı olan satırın bilgileri musteriler.xlsx içinden eklenir.  → 6 satır
+ 10. satır  'Kalem' sütunu eklenir: "{Fatura No} - {Tutar} TL - son ödeme {Son Ödeme}".  → 6 satır
+ 11. satır  Her Müşteri, E-posta için 'Kalem' değerleri alt alta tek metne birleştirilir; yalnızca bu sütunlar kalır.  → 4 satır
+ 12. satır  Her satır için bir Email gönderilir (to: E-posta; subject: "Ödenmemiş faturalarınız"; body: "Sayın {Müşteri}, ödenmemiş faturalarınız:
+{Kalem}"). Aynı 'E-posta' için yalnızca bir kez.  → 2 satır
+
+Çalıştırılsaydı:
+- Email: 2 taslak yazılacak
+    to: demir@example.com
+    subject: Ödenmemiş faturalarınız
+    body: Sayın Demir Ltd, ödenmemiş faturalarınız:
+F-201 - 12.500,50 TL - son ödeme 17.10.2026
+F-202 - 3.000 TL - son ödeme 11.12.2026
+
+    to: ayse@example.com
+    subject: Ödenmemiş faturalarınız
+    body: Sayın Ayşe Yılmaz, ödenmemiş faturalarınız:
+F-203 - 4.800 TL - son ödeme 21.11.2026
+F-207 - 1.500 TL - son ödeme 20.01.2027
+
+Bildirimler:
+Satır 9: musteriler.xlsx içinde karşılığı yok: M5 [B02]
+Satır 12: 'E-posta' boş, atlandı (faturalar.xlsx 8. satır) [B01]
+Satır 12: 'E-posta' boş, atlandı (faturalar.xlsx 9. satır) [B01]
+
+Bu bir denemeydi; hiçbir şey değişmedi.
+
+=== calistir
+Satır 9: musteriler.xlsx içinde karşılığı yok: M5 [B02]
+Satır 12: 'E-posta' boş, atlandı (faturalar.xlsx 8. satır) [B01]
+Satır 12: 'E-posta' boş, atlandı (faturalar.xlsx 9. satır) [B01]
+
+Yapılanlar:
+- Email: 2 taslak yazıldı
+
+=== giden.csv
+tarih;adres;konu;metin
+31.12.2026;demir@example.com;Ödenmemiş faturalarınız;"Sayın Demir Ltd, ödenmemiş faturalarınız:
+F-201 - 12.500,50 TL - son ödeme 17.10.2026
+F-202 - 3.000 TL - son ödeme 11.12.2026"
+31.12.2026;ayse@example.com;Ödenmemiş faturalarınız;"Sayın Ayşe Yılmaz, ödenmemiş faturalarınız:
+F-203 - 4.800 TL - son ödeme 21.11.2026
+F-207 - 1.500 TL - son ödeme 20.01.2027"

@@ -18,6 +18,7 @@ Every folder comes with its own data and runs by itself. From the project root:
 | `rapor` | `temsilci-raporu.task` | combining two files with `Match` |
 | | `aciliyet.task` | `Add`, `Choose`, naming a table and returning to it |
 | `eposta` | `hatirlatma.task` | one e-mail for every invoice, once |
+| | `kalem-listesi.task` | one e-mail per customer listing all their unpaid invoices, with `Join` |
 | | `haftalik-tahsilat.task` | report and e-mail together; at most once a week |
 | | `gercek-gonderim.task` | the same reminder, really sent with `Import smtp` (needs settings) |
 | `kutuphane` | `cok-gecikenler.task` | writing and using your own `Step` (`lib/tahsilat.lib`) |

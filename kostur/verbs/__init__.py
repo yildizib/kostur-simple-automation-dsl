@@ -3,6 +3,7 @@ from .add import Add
 from .call import Call
 from .choose import Choose
 from .count import Count
+from .join import Join
 from .keep import Keep, Remove
 from .match import Match
 from .only import Only
@@ -12,6 +13,6 @@ from .show import Show
 from .sort import Sort
 from .total import Total
 
-_ALL = (Open(), Call(), Match(), Keep(), Remove(), Add(), Choose(), Sort(), Total(), Count(), Show(), Save(), Only())
+_ALL = (Open(), Call(), Match(), Keep(), Remove(), Add(), Choose(), Sort(), Total(), Count(), Join(), Show(), Save(), Only())
 CORE_VERBS = {verb.name: verb for verb in _ALL}
 VERB_OF = {verb.node: verb for verb in _ALL}

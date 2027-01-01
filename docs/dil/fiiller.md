@@ -1,6 +1,6 @@
 # Verb reference
 
-The core has 13 verbs. Each one takes the current table and leaves a new table.
+The core has 14 verbs. Each one takes the current table and leaves a new table.
 General rules: [tanim.md](tanim.md) · Exact behaviour: [spec.md](spec.md), section 11
 
 | Verb | What it does | Similar in Excel |
@@ -15,6 +15,7 @@ General rules: [tanim.md](tanim.md) · Exact behaviour: [spec.md](spec.md), sect
 | [Sort](#sort) | sorts | sort |
 | [Total](#total) | groups and adds up | pivot table |
 | [Count](#count) | groups and counts | pivot table |
+| [Join](#join) | joins the values of a group into one text | TEXTJOIN |
 | [Show](#show) | shows the table on the screen | - |
 | [Save](#save) | saves to a new file | save as |
 | [Only](#only) | leaves only the listed columns | deleting columns |
@@ -122,6 +123,17 @@ Count by <column>, <column>
 ```
 
 - One row remains for every group. The result column is called `count`.
+
+## Join
+
+```
+Join <column> by <column>, <column>
+```
+
+- One row remains for every group. The result has **only the `by` columns and the joined column**, which becomes text.
+- The values are written one below the other, in the order of the rows, separated by a line break. Empty cells are skipped; if all are empty, the result is empty.
+- Numbers, dates and yes/no are written in the format in effect. Equal values are not merged.
+- Use it to put every item of a customer into one e-mail: `Join Kalem by Müşteri, E-posta`, then `Email once per E-posta`.
 
 ## Show
 
