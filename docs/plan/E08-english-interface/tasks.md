@@ -70,7 +70,7 @@ Goal: The documents and the folders of the project have English names, and every
 - [x] E08-T07-C2: A test finds every link of every document and of the code that points to a path, and all of them exist.
 - [x] E08-T07-C3: No file or directory of the repository has a Turkish letter or a Turkish word in its name, except the closed record in `docs/plan/` and `docs/superpowers/brainstorm/`, listed in the test; the test holds the list of every old name of this epic (for example `dil`, `eposta`, `giden`, `kilit`, `maskeleme`, `hatirlatma`, `musteriler`, `gizle.lib`) and fails when one is found, also inside `.kostur/`, `samples/`, `libs/` and `tests/`.
 Out of scope: The content of the documents, which is English already.
-Documents: all that name a path: `AGENTS.md`, `README.md`, `docs/`, `samples/README.md`, `libs/README.md`
+Documents: all that name a path: `AGENTS.md` (no change: devflow does not count this file; only its project line with the path of the spec was edited), `README.md`, `docs/`, `samples/README.md`, `libs/README.md`
 
 ## T08 epic-criteria-and-release-note
 status: planned | issue: | branch: | pr: | depends: T07
