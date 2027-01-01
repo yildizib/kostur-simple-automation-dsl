@@ -4,9 +4,9 @@ Status: accepted (2027-01-01)
 
 Issue: github#29
 
-Goal: A person meets only English in Koştur: messages, commands, settings, library names, sample tasks and the project page.
+Goal: A person meets only English in Koştur: messages, commands, settings, library names and sample tasks.
 
-Out of scope: Support for the old names; a choice of language for the messages; the keywords of the language, which are English already; the Turkish `Format` (library `tr`) and the reading of Turkish data; the Turkish part of `README.md` and of the project page, where only the names change.
+Out of scope: The project page on `gh-pages`, which follows with the release that carries the new names; support for the old names; a choice of language for the messages; the keywords of the language, which are English already; the Turkish `Format` (library `tr`) and the reading of Turkish data; the Turkish part of `README.md` and of the project page, where only the names change.
 
 ## Epic criteria
 
@@ -16,11 +16,10 @@ Out of scope: Support for the old names; a choice of language for the messages; 
 - E08-C4: Every file and directory of the repository has an English name, except the Turkish copy of the samples in `samples/tr/`, and no old name such as `docs/dil` or `samples/eposta` is left.
 - E08-C5: The samples come in two complete sets. `samples/en/` is English in everything (task, file names, column names, data, messages, library `masking`); `samples/tr/` is Turkish in everything; the result of every sample of both sets is the one that is kept for it.
 - E08-C6: The release note names every old name and its new name, and tells a user of 0.1.0 to schedule again, rename the settings and the imports.
-- E08-C7 [manual]: The project page on `gh-pages` shows English commands, names and outputs, and a reader of the English part finds nothing Turkish.
 
 ## Decisions
 
-- Proof of the epic criteria: the test of T08 carries E08-C1 to E08-C6; the page is looked at by the developer (E08-C7).
+- Proof of the epic criteria: the test of T08 carries E08-C1 to E08-C6.
 - The names below are proposed by the agent and approved with this plan; the principle is the developer's (2027-01-01): English everywhere, no support for the old names.
 - Commands: `kontrol` to `check`, `acikla` to `explain`, `dene` to `try`, `debug` stays, `calistir` to `run`, `hazirla` to `prepare`, `onayla` to `approve`, `sutunlar` to `columns`, `bekleyenler` to `pending`; options `--bildir` to `--notify`, `--izle` to `--watch`.
 - Settings: `eposta.toml` to `email.toml` with the keys `server`, `port`, `security`, `user`, `sender` (were `sunucu`, `port`, `guvenlik`, `kullanici`, `gonderen`); `giden.csv` to `outbox.csv`; `KOSTUR_SMTP_SIFRE` to `KOSTUR_SMTP_PASSWORD`; the example file becomes `email.toml.example`.
@@ -40,3 +39,5 @@ Out of scope: Support for the old names; a choice of language for the messages; 
 - 2027-01-01: T11, T09, C4, C5: E08: two sets of samples, `samples/en/` and `samples/tr/`; T09 now depends on T11
 - 2027-01-01: E08, T09, T11: E08 now has two sets of samples, samples/en and samples/tr: new task T11, criteria E08-C4 and E08-C5 changed, T09 depends on T11 (developer, 2027-01-01)
 - 2027-01-01: T11: T11-C5 changed: samples/en use Import en-us so the program writes no Turkish yes/no word; the library tr is in a sample of samples/tr only (developer, 2027-01-01)
+- 2027-01-01: T09, T12, C7: T09 is cancelled and E08-C7 removed: the page belongs to the published release 0.1.0, whose commands are still Turkish, and the new grammar would change it again; it is planned with the language change. New task T12 for the leftovers of T03 and the session notes (developer, 2027-01-01)
+- 2027-01-01: E08, T09, T12: The page belongs to the published 0.1.0 and the new grammar would change it again; E08-C7 removed, T12 added for the leftovers

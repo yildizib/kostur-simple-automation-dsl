@@ -93,9 +93,16 @@ Out of scope: New samples; a Turkish translation of the documents; the language 
 Documents: `samples/README.md` (both sets, and a short `samples/tr/README.md`), `docs/language/examples.md` (the examples equal `samples/en/`), `docs/language/verbs.md` (no change: it does not quote the `explain` wording), `docs/release-notes/0.2.0.md` (paths `samples/en/...`), `README.md`, `docs/README.md`, `libs/README.md`, `docs/skills/writing-kostur-tasks/SKILL.md` (no change: it names no sample path), `.github/workflows/ci.yml` (no change unless it names a sample path)
 
 ## T09 english-project-page
-status: planned | issue: | branch: | pr: | depends: T11
+status: cancelled | issue: | branch: | pr: | depends: T11
 Goal: The project page shows English commands, names and outputs.
 - [ ] E08-T09-C1: `index.html` and `page.js` on `gh-pages` show the new commands, names and outputs, and not one old name.
 - [ ] E08-T09-C2 [manual]: The developer has looked at the page and it reads well.
 Out of scope: The Turkish text of the page, where only the names change; a new design.
 Documents: `gh-pages` (`index.html`, `page.js`)
+
+## T12 leftovers-and-language-notes
+status: planned | issue: | branch: | pr: | depends: T11
+Goal: The end-to-end test answers the approval in English, and the decisions about the new grammar are in the repository.
+- [ ] E08-T12-C1: The test of the installed package approves with `y`, the only answer the program takes, and the draft is written.
+Out of scope: Any change of the language, its spec or its code.
+Documents: `docs/SESSIONS.md`, `docs/MEMORY.md` (decisions of 2027-01-01, marked as not implemented)
