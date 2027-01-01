@@ -73,8 +73,6 @@ class _Rules:
                 self.add(step, frames, "K310", f"'{step.word}' is not allowed; add {step.word} to the Use line.")
             if step.word not in self.approved:
                 self.add(step, frames, "K311", f"Sending needs approval; add: Ask me before {step.word}")
-            if step.once_per is None and self.task.when:
-                self.add(step, frames, "U02", f"A scheduled task has no 'once per'; every run sends {step.word} to the same people.")
             identity = identity_of(self.task.title, step)
             if identity in seen:
                 self.add(step, frames, "K309", f"The same {step.word} step is there twice; their histories would mix.")

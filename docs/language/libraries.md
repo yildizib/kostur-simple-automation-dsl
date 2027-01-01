@@ -39,6 +39,7 @@ Draft email  as taslaklar.xlsx
 - `Draft email` sends nothing and asks nothing. Without a file the e-mails are shown on the screen; with `as <file>` they are written to that file, which is in `Use` like
   the file of every `Save`. With `When` the file is required, because nobody looks at the screen then.
 - A draft keeps no history and counts as sent to nobody: it shows the same result every time, and a later `Send email` sends to everyone.
+- If this task really sent to an address before, the draft says on which day, below the e-mail or in the column `last sent` of the file.
 - If a field stays empty, the task stops. To skip instead: `Problem E-posta is empty: skip and tell me`.
 - A row with a wrong address is skipped and reported.
 
@@ -58,8 +59,10 @@ Ask me   before Send email
 ```
 
 - It needs `Send email` in `Use` and `Ask me before Send email` at the end.
-- `once per` does not send to the same value a second time; with `every 7 days` it sends again after 7 days. In a scheduled task,
-  without this the same person gets an e-mail at every run.
+- It always says how often the same person may get it. `once per Fatura No` does not send to the same value a second time; with `every 7 days` it sends again after 7 days;
+  `every time` sends at every run.
+- Capital and small letters make no difference: `a@x.com` and `A@X.com` are the same person.
+- Who was really sent to, and when, is in the file `.kostur/sent.json` in the task folder. Do not delete it: everyone would be sent to again.
 - If the same value is in two rows, the task stops; first combine them with `Total ... as ...`.
 
 Put `email.toml` in the task folder:

@@ -4,11 +4,11 @@ from .drivers import Fields
 from .effects import Message, SaveEffect, SendEffect, listing
 from .errors import Fault
 from .evaluate import check_expression, describe, evaluate
-from .history import identity_of, sent_notice
+from .history import address_of, identity_of, same, sent_notice
 from .program import Calculate, Draft, Send
 from .schema import EMPTY, MIXED, TYPE_NAMES, UNKNOWN
 from .table import Row, Table
-from .values import canonical, key_text, kind_of
+from .values import canonical, key_text, kind_of, render
 from .verbs.add import add_column
 
 
@@ -106,6 +106,7 @@ class SendStep:
         return ready
 
     def run(self, step, table, ctx):
+        ctx.history.load()
         ready = self._ready(step, table, ctx)
         messages = self._once_per(step, ready, ctx) if step.once_per else [(r, f, None) for r, f in ready]
         ctx.effects.append(SendEffect(step.word, step.driver, tuple(Message(f, k, r.place()) for r, f, k in messages),
@@ -141,10 +142,9 @@ class SendStep:
             if value is None:
                 ctx.add("B01", f"'{step.once_per}' is empty, skipped ({row.place()})")
                 continue
-            key = key_text(value)
+            key = same(value)
             if key in found:
-                raise Fault("K505", f"The value {key} of '{step.once_per}' is in two rows ({found[key].place()}; {row.place()}). "
-                                    f"Join them into one row first: Total <column> by {step.once_per}, ... as <new-column>")
+                raise Fault("K505", self._twice(step.once_per, found[key], row))
             found[key] = row
         for row, fields in ready:
             if row.values[step.once_per] is None:
@@ -158,8 +158,18 @@ class SendStep:
             ctx.add("B05", sent_notice(sent_before))
         return result
 
+    @staticmethod
+    def _twice(column, first, second):
+        one, other = (key_text(row.values[column]) for row in (first, second))
+        places = f"({first.place()}; {second.place()})"
+        if one != other:
+            return (f"'{one}' and '{other}' of '{column}' count as the same {places}. Write them in the same way in the file; "
+                    f"then they can be joined into one row: Total <column> by {column}, ... as <new-column>")
+        return (f"The value {one} of '{column}' is in two rows {places}. "
+                f"Join them into one row first: Total <column> by {column}, ... as <new-column>")
+
     def explain(self, step, today):
-        limit = ""
+        limit = " Every run sends it again."
         if step.once_per:
             often = f"at most once in {step.every_days} days" if step.every_days else "only once"
             limit = f" For the same '{step.once_per}', {often}."
@@ -170,18 +180,24 @@ class SendStep:
         return "; ".join(f"{n}: {describe(v)}" for n, v in step.values.items())
 
 
+LAST_SENT = "last sent"  # a field name has no space, so no field of a channel can have this name
+
+
 class DraftStep(SendStep):
     """The records of a send step, shown or written and never sent (spec 13.4)."""
     node = Draft
 
     def run(self, step, table, ctx):
         ready = self._ready(step, table, ctx)
+        sent = [ctx.history.last_sent_to(ctx.title, step.sending, address_of(fields)) for _, fields in ready]
         if step.file:
-            drafts = Table(tuple(step.types), tuple(Row(dict(fields), row.origin) for row, fields in ready))
+            rows = tuple(Row({**fields, LAST_SENT: day}, row.origin) for (row, fields), day in zip(ready, sent))
+            drafts = Table((*step.types, LAST_SENT), rows)
             ctx.effects.append(SaveEffect(step.file, drafts, ctx.place(step.line), ctx.old_file(step.file), what="drafts"))
         else:
             title = f"{step.word}: {len(ready)} drafts, nothing is sent"
-            ctx.tell("\n".join([title, *listing(fields for _, fields in ready)]).rstrip() + "\n")
+            remarks = [day and f"this task really sent to this address on {render(day, ctx.fmt)}" for day in sent]
+            ctx.tell("\n".join([title, *listing((fields for _, fields in ready), remarks)]).rstrip() + "\n")
         return table.with_rows(row for row, _ in ready)
 
     def explain(self, step, today):

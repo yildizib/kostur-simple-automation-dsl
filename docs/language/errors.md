@@ -22,7 +22,8 @@ The most common ones follow.
 | `'Send email' is known without an import. Delete the Import line; ...` | `smtp` is on the `Import` line | do what the message says: no `Import smtp`, and `Send email` where `Email` stood |
 | `'Draft email' is known without an import. Delete the Import line; ...` | `email` is on the `Import` line | do what the message says: `Draft email` in `Do`, and no `Email` in `Use` and `Ask me` |
 | `'Draft email' sends nothing, so it needs no permission. Delete it from the Use line.` | `Draft email` is in `Use` or after `Ask me before` | delete it there |
-| `A draft counts as sent to nobody, so it has no 'once per'. Write only: Draft email` | `once per` after `Draft email` | delete it |
+| `'Send email' must say how often somebody may get it. Write one of these: ...` | nothing after `Send email` | add `once per <column>`, `once per <column> every <n> days` or `every time` |
+| `A draft counts as sent to nobody, so it has no 'once per'. Write only: Draft email` | `once per` or `every time` after `Draft email` | delete it |
 | `Nobody looks at the screen when a scheduled task runs. Write in the task: Draft email as <file>, ...` (K318) | a task with `When` shows its drafts only on the screen | name a file, and add it to `Use` |
 | `A library writes no file. Write here only 'Draft email', or draft in the task, ...` (K612) | a step of a library names the file of its drafts | delete `as <file>` there, or write the step in the task |
 | `Files opened together must have the same columns as the first one, izmir.xlsx. ankara.xlsx: missing 'Tutar'; extra 'Tutar TL'.` | a header is written differently in one of the files | give the columns the same name in the files |
@@ -90,6 +91,7 @@ These depend on the data. The task stops before any file is written or any e-mai
 |---|---|
 | `The value M2 of 'Müşteri Kodu' is in more than one row: customers.xlsx row 3, customers.xlsx row 9.` | fix the duplicate record in Excel |
 | `The value Demir Ltd of 'Müşteri' is in two rows (...). Join them into one row first: ...` (`once per`) | first combine with `Total ... by Müşteri, E-posta as ...` |
+| `'a@x.com' and 'A@X.com' of 'E-posta' count as the same (...). Write them in the same way in the file; ...` | correct the spelling in the file, then combine as above |
 | `The field 'to' is empty because 'E-posta' is empty (customers.xlsx row 7). To skip it: ...` | `Problem E-posta is empty: skip and tell me` |
 | `invoices.xlsx has an Excel error in cell D17: #N/A` | fix the cell in Excel |
 | `Division by zero: Total / Count (stock.xlsx row 17).` | first `Remove <column> is 0` |

@@ -178,8 +178,10 @@ Written in `Add`.
 6. **Everything skipped is told:** an empty address, a record without a match, an e-mail that was sent before.
 
 `Send email` really sends ([libraries.md](libraries.md#e-mail-draft-email-and-send-email)); it is written the same way in `Use` and after `Ask me before`.
+After `Send email` the line says how often the same person may get it: `once per Fatura No`, `once per E-posta every 7 days`, or `every time`. Without it the task is refused.
+
 `Draft email` has the same fields and sends nothing: it shows the e-mails on the screen, or writes them to a file with `Draft email  as taslaklar.xlsx`. To go from drafts to real
-sending, change the word and add `Send email` to `Use` and to `Ask me`.
+sending, change the word, say how often, and add `Send email` to `Use` and to `Ask me`.
 
 ## 8. Reading a table
 

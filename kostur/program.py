@@ -49,6 +49,11 @@ class Draft(Step):
     file: str | None
     once_per: None = None
 
+    @property
+    def sending(self):
+        """The word of the step that really sends."""
+        return self.word.replace("Draft ", "Send ", 1)
+
 
 def file_written(step):
     """The data file that a step writes, or None."""

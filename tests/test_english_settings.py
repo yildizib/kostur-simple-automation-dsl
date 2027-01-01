@@ -48,7 +48,7 @@ def test_e08_t04_c2_the_drafts_have_english_columns():
     host = Host(env, DRIVERS, LIBRARIES)
     compiled = compile_task(task(steps, "", "a.csv, d.csv").encode(), host)
     assert EffectRunner(compiled.program, ctx := compute_task(compiled, host), env).apply(ctx.effects)
-    assert env.files["d.csv"].decode("utf-8-sig").splitlines() == ["to;subject;body", "a@b.com;s;b"]
+    assert env.files["d.csv"].decode("utf-8-sig").splitlines() == ["to;subject;body;last sent", "a@b.com;s;b;"]
 
 
 def when(days, hour=9, minute=0, day=None):

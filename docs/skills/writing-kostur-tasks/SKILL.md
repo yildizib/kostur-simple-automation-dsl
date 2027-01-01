@@ -58,7 +58,7 @@ Ask me   before Send email
 Problem  E-posta is empty: skip and tell me
 ```
 
-This template really sends. If the person did not clearly ask for real sending, write `Draft email  as taslaklar.xlsx` instead, without `once per`, add `taslaklar.xlsx as output` to `Use`,
+This template really sends. If the person did not clearly ask for real sending, write `Draft email  as taslaklar.xlsx` instead, without `once per` or `every time`, add `taslaklar.xlsx as output` to `Use`,
 leave `Send email` out of `Use`, and leave out the `Ask me` line.
 
 The order of sections is fixed: `Import`, `When`, `Use`, `Do`, `Ask me`, `Problem`. `Ask me` and `Problem` are written **after** all steps, at the end of the file.
@@ -101,8 +101,8 @@ The only pattern for `Problem` is the one in the template. The `When` patterns a
 
 | Import | What it brings |
 |---|---|
-| nothing (no import) | `Draft email` shows the e-mail of every row on the screen, `Draft email as <file>` writes them to a file; fields: `to`, `subject`, `body`. It sends nothing and asks nothing. **The default for every request about e-mail.** With `When` the file is required (K318). No `once per` here. In a library step only without a file |
-| nothing (no import) | `Send email [once per <column> [every <n> days]]` with the same fields `to`, `subject`, `body`; it **really sends**, so write it only if the person clearly asked for real sending; otherwise write `Draft email` and say how to switch. `Use` has `Send email`, and the end has `Ask me   before Send email`. Do not ask for the password, do not write it to any file. The person puts `email.toml` in the task folder: `server`, `port`, `security` (`starttls`/`ssl`), `user`, `sender`; and adds the password with `security add-generic-password -s kostur-<server> -a <user> -w` |
+| nothing (no import) | `Draft email` shows the e-mail of every row on the screen, `Draft email as <file>` writes them to a file; fields: `to`, `subject`, `body`. It sends nothing and asks nothing. **The default for every request about e-mail.** With `When` the file is required (K318). No `once per` and no `every time` here. In a library step only without a file |
+| nothing (no import) | `Send email once per <column>`, `Send email once per <column> every <n> days` or `Send email every time`; one of the three is required. With the same fields `to`, `subject`, `body`; it **really sends**, so write it only if the person clearly asked for real sending; otherwise write `Draft email` and say how to switch. `Use` has `Send email`, and the end has `Ask me   before Send email`. Do not ask for the password, do not write it to any file. The person puts `email.toml` in the task folder: `server`, `port`, `security` (`starttls`/`ssl`), `user`, `sender`; and adds the password with `security add-generic-password -s kostur-<server> -a <user> -w` |
 | `masking` | `Mask` fields: `from`, `first`, `last`, `into`; all characters are `*` except the first `first` and the last `last`; also works on a number column |
 | `regex` | `Rewrite` (`from`, `pattern`, `with`, `into`): replaces the matches, `with ""` deletes them, if there is no match the text stays as it is. `Extract` (`from`, `pattern`, `into`): the first match, empty if none |
 | `tr`, `en-us` | the format of numbers, dates, yes/no in the data; `tr` if not written. Does not change the constants in the task; at most one is imported |
@@ -122,7 +122,8 @@ A pattern is always in quotes. Fields written by hand, such as a telephone numbe
     into     gizli telefon
 ```
 
-**`once per`:** A unique column decides who the person is, not the name (`E-posta`, customer code); two people can have the same name. Without `every`, nothing is ever sent to the same value
+**`once per` or `every time`:** Every `Send email` says how often the same person may get it. `every time` sends at every run; write it only if the person wants that, such as a report to their own team,
+and say so when you present the task. A unique column decides who the person is, not the name (`E-posta`, customer code); two people can have the same name. Without `every`, nothing is ever sent to the same value
 **again**. It takes a single column; for cases like "once for the same dues" first make a key: `Add aidat: "{Daire} {Son Ödeme}"`.
 
 **Several results for the same groups:** one `Summarize`, never several totals joined with `Match`:
@@ -233,7 +234,7 @@ The check command cannot catch these, because the task runs without an error:
 | Question | Example |
 |---|---|
 | Is the sentence in the message still true with the filtered data? | if `Keep` removed delays newer than 30 days, "your total debt" is wrong |
-| When it runs again, does it write to the same person again? | add `once per` |
+| When it runs again, does it write to the same person again? | `once per <column>`, or `every time` only if that is wanted |
 | Is a person in more than one row? | first combine with `Total`; for two people with the same name look at a unique column such as `E-posta`, not the name |
 | Is the needed column still there after `Total`? | write the `E-posta` column in the `by` list |
 | Does the file carry more personal data than needed (ID number, salary, telephone)? Did it stay in the shared file? | `Mask` does not delete the original column; drop it with `Only`. `Mask` does the hiding; `Rewrite` is only for deleting separators before it, because if the pattern does not match the data stays visible |

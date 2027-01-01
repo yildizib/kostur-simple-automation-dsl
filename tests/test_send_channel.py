@@ -139,7 +139,7 @@ def test_e11_t01_c5_send_and_a_channel_are_defined_once():
 
 def test_e11_t01_c5_a_hidden_second_definition_is_reported_and_does_not_crash():
     own = {"mine": LETTER.replace("Library letter", "Library mine"),
-           "outer": "Library outer\n\nImport mine\n\nStep Remind\n  who column\nDo\n  Send letter\n    to who\n    body \"x\"\n"}
+           "outer": "Library outer\n\nImport mine\n\nStep Remind\n  who column\nDo\n  Send letter every time\n    to who\n    body \"x\"\n"}
     text = task("Open a.mem\nRemind\n  who who\n" + SEND.split("\n", 1)[1], "mem, outer", USE, ASK)
     assert world(own).codes(text) == ["K604"]
 

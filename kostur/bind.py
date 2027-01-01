@@ -129,8 +129,14 @@ class Binder:
             raise Fault("K612", f"A library writes no file. Write here only '{step.name}', "
                                 "or draft in the task, after the step of the library.")
         native = definition.body if isinstance(definition.body, ast.Native) else None
-        if step.once_per is not None and not (native and native.job == "send"):
-            raise Fault("K203", f"'once per' is used only in sending steps; '{step.name}' sends nothing.")
+        sending = bool(native and native.job == "send")
+        if not sending and (step.once_per is not None or step.every_time):
+            how = "every time" if step.every_time else "once per"
+            raise Fault("K203", f"'{how}' is used only in sending steps; '{step.name}' sends nothing.")
+        if sending and not drafting and step.once_per is None and not step.every_time:
+            raise Fault("K203", f"'{step.name}' must say how often somebody may get it. Write one of these: "
+                                f"{step.name} once per <column>  or  {step.name} once per <column> every <n> days  or  "
+                                f"{step.name} every time")
         if step.broken:
             return ast.Invalid(line=step.line)
         values = self._arguments(step, definition, bindings, native)

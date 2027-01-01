@@ -26,11 +26,12 @@ def test_e08_t10_c1_the_lock_is_a_file_named_lock(tmp_path):
         env.unlock()
 
 
-def test_e08_t10_c1_an_old_file_is_not_read(folder):  # noqa: F811
+def test_e08_t10_c1_an_old_file_is_not_read_as_history(folder, capsys):  # noqa: F811
     (folder / ".kostur").mkdir()
     (folder / ".kostur" / "gonderilen.json").write_text(json.dumps({"x": 1}), "utf-8")
     assert not Path(folder / ".kostur" / "sent.json").exists()
-    assert cli.main(["prepare", str(folder / TASK)]) == 0
+    assert cli.main(["prepare", str(folder / TASK)]) != 0
+    assert "version 0.1.0" in "".join(capsys.readouterr())
     assert (folder / ".kostur" / "gonderilen.json").read_text("utf-8") == json.dumps({"x": 1})
 
 

@@ -71,5 +71,5 @@ def describe_effects(effects, env):
         if not isinstance(effect, SaveEffect):
             lines += listing(message.fields for message in effect.messages)
         elif effect.what == "drafts" and effect.table:
-            lines += listing(row.values for row in effect.table.rows)
+            lines += listing({name: value for name, value in row.values.items() if value is not None} for row in effect.table.rows)
     return "\n".join(lines).rstrip() or "(no file will be written, nothing will be sent)"

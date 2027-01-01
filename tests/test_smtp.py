@@ -110,14 +110,14 @@ def test_refused_recipient_is_skipped_and_not_remembered(server):
     env = folder(settings(there.port))
     good, found, done = run(env)
     assert good and "[B04]" in found[0] and "a.csv row 2" in found[0] and done == ["Send email: 1 records sent"]
-    assert [list(keys) for keys in json.loads(env.files[HISTORY]).values()] == [["Can"]]
+    assert [list(step["keys"]) for step in json.loads(env.files[HISTORY])["steps"]] == [["can"]]
 
 
 def test_dropped_connection_names_the_recipient(server):
     env = folder(settings(server(drop_at=1).port))
     good, found, done = run(env)
     assert not good and "can@x.com" in found[0] and "not known whether it arrived" in found[0] and done == ["Send email: 1 records sent"]
-    assert [list(keys) for keys in json.loads(env.files[HISTORY]).values()] == [["Işık"]]
+    assert [list(step["keys"]) for step in json.loads(env.files[HISTORY])["steps"]] == [["işik"]]
 
 
 def test_unreachable_server(server):

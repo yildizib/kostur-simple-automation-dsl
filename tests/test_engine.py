@@ -74,7 +74,7 @@ def test_empty_field_needs_a_problem_line():
 
 def test_empty_field_message_names_the_column():
     w = world(PEOPLE + ["|ece@x|5"])
-    compiled, ctx, _ = w.compute(send("Open a.mem\nPost\n  to adres\n  body \"Sayın {ad}\""))
+    compiled, ctx, _ = w.compute(send("Open a.mem\nPost every time\n  to adres\n  body \"Sayın {ad}\""))
     assert ctx is None
     assert "'ad' is empty" in compiled.report.errors[0].message and "row 4" in compiled.report.errors[0].message
 
@@ -160,7 +160,7 @@ def test_failing_reader_is_a_diagnostic():
 
 
 def test_effect_error_inside_a_library_names_both_places():
-    lib = "Library l\nImport post\nStep N\n  adres column\n  ad column\nDo\n  Post\n    to adres\n    body ad\n"
+    lib = "Library l\nImport post\nStep N\n  adres column\n  ad column\nDo\n  Post every time\n    to adres\n    body ad\n"
     w = world(libs={"l": lib})
     w.fail_after = 0
     compiled, ctx, _ = w.compute(task("Open a.mem\nN\n  adres adres\n  ad ad", "mem, l", "a.mem, Post", ASK))

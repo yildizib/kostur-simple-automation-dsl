@@ -1,0 +1,20 @@
+Ödenmemiş faturaların haftalık toplamı
+
+Import   tr
+When     every Friday at 16:00
+Use      faturalar.xlsx as input, Send email
+
+Do
+  Open   faturalar.xlsx
+  Keep   Ödendi is hayır
+  Summarize by Ödendi
+    count        as Adet
+    total Tutar  as Toplam
+
+  # her cuma aynı adrese gider, bu yüzden her seferinde gönderilir
+  Send email  every time
+    to       "muhasebe@example.com"
+    subject  "Ödenmemiş faturalar"
+    body     "{Adet} fatura henüz ödenmedi, toplamı {Toplam} TL."
+
+Ask me   before Send email

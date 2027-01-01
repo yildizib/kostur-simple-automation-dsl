@@ -184,9 +184,10 @@ join          = "Join" , column , "by" , columns ;
 show          = "Show" ;
 save          = "Save" , "as" , file ;
 only          = "Only" , columns ;
-send          = "Send" , channel , [ "once per" , column , [ interval ] ] , { field } ;
+send          = "Send" , channel , repeat , { field } ;
 draft         = "Draft" , channel , [ "as" , file ] , { field } ;
-word          = step-word , [ "once per" , column , [ interval ] ] , { field } ;
+word          = step-word , [ repeat ] , { field } ;
+repeat        = "once per" , column , [ interval ] | "every time" ;
 field         = field-name , ( string | expression ) ;
 interval      = "every" , positive-integer , "days" ;
 
@@ -215,7 +216,7 @@ columns       = column , { "," , column } ;
    only K201, never a pattern error. If a standard library defines the word, the `Import` line is suggested; if the word
    is the name of a channel (`Email`), `Draft email` and `Send email` are.
    `Send` and `Draft` are always followed by a channel, in lowercase ASCII letters (K203); `Send` or `Draft` and the channel together are the word of the step.
-   After `Draft <channel>` only `as <file>` may follow: `once per` there is K203, because a draft counts as sent to nobody.
+   After `Draft <channel>` only `as <file>` may follow: `once per` and `every time` there are K203, because a draft counts as sent to nobody.
 2. Separator words are searched for outside opaque regions, as whole words, at their **leftmost** occurrence.
 3. In a condition `(` and `)` are symbols everywhere, and the whole words `and` and `or` separate its parts. In each part the leftmost operator
    (`is`, `over`, `under`, `at least`, `at most`, `before`, `after`, `contains`, `in`, `from`, `until`) separates the column from the value.
@@ -262,7 +263,7 @@ Total(column, groups, name)     Average(column, groups, name)     Count(groups, 
 Summarize(groups, lines: [Summary(what, column: column?, name)])
 Join(column, groups)
 Show()                          Save(file)             Only(columns)
-Word(name, args: [Arg], once_per: column?, every_days: int?, file: file?)     file: only of `Draft ... as`
+Word(name, args: [Arg], once_per: column?, every_days: int?, every_time: bool, file: file?)     file: only of `Draft ... as`
 Invalid()
 
 Library(name, imports, steps: [StepDef], files: [FileDef], format: FormatDef?)
@@ -311,8 +312,8 @@ the whole column becomes Text; Number cells return to their raw spelling (canoni
 
 ### 6.3 Folding
 
-`fold(s)`: maps `İ`, `I`, `ı` to `i`, then lowercases. `is`, `is not` and `contains` fold both sides when comparing Text.
-Grouping, `Match` and `once per` do not fold.
+`fold(s)`: maps `İ`, `I`, `ı` to `i`, then lowercases. `is`, `is not` and `contains` fold both sides when comparing Text, and so does the sending history (13.3): `a@x.com` and `A@X.com` are one key.
+Grouping and `Match` do not fold.
 
 ### 6.4 Rendering
 
@@ -518,7 +519,6 @@ All stages run, and everything found is listed in line order, then code order. W
 | Two send steps cannot have the same identity (13.3) | K309 |
 | `Problem` present but neither a send step nor a `Draft` | K203 |
 | A name in `Use` or `Ask me` is never used; an imported library is never used | U01 |
-| `When` and a send step present, no `once per` | U02 |
 | `When every month`, and a `Keep` with `in last <n> days`, n from 28 to 31; `in last month` is suggested | U04 |
 | `When every weekday`, and a `Keep` with `is today`; `When every day` and `in last 3 days` are suggested | U04 |
 
@@ -625,7 +625,8 @@ Notation: `S` input schema, `T` input table.
 A `Word` node is bound to the `Step` definition with its name.
 
 - **Check:** the word is defined (K201). Every parameter is given exactly once: extra or repeated is K207, missing K208.
-  Values follow 16.4. `once per` is only allowed on `send` steps (K203); the `every` number is at least 1 (K203).
+  Values follow 16.4. A `send` step says how often: `once per <column>`, `once per <column> every <n> days` or `every time`. None of them is K203, and the message shows
+  the three forms. On any other step they are K203. The `every` number is at least 1 (K203).
 - **With a `Do` body:** 16.5. **`Native calculate`:** 16.6. **`Native send`:** section 13.
 
 - **`Send <channel>`** is bound to the `Channel` definition with that name (16.1) and is a send step: section 13.
@@ -763,19 +764,23 @@ Steps defined with `Native send`, such as `Send email`. 13.4 is about `Draft`. T
 1. For each `Problem` column, rows where it is Empty are skipped (B01).
 2. If a remaining row has an Empty field: K504. The message names the row and the column that caused it, and suggests a `Problem` line.
 3. If the driver's `validate` finds a row invalid (such as a bad address), the row is skipped (B04).
-4. With `once per`: rows with an Empty key are skipped (B01). If a key occurs twice among the rest: K505.
+4. With `once per`: rows with an Empty key are skipped (B01). If a key occurs twice among the rest, compared as in 13.3: K505. If the two are written differently, the message
+   asks for one spelling, because `Total` would keep them apart.
 5. With `once per`: rows found in the history are skipped and reported together as B05. With `every n days` only if fewer than `n` days
-   have passed since the last send.
+   have passed since the last send. With `every time` steps 4 and 5 do not apply: every run sends again.
 
 The output schema is `S`, the result the remaining rows. One send per remaining row enters the queue.
 
 ### 13.3 History
 
 - `.kostur/sent.json` in the task folder. The **identity** of a send step is: task title, step word, the written form of the first
-  field and the `once per` column. A draft (13.4) is not recorded, so it never counts as sent. A record maps the identity plus the key to the date of the last send. The key is
-  written independently of the `Format`: Number with a decimal dot, Date as `YYYY-MM-DD`, Bool as `yes`/`no`. Changing the `Format` therefore sends nothing again.
-- It is written immediately after each send. Without `once per` no history is kept.
-- A corrupt file stops with K506; it is not treated as empty, because everyone would be sent to again.
+  field and the `once per` column. A draft (13.4) is not recorded, so it never counts as sent.
+- For each identity the file holds two lists: the **key** of `once per` with the date of its last send (none with `every time`), and the **address**, the value of the first field, with
+  the date of its last send. Both are written independently of the `Format`, Number with a decimal dot, Date as `YYYY-MM-DD`, Bool as `yes`/`no`, and folded (6.3). Changing the
+  `Format` or writing an address in capital letters therefore sends nothing again.
+- It is written immediately after each send.
+- A corrupt file stops with K506; it is not treated as empty, because everyone would be sent to again. The same holds for the history file of 0.1.0, which had another name: the
+  message names it and says to look in it who was sent to, and to delete it then. A step that sends or drafts reads the history before anything is sent, also with `every time`.
 - If the task title changes, the history starts over.
 
 ### 13.4 Draft
@@ -784,9 +789,11 @@ The output schema is `S`, the result the remaining rows. One send per remaining 
 
 - Checking is that of 13.1. Rows are eliminated by steps 1-3 of 13.2, so what a draft shows is what would be sent. The output schema is `S`, the result the remaining rows.
 - **Without a file** the records are shown on the screen, each with all its fields. This is not an effect: like `Show` it needs no approval.
-- **With `as <file>`** the records are written as a table: one column for each field of the channel, one row for each record. This is the effect of `Save` (12.3) with all its
+- **With `as <file>`** the records are written as a table: one column for each field of the channel and the column `last sent`, one row for each record. This is the effect of `Save` (12.3) with all its
   rules: the file is in `Use`, its extension needs a `write` driver (K401), and for an existing file the role in `Use` decides.
-- A `Draft` calls no `prepare` and no `send`, reads no settings, and neither reads nor changes the history. A second run therefore gives the same drafts.
+- **Sent before:** if a step `Send <channel>` of a task with the same title really sent to the address of a record, the draft says on which day, the latest one: on the screen as a line
+  below the record, in the file in the column `last sent`, a Date, otherwise Empty. Nobody is left out for it.
+- A `Draft` calls no `prepare` and no `send`, reads no settings, and does not change the history. A second run therefore gives the same drafts.
 - A step of a library may draft, but names no file (K612).
 
 ## 14. Commands
@@ -892,7 +899,7 @@ contain the line, the offending text and, where there is one, the fix.
 | K503 | file could not be written, sending failed, or the schedule could not be installed |
 | K504 | send field is empty and there is no `Problem` line |
 | K505 | `once per` key repeated within one run; `Total` is suggested |
-| K506 | send history unreadable |
+| K506 | send history unreadable, or a history of 0.1.0 is there |
 | K507 | `calculate` driver failed or returned the wrong type |
 | K510 | task or library changed after the preparation; prepare again |
 | K511 | waiting file unreadable |
@@ -912,7 +919,6 @@ contain the line, the offending text and, where there is one, the fix.
 | K612 | a library opens, matches or saves a file, or drafts into one |
 | **Warnings** | |
 | U01 | unused name in `Use` or `Ask me`, or unused library |
-| U02 | scheduled sending without `once per` |
 | U03 | a number with three decimals may have been meant as thousands |
 | U04 | with this `When` line a condition leaves out days that no run ever looks at |
 | **Notices** | |
@@ -1124,6 +1130,11 @@ With the `tr` format; 17.6 has the same for `en-us`.
 | typo on the last line | no step is executed |
 | `Save`, then a division by zero | K501, no file written |
 | `once per Müşteri`, same customer on two rows | K505, nothing sent |
+| `once per E-posta`, `a@x.com` and `A@X.com` on two rows | K505, one spelling is asked for |
+| `Send email` without `once per` and without `every time` | K203, the three forms are shown |
+| `Send email every time`, `run` twice | sent both times; the history holds the addresses |
+| a history file of 0.1.0 in the folder | K506, nothing sent or written |
+| `Draft email` to somebody the task sent to on 4 January | the draft says so |
 | row with Empty city, `Keep şehir is not Aydın` | row stays |
 | row with Empty city, `Keep şehir is none of Aydın, İzmir` | row stays |
 | `Keep şehir is not Aydın or şehir is not İzmir` | K314 |

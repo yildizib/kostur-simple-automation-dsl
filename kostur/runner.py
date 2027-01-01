@@ -48,6 +48,7 @@ class Applier:
         for effect in effects:
             if isinstance(effect, SendEffect) and effect.messages:
                 try:
+                    self.ctx.history.load()
                     self.contexts[id(effect)] = self._prepare(effect)
                 except Fault as fault:
                     self.report(effect, fault.code, fault.message)
@@ -128,8 +129,7 @@ class Applier:
                     self._settled(effect, message)
                     continue
                 sent += 1
-                if message.key is not None:
-                    self.ctx.history.record(effect.identity, message.key, self.ctx.today)
+                self.ctx.history.record(effect.identity, message, self.ctx.today)
                 self._settled(effect, message)
         except Exception as error:
             raise Fault("K503", f"{effect.word} stopped: {reason(error)} ({message.origin}). "

@@ -23,7 +23,7 @@ Out of scope: The note about people who were really sent to (T03).
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/errors.md`, `docs/language/examples.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `docs/language/libraries.md`, `docs/language/verbs.md`, `docs/MEMORY.md`, `docs/architecture/adr/0003-optional-attachment.md`, `libs/README.md`, `samples/`
 
 ## T03 repeat-rule
-status: planned | issue: | branch: | pr: | depends: T02
+status: in_progress | issue: github#100 | branch: feature/E11-T03-repeat-rule | pr: | depends: T02
 Goal: A person reads in the task how often somebody may get the same e-mail, and nobody gets it more often.
 - [ ] E11-T03-C1: `Send email` needs `once per <column>`, `once per <column> every <n> days` or `every time`; without one it is refused, and the message shows the three forms.
 - [ ] E11-T03-C2: `once per` and `every time` at `Draft email` are refused; a draft keeps no history and gives the same result every time.
@@ -31,7 +31,7 @@ Goal: A person reads in the task how often somebody may get the same e-mail, and
 - [ ] E11-T03-C4: The history holds the address of every real sending, also with `every time`; a draft to somebody this task really sent to says on which day.
 - [ ] E11-T03-C5: A history file of 0.1.0 stops the task, sends nothing, and the message says what to do.
 Out of scope: Which day counts and a changed name (T04).
-Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/errors.md`, `docs/language/examples.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `samples/`
+Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/verbs.md`, `docs/language/libraries.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `docs/MEMORY.md`, `samples/`
 
 ## T04 history-corrections
 status: planned | issue: | branch: | pr: | depends: T03

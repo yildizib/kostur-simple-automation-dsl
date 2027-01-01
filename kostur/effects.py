@@ -1,5 +1,6 @@
 """What a task does to the outside world; built by the engine, applied by runner.py (spec 12, 13)."""
 from dataclasses import dataclass, field
+from itertools import zip_longest
 from typing import Any
 
 
@@ -40,7 +41,7 @@ class SendEffect:
     word: str
     driver: Any
     messages: tuple
-    identity: str
+    identity: Any  # history.Identity
     place: tuple
     every_days: int | None = None
 
@@ -48,9 +49,9 @@ class SendEffect:
         return f"{self.word}: {len(self.messages)} records will be sent"
 
 
-def listing(records):
-    """Every record with all its fields, one field per line."""
+def listing(records, remarks=()):
+    """Every record with all its fields, one field per line, and its remark if there is one."""
     lines = []
-    for fields in records:
-        lines += [f"    {name}: {value}" for name, value in fields.items()] + [""]
+    for fields, remark in zip_longest(records, remarks):
+        lines += [f"    {name}: {value}" for name, value in fields.items()] + ([f"    ({remark})"] if remark else []) + [""]
     return lines
