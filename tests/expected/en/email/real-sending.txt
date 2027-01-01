@@ -42,6 +42,22 @@ This was a rehearsal; nothing changed.
 === run
 Line 10: No match in customers.xlsx: M5 [B02]
 Line 11: 'E-mail' and 'Customer' are empty, skipped (invoices.xlsx row 9) [B01]
+Send email: 2 records will be sent.
+
+Look at this first:
+- No match in customers.xlsx: M5
+- 'E-mail' and 'Customer' are empty, skipped (invoices.xlsx row 9)
+- 2 of 2 addresses never got anything from this task before: harper@example.com, alice@example.com
+
+Who is included:
+- Only these rows remain: Paid is no.
+- Only these rows remain: Due Date is before 30 days ago.
+
+One of the 2, the most unusual: its 'Amount' is 12,500.50, the usual is 8,650.25:
+    to: harper@example.com
+    subject: Payment reminder: F-201
+    body: Dear Harper Ltd, your invoice F-201 of 12,500.50 USD is overdue.
+
 
 Done:
 - Send email: 2 records sent

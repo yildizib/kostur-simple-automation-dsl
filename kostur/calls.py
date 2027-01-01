@@ -1,7 +1,7 @@
 """Bound library steps, with the same check/run/explain contract as a core verb (spec 11.12, 13)."""
 from .ast import Template
 from .drivers import Fields
-from .effects import Message, SaveEffect, SendEffect, listing
+from .effects import Message, SaveEffect, SendEffect, listing, numbers_of
 from .errors import Fault
 from .evaluate import check_expression, columns_of, describe, evaluate
 from .history import address_of, identity_of, same, sent_notice
@@ -122,8 +122,9 @@ class SendStep:
         ctx.history.load()
         ready = self._ready(step, table, ctx)
         messages = self._once_per(step, ready, ctx) if step.once_per else [(r, f, None) for r, f in ready]
-        ctx.effects.append(SendEffect(step.word, step.driver, tuple(Message(f, k, r.place()) for r, f, k in messages),
-                                      identity_of(ctx.title, step), ctx.place(step.line), step.every_days))
+        used = list(dict.fromkeys(c for value in step.values.values() for c in columns_of(value)))
+        records = tuple(Message(f, k, r.place(), numbers_of(r, used)) for r, f, k in messages)
+        ctx.effects.append(SendEffect(step.word, step.driver, records, identity_of(ctx.title, step), ctx.place(step.line), step.every_days))
         return table.with_rows(row for row, _, _ in messages)
 
     def _once_per(self, step, ready, ctx):

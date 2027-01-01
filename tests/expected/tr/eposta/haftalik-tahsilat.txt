@@ -62,6 +62,23 @@ This was a rehearsal; nothing changed.
 === run
 Line 12: No match in müşteriler.xlsx: M5 [B02]
 Line 26: 'E-posta' and 'Müşteri' are empty, skipped (faturalar.xlsx row 9) [B01]
+Send email: 2 records will be sent.
+
+Look at this first:
+- No match in müşteriler.xlsx: M5
+- 'E-posta' and 'Müşteri' are empty, skipped (faturalar.xlsx row 9)
+- 2 of 2 addresses never got anything from this task before: demir@example.com, ayse@example.com
+
+Who is included:
+- Only these rows remain: Ödendi is hayır.
+- Only these rows remain: Vade Tarihi is before today.
+- Only these rows remain: durum is any of acil, uyarı.
+
+One of the 2, the most unusual: its 'Tutar' is 12.500,50, the usual is 8.650,25:
+    to: demir@example.com
+    subject: Ödeme hatırlatması
+    body: Sayın Demir Ltd, vadesi 30 günden fazla geçmiş 12.500,50 TL borcunuz var.
+
 
 Done:
 - tahsilat.xlsx written (5 rows)

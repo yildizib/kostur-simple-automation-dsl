@@ -85,14 +85,23 @@ def _encode(waiting):
 
 
 def _encode_effect(effect):
-    common = {"place": list(effect.place)}
+    common = {"place": list(effect.place), "filters": list(effect.filters), "warnings": [list(warning) for warning in effect.warnings]}
     if isinstance(effect, StoredSave):
-        return {"kind": "save", "file": effect.file, "count": effect.row_count, "old": effect.old, "what": effect.what, **common,
-                "data": base64.b64encode(effect.data).decode("ascii")}
-    messages = [{"fields": {name: _encode_value(value) for name, value in m.fields.items()}, "key": m.key, "origin": m.origin}
-                for m in effect.messages]
+        return {"kind": "save", "file": effect.file, "old": effect.old, "what": effect.what, **common,
+                "rows": [_encode_message(row) for row in effect.shown], "data": base64.b64encode(effect.data).decode("ascii")}
     return {"kind": "send", "word": effect.word, "driver": effect.driver.name, "identity": list(effect.identity),
-            "every_days": effect.every_days, **common, "messages": messages}
+            "every_days": effect.every_days, **common, "messages": [_encode_message(m) for m in effect.messages]}
+
+
+def _encode_message(message):
+    return {"fields": {name: _encode_value(value) for name, value in message.fields.items()}, "key": message.key, "origin": message.origin,
+            "numbers": [[column, str(number)] for column, number in message.numbers]}
+
+
+def _decode_message(data, fmt):
+    return Message(Fields({field: _decode_value(*value) for field, value in data["fields"].items()}, lambda value: canonical(value, fmt)),
+                   None if data["key"] is None else _text(data["key"]), _text(data["origin"]),
+                   tuple((_text(column), Decimal(number)) for column, number in data["numbers"]))
 
 
 def _encode_value(value):
@@ -135,17 +144,16 @@ def _text(value):
 def _decode_effect(data, fmt, drivers):
     line, where = data["place"]
     place = (int(line), _text(where))
+    story = {"filters": tuple(map(_text, data["filters"])),
+             "warnings": tuple((_text(code), _text(text)) for code, text in data["warnings"])}
     if data["kind"] == "save":
         if data["old"] not in (ASK, KEEP, REPLACE):
             raise ValueError(data["old"])
-        return StoredSave(_text(data["file"]), None, place, data["old"], int(data["count"]), base64.b64decode(data["data"], validate=True),
-                          what=_text(data["what"]))
+        return StoredSave(_text(data["file"]), None, place, data["old"], tuple(_decode_message(row, fmt) for row in data["rows"]),
+                          base64.b64decode(data["data"], validate=True), what=_text(data["what"]), **story)
     name = _text(data["driver"])
     if name not in drivers:
         raise Fault("K605", f"The driver '{name}' is not installed.")
-    messages = tuple(Message(Fields({field: _decode_value(*value) for field, value in m["fields"].items()},
-                                    lambda value: canonical(value, fmt)),
-                             None if m["key"] is None else _text(m["key"]), _text(m["origin"]))
-                     for m in data["messages"])
+    messages = tuple(_decode_message(m, fmt) for m in data["messages"])
     every = None if data["every_days"] is None else int(data["every_days"])
-    return SendEffect(_text(data["word"]), drivers[name], messages, Identity(*map(_text, data["identity"])), place, every)
+    return SendEffect(_text(data["word"]), drivers[name], messages, Identity(*map(_text, data["identity"])), place, every, **story)

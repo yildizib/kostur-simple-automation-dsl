@@ -97,7 +97,7 @@ def test_e11_t02_c2_an_existing_file_is_asked_about(answer, written):
     w = world()
     w.env.files["d.mem"], w.env.answers = b"[]", [answer]
     _, codes, _ = w.run(task(TO_FILE, "mem", FILES))
-    assert w.env.asked == ["2 drafts will be written to d.mem. The file exists and will be overwritten. Do you approve? [y/n] "]
+    assert w.env.asked == ["2 drafts will be written to d.mem. The file exists and will be overwritten. Do you approve? [y/n/list] "]
     assert (w.rows("d.mem") == ROWS) == written and codes == ([] if written else ["B06"])
 
 

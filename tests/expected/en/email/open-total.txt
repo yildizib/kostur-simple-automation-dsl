@@ -31,6 +31,19 @@ If it had run:
 This was a rehearsal; nothing changed.
 
 === run
+Send email: 1 records will be sent.
+
+Look at this first:
+- The only address never got anything from this task before: accounting@example.com
+
+Who is included:
+- Only these rows remain: Paid is no.
+
+The only one:
+    to: accounting@example.com
+    subject: Unpaid invoices
+    body: 6 invoices are not paid yet, 24,700.50 USD in total.
+
 
 Done:
 - Send email: 1 records sent

@@ -21,7 +21,8 @@ cannot understand when reading it has failed. A step that is not on this page or
    prepared and sends nothing; the person approves it with `kostur approve gorev.task`; if the computer is off, that run is
    missed on macOS and done at the next login on Linux.
 
-The person gives the commands `kostur run`, `approve` and `schedule`. If `kostur` is not installed, say clearly that the task was not tried.
+The person gives the commands `kostur run`, `approve` and `schedule`. Before each question they see one screen: what will happen, what may be wrong, the conditions of the task, one example;
+`list` shows all records, only `y` approves. Tell them to read the part `Look at this first`. If `kostur` is not installed, say clearly that the task was not tried.
 
 ## Template
 

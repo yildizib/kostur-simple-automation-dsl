@@ -6,6 +6,7 @@ from .effects import SaveEffect, SendEffect
 from .errors import Fault
 from .history import Attempt, address_of
 from .outputs import ASK, note, reason, store
+from .screen import Screen
 from .values import canonical, fold
 
 
@@ -28,7 +29,7 @@ class Applier:
     """Asks, writes and sends in queue order and reports what happened.
 
     `ctx` has title, report, today, planned, fmt and history. A subclass says how a `Save` is written and may react
-    to approval (`_show`, `_refused`) and to each finished record (`_settled`).
+    to approval (`_head`, `_refused`) and to each finished record (`_settled`).
     """
 
     def __init__(self, ctx, env):
@@ -90,8 +91,9 @@ class Applier:
         else:
             report.add(line, code, message)
 
-    def _show(self, effect):
-        """Before the question."""
+    def _head(self, text):
+        """The first line of the approval screen."""
+        return text
 
     def _refused(self, effect):
         """After a refusal. True if nothing more has to be asked: the unclear records did arrive."""
@@ -108,9 +110,12 @@ class Applier:
     def _settled(self, effect, message):
         """After a record was sent or skipped (B04), or after a `Save` was written (message None)."""
 
-    def _approved(self, effect, question):
-        self._show(effect)
-        answer = self.env.ask(question)
+    def _approved(self, effect, head, question):
+        """Shows the approval screen and asks; `list` shows every record and asks again (spec 12.5)."""
+        screen = Screen(effect, self.ctx.history, self.ctx.fmt)
+        self.env.show(screen.text(self._head(head)))
+        while (answer := self.env.ask(f"{head} {question} [y/n/list] ")) is not None and fold(answer.strip()) == "list":
+            self.env.show(screen.everything())
         if yes(answer):
             return True
         self.report(effect, "B06", f"Not approved, not done: {effect.title()}.")
@@ -118,7 +123,7 @@ class Applier:
         return False
 
     def _save(self, effect):
-        if self.asks(effect) and not self._approved(effect, f"{effect.title()}.{note(effect, self.env)} Do you approve? [y/n] "):
+        if self.asks(effect) and not self._approved(effect, f"{effect.title()}.{note(effect, self.env)}", "Do you approve?"):
             return
         self.save(effect)
         self._settled(effect, None)
@@ -143,7 +148,7 @@ class Applier:
             return
         session = f" ({context.session.note})" if context.session else ""
         question = self._unclear_question(effect) if effect.unclear else "Do you approve?"
-        if not self._approved(effect, f"{effect.title()}{session}. {question} [y/n] "):
+        if not self._approved(effect, f"{effect.title()}{session}.", question):
             return
         sent, history, attempt = 0, self.ctx.history, Attempt(self.ctx.today, self.ctx.planned)
         try:
