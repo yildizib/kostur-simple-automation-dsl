@@ -1,4 +1,4 @@
-"""A second calculation of the verbs of E09, written from spec.md alone.
+"""A second calculation of the verbs of E09 and the files of E10, written from spec.md alone.
 
 It imports nothing of `kostur`, so that one mistake is not made twice.
 """
@@ -8,9 +8,10 @@ from decimal import ROUND_HALF_EVEN, ROUND_HALF_UP, Context, Decimal
 
 EXACT = Context(prec=28, rounding=ROUND_HALF_EVEN)
 ALPHABET = "abcçdefgğhıijklmnoöpqrsştuüvwxyz"
+HIDDEN = "-"  # before the name of a column that a library step was not given
 NO_DOUBT = ("is empty", "is not empty")
 
-Row = namedtuple("Row", "values origin")  # {column: value}, the sorted row numbers in the file
+Row = namedtuple("Row", "values origin")  # {column: value}, the sorted places it comes from: (file, row number)
 Table = namedtuple("Table", "types rows")  # {column: "number", "date", "bool" or "text"}
 Test = namedtuple("Test", "column operator others")  # others: what it is compared with
 Parts = namedtuple("Parts", "word parts")  # "and" or "or"
@@ -143,18 +144,64 @@ def is_calculated(expression):
 def names(rows):
     """The rows as a notice writes them, without its limit of five."""
     if all(len(row.origin) == 1 for row in rows):
-        numbers = [str(row.origin[0]) for row in rows]
-        return f"a.mem row{'s' if len(rows) > 1 else ''} {', '.join(numbers)}"
+        found = {}
+        for row in rows:
+            file, number = row.origin[0]
+            found.setdefault(file, []).append(str(number))
+        return "; ".join(f"{file} row{'s' if len(numbers) > 1 else ''} {', '.join(numbers)}" for file, numbers in found.items())
     return "; ".join(one_place(row.origin) for row in rows)
 
 
 def one_place(origin):
     more = f" and {len(origin) - 3} more rows" if len(origin) > 3 else ""
-    return ", ".join(f"a.mem row {number}" for number in origin[:3]) + more if origin else "a table without rows"
+    return ", ".join(f"{file} row {number}" for file, number in origin[:3]) + more if origin else "a table without rows"
 
 
 def notice(line, code, rows):
     return [Notice(line, code, (len(rows), names(rows)))] if rows else []
+
+
+# Files (spec 7.5, 7.6)
+
+def file_name(path):
+    return path.split("/")[-1]
+
+
+def files_of(folder, extension, paths):
+    """The files that `Open every` reads, in their order."""
+    found = [path for path in paths if path.startswith(folder + "/") and "/" not in path[len(folder) + 1:]
+             and path.lower().endswith(extension) and not file_name(path).startswith((".", "~$"))]
+    return sorted(found, key=lambda path: letters(file_name(path)))
+
+
+def opened(files, line, types, into=None, every=False):
+    """One table of several files. `files` is {path: [(row number, {column: value})]} in the order of reading."""
+    notices = [Notice(line, "B13", tuple(files))] if every else []
+    stems = {path: file_name(path).rsplit(".", 1)[0] for path in files}
+    extra = {into: "text"} if into else {}
+    for stem in dict.fromkeys(stems.values()) if into else ():
+        if len(same_name := [path for path in files if stems[path] == stem]) > 1:
+            notices.append(Notice(line, "B12", (stem, tuple(same_name))))
+    rows = [Row({name: values[name] for name in types} | {name: stems[path] for name in extra}, ((path, number),))
+            for path, found in files.items() for number, values in found]
+    return Table({**types, **extra}, rows), notices
+
+
+# Library steps (spec 16.5)
+
+def into_body(table, names):
+    """The table as the body sees it: {column of the task: its parameter}. What was not given stays, out of sight."""
+    return renamed(table, {name: names.get(name, HIDDEN + name) for name in table.types})
+
+
+def out_of_body(table, names):
+    """Back in the task: {parameter: column of the task}. A column that the body made for itself is gone."""
+    return renamed(table, {name: name[1:] if name.startswith(HIDDEN) else names.get(name) for name in table.types})
+
+
+def renamed(table, names):
+    return Table({names[name]: kind for name, kind in table.types.items() if names[name]},
+                 [Row({names[name]: value for name, value in row.values.items() if names[name]}, row.origin) for row in table.rows])
 
 
 # Verbs (spec 11): each takes a table and gives the new one and its notices. `line` is the line of the step.

@@ -149,7 +149,7 @@ class LocalEnvironment:
             os.chmod(temporary, target.stat().st_mode & 0o777 if target.exists() else 0o644)
             os.replace(temporary, target)
         except BaseException:
-            os.unlink(temporary)
+            Path(temporary).unlink(missing_ok=True)
             raise
 
     def written_on(self, path):
@@ -172,7 +172,7 @@ class LocalEnvironment:
                 shutil.copy2(source, temporary)
                 os.rename(temporary, target)
             except BaseException:
-                os.unlink(temporary)
+                Path(temporary).unlink(missing_ok=True)
                 raise
         return True
 

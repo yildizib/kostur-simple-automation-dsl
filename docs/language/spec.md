@@ -700,6 +700,7 @@ A `Word` node is bound to the `Step` definition with its name.
   If that name is taken, the copy is `<name> <YYYY.MM.DD> (2).<ext>`, then `(3)` and so on. An old copy is never written over and never deleted.
 - The old file gets its name in `old` first, and then the new file takes its place in one step. So the old result is complete at every moment, under its own name or in `old`.
   If the copy or the writing fails, it is K503, the old file keeps its name, no copy stays in `old`, and the message says where the old result is.
+  If the program is stopped when the new file has already taken its place, the copy in `old` stays.
 - `try`, `debug`, the question and the approval screen say what will become of an old file; `explain` says it for every file `as output`.
 - The driver receives typed values. Text is never written as a formula, even if it starts with `=`.
 - If writing or sending fails, K503 (the file may be open in Excel); the remaining effects are not applied and the completed ones are listed.
