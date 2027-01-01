@@ -25,12 +25,12 @@ The commands of all checks are in `.devflow/config.yml`.
 
 | Document | For whom? | What is in it? |
 |---|---|---|
-| [dil/spec.md](dil/spec.md) | who writes the interpreter | grammar, AST, types, behaviour of the verbs, error codes, conformance tests; **the binding source** |
-| [dil/tanim.md](dil/tanim.md) | everyone | the language explained: rules, values, how it runs |
-| [dil/fiiller.md](dil/fiiller.md) | everyone | how the 13 verbs of the core are written and what they do |
-| [dil/kutuphaneler.md](dil/kutuphaneler.md) | who writes a library | `Import`, `Step`, `File`, `Native`; the ready libraries |
-| [dil/hatalar.md](dil/hatalar.md) | everyone | error messages and their solutions |
-| [dil/ornekler.md](dil/ornekler.md) | everyone | five examples: a report, e-mail, a combined job, a library of your own, masking |
+| [language/spec.md](language/spec.md) | who writes the interpreter | grammar, AST, types, behaviour of the verbs, error codes, conformance tests; **the binding source** |
+| [language/overview.md](language/overview.md) | everyone | the language explained: rules, values, how it runs |
+| [language/verbs.md](language/verbs.md) | everyone | how the 13 verbs of the core are written and what they do |
+| [language/libraries.md](language/libraries.md) | who writes a library | `Import`, `Step`, `File`, `Native`; the ready libraries |
+| [language/errors.md](language/errors.md) | everyone | error messages and their solutions |
+| [language/examples.md](language/examples.md) | everyone | five examples: a report, e-mail, a combined job, a library of your own, masking |
 | [../libs/](../libs/README.md) | who writes a library | the standard libraries and how to add one |
 | [../samples/](../samples/README.md) | everyone | samples that run, sorted into categories |
 | [skills/writing-kostur-tasks/SKILL.md](skills/writing-kostur-tasks/SKILL.md) | AI | a summary that is enough on its own to write a task |
@@ -39,6 +39,6 @@ The commands of all checks are in `.devflow/config.yml`.
 | [MEMORY.md](MEMORY.md) | everyone | the decisions in force and their reasons |
 | [SESSIONS.md](SESSIONS.md) | everyone | session notes |
 
-When the language changes, `spec.md` is updated first, then `tanim.md`, `fiiller.md`, `kutuphaneler.md` and `SKILL.md`.
+When the language changes, `spec.md` is updated first, then `overview.md`, `verbs.md`, `libraries.md` and `SKILL.md`.
 
 To use the skill in Claude Code, copy the folder `skills/writing-kostur-tasks` into the folder `.claude/skills/` of your project.

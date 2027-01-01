@@ -1,13 +1,13 @@
 # Definition of the Koştur language
 
 Version 0.1 (draft). Explains the language for people. The binding rules are in [spec.md](spec.md); if the two disagree, `spec.md` holds.
-Details of the verbs: [fiiller.md](fiiller.md) · Errors: [hatalar.md](hatalar.md) · Examples: [ornekler.md](ornekler.md)
+Details of the verbs: [verbs.md](verbs.md) · Errors: [errors.md](errors.md) · Examples: [examples.md](examples.md)
 
 ## 1. What is the language for?
 
 Koştur is an automation language that AI writes and that someone who does not program reads and approves.
 It works with tables: it opens them, filters rows, calculates, combines and saves. Work such as Excel, CSV, e-mail and masking
-comes from libraries: [kutuphaneler.md](kutuphaneler.md).
+comes from libraries: [libraries.md](libraries.md).
 
 Three basic ideas:
 
@@ -146,7 +146,7 @@ Written in `Add`.
 6. **Everything skipped is told:** an empty address, a record without a match, an e-mail that was sent before.
 
 `Import email` does not send the e-mail, it writes a draft to the file `outbox.csv`. To really send, write `Import smtp`
-([kutuphaneler.md](kutuphaneler.md)). The approval question says which of the two it is.
+([libraries.md](libraries.md)). The approval question says which of the two it is.
 
 ## 8. Reading a table
 

@@ -81,7 +81,7 @@ def test_e02_t02_c1_document_is_english(name):
     ("The task stops.\nGörev durur.", ["2: Görev durur."]),
     ("Dosya yok.", ["1: Dosya yok."]),
     ("```\nGörev durur.\n```\nBu bir deneme.", ["4: Bu bir deneme."]),
-    ("Koştur writes `Müşteri` and `dosya yok`, see [the list](dil/tanım.md).", []),
+    ("Koştur writes `Müşteri` and `dosya yok`, see [the list](language/overview.md).", []),
     ("A lone ` stays.\n\nGörev durur.\n\nAnother ` here.", ["3: Görev durur."]),
 ], ids=["letters", "words", "after-code", "names", "lone-backtick"])
 def test_e02_t02_c1_turkish_prose_is_found(text, found):
@@ -96,8 +96,8 @@ def test_e02_t02_c1_every_exception_is_in_use():
 
 
 @pytest.mark.parametrize("name", [
-    "docs/dil/fiiller.md", "docs/dil/hatalar.md", "docs/dil/kutuphaneler.md", "docs/dil/ornekler.md", "docs/dil/spec.md",
-    "docs/dil/tanim.md", "docs/skills/writing-kostur-tasks/SKILL.md", "libs/README.md", "samples/README.md",
+    "docs/language/verbs.md", "docs/language/errors.md", "docs/language/libraries.md", "docs/language/examples.md", "docs/language/spec.md",
+    "docs/language/overview.md", "docs/skills/writing-kostur-tasks/SKILL.md", "libs/README.md", "samples/README.md",
 ])
 def test_e02_t03_c1_language_document_is_covered(name):
     assert name in project_documents() and not stays_turkish(name)
@@ -105,7 +105,7 @@ def test_e02_t03_c1_language_document_is_covered(name):
 
 
 def test_e02_t03_c3_the_turkish_spec_is_gone():
-    assert not (ROOT / "docs/dil/spec_tr.md").exists()
+    assert not (ROOT / "docs/language/spec_tr.md").exists()
     # The plan and the session notes tell what happened to it; nothing else names it.
     told = [name for name in project_documents() if not name.startswith("docs/plan/") and name != "docs/SESSIONS.md"]
     assert [name for name in told if "spec_tr" in (ROOT / name).read_text("utf-8")] == []

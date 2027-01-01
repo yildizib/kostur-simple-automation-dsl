@@ -51,7 +51,7 @@ git diff tests/expected
 .venv/bin/kostur approve      samples/email/weekly-collection.task
 ```
 
-`kostur schedule` has the same preparation done at the time on the `When` line. The preparation sends no e-mail; details in [tanim.md](../docs/dil/tanim.md), section 9.
+`kostur schedule` has the same preparation done at the time on the `When` line. The preparation sends no e-mail; details in [overview.md](../docs/language/overview.md), section 9.
 
 ## Real sending
 

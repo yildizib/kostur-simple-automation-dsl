@@ -9,7 +9,7 @@ Each core verb is one module with its pattern, check, run and Turkish explanatio
 
 **Tech Stack:** Python 3.11+, pytest; `openpyxl` only in `kostur_libs`.
 
-**Spec:** [docs/dil/spec.md](../../dil/spec.md) · [design](../specs/2026-12-31-kostur-temel-dil-design.md)
+**Spec:** [docs/language/spec.md](../../language/spec.md) · [design](../specs/2026-12-31-kostur-core-language-design.md)
 
 ## Global Constraints
 
@@ -62,14 +62,14 @@ Those of [phase 1](2026-12-31-phase-1-parser.md), and: `kostur` never imports `k
 - [x] Writing follows the `Format`; a written file reads back the same
 
 ### Task 10: Real e-mail (`smtp`)
-**Files:** spec 12.2, 12.3, 13.3, 16.6, 18.7 (both languages), `libs/smtp/`, `kostur/{drivers,effects,history,runner}.py`, `samples/eposta/gercek-gonderim.task`; tests `test_smtp.py`, `smtp_server.py`
+**Files:** spec 12.2, 12.3, 13.3, 16.6, 18.7 (both languages), `libs/smtp/`, `kostur/{drivers,effects,history,runner}.py`, `samples/email/real-sending.task`; tests `test_smtp.py`, `smtp_server.py`
 - [x] `prepare` runs before the first question; a failure applies nothing
 - [x] A refused recipient is B04, skipped and not recorded; a lost connection stops with K503
 - [x] Drafts never count as sent; the password is never in a file or a message
 - [ ] One message through a real server (needs the user's account)
 
 ### Task 11: Samples as a regression suite
-**Files:** `tests/test_samples.py`, `tests/expected/<category>/<sample>.txt`, `samples/temel/stok-degeri.task`
+**Files:** `tests/test_samples.py`, `tests/expected/<category>/<sample>.txt`, `samples/basics/stock-value.task`
 - [x] Every sample: `kontrol`, `acikla`, `dene`, `calistir`; output and written files equal the expected result (date fixed to 2026-12-31)
 - [x] Every core verb and standard library occurs in a sample; no expected file without a sample
 - [x] Files left by a run by hand, and a real `eposta.toml`, do not reach the test

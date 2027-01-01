@@ -1,1 +1,1 @@
-"""Koştur core. See docs/dil/spec.md."""
+"""Koştur core. See docs/language/spec.md."""

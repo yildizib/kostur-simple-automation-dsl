@@ -67,7 +67,7 @@ python3 -m venv .venv
 Sürüm 0.1, geliştirme sürüyor. macOS ve Linux'ta çalışır; Windows henüz desteklenmiyor. Zamanlama Linux'ta gerçek `systemd` ile denendi, macOS'ta
 kendiliğinden başlama henüz doğrulanmadı. Gerçek bir posta sunucusuyla gönderim de henüz denenmedi.
 
-Devamı: [belgeler](docs/README.md) · [dilin tanımı](docs/dil/tanim.md) · [örnekler](samples/README.md) · [AI için skill dosyası](docs/skills/writing-kostur-tasks/SKILL.md)
+Devamı: [belgeler](docs/README.md) · [dilin tanımı](docs/language/overview.md) · [örnekler](samples/README.md) · [AI için skill dosyası](docs/skills/writing-kostur-tasks/SKILL.md)
 
 ---
 
@@ -122,7 +122,7 @@ python3 -m venv .venv
 Version 0.1, in development. Works on macOS and Linux; Windows is not supported yet. Scheduling was tried with a real `systemd` on Linux; on macOS, starting
 on schedule is not confirmed yet. Sending through a real mail server has not been tried yet either.
 
-More: [language specification](docs/dil/spec.md) (English) · [samples](samples/README.md) (Turkish)
+More: [language specification](docs/language/spec.md) (English) · [samples](samples/README.md) (Turkish)
 
 ## Lisans / License
 

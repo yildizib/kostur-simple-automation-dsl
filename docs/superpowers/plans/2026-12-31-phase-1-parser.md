@@ -9,7 +9,7 @@ keyword searches never look inside opaque regions. Parsing continues after a bad
 
 **Tech Stack:** Python 3.11+, pytest. No runtime dependency in this phase.
 
-**Spec:** [docs/dil/spec.md](../../dil/spec.md) sections 1-6, 7.3, 9.2, 15, 16.1, 16.4, 17.1-17.3 · [design](../specs/2026-12-31-kostur-temel-dil-design.md)
+**Spec:** [docs/language/spec.md](../../language/spec.md) sections 1-6, 7.3, 9.2, 15, 16.1, 16.4, 17.1-17.3 · [design](../specs/2026-12-31-kostur-core-language-design.md)
 
 ## Global Constraints
 

@@ -1,7 +1,7 @@
 # Project memory
 
 The decisions in force and their reasons. When a decision changes, its line is updated; the old one stays in [SESSIONS.md](SESSIONS.md).
-The rules of the language are not repeated here, they are in [dil/spec.md](dil/spec.md).
+The rules of the language are not repeated here, they are in [language/spec.md](language/spec.md).
 
 ## Way of working
 
