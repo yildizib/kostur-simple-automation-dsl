@@ -64,7 +64,7 @@ Out of scope: The columns that leave a step and files in libraries (T07).
 Documents: `docs/language/spec.md`, `docs/language/libraries.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `samples/`
 
 ## T07 columns-and-files-of-library-steps
-status: planned | issue: | branch: | pr: | depends: T06
+status: in_progress | issue: github#89 | branch: feature/E10-T07-columns-and-files-of-library-steps | pr: | depends: T06
 Goal: A library step leaves only what the task named, and the task itself shows every file.
 - [ ] E10-T07-C1: A column that the library makes for itself is gone after the step; the same step can be called twice in one task.
 - [ ] E10-T07-C2: A column of the task with the same name as one inside the library is neither changed nor an error.

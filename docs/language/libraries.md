@@ -130,13 +130,16 @@ Do
   Keep   late over days
 ```
 
-- **The only rule:** every `Step` takes the current table and leaves a new table.
+- **The only rule:** every `Step` takes the current table and leaves a new table. So the task opens a table first; a library step is never its first step.
 - **Parameters** are used in the body by their names. All are required. To compare two columns, write the second in brackets: `Keep left is [right]`.
 - **A library knows only the columns it is given** as a parameter or makes itself. The column of your data is written in the task: with the
   parameter `paid  column` the library says `Keep paid is no` and the task writes `paid  Ödendi`. So the same library works with the data of everybody.
 - **Names have only the letters a-z and A-Z.** Quoted texts and comments may be in any language; yes and no are written `yes` and `no`.
-- **If you add a new column,** take its name from the caller with `new column`; otherwise the names clash when the step is used twice.
-- **You cannot give permission:** if the library opens a file or sends e-mail, this must also be written on the `Use` and `Ask me` lines of the task.
+- **Only the columns that the task names leave the step.** For a result, take its name from the caller with `new column`. A column that you make under a
+  name of your own is gone after the step and never mixes with a column of the task, even if both have the same name. The same step can be called twice.
+- **A library names no file.** `Open`, `Match with` and `Save` with a file are written in the task, where the reader sees them. A table that the
+  library itself named with `Call it` can be opened and matched in it.
+- **You cannot give permission:** if the library sends e-mail, this must also be written on the `Use` and `Ask me` lines of the task.
 - **Check:** `kostur check lib/collection.lib`
 
 | Parameter type | What does the caller write? |
@@ -145,6 +148,24 @@ Do
 | `new column` | the name of the column to be added |
 | `text`, `number`, `date`, `yes/no` | a constant; in a `Native` step an expression is also possible |
 | `pattern` | the raw pattern in quotes; `\` and `{}` stay as they are |
+
+A step that makes a table and a column for itself; the task gets only `percent`:
+
+```lib
+Library share
+
+Step     Share
+  amount   column
+  group    column
+  percent  new column
+Do
+  Call it  rows
+  Total    amount by group as sum
+  Call it  totals
+  Open     rows
+  Match    with totals by group
+  Add      percent: amount / sum * 100
+```
 
 A library can import another library. For example, to hide regex behind a meaningful name:
 

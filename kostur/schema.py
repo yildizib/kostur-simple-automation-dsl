@@ -54,5 +54,8 @@ class Schema:
         examples = {k: v for k, v in self.examples.items() if k != column}
         return Schema({**self.types, column: kind}, self.known, examples)
 
+    def without(self, columns):
+        return Schema({c: t for c, t in self.types.items() if c not in columns}, self.known, self.examples)
+
     def only(self, columns):
         return Schema({c: self.types.get(c, UNKNOWN) for c in columns}, True, self.examples)

@@ -40,6 +40,7 @@ Every folder comes with its own data and runs by itself. From the project root:
 | | `real-sending.task` | the same reminder, really sent with `Import smtp` (needs settings) |
 | `library` | `very-late.task` | writing and using your own `Step` (`lib/collection.lib`) |
 | | `summary-list.task` | a library that uses another library (`lib/report.lib`) |
+| | `sales-shares.task` | the same `Step` twice; the columns and tables that it makes for itself stay inside it (`lib/share.lib`) |
 | `privacy` | `masked-list.task` | taking personal data out with `Mask` and `Only`; `replacing old`, so that no copy is kept |
 | | `hide-phone.task` | hiding a pattern behind a step with a meaningful name (`lib/hide.lib`) |
 | `region` | `us-orders.task` | US number and date format, csv with commas (`Import en-us`) |
@@ -85,7 +86,7 @@ The invoice dates were prepared for 31.12.2026; if you try on another day, the c
 ## The Turkish set
 
 `samples/tr/` has a folder and a task for every one above. The names are mixed on purpose: some have Turkish letters, some do not.
-Step and field names of a library stay ASCII (K107), so the library steps there are `Gecikmis` and `TelefonuGizle`.
+Step and field names of a library stay ASCII (K107), so the library steps there are `Gecikmis`, `Tahsil`, `Pay` and `TelefonuGizle`.
 
 | Folder | Task | English twin |
 |---|---|---|
@@ -113,6 +114,7 @@ Step and field names of a library stay ASCII (K107), so the library steps there 
 | | `gerçek-gönderim.task` | `real-sending.task` |
 | `kütüphane` | `çok-geciken.task` | `very-late.task` |
 | | `özet-liste.task` | `summary-list.task` |
+| | `satış-payları.task` | `sales-shares.task` |
 | `gizlilik` | `maskeli-liste.task` | `masked-list.task` |
 | | `telefon-gizle.task` | `hide-phone.task` |
 | `bölge` | `odenmemis-siparisler.task` | `us-orders.task` (Turkish format, `Import tr`) |

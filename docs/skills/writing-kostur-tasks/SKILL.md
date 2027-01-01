@@ -159,6 +159,10 @@ A library knows only its parameters and the columns it makes itself. Never write
 write `Keep paid is no` in the library and `paid  Ödendi` in the task. Its names have only the letters a-z and A-Z (K602); texts for the person stay
 in the person's language, in quotes; write `yes` and `no`, not `evet` and `hayır`. `[name]` is the parameter too: `Keep left is [right]` compares two columns.
 
+A library names no file (K612): `Open`, `Match with <file>` and `Save` belong in the task; a table that the library named with `Call it` can be opened in it. A
+task opens its table before the first library step (K204). Only the columns that the task names leave the step; a column with a name of the library's own
+is gone after it and never clashes with the data, so give every result a `new column` parameter.
+
 Parameter types: `text`, `number`, `date`, `yes/no`, `column`, `new column`, `pattern`. `Native` instead of `Do` only connects to an installed Python
 driver; do not invent the name of a driver that does not exist, tell the person if one is needed.
 

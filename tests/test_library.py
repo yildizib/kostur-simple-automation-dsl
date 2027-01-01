@@ -52,25 +52,20 @@ def test_error_in_a_body_names_both_places():
 
 
 def test_e10_t06_c3_a_name_in_brackets_is_the_parameter_too():
-    libs = {"l": step(params="days number", body="Add p: days * 1\nAdd c: [days] * 1")}
-    columns, rows = world(**libs).table(task("Open a.mem\nS\n  days 9\nOnly p, c", "mem, l"))
+    libs = {"l": step(params="days number,p new column,c new column", body="Add p: days * 1\nAdd c: [days] * 1")}
+    columns, rows = world(**libs).table(task("Open a.mem\nS\n  days 9\n  p p\n  c c\nOnly p, c", "mem, l"))
     assert rows == [(D(9), D(9))] * 3
 
 
 def test_parameters_in_templates_and_conditions():
-    libs = {"l": step(params="who text,col column", body='Keep col is who\nAdd m: "{who}/{col}"')}
-    assert world(**libs).table(task('Open a.mem\nS\n  who "Can"\n  col ad\nOnly m', "mem, l"))[1] == [("Can/Can",)]
+    libs = {"l": step(params="who text,col column,m new column", body='Keep col is who\nAdd m: "{who}/{col}"')}
+    assert world(**libs).table(task('Open a.mem\nS\n  who "Can"\n  col ad\n  m m\nOnly m', "mem, l"))[1] == [("Can/Can",)]
 
 
 def test_names_given_inside_a_body_stay_inside():
     libs = {"l": step(body="Call it inside")}
     assert world(**libs).codes(task("Open a.mem\nS\nS\nOpen inside", "mem, l")) == ["K302"]
     assert "K302" in world(l=step(body="Open outside")).codes(task("Open a.mem\nCall it outside\nS", "mem, l"))
-
-
-def test_step_that_opens_can_be_first():
-    assert world(l=step(body="Open a.mem", imports="mem")).codes(task("S\nKeep ad is Ali", "l", "a.mem")) == []
-    assert "K204" in world(l=step()).codes(task("S", "l", use=""))
 
 
 def test_libraries_use_each_other_but_imports_are_not_passed_on():

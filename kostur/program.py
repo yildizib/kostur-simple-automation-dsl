@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 from typing import Any
 
-from .ast import Step
+from .ast import OwnName, Step
 
 
 @dataclass(frozen=True)
@@ -13,6 +13,10 @@ class Group(Step):
     steps: tuple
     columns: tuple = ()
     new_columns: tuple = ()
+
+    def own(self, columns):
+        """The columns that the step made for itself; they end with it."""
+        return {c for c in columns if isinstance(c, OwnName) and c.owner == self.word}
 
 
 @dataclass(frozen=True)
