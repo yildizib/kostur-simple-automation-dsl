@@ -23,7 +23,7 @@ Out of scope: The note about people who were really sent to (T03).
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/errors.md`, `docs/language/examples.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `docs/language/libraries.md`, `docs/language/verbs.md`, `docs/MEMORY.md`, `docs/architecture/adr/0003-optional-attachment.md`, `libs/README.md`, `samples/`
 
 ## T03 repeat-rule
-status: verified | issue: github#100 | branch: feature/E11-T03-repeat-rule | pr: | depends: T02
+status: completed | issue: github#100 | branch: feature/E11-T03-repeat-rule | pr: #101 (5284d7a) | depends: T02
 Goal: A person reads in the task how often somebody may get the same e-mail, and nobody gets it more often.
 - [x] E11-T03-C1: `Send email` needs `once per <column>`, `once per <column> every <n> days` or `every time`; without one it is refused, and the message shows the three forms.
 - [x] E11-T03-C2: `once per` and `every time` at `Draft email` are refused; a draft keeps no history and gives the same result every time.
