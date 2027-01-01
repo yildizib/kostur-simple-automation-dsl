@@ -11,7 +11,7 @@ Out of scope: What `as output` permits and `replacing old` (T02).
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `samples/`
 
 ## T02 old-copies
-status: verified | issue: github#79 | branch: feature/E10-T02-old-copies | pr: | depends: T01
+status: completed | issue: github#79 | branch: feature/E10-T02-old-copies | pr: #80 (87394ba) | depends: T01
 Goal: A result is written without a question when the task says so, and the old one is not lost.
 - [x] E10-T02-C1: `Save` to a file `as output` asks nothing, in `run` and in `prepare`; with `Ask me   before Save` it still asks, and a file without a role asks as before.
 - [x] E10-T02-C2: The old file moves to `old/<name> <YYYY.MM.DD>.<ext>` with the day it was written; a second one of the same day gets ` (2)`, and no old copy is ever written over.
