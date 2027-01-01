@@ -1,6 +1,6 @@
 Azalan ürünler
 
-Import   csv, tr
+Import   tr
 Use      stok.csv, azalan.csv
 
 Do

@@ -1,6 +1,6 @@
 Geciken fatura hatırlatmaları
 
-Import   excel, email, tr
+Import   email, tr
 When     every weekday at 09:00
 Use      faturalar.xlsx, müşteriler.xlsx, Email
 

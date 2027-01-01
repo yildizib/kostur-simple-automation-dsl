@@ -103,7 +103,7 @@ def test_loading_errors(libs, imports, code):
 def test_missing_import_is_suggested():
     report = world().check(task("Open a.mem\nPost\n  to adres\n  body ad", "", use="a.mem")).report
     assert [d.code for d in report.errors] == ["K401", "K201"]
-    assert "Import mem" in report.errors[0].message and "Import post" in report.errors[1].message
+    assert "Import post" in report.errors[1].message
 
 
 def test_missing_library_does_not_cascade():

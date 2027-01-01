@@ -1,6 +1,6 @@
 Recent sales for the Monday meeting
 
-Import   csv, en-us
+Import   en-us
 When     every Monday at 08:30
 Use      sales.csv as input,
          last-week.csv as output, to-another-city.csv as output, chairs.csv as output

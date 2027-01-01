@@ -1,6 +1,6 @@
 Hatırlatma günleri ve gecikme bedeli
 
-Import   csv, tr
+Import   tr
 Use      ödemeler.csv, hatırlatma-günleri.csv
 
 Do

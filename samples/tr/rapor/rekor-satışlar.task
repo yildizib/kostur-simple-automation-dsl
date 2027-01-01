@@ -1,6 +1,6 @@
 En büyük, ilk ve en ucuz satış
 
-Import   csv, tr
+Import   tr
 Use      satışlar.csv
 
 Do

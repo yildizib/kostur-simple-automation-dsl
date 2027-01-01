@@ -1,6 +1,6 @@
 Collection list from two libraries
 
-Import   excel, report, en-us
+Import   report, en-us
 Use      invoices.xlsx, list.xlsx
 
 Do

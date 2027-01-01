@@ -1,6 +1,6 @@
 Geciken fatura hatırlatmaları, gerçekten gönderilir
 
-Import   excel, smtp, tr
+Import   smtp, tr
 Use      faturalar.xlsx, müşteriler.xlsx, Email
 
 Do

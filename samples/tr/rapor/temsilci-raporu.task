@@ -1,6 +1,6 @@
 Temsilciye göre geciken toplam
 
-Import   excel, tr
+Import   tr
 Use      faturalar.xlsx as input, müşteriler.xlsx as input, temsilci-raporu.xlsx as output
 
 Do

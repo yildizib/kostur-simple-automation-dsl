@@ -1,6 +1,6 @@
 Largest invoices, last payments and customers
 
-Import   csv, en-us
+Import   en-us
 Use      payments.csv, largest.csv, last-payments.csv, customer-list.csv
 
 Do

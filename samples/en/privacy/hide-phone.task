@@ -1,6 +1,6 @@
 Call list without phone numbers
 
-Import   csv, regex, hide, en-us
+Import   regex, hide, en-us
 Use      call-list.csv, shared.csv
 
 Do

@@ -14,7 +14,7 @@ from tests.spec_tables import ROOT
 
 TASK = """Open invoices per customer
 
-Import   excel, email, en-us
+Import   email, en-us
 Use      invoices.xlsx, customers.xlsx, Email
 
 Do

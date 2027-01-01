@@ -1,6 +1,6 @@
 Weekly collection follow-up
 
-Import   excel, email, en-us
+Import   email, en-us
 When     every Monday at 09:00
 Use      invoices.xlsx as input, customers.xlsx as input, collection.xlsx as output, Email
 

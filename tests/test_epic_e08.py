@@ -75,7 +75,7 @@ def test_e08_c5_every_sample_is_english_and_keeps_its_result():
     samples.test_e08_t06_c1_folders_and_files_have_english_names()
     samples.test_e08_t06_c2_tasks_column_names_and_comments_are_english()
     samples.test_e08_t06_c3_results_keep_their_numbers_and_drafts()
-    assert "excel, masking" in (ROOT / "samples" / "en" / "privacy" / "masked-list.task").read_text("utf-8")
+    assert "masking, en-us" in (ROOT / "samples" / "en" / "privacy" / "masked-list.task").read_text("utf-8")
 
 
 def test_e08_c6_the_release_note_names_every_old_name_and_its_new_name():

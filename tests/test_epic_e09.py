@@ -144,7 +144,7 @@ def test_e09_c4_every_example_of_a_step_parses(path):
     examples = patterns.examples_in(path)
     assert len(examples) >= 15
     for steps in examples:
-        _, found = parse_task(f"Test\nImport excel\nUse a.xlsx\nDo\n  Open a.xlsx\n{steps}\n")
+        _, found = parse_task(f"Test\nImport en-us\nUse a.xlsx\nDo\n  Open a.xlsx\n{steps}\n")
         assert [str(d) for d in found] == [], steps
 
 

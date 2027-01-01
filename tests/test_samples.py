@@ -109,4 +109,5 @@ def test_samples_use_the_whole_language():
     text = "\n".join(p.read_text("utf-8") for p in SAMPLES.rglob("*.*") if p.suffix in (".task", ".lib"))
     imported = set(re.findall(r"[\w-]+", " ".join(re.findall(r"^Import +(.+)", text, re.M))))
     assert [verb for verb in CORE_VERBS if not re.search(rf"^ +{verb}\b", text, re.M)] == []
-    assert sorted(set(LIBRARIES.names()) - imported) == []
+    assert sorted(set(LIBRARIES.names()) - imported) == ["csv", "excel"]  # never imported
+    assert ".csv" in text and ".xlsx" in text

@@ -32,7 +32,7 @@ Open <given-name>
 ```
 
 - Replaces the current table. The first step in `Do` must be `Open`.
-- A library introduces the file type: `Import excel` for `.xlsx`, `Import csv` for `.csv`. The file must be written on the `Use` line.
+- The file type is known by the extension: `.xlsx` or `.csv`; no `Import` is needed. The file must be written on the `Use` line.
 - Names given with `Call it` are not written in `Use`.
 
 ## Call
@@ -267,7 +267,7 @@ Show
 Save as <file>
 ```
 
-- The file type must be imported and the file must be written on the `Use` line.
+- The file is an `.xlsx` or a `.csv` file, and it must be written on the `Use` line.
 - It cannot write to a file that the task reads.
 - If the file is there already, the `Use` line decides: `as output` moves the old one to the folder `old` with the day it was written, `as output replacing old`
   replaces it without a copy, and without a role `Save` asks before it writes over the file.

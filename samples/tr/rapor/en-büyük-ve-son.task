@@ -1,6 +1,6 @@
 En büyük faturalar, son ödemeler ve müşteriler
 
-Import   csv, tr
+Import   tr
 Use      ödemeler.csv, en-büyükler.csv, son-ödemeler.csv, müşteri-listesi.csv
 
 Do

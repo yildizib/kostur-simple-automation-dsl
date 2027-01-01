@@ -1,6 +1,6 @@
 Unpaid total by customer
 
-Import   excel, en-us
+Import   en-us
 Use      invoices.xlsx, debts.xlsx
 
 Do

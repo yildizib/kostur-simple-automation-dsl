@@ -4,8 +4,8 @@ Every library is in its own folder: the definition `<name>/<name>.lib` and, if t
 
 | Folder | What it adds | Driver |
 |---|---|---|
-| `csv` | `.csv` files | `csv` |
-| `excel` | `.xlsx` files | `xlsx` |
+| `csv` | `.csv` files; never imported | `csv` |
+| `excel` | `.xlsx` files; never imported | `xlsx` |
 | `email` | the `Email` step; writes a draft to the file `outbox.csv` | `outbox` |
 | `smtp` | the `Email` step; really sends | `smtp` |
 | `regex` | `Rewrite`, `Extract` | `regex-replace`, `regex-extract` |
@@ -14,7 +14,7 @@ Every library is in its own folder: the definition `<name>/<name>.lib` and, if t
 
 **Adding a new library**
 
-1. Write the file `libs/<name>/<name>.lib`. If it only uses steps that already exist, or if it is a `Format`, this is enough.
+1. Write the file `libs/<name>/<name>.lib`. If it only uses steps that already exist, or if it is a `Format`, this is enough. A library with only `File` definitions needs no `Import` in a task.
 2. If Python is needed, put `__init__.py` and `driver.py` in the same folder; add them to the `packages` list and the `kostur.drivers` section in `pyproject.toml`, then run `.venv/bin/pip install -e .`.
 3. Add the definition to `docs/language/spec.md`, section 18; the tests check that the two are the same.
 

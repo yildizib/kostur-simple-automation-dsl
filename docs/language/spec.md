@@ -22,7 +22,8 @@ Contents: 0 Layers · 1 Source text · 2 Lines and sections · 3 Names, strings,
 | Library | new step words (`Step`) and file types (`File`) | this language, `.lib` files |
 | Driver | the lowest-level work the language cannot express (`Native`) | Python |
 
-- The core does **not** know Excel, CSV or e-mail. They are standard libraries (section 18) and need `Import`.
+- The core does **not** know Excel, CSV or e-mail. They are standard libraries (section 18). Those that bring
+  a step or a format need `Import`; those that bring only file types do not (16.2).
 - The core never touches the file system, network, clock or terminal directly; it receives them through an
   **environment** object. It uses no threads and no subprocesses. The same core can therefore run on the command line, in
   tests, and on WebAssembly (Python in the browser); only the environment and the drivers change.
@@ -90,7 +91,8 @@ Such a name is written in brackets, `[Check in]`; the message of K107 shows that
 
 - A name cannot be empty (K107). Names match exactly and case-sensitively.
 - A **file name** ends with `.` and 1-5 ASCII letters or digits. Any other name is a *given name* and cannot contain `.` (K107).
-  The extension must be defined by an imported library, else K401 (extensions are case-insensitive).
+  The extension must be one of a standard library (`.xlsx`, `.csv`) or of an imported library, else K401 with the known ones in the
+  message (extensions are case-insensitive).
 - A **step word** has the form `[A-Z][A-Za-z]*`; **field and library names** `[a-z][a-z0-9-]*`.
 - File paths are relative to the task file's folder. Subfolders use `/`. Absolute paths and `..` are errors (K402).
 
@@ -324,7 +326,7 @@ Whether a number is whole is decided after rounding: 4.999 is shown as `5`. `-0`
 
 ### 7.1 From source to grid
 
-- The imported `File` definition for the extension is looked up (else K401) and its `read` driver is called.
+- The `File` definition for the extension is looked up (16.2; else K401) and its `read` driver is called.
 - The driver returns a raw **grid**: the real row number and the list of cells. A raw cell is empty, text, number, bool, date or
   time. Finding the header and converting cells (7.2, 7.3) is format-independent and belongs to the core.
 - A missing file is K403 (checked by the core). If the driver cannot read the file it reports K404 or a more specific 4xx code.
@@ -847,6 +849,7 @@ contain the line, the offending text and, where there is one, the fix.
 | K607 | two libraries with the same name |
 | K608 | invalid parameter definition |
 | K609 | invalid `Format` definition |
+| K610 | `Import` of a library that brings only file types; the message shows the line without it |
 | **Warnings** | |
 | U01 | unused name in `Use` or `Ask me`, or unused library |
 | U02 | scheduled sending without `once per` |
@@ -896,6 +899,9 @@ Every syntax error in a `.lib` file is K602; its message also gives the original
 
 - `Import x` looks for `lib/x.lib` in the task folder, then in the standard library folder. Found in both: K607;
   neither silently hides the other. Found in neither: K601.
+- A standard library that defines **only** file types is never imported: it is loaded when a file with its extension is used. Naming it on an
+  `Import` line is K610, and the message shows the line without it. A file type of your own, in `lib/`, is imported like every library;
+  for the files that import it, it comes before the standard one of the same extension.
 - Libraries may import each other. A cycle is K603. A library is loaded once per run.
 - Across **all** loaded libraries, step words and extensions must be unique, and a core verb cannot be redefined (K604).
 
@@ -1089,7 +1095,10 @@ With the `tr` format; 17.6 has the same for `en-us`.
 
 | Situation | Expected |
 |---|---|
-| `Open a.xlsx` without `Import excel` | K401, `Import excel` suggested |
+| `Open a.xlsx` without an `Import` line | opens the file |
+| `Import excel, email` | K610, `Import email` shown |
+| `Import excel` | K610, "Delete the Import line." |
+| `Open a.pdf`, a type that no library defines | K401, the known types in the message |
 | `Email` without `Import email` | K201, `Import email` suggested |
 | the core package on its own | contains no `xlsx`, `csv` or `email`; its tests run with in-memory test drivers |
 | calling `Overdue` vs. writing its body by hand | the same table |
@@ -1137,7 +1146,7 @@ With the `tr` format; 17.6 has the same for `en-us`.
 
 ## 18. Standard libraries
 
-They ship with Koştur but are not part of the core; they need `Import`. Each listing is the complete `.lib` file.
+They ship with Koştur but are not part of the core. `csv` and `excel` need no `Import` (16.2), the others do. Each listing is the complete `.lib` file.
 
 ### 18.1 csv
 

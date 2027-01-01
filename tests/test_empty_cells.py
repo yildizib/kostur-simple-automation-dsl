@@ -158,8 +158,8 @@ def test_e09_t04_c5_prepare_keeps_the_notices_for_the_person_who_approves():
 def test_e09_t04_c5_try_and_run_show_the_notices(tmp_path, capsys, monkeypatch):
     from kostur import cli, env
     (tmp_path / "a.csv").write_text("\n".join(MANY).replace("|", ";"), "utf-8")
-    (tmp_path / "t.task").write_text("T\n\nImport csv\nUse a.csv, b.csv\n\nDo\n  Open a.csv\n  Keep paid is no\n  Save as b.csv\n", "utf-8")
+    (tmp_path / "t.task").write_text("T\n\nUse a.csv, b.csv\n\nDo\n  Open a.csv\n  Keep paid is no\n  Save as b.csv\n", "utf-8")
     monkeypatch.setattr(env.LocalEnvironment, "ask", lambda self, question: "y")
     for command in ("try", "run"):
         assert cli.main([command, str(tmp_path / "t.task")]) == 0
-        assert "Line 8: 20 rows were left out because 'paid' is empty: a.csv rows 2, 4, 6, 8, 10 and 15 more." in capsys.readouterr().out
+        assert "Line 7: 20 rows were left out because 'paid' is empty: a.csv rows 2, 4, 6, 8, 10 and 15 more." in capsys.readouterr().out

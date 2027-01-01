@@ -95,7 +95,7 @@ def test_csv_separator(text, separator):
 @pytest.mark.parametrize("region, first", [("tr", '"a,b";1250,5'.replace('"', "")), ("en-us", '"a,b",1250.5')])
 def test_csv_is_written_for_the_region_and_read_back(region, first):
     where = host(a_csv='ad;n\n"a,b";1250\n'.encode())
-    text = task("Open a.csv\nAdd m: n + 0.5\nOnly ad, m\nSave as b.csv", f"csv, {region}", "a.csv, b.csv")
+    text = task("Open a.csv\nAdd m: n + 0.5\nOnly ad, m\nSave as b.csv", region, "a.csv, b.csv")
     compiled = compile_task(text.encode(), where)
     ctx = compute_task(compiled, where)
     assert EffectRunner(compiled.program, ctx, where.env).apply(ctx.effects)
@@ -159,7 +159,7 @@ def test_outbox_appends():
 # regex and masking
 
 def calculate(steps, imports, cells=("x",)):
-    text = task(f"Open a.csv\n{steps}\nOnly y", f"csv, {imports}", "a.csv")
+    text = task(f"Open a.csv\n{steps}\nOnly y", imports, "a.csv")
     where = host(a_csv="\n".join(["m;n", *(f'"{c}";1' for c in cells)]).encode())
     compiled = compile_task(text.encode(), where)
     if not compiled.ok:

@@ -1,6 +1,6 @@
 Her yılın satışları tek satırda
 
-Import   csv, tr
+Import   tr
 Use      satışlar.csv, yıllara-göre-satışlar.csv
 
 Do

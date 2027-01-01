@@ -1,6 +1,6 @@
 Invoice count by payment state
 
-Import   excel, en-us
+Import   en-us
 Use      invoices.xlsx
 
 Do

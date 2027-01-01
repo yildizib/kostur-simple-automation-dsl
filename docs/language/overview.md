@@ -24,7 +24,7 @@ The extension is `.task`, the encoding UTF-8. One file is one task.
 ```task
 Late invoice reminders
 
-Import   excel, email
+Import   email
 When     every weekday at 09:00
 Use      faturalar.xlsx, customers.xlsx, Email
 
@@ -45,7 +45,7 @@ Problem  E-posta is empty: skip and tell me
 | Section | The question of the person | Required? |
 |---|---|---|
 | first line | What is this task called? | yes |
-| `Import` | Which ready parts does it use? | if there is a file, e-mail or another part |
+| `Import` | Which ready parts does it use? | if there is an e-mail, a region or another part; files need none |
 | `When` | When will it run? | no; `kostur schedule` sets up the schedule (section 9) |
 | `Use` | What may it touch? | if a file or e-mail is used |
 | `Do` | What will it do? | yes |
@@ -182,7 +182,7 @@ Written in `Add`.
 
 ## 8. Reading a table
 
-- Excel needs `Import excel`, CSV needs `Import csv`. In Excel the first sheet is read; in CSV the separator (`;`, tab or `,`) is understood from the file.
+- Excel (`.xlsx`) and CSV (`.csv`) files are known by their extension and need no `Import`. In Excel the first sheet is read; in CSV the separator (`;`, tab or `,`) is understood from the file.
 - The header row is the fullest row within the first 10 rows whose cells are all text. Titles above it,
   such as "2026 Invoice List", are skipped.
 - Rows that are completely empty are skipped. Two columns with the same name are an error.

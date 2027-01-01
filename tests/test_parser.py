@@ -33,7 +33,7 @@ def test_weekly_task():
     task, found = parse_task(WEEKLY)
     assert found == []
     assert task.title == "Weekly collection follow-up"
-    assert [i.name for i in task.imports] == ["excel", "email", "en-us"]
+    assert [i.name for i in task.imports] == ["email", "en-us"]
     assert task.when == ast.When("monday", None, 9, 0, line=4)
     assert [(u.kind, u.name) for u in task.uses][-2:] == [("file", "collection.xlsx"), ("step", "Email")]
     assert len(task.steps) == 13
