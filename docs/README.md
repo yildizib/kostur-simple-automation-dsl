@@ -7,7 +7,7 @@ Setup and first try, from the root of the project:
 ```
 python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
-.venv/bin/kostur try samples/basics/debt-report.task
+.venv/bin/kostur try samples/en/basics/debt-report.task
 ```
 
 While developing:

@@ -1,9 +1,0 @@
-Invoice count by payment state
-
-Import   excel
-Use      invoices.xlsx
-
-Do
-  Open   invoices.xlsx
-  Count  by Paid
-  Show

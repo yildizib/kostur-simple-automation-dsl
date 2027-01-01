@@ -14,7 +14,7 @@ The columns used in the examples:
 ```task
 Unpaid total by customer
 
-Import   excel
+Import   excel, en-us
 Use      invoices.xlsx, debts.xlsx
 
 Do
@@ -32,7 +32,7 @@ Do
 ```task
 Late invoice reminders
 
-Import   excel, email
+Import   excel, email, en-us
 When     every weekday at 09:00
 Use      invoices.xlsx, customers.xlsx, Email
 
@@ -44,7 +44,7 @@ Do
   Email  once per Invoice No
     to       E-mail
     subject  "Payment reminder: {Invoice No}"
-    body     "Dear {Customer}, your invoice {Invoice No} of {Amount} TL is overdue."
+    body     "Dear {Customer}, your invoice {Invoice No} of {Amount} USD is overdue."
 
 Ask me   before Email
 Problem  E-mail is empty: skip and tell me
@@ -57,14 +57,14 @@ Problem  E-mail is empty: skip and tell me
 ```task
 One reminder per customer, listing every unpaid invoice
 
-Import   excel, email
+Import   excel, email, en-us
 Use      invoices.xlsx, customers.xlsx, Email
 
 Do
   Open   invoices.xlsx
   Keep   Paid is no
   Match  with customers.xlsx by Customer Code
-  Add    Item: "{Invoice No} - {Amount} TL - due {Due Date}"
+  Add    Item: "{Invoice No} - {Amount} USD - due {Due Date}"
   Join   Item by Customer, E-mail
   Email  once per E-mail
     to       E-mail
@@ -84,7 +84,7 @@ Problem  E-mail is empty: skip and tell me
 ```task
 Weekly collection follow-up
 
-Import   excel, email
+Import   excel, email, en-us
 When     every Monday at 09:00
 Use      invoices.xlsx, customers.xlsx, collection.xlsx, Email
 
@@ -110,7 +110,7 @@ Do
   Email  once per E-mail every 7 days
     to       E-mail
     subject  "Payment reminder"
-    body     "Dear {Customer}, you have {Amount} TL that is more than 30 days overdue."
+    body     "Dear {Customer}, you have {Amount} USD that is more than 30 days overdue."
 
 Ask me   before Email
 Problem  E-mail is empty: skip and tell me
@@ -145,7 +145,7 @@ The task only uses it:
 ```task
 Invoices over 60 days late
 
-Import   excel, collection
+Import   excel, collection, en-us
 Use      invoices.xlsx, very-late.xlsx
 
 Do
@@ -166,7 +166,7 @@ Do
 ```task
 Masked customer list
 
-Import   excel, masking
+Import   excel, masking, en-us
 Use      customers.xlsx, shared.xlsx
 
 Do

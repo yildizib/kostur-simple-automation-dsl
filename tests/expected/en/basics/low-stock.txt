@@ -1,0 +1,35 @@
+=== check
+No errors.
+
+=== explain
+Products running low
+
+It may use: stock.csv, low.csv
+
+Steps:
+  - stock.csv is opened.
+  - Only these rows remain: Stock is under 100 or Stock is empty.
+  - Sorted by the column 'Product', smallest first.
+  - The table is saved to the file low.csv.
+
+=== try
+line   7  stock.csv is opened.  → 4 rows
+line   8  Only these rows remain: Stock is under 100 or Stock is empty.  → 3 rows
+line   9  Sorted by the column 'Product', smallest first.  → 3 rows
+line  10  The table is saved to the file low.csv.  → 3 rows
+
+If it had run:
+- 3 rows will be written to low.csv
+
+This was a rehearsal; nothing changed.
+
+=== run
+
+Done:
+- low.csv written (3 rows)
+
+=== low.csv
+Product Code,Product,Stock,Unit Price
+003,Drill,12,2499.9
+120,Hammer,,349.5
+002,Nut,80,0.3

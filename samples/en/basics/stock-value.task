@@ -1,0 +1,11 @@
+Value of the products in stock
+
+Import   csv, en-us
+Use      stock.csv, stock-value.csv
+
+Do
+  Open    stock.csv
+  Remove  Stock is empty
+  Add     value: Stock * Unit Price
+  Sort    by value, highest first
+  Save    as stock-value.csv

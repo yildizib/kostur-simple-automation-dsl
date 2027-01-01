@@ -1,0 +1,20 @@
+Acil duruma göre geciken faturalar
+
+Import   excel, tr
+Use      faturalar.xlsx, aciliyet.xlsx
+
+Do
+  Open   faturalar.xlsx
+  Keep   Ödendi is hayır
+  Keep   Vade Tarihi before today
+  Add    gecikme günü: today - Vade Tarihi
+  Choose durum
+    "acil"        when gecikme günü over 60
+    "uyarı"       when gecikme günü over 30
+    "hatırlatma"  otherwise
+  Call   it geciken faturalar
+  Save   as aciliyet.xlsx
+
+  Open   geciken faturalar
+  Count  by durum
+  Show

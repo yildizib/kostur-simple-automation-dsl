@@ -1,0 +1,80 @@
+=== check
+No errors.
+
+=== explain
+Haftalık tahsilat takibi
+
+When: every Monday 09:00 (to set it up: kostur schedule)
+It may use: faturalar.xlsx, müşteriler.xlsx, tahsilat.xlsx, Email
+
+Steps:
+  - faturalar.xlsx is opened.
+  - Only these rows remain: Ödendi is hayır.
+  - Only these rows remain: Vade Tarihi is before today.
+  - The column 'gecikme günü' is added: today - Vade Tarihi.
+  - The information of the row with the same 'Müşteri Kodu' is added from müşteriler.xlsx.
+  - The column 'durum' is chosen: gecikme günü is over 60 then "acil"; gecikme günü is over 30 then "uyarı"; if none applies, "hatırlatma".
+  - This table is named 'geciken faturalar'.
+  - Sorted by the column 'gecikme günü', largest first.
+  - The table is saved to the file tahsilat.xlsx.
+  - Back to the table 'geciken faturalar'.
+  - Only these rows remain: durum is acil or durum is uyarı.
+  - For each Müşteri, E-posta, 'Tutar' is totalled; only these columns remain.
+  - One Email is sent for every row (to: E-posta; subject: "Ödeme hatırlatması"; body: "Sayın {Müşteri}, vadesi 30 günden fazla geçmiş {Tutar} TL borcunuz var."). For the same 'E-posta', at most once in 7 days.
+
+You are asked first: Email
+A row where 'E-posta' is empty is skipped when sending, and you are told.
+
+=== try
+line   8  faturalar.xlsx is opened.  → 7 rows
+line   9  Only these rows remain: Ödendi is hayır.  → 6 rows
+line  10  Only these rows remain: Vade Tarihi is before today.  → 5 rows
+line  11  The column 'gecikme günü' is added: today - Vade Tarihi.  → 5 rows
+line  12  The information of the row with the same 'Müşteri Kodu' is added from müşteriler.xlsx.  → 5 rows
+line  13  The column 'durum' is chosen: gecikme günü is over 60 then "acil"; gecikme günü is over 30 then "uyarı"; if none applies, "hatırlatma".  → 5 rows
+line  17  This table is named 'geciken faturalar'.  → 5 rows
+line  19  Sorted by the column 'gecikme günü', largest first.  → 5 rows
+line  20  The table is saved to the file tahsilat.xlsx.  → 5 rows
+line  23  Back to the table 'geciken faturalar'.  → 5 rows
+line  24  Only these rows remain: durum is acil or durum is uyarı.  → 3 rows
+line  25  For each Müşteri, E-posta, 'Tutar' is totalled; only these columns remain.  → 3 rows
+line  26  One Email is sent for every row (to: E-posta; subject: "Ödeme hatırlatması"; body: "Sayın {Müşteri}, vadesi 30 günden fazla geçmiş {Tutar} TL borcunuz var."). For the same 'E-posta', at most once in 7 days.  → 2 rows
+
+If it had run:
+- 5 rows will be written to tahsilat.xlsx
+- Email: 2 drafts will be written
+    to: demir@example.com
+    subject: Ödeme hatırlatması
+    body: Sayın Demir Ltd, vadesi 30 günden fazla geçmiş 12.500,50 TL borcunuz var.
+
+    to: ayse@example.com
+    subject: Ödeme hatırlatması
+    body: Sayın Ayşe Yılmaz, vadesi 30 günden fazla geçmiş 4.800 TL borcunuz var.
+
+Notices:
+Line 12: No match in müşteriler.xlsx: M5 [B02]
+Line 26: 'E-posta' is empty, skipped (faturalar.xlsx row 9) [B01]
+
+This was a rehearsal; nothing changed.
+
+=== run
+Line 12: No match in müşteriler.xlsx: M5 [B02]
+Line 26: 'E-posta' is empty, skipped (faturalar.xlsx row 9) [B01]
+
+Done:
+- tahsilat.xlsx written (5 rows)
+- Email: 2 drafts written
+
+=== outbox.csv
+date;to;subject;body
+31.12.2026;demir@example.com;Ödeme hatırlatması;Sayın Demir Ltd, vadesi 30 günden fazla geçmiş 12.500,50 TL borcunuz var.
+31.12.2026;ayse@example.com;Ödeme hatırlatması;Sayın Ayşe Yılmaz, vadesi 30 günden fazla geçmiş 4.800 TL borcunuz var.
+
+=== tahsilat.xlsx
+[Sheet]
+'Fatura No' (General) | 'Müşteri Kodu' (General) | 'Tutar' (General) | 'Vade Tarihi' (General) | 'Ödendi' (General) | 'gecikme günü' (General) | 'Müşteri' (General) | 'E-posta' (General) | 'Temsilci' (General) | 'durum' (General)
+'F-201' (General) | 'M1' (General) | 12500.5 (General) | datetime.datetime(2026, 10, 17, 0, 0) (DD.MM.YYYY) | 'hayır' (General) | 75 (General) | 'Demir Ltd' (General) | 'demir@example.com' (General) | 'Selin' (General) | 'acil' (General)
+'F-203' (General) | 'M2' (General) | 4800 (General) | datetime.datetime(2026, 11, 21, 0, 0) (DD.MM.YYYY) | 'hayır' (General) | 40 (General) | 'Ayşe Yılmaz' (General) | 'ayse@example.com' (General) | 'Selin' (General) | 'uyarı' (General)
+'F-206' (General) | 'M5' (General) | 2200 (General) | datetime.datetime(2026, 11, 26, 0, 0) (DD.MM.YYYY) | 'hayır' (General) | 35 (General) | None (General) | None (General) | None (General) | 'uyarı' (General)
+'F-202' (General) | 'M1' (General) | 3000 (General) | datetime.datetime(2026, 12, 11, 0, 0) (DD.MM.YYYY) | 'hayır' (General) | 20 (General) | 'Demir Ltd' (General) | 'demir@example.com' (General) | 'Selin' (General) | 'hatırlatma' (General)
+'F-205' (General) | 'M4' (General) | 700 (General) | datetime.datetime(2026, 12, 19, 0, 0) (DD.MM.YYYY) | 'hayır' (General) | 12 (General) | 'Kaya AŞ' (General) | None (General) | 'Murat' (General) | 'hatırlatma' (General)

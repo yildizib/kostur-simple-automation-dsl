@@ -1,0 +1,11 @@
+Ödenmemiş tutarlar müşteriye göre
+
+Import   excel, tr
+Use      faturalar.xlsx, borçlar.xlsx
+
+Do
+  Open   faturalar.xlsx
+  Keep   Ödendi is hayır
+  Total  Tutar by Müşteri Kodu
+  Sort   by Tutar, highest first
+  Save   as borçlar.xlsx

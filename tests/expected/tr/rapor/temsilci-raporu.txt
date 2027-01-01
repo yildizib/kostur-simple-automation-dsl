@@ -1,0 +1,58 @@
+=== check
+No errors.
+
+=== explain
+Temsilciye göre geciken toplam
+
+It may use: faturalar.xlsx, müşteriler.xlsx, temsilci-raporu.xlsx
+
+Steps:
+  - faturalar.xlsx is opened.
+  - Only these rows remain: Ödendi is hayır.
+  - Only these rows remain: Vade Tarihi is before today.
+  - The information of the row with the same 'Müşteri Kodu' is added from müşteriler.xlsx.
+  - For each Temsilci, 'Tutar' is totalled; only these columns remain.
+  - Sorted by the column 'Tutar', largest first.
+  - The table is shown on the screen.
+  - The table is saved to the file temsilci-raporu.xlsx.
+
+=== try
+line   7  faturalar.xlsx is opened.  → 7 rows
+line   8  Only these rows remain: Ödendi is hayır.  → 6 rows
+line   9  Only these rows remain: Vade Tarihi is before today.  → 5 rows
+line  10  The information of the row with the same 'Müşteri Kodu' is added from müşteriler.xlsx.  → 5 rows
+line  11  For each Temsilci, 'Tutar' is totalled; only these columns remain.  → 3 rows
+line  12  Sorted by the column 'Tutar', largest first.  → 3 rows
+Temsilci      Tutar
+--------  ---------
+Selin     20.300,50
+              2.200
+Murat           700
+line  13  The table is shown on the screen.  → 3 rows
+line  14  The table is saved to the file temsilci-raporu.xlsx.  → 3 rows
+
+If it had run:
+- 3 rows will be written to temsilci-raporu.xlsx
+
+Notices:
+Line 10: No match in müşteriler.xlsx: M5 [B02]
+
+This was a rehearsal; nothing changed.
+
+=== run
+Temsilci      Tutar
+--------  ---------
+Selin     20.300,50
+              2.200
+Murat           700
+Line 10: No match in müşteriler.xlsx: M5 [B02]
+
+Done:
+- temsilci-raporu.xlsx written (3 rows)
+
+=== temsilci-raporu.xlsx
+[Sheet]
+'Temsilci' (General) | 'Tutar' (General)
+'Selin' (General) | 20300.5 (General)
+None (General) | 2200 (General)
+'Murat' (General) | 700 (General)

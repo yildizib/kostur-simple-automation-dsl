@@ -14,7 +14,7 @@ from tests.spec_tables import ROOT
 
 TASK = """Open invoices per customer
 
-Import   excel, email
+Import   excel, email, en-us
 Use      invoices.xlsx, customers.xlsx, Email
 
 Do
@@ -25,7 +25,7 @@ Do
   Email  once per E-mail
     to       E-mail
     subject  "Your open invoices"
-    body     "Dear {Customer}, your open invoices total {Amount} TL."
+    body     "Dear {Customer}, your open invoices total {Amount} USD."
 
 Ask me   before Email
 Problem  E-mail is empty: skip and tell me
@@ -59,7 +59,7 @@ def test_e01_c1_e01_t03_c2_e01_t04_c2_from_excel_to_the_draft_of_an_email(clean,
     where = run(clean / "python", "-c", "import kostur, kostur_libs; print(kostur.__file__, kostur_libs.__file__)", folder=tmp_path)
     assert all(str(clean.parent) in path for path in where.split())
     for name in ("invoices.xlsx", "customers.xlsx"):
-        shutil.copy(ROOT / "samples" / "email" / name, tmp_path)
+        shutil.copy(ROOT / "samples" / "en" / "email" / name, tmp_path)
     (tmp_path / "acik.task").write_text(TASK, encoding="utf-8")
     days = {date.today()}
     keyboard, terminal = os.openpty()  # the approval is asked only at a terminal
@@ -72,7 +72,7 @@ def test_e01_c1_e01_t03_c2_e01_t04_c2_from_excel_to_the_draft_of_an_email(clean,
     days.add(date.today())
     assert (tmp_path / "outbox.csv").read_bytes().decode("utf-8-sig") in {
         "date;to;subject;body\r\n"
-        f"{day:%d.%m.%Y};demir@example.com;Your open invoices;Dear Demir Ltd, your open invoices total 15.500,50 TL.\r\n"
-        f"{day:%d.%m.%Y};ayse@example.com;Your open invoices;Dear Ayşe Yılmaz, your open invoices total 6.300 TL.\r\n"
+        f"{day:%d.%m.%Y};harper@example.com;Your open invoices;Dear Harper Ltd, your open invoices total 15,500.50 USD.\r\n"
+        f"{day:%d.%m.%Y};alice@example.com;Your open invoices;Dear Alice Young, your open invoices total 6,300 USD.\r\n"
         for day in days
     }

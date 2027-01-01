@@ -48,7 +48,7 @@ git clone https://github.com/yildizib/kostur-simple-automation-dsl.git
 cd kostur-simple-automation-dsl
 python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
-.venv/bin/kostur try samples/basics/debt-report.task
+.venv/bin/kostur try samples/en/basics/debt-report.task
 ```
 
 ## Komutlar
@@ -103,7 +103,7 @@ git clone https://github.com/yildizib/kostur-simple-automation-dsl.git
 cd kostur-simple-automation-dsl
 python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
-.venv/bin/kostur try samples/basics/debt-report.task
+.venv/bin/kostur try samples/en/basics/debt-report.task
 ```
 
 ### Commands

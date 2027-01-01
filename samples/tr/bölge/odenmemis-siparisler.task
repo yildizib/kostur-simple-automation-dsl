@@ -1,0 +1,11 @@
+Türk biçiminde ödenmemiş siparişler
+
+Import   csv, tr
+Use      siparişler.csv, odenmemis.csv
+
+Do
+  Open   siparişler.csv
+  Keep   Ödendi is hayır
+  Keep   Tarih before 31.12.2026
+  Add    açıklama: "{Sipariş}: {Tutar} TL, {Tarih}"
+  Save   as odenmemis.csv

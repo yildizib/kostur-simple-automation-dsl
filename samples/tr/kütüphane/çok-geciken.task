@@ -1,0 +1,14 @@
+60 günden fazla geciken faturalar
+
+Import   excel, tahsilat, tr
+Use      faturalar.xlsx, çok-geciken.xlsx
+
+Do
+  Open   faturalar.xlsx
+  Keep   Ödendi is hayır
+  Gecikmis
+    vade      Vade Tarihi
+    gun       60
+    gecikme   gecikme günü
+  Sort   by gecikme günü, highest first
+  Save   as çok-geciken.xlsx

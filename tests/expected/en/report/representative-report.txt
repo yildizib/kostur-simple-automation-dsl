@@ -1,0 +1,58 @@
+=== check
+No errors.
+
+=== explain
+Overdue total by representative
+
+It may use: invoices.xlsx, customers.xlsx, representative-report.xlsx
+
+Steps:
+  - invoices.xlsx is opened.
+  - Only these rows remain: Paid is no.
+  - Only these rows remain: Due Date is before today.
+  - The information of the row with the same 'Customer Code' is added from customers.xlsx.
+  - For each Representative, 'Amount' is totalled; only these columns remain.
+  - Sorted by the column 'Amount', largest first.
+  - The table is shown on the screen.
+  - The table is saved to the file representative-report.xlsx.
+
+=== try
+line   7  invoices.xlsx is opened.  → 7 rows
+line   8  Only these rows remain: Paid is no.  → 6 rows
+line   9  Only these rows remain: Due Date is before today.  → 5 rows
+line  10  The information of the row with the same 'Customer Code' is added from customers.xlsx.  → 5 rows
+line  11  For each Representative, 'Amount' is totalled; only these columns remain.  → 3 rows
+line  12  Sorted by the column 'Amount', largest first.  → 3 rows
+Representative     Amount
+--------------  ---------
+Sam             20,300.50
+                    2,200
+Mia                   700
+line  13  The table is shown on the screen.  → 3 rows
+line  14  The table is saved to the file representative-report.xlsx.  → 3 rows
+
+If it had run:
+- 3 rows will be written to representative-report.xlsx
+
+Notices:
+Line 10: No match in customers.xlsx: M5 [B02]
+
+This was a rehearsal; nothing changed.
+
+=== run
+Representative     Amount
+--------------  ---------
+Sam             20,300.50
+                    2,200
+Mia                   700
+Line 10: No match in customers.xlsx: M5 [B02]
+
+Done:
+- representative-report.xlsx written (3 rows)
+
+=== representative-report.xlsx
+[Sheet]
+'Representative' (General) | 'Amount' (General)
+'Sam' (General) | 20300.5 (General)
+None (General) | 2200 (General)
+'Mia' (General) | 700 (General)

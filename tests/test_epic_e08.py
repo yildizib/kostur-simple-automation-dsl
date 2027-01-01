@@ -28,8 +28,8 @@ RENAMED = {
     "maskeleme": "masking",
     "docs/dil/": "docs/language/", "fiiller.md": "verbs.md", "hatalar.md": "errors.md", "kutuphaneler.md": "libraries.md",
     "ornekler.md": "examples.md", "tanim.md": "overview.md", "spec_tr.md": "the English `spec.md` is the only spec",
-    "samples/temel/": "samples/basics/", "samples/eposta/": "samples/email/", "samples/rapor/": "samples/report/",
-    "samples/kutuphane/": "samples/library/", "samples/gizlilik/": "samples/privacy/", "samples/bolge/": "samples/region/",
+    "samples/temel/": "samples/en/basics/", "samples/eposta/": "samples/en/email/", "samples/rapor/": "samples/en/report/",
+    "samples/kutuphane/": "samples/en/library/", "samples/gizlilik/": "samples/en/privacy/", "samples/bolge/": "samples/en/region/",
     "eposta.toml.ornek": "email.toml.example", "faturalar.xlsx": "invoices.xlsx", "musteriler.xlsx": "customers.xlsx",
     "stok.csv": "stock.csv", "arama-listesi.csv": "call-list.csv", "borc-raporu.task": "debt-report.task",
     "azalan-stok.task": "low-stock.task", "odeme-durumu.task": "payment-status.task", "stok-degeri.task": "stock-value.task",
@@ -75,7 +75,7 @@ def test_e08_c5_every_sample_is_english_and_keeps_its_result():
     samples.test_e08_t06_c1_folders_and_files_have_english_names()
     samples.test_e08_t06_c2_tasks_column_names_and_comments_are_english()
     samples.test_e08_t06_c3_results_keep_their_numbers_and_drafts()
-    assert "excel, masking" in (ROOT / "samples" / "privacy" / "masked-list.task").read_text("utf-8")
+    assert "excel, masking" in (ROOT / "samples" / "en" / "privacy" / "masked-list.task").read_text("utf-8")
 
 
 def test_e08_c6_the_release_note_names_every_old_name_and_its_new_name():

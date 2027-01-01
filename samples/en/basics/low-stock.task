@@ -1,0 +1,10 @@
+Products running low
+
+Import   csv, en-us
+Use      stock.csv, low.csv
+
+Do
+  Open   stock.csv
+  Keep   Stock under 100 or Stock is empty
+  Sort   by Product
+  Save   as low.csv

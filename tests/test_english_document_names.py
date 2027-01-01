@@ -4,7 +4,10 @@ import subprocess
 from tests.spec_tables import ROOT
 
 # The closed record keeps the names it had; everything else must be English.
-RECORD = ("docs/plan/", "docs/superpowers/brainstorm/")
+# The plans of 0.1.0 keep the paths the samples had then.
+RECORD = ("docs/plan/", "docs/superpowers/brainstorm/", "docs/superpowers/plans/")
+# The Turkish set of samples (E08-T11) has Turkish names by design; its kept results follow its names.
+TURKISH_SET = ("samples/tr/", "tests/expected/tr/")
 TURKISH_LETTERS = re.compile("[çğışöüÇĞİŞÖÜ]")
 OLD_NAMES = {
     "dil", "eposta", "giden", "kilit", "bekleyen", "gonderilen", "zamanlayici", "maskeleme", "hatirlatma", "musteriler", "faturalar",
@@ -35,7 +38,7 @@ def names_on_disk():
         for path in (ROOT / folder).rglob("*"):
             if "__pycache__" not in path.parts and ".pytest_cache" not in path.parts:
                 paths.add(str(path.relative_to(ROOT)))
-    return sorted(p for p in paths if not p.startswith(RECORD))
+    return sorted(p for p in paths if not p.startswith(RECORD + TURKISH_SET))
 
 
 def test_e08_t07_c1_the_language_documents_have_english_names():

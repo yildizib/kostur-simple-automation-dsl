@@ -1,0 +1,34 @@
+=== check
+No errors.
+
+=== explain
+Invoice count by payment state
+
+It may use: invoices.xlsx
+
+Steps:
+  - invoices.xlsx is opened.
+  - For each Paid, the number of rows is written to the column 'count'.
+  - The table is shown on the screen.
+
+=== try
+line   7  invoices.xlsx is opened.  → 7 rows
+line   8  For each Paid, the number of rows is written to the column 'count'.  → 2 rows
+Paid  count
+----  -----
+no        6
+yes       1
+line   9  The table is shown on the screen.  → 2 rows
+
+If it had run:
+(no file will be written, nothing will be sent)
+
+This was a rehearsal; nothing changed.
+
+=== run
+Paid  count
+----  -----
+no        6
+yes       1
+
+No file was written and nothing was sent.

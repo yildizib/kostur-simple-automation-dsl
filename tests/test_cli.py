@@ -28,7 +28,7 @@ class Day(date):
 
 @pytest.fixture
 def folder(tmp_path, monkeypatch):
-    shutil.copytree(SAMPLES / "email", tmp_path / "is")
+    shutil.copytree(SAMPLES / "en/email", tmp_path / "is")
     monkeypatch.setattr(env, "date", Day)
     monkeypatch.setattr(Day, "now", date(2026, 12, 31))
     return tmp_path / "is"
@@ -48,7 +48,7 @@ def test_weekly_collection_dry_run(folder, capsys):
     out = capsys.readouterr().out
     counts = [int(line.split("→ ")[1].split()[0]) for line in out.splitlines() if "→" in line]
     assert counts == [7, 6, 5, 5, 5, 5, 5, 5, 5, 5, 3, 3, 2]
-    assert "12.500,50 TL" in out and "4.800 TL" in out and "M5 [B02]" in out and out.count("[B01]") == 1
+    assert "12,500.50 USD" in out and "4,800 USD" in out and "M5 [B02]" in out and out.count("[B01]") == 1
     assert contents(folder) == before
 
 
@@ -86,8 +86,8 @@ def test_errors_go_to_standard_error(folder, capsys):
 
 
 def test_check_a_task_and_a_library(capsys):
-    assert cli.main(["check", str(SAMPLES / "library/very-late.task")]) == 0
-    assert cli.main(["check", str(SAMPLES / "library/lib/report.lib")]) == 0
+    assert cli.main(["check", str(SAMPLES / "en/library/very-late.task")]) == 0
+    assert cli.main(["check", str(SAMPLES / "en/library/lib/report.lib")]) == 0
     assert capsys.readouterr().out == "No errors.\nNo errors.\n"
 
 
@@ -109,9 +109,9 @@ def test_debug_follows_a_row(folder, capsys):
 
 
 def test_columns(capsys):
-    assert cli.main(["columns", str(SAMPLES / "email/customers.xlsx")]) == 0
+    assert cli.main(["columns", str(SAMPLES / "en/email/customers.xlsx")]) == 0
     assert "empty cells: 1" in capsys.readouterr().out
-    orders = str(SAMPLES / "region/orders.csv")
+    orders = str(SAMPLES / "en/region/orders.csv")
     cli.main(["columns", orders, "--format", "en-us"])
     assert "Date    date" in capsys.readouterr().out
     assert cli.main(["columns", orders, "--format", "yok"]) == 1

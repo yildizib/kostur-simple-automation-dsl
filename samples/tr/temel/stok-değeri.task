@@ -1,0 +1,11 @@
+Stoktaki ürünlerin değeri
+
+Import   csv, tr
+Use      stok.csv, stok-değeri.csv
+
+Do
+  Open    stok.csv
+  Remove  Stok is empty
+  Add     değer: Stok * Birim Fiyat
+  Sort    by değer, highest first
+  Save    as stok-değeri.csv

@@ -1,0 +1,16 @@
+Telefon numarasız arama listesi
+
+Import   csv, regex, gizle, tr
+Use      arama-listesi.csv, paylaşım.csv
+
+Do
+  Open   arama-listesi.csv
+  TelefonuGizle
+    from   Telefon
+    into   gizli telefon
+  Extract
+    from     Açıklama
+    pattern  "SP-\d+"
+    into     sipariş
+  Only   Ad, gizli telefon, sipariş
+  Save   as paylaşım.csv
