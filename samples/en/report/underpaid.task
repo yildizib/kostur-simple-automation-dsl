@@ -1,0 +1,20 @@
+Invoices that are not fully paid
+
+Import   csv, en-us
+Use      payments.csv, underpaid.csv
+
+Do
+  Open   payments.csv
+  # an empty paid amount means that nothing has been paid yet
+  Keep   Paid Amount under Amount or Paid Amount is empty
+  Choose delivery
+    "not delivered"  when Delivery City is empty
+    "same city"      when Delivery City is [Invoice City]
+    "another city"   otherwise
+  Choose payment
+    "nothing yet"    when Payment Date is empty
+    "late"           when Payment Date after Due Date
+    "in time"        otherwise
+  Only   Invoice No, Customer, Amount, Paid Amount, payment, delivery
+  Sort   by Amount, highest first
+  Save   as underpaid.csv

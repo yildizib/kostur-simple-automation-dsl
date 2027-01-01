@@ -57,6 +57,7 @@ def _literal(raw, notes):
 # Conditions
 
 _LISTS = {"any": "is any of", "none": "is none of"}
+_ORDER = ("over", "under", "at least", "at most", "before", "after")
 _LIST_FOR = {"is": "is any of", "is any of": "is any of", "is not": "is none of", "is none of": "is none of"}
 
 
@@ -151,7 +152,7 @@ def _grouped(texts, words, tight):
 def _incomplete(before, word, text):
     """The fault for `city is Van or Bursa`, where the second part has no column."""
     message = f"After '{word}' a complete condition is needed, with a column and a word such as 'is': {text}"
-    if isinstance(before, Comparison) and before.operator in _LIST_FOR:
+    if isinstance(before, Comparison) and before.operator in _LIST_FOR and isinstance(before.values[0], Literal):
         values = [v.written for v in before.values]
         message += f". For several values write: {before.column.written} {_LIST_FOR[before.operator]} {', '.join([*values, text])}"
         if len(values) == 1 and not before.values[0].quoted:
@@ -203,8 +204,20 @@ def _value(src, operator):
         return Literal(text.strip(), text, quoted=True)
     if '"' in src.text:
         raise SyntaxFault("K203", f"There is extra text next to the quoted value: {src.text}")
+    if src.text.startswith("["):
+        if operator in ("is", "is not", *_ORDER):
+            return Field(parse_name(src))
+        raise SyntaxFault("K203", f"After '{operator}' only fixed values can be written, not the column {src.text}. "
+                                  "To compare with a column use is, is not, over, under, at least, at most, before or after.")
     literal = _literal(src.text, src.notes)
-    if isinstance(literal.value, str) and ("," in src.text or src.find(*OPERATORS)):
+    if not isinstance(literal.value, str):
+        return literal
+    if operator in _ORDER:
+        if found := src.find(*OPERATORS):
+            raise SyntaxFault("K112", f"There is a second '{found[0]}' after '{operator}'. Join two conditions with 'and', "
+                                      "and write the column in each of them.")
+        return Field(parse_name(src))
+    if "," in src.text or src.find(*OPERATORS):
         raise SyntaxFault("K112", f'Write this value in quotes: "{src.text}"')
     return literal
 

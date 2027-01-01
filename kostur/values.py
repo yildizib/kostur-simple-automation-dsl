@@ -118,6 +118,17 @@ def looks_like_thousands(raw):
     return re.fullmatch(r"-?(0|[1-9][0-9]*)\.[0-9]{3}", raw) is not None
 
 
+def other_spellings(value, raw):
+    """Other ways to write the same unquoted literal, for a message (spec 8.3)."""
+    if isinstance(value, bool):
+        return ["yes", "evet"] if value else ["no", Format.no]
+    if isinstance(value, Decimal):
+        return [raw + end for end in ((".0",) if "." not in raw else ("0", "00")) if not looks_like_thousands(raw + end)]
+    if isinstance(value, RelativeDay):
+        return [f"{value.days} days ago", f"0{value.days} days ago"]
+    return [value.isoformat(), f"{value.day}.{value.month}.{value.year}", f"{value.day:02}.{value.month:02}.{value.year}"]
+
+
 def read_text_cell(raw, fmt=TR):
     """A text cell of a data file (spec 7.3); NFC is applied by the caller."""
     text = raw.strip()

@@ -1,0 +1,11 @@
+Fatura No;Müşteri;Fatura Şehri;Teslim Şehri;Fatura Tarihi;Vade Tarihi;Tutar;Ödenen;Ödeme Tarihi
+F-01;Aydın Gıda;Ankara;Ankara;05.11.2026;05.12.2026;1.250,50;1.250,50;01.12.2026
+F-02;Meşe Market;İzmir;Ankara;12.11.2026;12.12.2026;3.400;2.000;20.12.2026
+F-03;Tepe Otel;Bursa;Bursa;20.11.2026;20.12.2026;780;;
+F-04;Aydın Gıda;Ankara;İzmir;30.11.2026;30.12.2026;2.100;2.100;30.12.2026
+F-05;Göl Kafe;İzmir;;01.12.2026;31.12.2026;460,75;400;15.12.2026
+F-06;Meşe Market;İzmir;İzmir;08.12.2026;07.01.2027;1.900;;
+F-07;Tepe Otel;Bursa;Ankara;15.12.2026;14.01.2027;5.200;5.000;28.12.2026
+F-08;Göl Kafe;İzmir;İzmir;22.12.2026;21.01.2027;640;640;29.12.2026
+F-09;Aydın Gıda;Ankara;Ankara;31.12.2026;30.01.2027;3.100,25;;
+F-10;Tepe Otel;Bursa;Bursa;19.10.2026;18.11.2026;1.500;900;25.11.2026

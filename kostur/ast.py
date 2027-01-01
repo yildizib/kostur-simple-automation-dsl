@@ -27,12 +27,17 @@ class Name(str):
 class Field:
     column: Name
 
+    @property
+    def written(self):
+        return self.column.written
+
 
 @dataclass(frozen=True)
 class Literal:
     value: Any
     raw: str
     quoted: bool = False
+    given: bool = False  # the value of a library parameter; it cannot be meant as a column
 
     @property
     def written(self):
@@ -59,7 +64,7 @@ class Quoted:
 
 @dataclass(frozen=True)
 class Comparison:
-    """`values` is empty for `is empty`, and has one literal or more for `is any of` and `is none of`."""
+    """`values` is empty for `is empty`, one literal or field, or the literals of `is any of` and `is none of`."""
     column: Name
     operator: str
     values: tuple = ()

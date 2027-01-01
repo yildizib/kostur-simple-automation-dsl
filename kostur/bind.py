@@ -159,9 +159,9 @@ def _argument(arg, wanted, bindings, native):
         literal = passed.value if passed.type in _CONSTANTS else None
     elif isinstance(value, ast.Quoted):
         text = parse_plain(value.raw)
-        literal = ast.Literal(text, text, quoted=True)
+        literal = ast.Literal(text, text, quoted=True, given=True)
     else:
-        literal = ast.Literal(parse_literal(arg.raw), arg.raw)
+        literal = ast.Literal(parse_literal(arg.raw), arg.raw, given=True)
     if literal is None or kind_of(literal.value).value != wanted:
         raise Fault("K303", f"The field '{arg.name}' takes a fixed {TYPE_NAMES[wanted]} value, not '{arg.raw}'.")
     return literal
@@ -197,19 +197,21 @@ def _expression(expr, bindings):
     return expr
 
 
-def _fixed_value(literal, bindings):
+def _right_side(literal, bindings):
+    if isinstance(literal, ast.Field):
+        return _expression(literal, bindings)
     if literal.quoted or literal.raw not in bindings:
         return literal
     found = bindings[literal.raw]
     if found.type not in _CONSTANTS:
-        raise Fault("K303", f"A fixed value goes on the right of a condition; the parameter '{literal.raw}' is {found.type}.")
+        raise Fault("K303", f"Only a fixed value can stand here in a condition; the parameter '{literal.raw}' is {found.type}.")
     return found.value
 
 
 def _condition(part, bindings):
     if isinstance(part, ast.Joined):
         return ast.Joined(part.word, tuple(_condition(p, bindings) for p in part.parts))
-    return ast.Comparison(_name(part.column, bindings), part.operator, tuple(_fixed_value(v, bindings) for v in part.values))
+    return ast.Comparison(_name(part.column, bindings), part.operator, tuple(_right_side(v, bindings) for v in part.values))
 
 
 def _substitute(node, bindings):

@@ -21,7 +21,7 @@ def code(parse, text):
 def test_conditions_from_spec(text, column, operator, value):
     found = parse_condition(Src.of(text))
     assert (found.column, found.operator) == (column, operator)
-    assert (", ".join(v.raw for v in found.values) or "-") == value
+    assert (", ".join(getattr(v, "raw", None) or v.written for v in found.values) or "-") == value
 
 
 def test_or_and_typed_literals():

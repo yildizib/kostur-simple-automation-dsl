@@ -124,10 +124,14 @@ Used in `Keep`, `Remove` and `Choose`.
   `şehir is not Aydın or şehir is not İzmir` is true for every city, so `check` refuses it.
 - In a list, put a space after the comma: `is any of 1250, 50`. `1250,50` is refused, because it may also be one number.
 - `is` and `contains` ignore case; `I`, `İ`, `ı`, `i` count as the same.
-- The right side of a condition is a constant, it cannot be another column. To compare two columns, first calculate the
-  difference with `Add`.
+- **Two columns of the same row:** after `over`, `under`, `at least`, `at most`, `before` and `after` write the name of the other column:
+  `Ödenen under Tutar`, `Ödeme Tarihi after Vade Tarihi`. After `is` and `is not` write it in brackets: `Teslim Şehri is [Fatura Şehri]`;
+  without brackets it is a value. Both columns must have the same type. To compare with a calculation, first make a column with `Add`.
+- If a word is a value and also the name of a column, `check` does not guess: write `[Van]` for the column, `"Van"` for the value.
 
 **Empty cells:** An empty cell satisfies the conditions `is empty`, `is not <literal>` and `is none of <literals>`, and no others.
+When two columns are compared and one of the two cells is empty, only `is not` is satisfied. To keep the unpaid ones too, say so:
+`Ödenen under Tutar or Ödenen is empty`.
 
 ## 6. Calculations
 

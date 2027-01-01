@@ -5,7 +5,7 @@ from operator import ge, gt, le, lt
 from .ast import BinOp, Comparison, Field, Joined, Literal, Template
 from .errors import Fault
 from .schema import BOOL, DATE, EMPTY, NUMBER, TEXT, TYPE_NAMES, UNKNOWN
-from .values import NUMBERS, RelativeDay, fold, kind_of, render
+from .values import NUMBERS, RelativeDay, fold, kind_of, other_spellings, render
 
 _NEEDS = {"over": NUMBER, "under": NUMBER, "at least": NUMBER, "at most": NUMBER, "before": DATE, "after": DATE}
 _EQUALITY = ("is", "is not", "is any of", "is none of", "is empty", "is not empty")
@@ -28,10 +28,39 @@ def check_condition(condition, schema):
 def _check_comparison(part, schema):
     if part.operator in ("is empty", "is not empty", "contains"):
         schema.type(part.column)
+        for value in part.values:
+            _refuse_unclear(value, schema, text=True, operator=part.operator)
         return
     column = schema.unmixed(part.column)
-    for literal in part.values:
-        _check_value(part, literal, column)
+    for value in part.values:
+        if isinstance(value, Field):
+            _check_columns(part, value.column, column, schema.unmixed(value.column))
+        else:
+            _refuse_unclear(value, schema, text=column == TEXT, operator=part.operator)
+            _check_value(part, value, column)
+
+
+def _check_columns(part, other, kind, other_kind):
+    needed = _NEEDS.get(part.operator)
+    known = {k for k in (kind, other_kind) if k not in (EMPTY, UNKNOWN)}
+    if len(known) < 2 and (not needed or known <= {needed}):
+        return
+    hint = f" '{part.operator}' needs two {TYPE_NAMES[needed]} columns." if needed else " Only columns of the same type can be compared."
+    raise Fault("K303", f"The column '{part.column}' is {TYPE_NAMES[kind]} and the column '{other}' is {TYPE_NAMES[other_kind]}.{hint}")
+
+
+def _refuse_unclear(literal, schema, text=False, operator=None):
+    """K315: a bare word that is a value and the name of a column. `text`: it is compared with a text, so quotes are right.
+    A list and `contains` take no column, so brackets are not suggested there."""
+    if literal.quoted or literal.given or literal.raw not in schema:
+        return
+    if text or isinstance(literal.value, str):
+        value = f'"{literal.raw}"'
+    else:
+        value = next((s for s in other_spellings(literal.value, literal.raw) if s not in schema), f'"{literal.raw}"')
+    column = (f"After '{operator}' no column can be written" if operator in ("contains", "is any of", "is none of")
+              else f"For the column write [{literal.raw}]")
+    raise Fault("K315", f"'{literal.raw}' is a value and also the name of a column. {column}, for the value write {value}")
 
 
 def _check_value(part, literal, column):
@@ -61,7 +90,7 @@ def _refuse_always_true(condition, schema):
     """K314: the alternatives on one column cover every cell (spec 8.1)."""
     columns = {}
     for part in _alternatives(condition):
-        if isinstance(part, Comparison) and part.operator in _EQUALITY:
+        if isinstance(part, Comparison) and part.operator in _EQUALITY and not any(isinstance(v, Field) for v in part.values):
             columns.setdefault(part.column, []).append(part)
     for column, parts in columns.items():
         kind = schema.type(column)
@@ -95,6 +124,7 @@ def check_expression(expr, schema):
     if isinstance(expr, Field):
         return schema.type(expr.column)
     if isinstance(expr, Literal):
+        _refuse_unclear(expr, schema)
         return kind_of(expr.value).value
     left, right = (schema.unmixed(side.column) if isinstance(side, Field) else check_expression(side, schema)
                    for side in (expr.left, expr.right))
@@ -115,30 +145,35 @@ def literal_value(literal, today):
 
 def holds(condition, row, run):
     if isinstance(condition, Comparison):
-        return _compare(condition, row.values[condition.column], run)
+        return _compare(condition, row, run)
     return (any if condition.word == "or" else all)(holds(part, row, run) for part in condition.parts)
 
 
 def _equal(cell, literal, run):
+    """Whether a cell is the literal; a filled cell of another column comes as it is."""
+    if not isinstance(literal, Literal):
+        return fold(cell) == fold(literal) if isinstance(cell, str) and isinstance(literal, str) else cell == literal
     if isinstance(cell, str):
         return fold(cell) == fold(literal.value if literal.quoted else literal.raw)
     value = literal_value(literal, run.today)
     return kind_of(cell) == kind_of(value) and cell == value
 
 
-def _compare(part, cell, run):
-    operator = part.operator
+def _compare(part, row, run):
+    cell, operator = row.values[part.column], part.operator
+    values = [row.values[v.column] if isinstance(v, Field) else v for v in part.values]
     if operator == "is empty":
         return cell is None
     if operator == "is not empty":
         return cell is not None
-    if cell is None:
+    if cell is None or None in values:
         return operator in _NEGATIVE
     if operator == "contains":
-        return fold(part.values[0].raw) in fold(render(cell, run.fmt))
+        return fold(values[0].raw) in fold(render(cell, run.fmt))
     if operator in _EQUALITY:
-        return any(_equal(cell, literal, run) for literal in part.values) != (operator in _NEGATIVE)
-    return _ORDER[operator](cell, literal_value(part.values[0], run.today))
+        return any(_equal(cell, value, run) for value in values) != (operator in _NEGATIVE)
+    limit = literal_value(values[0], run.today) if isinstance(values[0], Literal) else values[0]
+    return _ORDER[operator](cell, limit)
 
 
 def evaluate(expr, row, run):
@@ -193,6 +228,9 @@ def explain_condition(condition):
         return f" {condition.word} ".join(
             f"({explain_condition(p)})" if isinstance(p, Joined) else explain_condition(p) for p in condition.parts)
     column, operator, values = condition.column, condition.operator, condition.values
+    if values and isinstance(values[0], Field):
+        words = {"is": "is the same as", "is not": "is not the same as"}.get(operator, f"is {operator}")
+        return f"{column} {words} the column '{values[0].column}'"
     if operator in ("before", "after"):
         return f"{column} is {_day_phrase(values[0].value, operator)}"
     if operator in ("is any of", "is none of"):

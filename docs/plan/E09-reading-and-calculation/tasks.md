@@ -13,12 +13,12 @@ Out of scope: Comparing two columns (T02); periods (T03).
 Documents: `docs/language/spec.md` (also 16.8: the promise of compatibility goes), `docs/language/overview.md`, `docs/language/verbs.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `samples/`
 
 ## T02 comparing-columns
-status: planned | issue: | branch: | pr: | depends: T01
+status: verified | issue: github#59 | branch: feature/E09-T02-comparing-columns | pr: | depends: T01
 Goal: A person compares two columns of the same row, and the program never guesses whether a word is a value or a column.
-- [ ] E09-T02-C1: After `over`, `under`, `at least`, `at most`, `before` and `after` the name of a column is the column: `Ödenen under Tutar`.
-- [ ] E09-T02-C2: After `is` and `is not` a column takes brackets: `Teslim Şehri is [Fatura Şehri]`.
-- [ ] E09-T02-C3: A bare word that is both a value and the name of a column, after `is` and in `Add`, is refused by `check`, which asks for brackets or quotes.
-- [ ] E09-T02-C4: Comparing columns of different types is K303, with both types in the message.
+- [x] E09-T02-C1: After `over`, `under`, `at least`, `at most`, `before` and `after` the name of a column is the column: `Ödenen under Tutar`.
+- [x] E09-T02-C2: After `is` and `is not` a column takes brackets: `Teslim Şehri is [Fatura Şehri]`.
+- [x] E09-T02-C3: A bare word that is both a value and the name of a column, after `is` and in `Add`, is refused by `check`, which asks for brackets or quotes.
+- [x] E09-T02-C4: Comparing columns of different types is K303, with both types in the message.
 Out of scope: Calculations inside a condition; the meaning of `[name]` in a library (E10).
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/verbs.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `samples/`
 

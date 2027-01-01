@@ -63,11 +63,15 @@ Remove <condition>
 Keep   Son Ödeme before today
 Keep   Ödendi is no and (Tutar at least 3000 or gecikme over 60)
 Keep   durum is any of acil, uyarı
+Keep   Ödenen under Tutar
+Keep   Teslim Şehri is [Fatura Şehri]
 Remove Tutar under 100
 ```
 
 - For "100 and above" write `Keep Tutar at least 100`, because `over 100` does not include 100. This line also leaves out rows with an
   empty amount; `Remove Tutar under 100` keeps them.
+- To compare with another column of the same row, write its name; after `is` and `is not` write it in brackets.
+  If one of the two cells is empty the row does not satisfy the condition (except `is not`).
 - `and` and `or` may stand on one line; when both are used, parentheses are required. Two `Keep` lines one below the other mean the same as `and`.
 - All conditions: [overview.md](overview.md), section 5.
 
