@@ -69,14 +69,13 @@ def _refuse_always_true(condition, schema):
         def key(literal):
             return fold(literal.value if literal.quoted else literal.raw) if kind == TEXT else \
                 fold(literal.value) if isinstance(literal.value, str) else literal.value
-        named = {key(v): v for part in parts for v in part.values}
-        cells = {True, False} if kind == BOOL else {*named, "\0other"}
+        cells = {True, False} if kind == BOOL else {"\0other", *(key(v) for part in parts for v in part.values)}
         if not all(any(_covers(part, cell, key) for part in parts) for cell in (None, *cells)):
             continue
         message = f"Every row meets this condition: {' or '.join(explain_condition(p) for p in parts)}."
-        refused = {key(v): _shown(v) for part in parts if part.operator in _NEGATIVE for v in part.values}
+        refused = {key(v): v.written for part in parts if part.operator in _NEGATIVE for v in part.values}
         if len(refused) > 1:
-            message += f" To leave out all of them write: {column} is none of {', '.join(refused.values())}"
+            message += f" To leave out all of them write: {parts[0].column.written} is none of {', '.join(refused.values())}"
         raise Fault("K314", message)
 
 
@@ -174,7 +173,7 @@ def describe(expr, inner=False):
     if isinstance(expr, Field):
         return str(expr.column)
     if isinstance(expr, Literal):
-        return f'"{expr.raw}"' if expr.quoted else expr.raw
+        return expr.written
     if isinstance(expr, Template):
         return '"' + "".join(p if isinstance(p, str) else "{" + describe(p) + "}" for p in expr.parts) + '"'
     if isinstance(expr, BinOp):
@@ -189,10 +188,6 @@ def _day_phrase(value, operator):
     return f"{operator} today" if value.days == 0 else f"{operator} {value.days} days ago"
 
 
-def _shown(literal):
-    return f'"{literal.raw}"' if literal.quoted else literal.raw
-
-
 def explain_condition(condition):
     if isinstance(condition, Joined):
         return f" {condition.word} ".join(
@@ -201,7 +196,7 @@ def explain_condition(condition):
     if operator in ("before", "after"):
         return f"{column} is {_day_phrase(values[0].value, operator)}"
     if operator in ("is any of", "is none of"):
-        return f"{column} {operator} {', '.join(map(_shown, values))}"
+        return f"{column} {operator} {', '.join(v.written for v in values)}"
     if operator == "contains":
         return f'{column} contains "{values[0].raw}"'
     if values and not operator.startswith("is"):

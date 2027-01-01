@@ -152,19 +152,11 @@ def _incomplete(before, word, text):
     """The fault for `city is Van or Bursa`, where the second part has no column."""
     message = f"After '{word}' a complete condition is needed, with a column and a word such as 'is': {text}"
     if isinstance(before, Comparison) and before.operator in _LIST_FOR:
-        values = [_written(v) for v in before.values]
-        message += f". For several values write: {_column(before.column)} {_LIST_FOR[before.operator]} {', '.join([*values, text])}"
+        values = [v.written for v in before.values]
+        message += f". For several values write: {before.column.written} {_LIST_FOR[before.operator]} {', '.join([*values, text])}"
         if len(values) == 1 and not before.values[0].quoted:
             message += f'. If it is one value, use quotes: "{values[0]} {word} {text}"'
     return SyntaxFault("K112", message)
-
-
-def _written(literal):
-    return f'"{literal.raw}"' if literal.quoted else literal.raw
-
-
-def _column(name):
-    return f"[{name}]" if name.bracketed else name
 
 
 def _comparison(src):

@@ -179,6 +179,11 @@ def test_e09_t01_c4_a_condition_that_can_fail_is_accepted():
         assert errors(condition) == [], condition
 
 
+def test_e09_t01_c4_the_suggested_line_keeps_the_brackets():
+    [(_, message)] = errors('[Check in] is not a or [Check in] is not "b, c"', ["no|Check in", "1|a"])
+    assert '[Check in] is none of a, "b, c"' in message
+
+
 # C5
 
 @pytest.mark.parametrize("name", ["Check in", "Paid at", "Saved as", "Amount per Unit", "Valid from", "Valid until", "Salt and Pepper"])

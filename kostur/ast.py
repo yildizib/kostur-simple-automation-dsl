@@ -15,6 +15,11 @@ class Name(str):
         name.bracketed = bracketed
         return name
 
+    @property
+    def written(self):
+        """As it stands in the task, for a message that suggests a line."""
+        return f"[{self}]" if self.bracketed else str(self)
+
 
 # Expressions and conditions
 
@@ -28,6 +33,10 @@ class Literal:
     value: Any
     raw: str
     quoted: bool = False
+
+    @property
+    def written(self):
+        return f'"{self.raw}"' if self.quoted else self.raw
 
 
 @dataclass(frozen=True)
