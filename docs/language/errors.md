@@ -45,6 +45,8 @@ The most common ones follow.
 | `'-' cannot be done between date and number: Due Date - 3. For days write: ...` (K305) | the word `days` is missing | `Due Date - 3 days` |
 | `The column 'Due Date' is date; write 'latest' instead of 'highest'.` (K303) | `highest` and `lowest` are for numbers, `latest` and `earliest` for dates | `Keep latest Due Date per Customer` |
 | `The result needs a name: Total Amount by City as Amount` (K203) | `Total`, `Average` or `Count` without `as` | use the line in the message; the name after `as` is yours to choose |
+| `Write one line for each result below Summarize ...` (K203) | nothing stands below `Summarize`, or the lines begin with a capital letter | `total Amount as Debt`, indented and in lowercase |
+| `The name 'X' is given twice; ...` (K308) | two lines of `Summarize` have the same name after `as` | give one of them another name |
 | `'as' comes last: ...` (K203) | `Total Amount as Debt by City` | use the line in the message |
 | `Write 'per' instead of 'by': ...` (K203) | `Keep highest Amount by Customer` | `Keep highest Amount per Customer` |
 | `'2 weeks' cannot be written. ...` (K203) | only days can be added to a date | `Due Date + 14 days` |
@@ -107,4 +109,4 @@ They do not stop the task; they are listed at the end with `!`:
 - `2 rows were left out because 'Payment Date' is empty: ...` (B08) after `Keep latest Payment Date per Customer`: if that is right, write the shown line first
 - `'Amount' is the same in several rows, so the rows higher in the table were taken. ...` (B10): to choose another one, `Sort` first
 - `'rest' is empty in 2 rows because 'Paid Amount' is empty: ...` (B09): these rows are missing in a later `Total`
-- `2 rows were left out of the total 'Debt' because 'Amount' is empty: ...` (B11) after `Total` or `Average`: if an empty cell means 0, write the shown `Fill` line first
+- `2 rows were left out of the total 'Debt' because 'Amount' is empty: ...` (B11) after `Total`, `Average` or a line of `Summarize`: if an empty cell means 0, write the shown `Fill` line first

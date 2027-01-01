@@ -1,48 +1,31 @@
-from decimal import Decimal
-from functools import reduce
-
 from .. import ast
-from ..empty import are_empty, count_rows, places
-from ..errors import Fault
-from ..schema import EMPTY, NUMBER, TYPE_NAMES, UNKNOWN
-from ..values import NUMBERS
+from ..empty import notice_left_out
+from ..schema import NUMBER
 from .base import Verb
-from .groups import check_grouped, each, grouped, left, parse_grouped
+from .groups import average_of, check_added, check_grouped, each, filled, grouped, parse_grouped, total_of, what_is_left
 
 
 class Total(Verb):
     name, usage, node = "Total", "Total <column> by <column>, ... as <new-column>  or  Total <column> as <new-column>", ast.Total
-    what, done = "total", "totalled"
+    what, value_of = "total", staticmethod(total_of)
 
     def parse(self, src, line):
         return self.node(*parse_grouped(src, self), line=line)
 
     def check(self, step, schema, ctx):
-        kind = schema.unmixed(step.column)
-        if kind not in (NUMBER, EMPTY, UNKNOWN):
-            raise Fault("K303", f"The column '{step.column}' is {TYPE_NAMES[kind]}; only numbers can be {self.done}.")
-        if step.column in step.groups:
-            raise Fault("K308", f"'{step.column}' is both {self.done} and grouped.")
+        check_added(self.what, step.column, step.groups, schema)
         check_grouped(step.groups, step.name, schema)
         return schema.only(step.groups).adding(step.name, NUMBER)
 
     def run(self, step, table, ctx):
-        self._notice_empty(step, [row for row in table.rows if row.values[step.column] is None], ctx)
-        return grouped(table, step.groups, step.name,
-                       lambda members: self.of([m.values[step.column] for m in members if m.values[step.column] is not None]))
-
-    @staticmethod
-    def of(numbers):
-        return reduce(NUMBERS.add, numbers, Decimal(0))
-
-    def _notice_empty(self, step, rows, ctx):
-        if not rows:
-            return
-        message = (f"{count_rows(rows, was=True)} left out of the {self.what} '{step.name}' "
-                   f"because {are_empty([step.column])}: {places(rows)}.")
-        if not ctx.report.frames:
-            message += f" If an empty cell means 0, write this line first: Fill {step.column.written} with 0"
-        ctx.add("B11", message)
+        notice_left_out(self.what, step, table.rows, ctx)
+        return grouped(table, step.groups, {step.name: filled(step.column, self.value_of)})
 
     def explain(self, step, today):
-        return f"{each(step.groups)}, the {self.what} of '{step.column}' is written to the column '{step.name}'; {left(step.groups)}."
+        return (f"{each(step.groups)}, the {self.what} of '{step.column}' is written to the column '{step.name}'; "
+                f"{what_is_left(step.groups)}.")
+
+
+class Average(Total):
+    name, usage, node = "Average", Total.usage.replace("Total", "Average"), ast.Average
+    what, value_of = "average", staticmethod(average_of)

@@ -60,6 +60,17 @@ def notice_not_calculated(name, value_of, rows, ctx):
         ctx.add("B09", f"'{name}' is empty in {count_rows(named)} because {are_empty(columns)}: {places(named)}.")
 
 
+def notice_left_out(what, result, rows, ctx):
+    """B11 for the cells that a total, an average, a highest value ... had to leave out. `result` has the `column` and the new `name`."""
+    rows = [row for row in rows if row.values[result.column] is None]
+    if rows:
+        message = (f"{count_rows(rows, was=True)} left out of the {what} '{result.name}' "
+                   f"because {are_empty([result.column])}: {places(rows)}.")
+        if not ctx.report.frames and what not in ("latest", "earliest"):
+            message += f" If an empty cell means 0, write this line first: Fill {result.column.written} with 0"
+        ctx.add("B11", message)
+
+
 def places(rows):
     """Where the rows came from: the first ones, and how many more there are."""
     shown, more = rows[:_SHOWN], len(rows) - _SHOWN

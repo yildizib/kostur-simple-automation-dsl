@@ -198,6 +198,20 @@ class Count(Step):
 
 
 @dataclass(frozen=True)
+class Summary(Step):
+    """One line of `Summarize`."""
+    what: str  # total | average | highest | lowest | latest | earliest | count
+    column: Name | None
+    name: Name
+
+
+@dataclass(frozen=True)
+class Summarize(Step):
+    groups: tuple
+    lines: tuple  # of Summary
+
+
+@dataclass(frozen=True)
 class Join(Step):
     column: Name
     groups: tuple
