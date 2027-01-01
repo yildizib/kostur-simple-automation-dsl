@@ -5,7 +5,8 @@ No errors.
 Late invoice reminders
 
 When: every weekday 09:00 (to set it up: kostur schedule)
-It may use: invoices.xlsx, customers.xlsx, Email
+It may read: invoices.xlsx, customers.xlsx
+It may send with: Email
 
 Steps:
   - invoices.xlsx is opened.

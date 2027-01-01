@@ -2,7 +2,8 @@ Pazartesi toplantısı için son satışlar
 
 Import   csv, tr
 When     every Monday at 08:30
-Use      satışlar.csv, geçen-hafta.csv, başka-şehre.csv, koltuklar.csv
+Use      satışlar.csv as input,
+         geçen-hafta.csv as output, başka-şehre.csv as output, koltuklar.csv as output
 
 Do
   Open   satışlar.csv

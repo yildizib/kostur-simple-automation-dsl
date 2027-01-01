@@ -20,7 +20,7 @@ Every folder comes with its own data and runs by itself. From the project root:
 | | `payment-status.task` | `Count` and `Show`; writes no file |
 | | `low-stock.task` | csv, empty cells, codes that begin with zero |
 | | `stock-value.task` | `Remove`, multiplication, writing the regional format openly with `Import en-us` |
-| `report` | `representative-report.task` | combining two files with `Match` |
+| `report` | `representative-report.task` | combining two files with `Match`; `as input` and `as output` in `Use` |
 | | `urgency.task` | `Add`, `Choose`, naming a table and returning to it |
 | | `call-first.task` | `and` and `or` with parentheses, `at least`, `at most`, `is none of` |
 | | `last-month.task` | the periods `in last month` and `in next 14 days`, every month; the notice about a row with an empty cell |
@@ -30,7 +30,7 @@ Every folder comes with its own data and runs by itself. From the project root:
 | | `reminder-dates.task` | `Fill`, numbers in `Choose`, `month of`, a date minus `3 days` |
 | | `underpaid.task` | comparing two columns of the same row: `under`, `after`, `is [column]` |
 | | `sales-by-year.task` | `year of`, adding two columns, `average`, `lowest` and `earliest` in `Summarize` |
-| | `recent-sales.task` | the periods `last week`, `this month` and `last 90 days`, `is not [column]`, `contains`, every Monday |
+| | `recent-sales.task` | the periods `last week`, `this month` and `last 90 days`, `is not [column]`, `contains`, every Monday; a `Use` line that goes on in the next line |
 | | `record-sales.task` | `Keep highest`, `Keep earliest`, `Keep lowest`; `last year`, `until`, `is not`, a division |
 | `email` | `reminder.task` | one e-mail for every invoice, once |
 | | `item-list.task` | one e-mail per customer listing all their unpaid invoices, with `Join` |

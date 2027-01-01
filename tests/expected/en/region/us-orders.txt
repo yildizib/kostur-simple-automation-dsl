@@ -4,7 +4,8 @@ No errors.
 === explain
 Unpaid orders in US format
 
-It may use: orders.csv, unpaid.csv
+It may read: orders.csv
+It may write: unpaid.csv
 
 Steps:
   - orders.csv is opened.

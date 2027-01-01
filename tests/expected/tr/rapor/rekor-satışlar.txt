@@ -4,7 +4,7 @@ No errors.
 === explain
 En büyük, ilk ve en ucuz satış
 
-It may use: satışlar.csv
+It may read: satışlar.csv
 
 Steps:
   - satışlar.csv is opened.

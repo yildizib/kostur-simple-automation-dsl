@@ -5,7 +5,8 @@ No errors.
 Geciken fatura hatırlatmaları
 
 When: every weekday 09:00 (to set it up: kostur schedule)
-It may use: faturalar.xlsx, müşteriler.xlsx, Email
+It may read: faturalar.xlsx, müşteriler.xlsx
+It may send with: Email
 
 Steps:
   - faturalar.xlsx is opened.

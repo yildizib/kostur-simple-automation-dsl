@@ -4,7 +4,8 @@ No errors.
 === explain
 Tamamı ödenmemiş faturalar
 
-It may use: ödemeler.csv, eksik-ödenenler.csv
+It may read: ödemeler.csv
+It may write: eksik-ödenenler.csv
 
 Steps:
   - ödemeler.csv is opened.

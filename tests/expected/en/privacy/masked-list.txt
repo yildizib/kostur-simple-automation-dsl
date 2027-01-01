@@ -4,7 +4,8 @@ No errors.
 === explain
 Masked customer list
 
-It may use: customers.xlsx, shared.xlsx
+It may read: customers.xlsx
+It may write: shared.xlsx
 
 Steps:
   - customers.xlsx is opened.

@@ -62,6 +62,8 @@ Each line is of the first kind that matches:
 - A `When` line that does not follow the grammar is K113; the message lists the four forms: `every day at 09:00`, `every weekday at 09:00`,
   `every Monday at 09:00`, `every month on day 1 at 09:00`. `weekday` is Monday to Friday. Day names are compared folded. The hour is 0-23 with one
   or two digits, the minute always two digits. Days 29-31 are K113, because some months would be skipped.
+- A `Use` line that ends with a comma goes on in the next line that is neither blank nor a comment; that line is indented and may end with a comma too.
+  A comma with nothing after it is K104. No other section goes on in the next line.
 - The amount of indentation is irrelevant; only its presence matters.
 - A case line belongs to a `Choose` step, a field line to `Summarize` or to a step word that is not a core verb. Only blank lines, comments and
   lines of the same kind may come between. An orphan line is K104; if it is a verb written in lowercase (`keep`), the
@@ -148,7 +150,7 @@ day-name      = "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Sa
 day           = 1 .. 28 ;
 time          = hour , ":" , minute ;
 use           = "Use" , resource , { "," , resource } ;
-resource      = step-word | file ;
+resource      = step-word | file , [ "as" , ( "input" | "output" ) ] ;
 do            = "Do" , step , { step } ;
 ask-me        = "Ask me" , "before" , effect , { "," , effect } ;
 effect        = step-word | "Save" ;
@@ -470,6 +472,7 @@ All stages run, and everything found is listed in line order, then code order. W
 | Every file used must be in `Use` | K310 |
 | Every send step used (`Native send`) must be in `Use` | K310 |
 | Every send step used needs `Ask me before <step>` | K311 |
+| A file `as input` cannot be a `Save` target, a file `as output` cannot be read with `Open` or `Match`, and a file has one role | K316 |
 | A `Save` target cannot be a file the task reads with `Open` or `Match` (regardless of order) | K312 |
 | Two `Save` steps cannot share a target; a file that a driver in use declares as reserved (`outbox.csv` for `outbox`) cannot be a target | K313 |
 | Two send steps cannot have the same identity (13.3) | K309 |
@@ -481,6 +484,9 @@ All stages run, and everything found is listed in line order, then code order. W
 
 These rules apply **after** `Step` bodies are expanded: everything a library reads, writes or sends must be named in the task's own
 `Use` and `Ask me` lines. A library cannot grant permission.
+
+The role of a file in `Use` is optional: none, some or all files may have one. `as input` says that the file is only read, `as output` that it is only written.
+A file without a role may be either.
 
 Files are compared by absolute path with symbolic links resolved. On a case-insensitive file system `Rapor.xlsx` and `rapor.xlsx` are the same file.
 
@@ -720,7 +726,7 @@ The output schema is `S`, the result the remaining rows. One send per remaining 
 |---|---|
 | `kostur check <task>` | section 10; says so if nothing is wrong |
 | `kostur check <x.lib>` | checks a library on its own: syntax, imports, drivers, parameters (16.7) |
-| `kostur explain <task>` | parses, loads the libraries and describes each step in one English sentence; expands `Step` bodies, indented. A period is shown with its real first and last day of today, as in `try` and `debug`. Needs no data files |
+| `kostur explain <task>` | parses, loads the libraries and describes each step in one English sentence; expands `Step` bodies, indented. A period is shown with its real first and last day of today, as in `try` and `debug`. For every file of `Use` it says whether the task reads or writes it. Needs no data files |
 | `kostur try <task>` | check + compute; row count of each step, effects, notices; `Step` bodies are shown indented |
 | `kostur debug <task> [--watch <value>]` | like `try`; after each step shows the table and the number of dropped rows, and waits |
 | `kostur run <task>` | check + compute + effects |
@@ -798,6 +804,7 @@ contain the line, the offending text and, where there is one, the fix.
 | K313 | `Save` target repeated or reserved |
 | K314 | condition that every row meets |
 | K315 | bare word that is a value and the name of a column; brackets or quotes are asked for |
+| K316 | file used against its role in `Use`, or with two roles |
 | **4xx** | **Files** |
 | K401 | no library knows this file type, or writing is not supported |
 | K402 | path not allowed |

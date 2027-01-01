@@ -4,7 +4,8 @@ No errors.
 === explain
 Maskeli müşteri listesi
 
-It may use: müşteriler.xlsx, paylasim.xlsx
+It may read: müşteriler.xlsx
+It may write: paylasim.xlsx
 
 Steps:
   - müşteriler.xlsx is opened.

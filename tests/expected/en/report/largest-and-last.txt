@@ -4,7 +4,8 @@ No errors.
 === explain
 Largest invoices, last payments and customers
 
-It may use: payments.csv, largest.csv, last-payments.csv, customer-list.csv
+It may read: payments.csv
+It may write: largest.csv, last-payments.csv, customer-list.csv
 
 Steps:
   - payments.csv is opened.

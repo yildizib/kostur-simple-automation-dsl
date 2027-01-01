@@ -4,7 +4,8 @@ No errors.
 === explain
 Temsilciye göre geciken toplam
 
-It may use: faturalar.xlsx, müşteriler.xlsx, temsilci-raporu.xlsx
+It may read: faturalar.xlsx, müşteriler.xlsx
+It may write: temsilci-raporu.xlsx
 
 Steps:
   - faturalar.xlsx is opened.

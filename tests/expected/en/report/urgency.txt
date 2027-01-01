@@ -4,7 +4,8 @@ No errors.
 === explain
 Overdue invoices by urgency
 
-It may use: invoices.xlsx, urgency.xlsx
+It may read: invoices.xlsx
+It may write: urgency.xlsx
 
 Steps:
   - invoices.xlsx is opened.

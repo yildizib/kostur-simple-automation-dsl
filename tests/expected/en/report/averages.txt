@@ -4,7 +4,8 @@ No errors.
 === explain
 Average invoice of each customer, and two totals
 
-It may use: payments.csv, averages.csv
+It may read: payments.csv
+It may write: averages.csv
 
 Steps:
   - payments.csv is opened.

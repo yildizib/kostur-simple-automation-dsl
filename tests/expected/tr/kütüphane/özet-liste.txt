@@ -4,7 +4,8 @@ No errors.
 === explain
 İki kütüphaneden tahsilat listesi
 
-It may use: faturalar.xlsx, liste.xlsx
+It may read: faturalar.xlsx
+It may write: liste.xlsx
 
 Steps:
   - faturalar.xlsx is opened.

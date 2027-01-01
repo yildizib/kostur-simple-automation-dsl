@@ -256,6 +256,7 @@ class Resource:
     kind: str  # "file" | "step"
     name: str
     line: int
+    role: str | None = None  # "input" | "output"; only for a file
 
 
 @dataclass(frozen=True)

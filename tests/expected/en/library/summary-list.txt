@@ -4,7 +4,8 @@ No errors.
 === explain
 Collection list from two libraries
 
-It may use: invoices.xlsx, list.xlsx
+It may read: invoices.xlsx
+It may write: list.xlsx
 
 Steps:
   - invoices.xlsx is opened.

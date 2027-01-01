@@ -1,12 +1,12 @@
 # E10 files-and-libraries: tasks
 
 ## T01 roles-in-use
-status: planned | issue: | branch: | pr: | depends: none
+status: verified | issue: github#77 | branch: feature/E10-T01-roles-in-use | pr: | depends: none
 Goal: A person sees in the `Use` line which files are read and which are written.
-- [ ] E10-T01-C1: `<file> as input` and `<file> as output` work in `Use`; none, some or all files may have a role.
-- [ ] E10-T01-C2: A file `as input` that the task saves, and a file `as output` that it opens, are refused by `check`, which names the line.
-- [ ] E10-T01-C3: A `Use` line that ends with a comma goes on in the next line; a comma with nothing after it is refused.
-- [ ] E10-T01-C4: `explain` says for every file whether it is read or written.
+- [x] E10-T01-C1: `<file> as input` and `<file> as output` work in `Use`; none, some or all files may have a role.
+- [x] E10-T01-C2: A file `as input` that the task saves, and a file `as output` that it opens, are refused by `check`, which names the line.
+- [x] E10-T01-C3: A `Use` line that ends with a comma goes on in the next line; a comma with nothing after it is refused.
+- [x] E10-T01-C4: `explain` says for every file whether it is read or written.
 Out of scope: What `as output` permits and `replacing old` (T02).
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `samples/`
 

@@ -36,6 +36,7 @@ class _TaskParser:
         self.title, self.when = "", None
         self.imports, self.uses, self.approvals, self.problems = [], [], [], []
         self.section, self.last, self.used = None, -1, set()
+        self.comma = None  # the number of a `Use` line that ends with a comma
 
     def task(self, file):
         return ast.Task(self.title, tuple(self.imports), self.when, tuple(self.uses), self.steps.finish(),
@@ -55,8 +56,13 @@ class _TaskParser:
         do_line = None
         for line in lines:
             head = None if line.indented else head_of(line, SECTIONS)
+            goes_on = line.indented and not head_of(line, SECTIONS)
+            if not goes_on:
+                self._end_use()
             try:
-                if head:
+                if self.comma and goes_on:
+                    self._use(line.text, line.number)
+                elif head:
                     self.section = head[0]
                     if head[0] == "Do" and do_line is None:
                         do_line = line.number
@@ -67,6 +73,7 @@ class _TaskParser:
                     raise self._stray(line)
             except SyntaxFault as fault:
                 self.report.fault(line.number, fault)
+        self._end_use()
         self.steps.finish()
         if not self.steps.seen:
             self.report.add(do_line or first.number, "K105", "The task has no step; write at least one step under 'Do'.", always=True)
@@ -79,6 +86,8 @@ class _TaskParser:
         if not line.indented and self.section == "Do":
             self.steps.seen = True
             return SyntaxFault("K104", f"Steps are indented; put two spaces at the start of the line: {line.text}")
+        if line.indented and self.section == "Use":
+            return SyntaxFault("K104", f"To go on with the Use line here, put a comma at the end of the line before: {line.text}")
         return SyntaxFault("K104", f"This line is not understood: {line.text}")
 
     def _section(self, word, rest, number):
@@ -101,7 +110,7 @@ class _TaskParser:
         elif word == "When":
             self.when = _when(rest, number)
         elif word == "Use":
-            self.uses += [self._resource(part, number) for part in Src.of(rest).split(",")]
+            self._use(rest, number)
         elif word == "Ask me":
             m = re.match(r"before[ \t]+", rest)
             if not m:
@@ -110,13 +119,33 @@ class _TaskParser:
         else:
             self.problems.append(self._problem(Src.of(rest), number))
 
+    def _use(self, text, number):
+        """One line of `Use`; after a comma at its end the next indented line goes on."""
+        self.comma = number if text.endswith(",") else None
+        parts = Src.of(text).split(",")
+        self.uses += [self._resource(part, number) for part in (parts[:-1] if self.comma else parts)]
+
+    def _end_use(self):
+        if self.comma:
+            self.report.add(self.comma, "K104", "The Use line ends with a comma, but nothing follows. "
+                            "Remove the comma, or go on in the next line, with spaces at its start.")
+        self.comma = None
+
     @staticmethod
     def _resource(src, number):
+        found, role = src.find("as"), None
+        if found:
+            whole, (src, role) = src.text, src.cut(found)
+            if role.text not in ("input", "output") or not src:
+                raise SyntaxFault("K203", f"'{whole}' is not understood. It is written like this: <file> as input or <file> as output. "
+                                  "If 'as' belongs to the name of the file, write the name in square brackets.")
         if re.fullmatch(STEP_WORD, src.text):
+            if role:
+                raise SyntaxFault("K203", f"Only a file is input or output; write only {src.text}.")
             return ast.Resource("step", src.text, number)
         if not is_file_name(parse_name(src)):
             raise SyntaxFault("K107", f"'{src.text}' is neither a file name nor a step word; write the file with its extension.")
-        return ast.Resource("file", parse_file(src), number)
+        return ast.Resource("file", parse_file(src), number, role.text if role else None)
 
     @staticmethod
     def _problem(src, number):

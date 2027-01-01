@@ -4,7 +4,8 @@ No errors.
 === explain
 Products running low
 
-It may use: stock.csv, low.csv
+It may read: stock.csv
+It may write: low.csv
 
 Steps:
   - stock.csv is opened.
