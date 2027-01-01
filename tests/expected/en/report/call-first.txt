@@ -4,7 +4,8 @@ No errors.
 === explain
 Unpaid invoices to call about first
 
-It may use: invoices.xlsx, customers.xlsx, call-first.xlsx
+It may read: invoices.xlsx, customers.xlsx
+It may write: call-first.xlsx
 
 Steps:
   - invoices.xlsx is opened.

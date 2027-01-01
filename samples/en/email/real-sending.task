@@ -1,6 +1,6 @@
 Late invoice reminders, really sent
 
-Import   excel, smtp, en-us
+Import   smtp, en-us
 Use      invoices.xlsx, customers.xlsx, Email
 
 Do

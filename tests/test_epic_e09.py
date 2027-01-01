@@ -14,9 +14,9 @@ from tests.memory import World, task
 from tests.spec_tables import ROOT, SPEC
 
 CHUNK = 100
+SIZES = ("small", "medium", "large")  # "files" belongs to E10: tests/test_epic_e10.py
 CHUNKS = [pytest.param(size, start, id=f"{size}-{start}")
-          for size, asked in comparison.SIZES.items() for start in range(0, asked.tasks, CHUNK)]
-GUIDE = "docs/skills/writing-kostur-tasks/SKILL.md"
+          for size in SIZES for start in range(0, comparison.SIZES[size].tasks, CHUNK)]
 
 
 @pytest.fixture(autouse=True)
@@ -31,7 +31,7 @@ def cases(size):
 
 
 def every_case():
-    return [case for size in comparison.SIZES for case in cases(size)]
+    return [case for size in SIZES for case in cases(size)]
 
 
 # E09-C1, E09-C2: the comparison
@@ -66,7 +66,7 @@ def test_e09_t09_c1_the_same_seed_gives_the_same_task():
 
 
 def test_e09_t09_c1_three_sizes_with_empty_cells_ties_and_turkish_names():
-    rows = {size: [len(case.cells) - 1 for case in cases(size)] for size in comparison.SIZES}
+    rows = {size: [len(case.cells) - 1 for case in cases(size)] for size in SIZES}
     assert max(rows["small"]) < min(rows["medium"]) and max(rows["medium"]) < min(rows["large"])
     cells = [cell for case in every_case() for row in case.cells[1:] for cell in row]
     assert cells.count("") > 0.1 * len(cells) and {"Işık", "IŞIK", "ışık", "İnci", "Şule Öz"} <= set(cells)
@@ -87,7 +87,7 @@ def test_e09_t09_c1_the_tasks_use_everything_that_e09_brought():
     assert {form: forms[form] for form in wanted if forms[form] < 15} == {}
 
 
-@pytest.mark.parametrize("size", comparison.SIZES)
+@pytest.mark.parametrize("size", SIZES)
 def test_e09_t09_c1_a_wrong_result_prints_the_task_and_its_data(size, monkeypatch):
     monkeypatch.setattr(groups, "total_of", lambda numbers: sum(numbers, Decimal(1)))
     with pytest.raises(AssertionError) as wrong:
@@ -139,12 +139,12 @@ def test_e09_c4_every_verb_and_pattern_is_in_the_documents_and_in_both_sets_of_s
     assert patterns.missing(patterns.texts()) == []
 
 
-@pytest.mark.parametrize("path", ["docs/language/verbs.md", GUIDE])
+@pytest.mark.parametrize("path", ["docs/language/verbs.md", patterns.GUIDE])
 def test_e09_c4_every_example_of_a_step_parses(path):
     examples = patterns.examples_in(path)
     assert len(examples) >= 15
     for steps in examples:
-        _, found = parse_task(f"Test\nImport excel\nUse a.xlsx\nDo\n  Open a.xlsx\n{steps}\n")
+        _, found = parse_task(f"Test\nImport en-us\nUse a.xlsx\nDo\n  Open a.xlsx\n{steps}\n")
         assert [str(d) for d in found] == [], steps
 
 

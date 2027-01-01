@@ -2,6 +2,7 @@
 from .check import STEP_OF
 from .errors import Fault
 from .history import History
+from .outputs import ASK, KEEP, REPLACE
 from .program import Group
 from .table import Table
 
@@ -13,13 +14,19 @@ class RunContext:
         self.title, self.problems, self.fmt = program.task.title, program.task.problems, program.fmt
         self.sources, self.report, self.today, self.show = sources, report, today, show
         self.history = History(folder)
+        self.identity = folder.identity
+        self.outputs = {folder.identity(u.name): REPLACE if u.replacing else KEEP for u in program.task.uses if u.role == "output"}
         self.names, self.effects, self.line = {}, [], 0
 
     def add(self, code, message):
         self.report.add(self.line, code, message)
 
-    def source_table(self, file):
-        return self.sources.table(file)
+    def source_table(self, files):
+        return self.sources.table(files)
+
+    def old_file(self, file):
+        """What `Use` says about an older file of that name (spec 12.3)."""
+        return self.outputs.get(self.identity(file), ASK)
 
     def place(self, line):
         """(line, where) in the form of a Diagnostic."""
@@ -43,6 +50,7 @@ def compute(steps, table, ctx, observe=None, depth=0):
             with ctx.report.enter(step.file, step.line):
                 table = compute(step.steps, table, ctx, observe, depth + 1)
             ctx.names = outer
+            table = table.without(step.own(table.columns))
             continue
         try:
             table = STEP_OF[type(step)].run(step, table, ctx)

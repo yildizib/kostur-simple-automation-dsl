@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 from . import ast
 from .errors import Diagnostic, SyntaxFault
-from .text import Src
+from .text import RESERVED, Src
 
 SECTIONS = ("Import", "When", "Use", "Do", "Ask me", "Problem")
 LIBRARY_ONLY = ("Library", "Step", "File", "Format", "Native")
@@ -71,6 +71,15 @@ def head_of(line, words):
     choice = "|".join(re.escape(w).replace(r"\ ", r"[ \t]+") for w in words)
     m = re.match(rf"({choice})(?:[ \t]+|$)", line.text)
     return (re.sub(r"[ \t]+", " ", m[1]), line.text[m.end():]) if m else None
+
+
+def parameter_name(column):
+    """A name that a parameter for this column could have: `odendi` for `\u00d6dendi`."""
+    plain = unicodedata.normalize("NFKD", column.lower().replace("\u0131", "i"))
+    name = re.sub(r"[^a-z0-9]+", "-", "".join(c for c in plain if not unicodedata.combining(c))).strip("-")
+    if not re.fullmatch(LOWER_NAME, name):
+        return "name"
+    return f"{name}-column" if name in RESERVED | {"yes", "no", "evet", "today"} else name
 
 
 def names(rest, pattern, line, what):

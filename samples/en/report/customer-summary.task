@@ -1,6 +1,6 @@
 One line for each customer, with every number
 
-Import   csv, en-us
+Import   en-us
 Use      payments.csv, customer-summary.csv
 
 Do

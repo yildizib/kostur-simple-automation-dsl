@@ -22,7 +22,8 @@ Contents: 0 Layers · 1 Source text · 2 Lines and sections · 3 Names, strings,
 | Library | new step words (`Step`) and file types (`File`) | this language, `.lib` files |
 | Driver | the lowest-level work the language cannot express (`Native`) | Python |
 
-- The core does **not** know Excel, CSV or e-mail. They are standard libraries (section 18) and need `Import`.
+- The core does **not** know Excel, CSV or e-mail. They are standard libraries (section 18). Those that bring
+  a step or a format need `Import`; those that bring only file types do not (16.2).
 - The core never touches the file system, network, clock or terminal directly; it receives them through an
   **environment** object. It uses no threads and no subprocesses. The same core can therefore run on the command line, in
   tests, and on WebAssembly (Python in the browser); only the environment and the drivers change.
@@ -62,6 +63,8 @@ Each line is of the first kind that matches:
 - A `When` line that does not follow the grammar is K113; the message lists the four forms: `every day at 09:00`, `every weekday at 09:00`,
   `every Monday at 09:00`, `every month on day 1 at 09:00`. `weekday` is Monday to Friday. Day names are compared folded. The hour is 0-23 with one
   or two digits, the minute always two digits. Days 29-31 are K113, because some months would be skipped.
+- A `Use` line that ends with a comma goes on in the next line that is neither blank nor a comment; that line is indented and may end with a comma too.
+  A comma with nothing after it is K104. No other section goes on in the next line.
 - The amount of indentation is irrelevant; only its presence matters.
 - A case line belongs to a `Choose` step, a field line to `Summarize` or to a step word that is not a core verb. Only blank lines, comments and
   lines of the same kind may come between. An orphan line is K104; if it is a verb written in lowercase (`keep`), the
@@ -88,7 +91,8 @@ Such a name is written in brackets, `[Check in]`; the message of K107 shows that
 
 - A name cannot be empty (K107). Names match exactly and case-sensitively.
 - A **file name** ends with `.` and 1-5 ASCII letters or digits. Any other name is a *given name* and cannot contain `.` (K107).
-  The extension must be defined by an imported library, else K401 (extensions are case-insensitive).
+  The extension must be one of a standard library (`.xlsx`, `.csv`) or of an imported library, else K401 with the known ones in the
+  message (extensions are case-insensitive).
 - A **step word** has the form `[A-Z][A-Za-z]*`; **field and library names** `[a-z][a-z0-9-]*`.
 - File paths are relative to the task file's folder. Subfolders use `/`. Absolute paths and `..` are errors (K402).
 
@@ -148,7 +152,8 @@ day-name      = "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Sa
 day           = 1 .. 28 ;
 time          = hour , ":" , minute ;
 use           = "Use" , resource , { "," , resource } ;
-resource      = step-word | file ;
+resource      = step-word | file , [ "as" , ( "input" | "output" , [ "replacing old" ] ) ] | every-file , [ "as" , "input" ] ;
+every-file    = "every" , "." , extension , "in" , folder ;
 do            = "Do" , step , { step } ;
 ask-me        = "Ask me" , "before" , effect , { "," , effect } ;
 effect        = step-word | "Save" ;
@@ -157,7 +162,7 @@ problem       = "Problem" , column , "is empty: skip and tell me" ;
 step          = open | call | match | keep | pick | remove | fill | add | choose
               | sort | total | average | count | summarize | join | show | save | only | word ;
 
-open          = "Open" , table ;
+open          = "Open" , ( ( file , { "," , file } | every-file ) , [ "," , "file name as" , new-column ] | given-name ) ;
 call          = "Call" , "it" , given-name ;
 match         = "Match" , "with" , table , "by" , column ;
 keep          = "Keep" , condition ;
@@ -322,7 +327,7 @@ Whether a number is whole is decided after rounding: 4.999 is shown as `5`. `-0`
 
 ### 7.1 From source to grid
 
-- The imported `File` definition for the extension is looked up (else K401) and its `read` driver is called.
+- The `File` definition for the extension is looked up (16.2; else K401) and its `read` driver is called.
 - The driver returns a raw **grid**: the real row number and the list of cells. A raw cell is empty, text, number, bool, date or
   time. Finding the header and converting cells (7.2, 7.3) is format-independent and belongs to the core.
 - A missing file is K403 (checked by the core). If the driver cannot read the file it reports K404 or a more specific 4xx code.
@@ -363,7 +368,37 @@ So with `tr`, `1.250` is one thousand two hundred and fifty, while `0.250` and `
 
 Every row carries the file it came from and the set of its real row numbers there. Filtering and sorting keep the identity, `Total`,
 `Average`, `Count`, `Summarize` and `Join` merge the identities of a group (none for the one row of a table without rows), `Match` keeps the left row's identity.
-Error messages and `debug --watch` use it. Tasks cannot access it.
+Error messages and `debug --watch` use it. A task reaches only the name of the file, with `file name as` (7.5).
+
+### 7.5 Several files as one table
+
+`Open izmir.xlsx, ankara.csv` reads several files as one table.
+
+- Each file goes through 7.1 and 7.2 on its own, so the header may be in another row and the file of another type.
+- The rows stand one below the other, in the order in which the files are written; within a file in their own order.
+- The column names of every file must be the same as those of the first one; otherwise K409, whose message lists for each file what is missing
+  and what is extra. The order of the columns may differ; the table has that of the first file.
+- The cells of all files together decide the type of a column (6.2), so a column of digit strings in one file makes it one in the others too.
+  In the message of K304 the examples name their file.
+- The same file twice in one `Open` is K317; two `Open`s may read the same file.
+- `, file name as <new-column>` comes last and adds a Text column at the end: the name of the file of each row, without folder and extension
+  (`branches/izmir.xlsx` gives `izmir`). It works with one file too. An existing column is K307. If two files give the same value: B12.
+- Every row keeps its own file and row number (7.4), so each message names the right file.
+
+### 7.6 Every file of a folder
+
+`Open every .xlsx in branches` reads all files of one type in a folder as one table, by the rules of 7.5.
+
+- The folder is below the folder of the task (K402 otherwise, also for a name that ends with `/`). If it does not exist, or holds no file of that type: K403.
+- Files whose names begin with `~$` (Excel writes them while a file is open) or with `.`, files of other types and folders inside, such as `old`, are not read.
+  The extension is compared without regard to case.
+- The files are read in the order of their names, by the rule of `Sort` for texts (11.7). The folder is looked at once per run.
+- The notice B13 lists the files that were opened, in every command that computes; `explain` lists them in the sentence of the step.
+- In `Use` it is written the same way, `every .xlsx in branches`, with `as input` or without a role; `as output` is K203. It permits reading every file it stands for,
+  also by its own name, and never writing. Files that are named one by one in `Use` do not permit `Open every`, because tomorrow there may be another one.
+- A `Save` whose file the same `Open every` would read in the next run is K312.
+
+Names of files and folders are compared in NFC: a name on the disk in the other Unicode form, with a letter and its sign apart, is the same file.
 
 ## 8. Conditions
 
@@ -466,11 +501,12 @@ All stages run, and everything found is listed in line order, then code order. W
 
 | Rule | Code |
 |---|---|
-| The first step must be `Open`, or a `Step` whose body starts with `Open` | K204 |
+| The first step must be `Open`. A library step works on a table that is open already, so it cannot be the first | K204 |
 | Every file used must be in `Use` | K310 |
 | Every send step used (`Native send`) must be in `Use` | K310 |
 | Every send step used needs `Ask me before <step>` | K311 |
-| A `Save` target cannot be a file the task reads with `Open` or `Match` (regardless of order) | K312 |
+| A file `as input` cannot be a `Save` target, a file `as output` cannot be read with `Open` or `Match`, and a file has one role | K316 |
+| A `Save` target cannot be a file the task reads with `Open` or `Match` (regardless of order), nor one that its `Open every` would read next time | K312 |
 | Two `Save` steps cannot share a target; a file that a driver in use declares as reserved (`outbox.csv` for `outbox`) cannot be a target | K313 |
 | Two send steps cannot have the same identity (13.3) | K309 |
 | `Problem` present but no send step | K203 |
@@ -479,8 +515,11 @@ All stages run, and everything found is listed in line order, then code order. W
 | `When every month`, and a `Keep` with `in last <n> days`, n from 28 to 31; `in last month` is suggested | U04 |
 | `When every weekday`, and a `Keep` with `is today`; `When every day` and `in last 3 days` are suggested | U04 |
 
-These rules apply **after** `Step` bodies are expanded: everything a library reads, writes or sends must be named in the task's own
-`Use` and `Ask me` lines. A library cannot grant permission.
+These rules apply **after** `Step` bodies are expanded: a step that a library sends with must be named in the task's own `Use` and `Ask me`
+lines. A library cannot grant permission, and it names no file at all (16.5).
+
+The role of a file in `Use` is optional: none, some or all files may have one. `as input` says that the file is only read, `as output` that it is only written.
+A file without a role may be either. `as output` is also the permission to write without a question (12.2), and says what becomes of an older file (12.3).
 
 Files are compared by absolute path with symbolic links resolved. On a case-insensitive file system `Rapor.xlsx` and `rapor.xlsx` are the same file.
 
@@ -502,7 +541,7 @@ Notation: `S` input schema, `T` input table.
 
 ### 11.1 Open
 
-- **Check:** a given name must have been defined by an earlier `Call` (K302). For files, section 7.
+- **Check:** a given name must have been defined by an earlier `Call` (K302). For files, section 7; for several files, 7.5; for `every`, 7.6.
 - **Schema:** that of the source. **Result:** the source table; `T` is dropped. The file type is determined by the `File` definition.
 - A file is read once per run; every `Open` sees the same content.
 
@@ -641,7 +680,7 @@ A `Word` node is bound to the `Step` definition with its name.
 ### 12.2 Approval
 
 - Asked immediately before each effect, naming its kind and number of records. Only `y` or `yes` approves.
-- Sending always asks. `Save` asks if it is named in `Ask me` or the target file already exists.
+- Sending always asks. `Save` asks if it is named in `Ask me`, or if the target file already exists and is not `as output`.
 - Without a terminal the answer is no. A refused effect is skipped with notice B06; later effects continue.
 - A send step with no remaining records does not ask.
 - The question says whether the step writes drafts or really sends and, for real sending, the note of the driver's session (16.6), such as server and sender.
@@ -649,7 +688,20 @@ A `Word` node is bound to the `Step` definition with its name.
 
 ### 12.3 Save
 
-- The `write` driver writes to a temporary path in the same folder; the core then renames it. No partial file is left behind.
+- The `write` driver makes the whole file first; the core writes it to a temporary path in the same folder and then renames it. No partial file is left behind.
+- If the target exists, its role in `Use` decides:
+
+  | In `Use` | The old file |
+  |---|---|
+  | `<file> as output` | moves to the subfolder `old` next to it: `old/<name> <YYYY.MM.DD>.<ext>`, with the day it was last written |
+  | `<file> as output replacing old` | is replaced, no copy is kept |
+  | `<file>` | is replaced after the question of 12.2, no copy is kept |
+
+  If that name is taken, the copy is `<name> <YYYY.MM.DD> (2).<ext>`, then `(3)` and so on. An old copy is never written over and never deleted.
+- The old file gets its name in `old` first, and then the new file takes its place in one step. So the old result is complete at every moment, under its own name or in `old`.
+  If the copy or the writing fails, it is K503, the old file keeps its name, no copy stays in `old`, and the message says where the old result is.
+  If the program is stopped when the new file has already taken its place, the copy in `old` stays.
+- `try`, `debug`, the question and the approval screen say what will become of an old file; `explain` says it for every file `as output`.
 - The driver receives typed values. Text is never written as a formula, even if it starts with `=`.
 - If writing or sending fails, K503 (the file may be open in Excel); the remaining effects are not applied and the completed ones are listed.
 - If the receiving side rejects just one record, the driver reports B04: that record is skipped, is not written to the history, and sending continues.
@@ -663,7 +715,7 @@ A task can be prepared while nobody is there and approved later.
 - Compute runs as in 12.1. Then, in queue order: a `Save` that would not ask (12.2) is written; every other effect **waits**. Nothing is asked,
   nothing is sent, `prepare` (16.6) is not called and the send history does not change. A send step without records does not wait.
 - What waits is stored complete: for a send step the word, driver name, identity, `every n days`, and for each record its fields, key and origin; for a `Save`
-  the file name, row count and the bytes to write. Approval therefore applies what was computed, even if the data files have changed since.
+  the file name, row count, what becomes of an old file (12.3) and the bytes to write. Approval therefore applies what was computed, even if the data files have changed since.
 - The file is `.kostur/pending/<task file name>.json`. It also holds the date, the notices and the **digest**: SHA-256 over the task file and the `lib/`
   files it loaded. It is written on every preparation and **replaces** the previous one, even if nothing waits or the preparation failed; a failure is stored
   with its messages.
@@ -720,7 +772,7 @@ The output schema is `S`, the result the remaining rows. One send per remaining 
 |---|---|
 | `kostur check <task>` | section 10; says so if nothing is wrong |
 | `kostur check <x.lib>` | checks a library on its own: syntax, imports, drivers, parameters (16.7) |
-| `kostur explain <task>` | parses, loads the libraries and describes each step in one English sentence; expands `Step` bodies, indented. A period is shown with its real first and last day of today, as in `try` and `debug`. Needs no data files |
+| `kostur explain <task>` | parses, loads the libraries and describes each step in one English sentence; expands `Step` bodies, indented. A period is shown with its real first and last day of today, as in `try` and `debug`. For every file of `Use` it says whether the task reads or writes it. Needs no data files |
 | `kostur try <task>` | check + compute; row count of each step, effects, notices; `Step` bodies are shown indented |
 | `kostur debug <task> [--watch <value>]` | like `try`; after each step shows the table and the number of dropped rows, and waits |
 | `kostur run <task>` | check + compute + effects |
@@ -798,15 +850,18 @@ contain the line, the offending text and, where there is one, the fix.
 | K313 | `Save` target repeated or reserved |
 | K314 | condition that every row meets |
 | K315 | bare word that is a value and the name of a column; brackets or quotes are asked for |
+| K316 | file used against its role in `Use`, or with two roles |
+| K317 | the same file twice in one `Open` |
 | **4xx** | **Files** |
 | K401 | no library knows this file type, or writing is not supported |
 | K402 | path not allowed |
-| K403 | file not found |
+| K403 | file or folder not found, or no file of the type in the folder |
 | K404 | file cannot be opened |
 | K405 | header row not found |
 | K406 | repeated header |
 | K407 | formula without a computed value; open and save it in Excel |
 | K408 | Excel error in a cell |
+| K409 | files opened together have different columns |
 | **5xx** | **Runtime** |
 | K501 | division by zero |
 | K502 | `Match` key repeated in the other table |
@@ -828,6 +883,9 @@ contain the line, the offending text and, where there is one, the fix.
 | K607 | two libraries with the same name |
 | K608 | invalid parameter definition |
 | K609 | invalid `Format` definition |
+| K610 | `Import` of a library that brings only file types; the message shows the line without it |
+| K611 | a library uses a column that it was not given and did not make |
+| K612 | a library opens, matches or saves a file |
 | **Warnings** | |
 | U01 | unused name in `Use` or `Ask me`, or unused library |
 | U02 | scheduled sending without `once per` |
@@ -845,6 +903,8 @@ contain the line, the offending text and, where there is one, the fix.
 | B09 | a value could not be calculated because of an empty cell |
 | B10 | rows with the same value, the one higher in the table was taken |
 | B11 | an empty cell was left out of a total, an average or another result of a group |
+| B12 | two files opened together give the same value to `file name as` |
+| B13 | the files that `Open every` opened |
 
 ## 16. Libraries
 
@@ -873,10 +933,16 @@ format-field  = ( "decimal" | "thousands" | "date" | "yes" | "no" ) , string ;
 
 Every syntax error in a `.lib` file is K602; its message also gives the original code.
 
+Outside quoted texts and comments a library has only ASCII letters, so names and bare values are ASCII; any other letter is K602 (K107). `hayır` is
+written `no`, and a text such as `"İzmir"` stands in quotes. The names of the data belong to the task, which gives them to the library as parameters.
+
 ### 16.2 Finding and loading
 
 - `Import x` looks for `lib/x.lib` in the task folder, then in the standard library folder. Found in both: K607;
   neither silently hides the other. Found in neither: K601.
+- A standard library that defines **only** file types is never imported: it is loaded when a file with its extension is used. Naming it on an
+  `Import` line is K610, and the message shows the line without it. A file type of your own, in `lib/`, is imported like every library;
+  for the files that import it, it comes before the standard one of the same extension.
 - Libraries may import each other. A cycle is K603. A library is loaded once per run.
 - Across **all** loaded libraries, step words and extensions must be unique, and a core verb cannot be redefined (K604).
 
@@ -902,10 +968,15 @@ Indirect imports are not visible. `Use` and `Ask me` are the exception: they may
 
 - A call means the same as expanding the body in its place: the input table enters the first step of the body, and the table of the last step is the result.
 - In the body, a bare name, a bare value in a condition or in `Fill`, or a `{name}` that is **exactly** a parameter name stands for the parameter's value.
-  The parameter always wins; a real column of the same name is reached with `[name]`.
-- If the body starts with `Open` the input table is dropped; such a step can be the first step of a task.
+  `[name]` is the same parameter, so `Keep left is [right]` compares two `column` parameters (4.1); a real column of that name is never meant.
+- **A body knows only the columns it is given or makes itself.** Any other column, also one in a `{name}`, is K611, even if the data of the task has
+  it; the message suggests a parameter. A column that was given or made and is no longer there, for example after `Total`, is K301.
+- **A body names no file.** `Open` and `Match` with a file, `Open every` and `Save` are K612; the message says to write them in the task, where the
+  reader sees every file. A table that the body itself named with `Call it` can be opened and matched. A library step cannot be the first step of a task (K204).
 - A name given with `Call it` is visible only inside that call, and outside names are not visible inside.
-- Columns added in the body remain after the call. To avoid clashes with the caller's columns, use a `new column` parameter.
+- **Only the columns named by the task leave the step.** A column that the body makes under a name of its own ends with the step, so the same step can
+  be called twice. Such a column never meets a column of the task with the same name: that one stays as it is, and it is no error. To give a column to the
+  task, use a `new column` parameter. A bare value in a body is likewise never taken for a column of the task (K315).
 - A `Step` cannot call itself directly or indirectly (K603). Every task therefore terminates.
 
 ### 16.6 Drivers (`Native`)
@@ -929,7 +1000,8 @@ Indirect imports are not visible. `Use` and `Ask me` are the exception: they may
 
 ### 16.7 Checking a library on its own
 
-The input schema is taken as `unknown`. Syntax, imports, drivers, parameters, literal types and step words are checked.
+The input schema of each step has its `column` parameters, with the type `unknown`, and nothing else. Syntax, imports, drivers, parameters, literal
+types, step words and columns (K611) are checked. A task that calls the step gets the same K611, once per step.
 
 ### 16.8 Not in 0.1
 
@@ -1070,7 +1142,10 @@ With the `tr` format; 17.6 has the same for `en-us`.
 
 | Situation | Expected |
 |---|---|
-| `Open a.xlsx` without `Import excel` | K401, `Import excel` suggested |
+| `Open a.xlsx` without an `Import` line | opens the file |
+| `Import excel, email` | K610, `Import email` shown |
+| `Import excel` | K610, "Delete the Import line." |
+| `Open a.pdf`, a type that no library defines | K401, the known types in the message |
 | `Email` without `Import email` | K201, `Import email` suggested |
 | the core package on its own | contains no `xlsx`, `csv` or `email`; its tests run with in-memory test drivers |
 | calling `Overdue` vs. writing its body by hand | the same table |
@@ -1084,7 +1159,15 @@ With the `tr` format; 17.6 has the same for `en-us`.
 | driver not installed | K605 |
 | field missing; field name wrong | K208; K207 |
 | type error in a body | the message has both the task line and the `.lib` line |
-| parameter `days` and a real column `days` | `days` is the parameter, `[days]` the column |
+| parameter `days` and a real column `days` | `days` and `[days]` are both the parameter |
+| `Keep left is [right]` with two `column` parameters | the rows where the two columns are equal |
+| `Keep Paid is no` in a library without such a parameter | K611, `paid  column` suggested; also when the data has the column `Paid` |
+| a library adds a column `sum` for itself, and the task has a column `sum` | that of the task is unchanged, that of the library is gone after the step |
+| the same library step twice, with two names for the `new column` | both columns are in the table |
+| `Open a.xlsx`, `Match with a.xlsx by c` or `Save as b.xlsx` in a library | K612 |
+| `Call it all`, then `Open all` in a library | the table is opened |
+| a library step as the first step of a task | K204, `Open <file>` suggested |
+| a letter outside ASCII in a name of a library | K602 (K107); in a quoted text or a comment no error |
 | `Mask`, value no longer than `first + last` | all `*` |
 | `pattern "\d{4}"` | passed raw; no K108 |
 | `pattern "("` | K209 while checking |
@@ -1118,7 +1201,7 @@ With the `tr` format; 17.6 has the same for `en-us`.
 
 ## 18. Standard libraries
 
-They ship with Koştur but are not part of the core; they need `Import`. Each listing is the complete `.lib` file.
+They ship with Koştur but are not part of the core. `csv` and `excel` need no `Import` (16.2), the others do. Each listing is the complete `.lib` file.
 
 ### 18.1 csv
 

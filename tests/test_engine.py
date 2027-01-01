@@ -160,10 +160,10 @@ def test_failing_reader_is_a_diagnostic():
 
 
 def test_effect_error_inside_a_library_names_both_places():
-    lib = "Library l\nImport post\nStep N\nDo\n  Post\n    to adres\n    body ad\n"
+    lib = "Library l\nImport post\nStep N\n  adres column\n  ad column\nDo\n  Post\n    to adres\n    body ad\n"
     w = world(libs={"l": lib})
     w.fail_after = 0
-    compiled, ctx, _ = w.compute(task("Open a.mem\nN", "mem, l", "a.mem, Post", ASK))
+    compiled, ctx, _ = w.compute(task("Open a.mem\nN\n  adres adres\n  ad ad", "mem, l", "a.mem, Post", ASK))
     from kostur.runner import EffectRunner
     EffectRunner(compiled.program, ctx, w.env).apply(ctx.effects)
-    assert (compiled.report.errors[0].line, compiled.report.errors[0].where) == (6, "l.lib, line 5")
+    assert (compiled.report.errors[0].line, compiled.report.errors[0].where) == (6, "l.lib, line 7")

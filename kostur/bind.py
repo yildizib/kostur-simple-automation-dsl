@@ -1,14 +1,17 @@
 """Binds step words to library definitions and expands `Do` bodies (spec 11.12, 16.4, 16.5)."""
 import dataclasses
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Any
 
 from . import ast
-from .errors import Fault
+from .check import LibraryContext, check_schemas
+from .errors import Fault, Report
 from .expr import parse_plain, parse_template
 from .program import Calculate, Group, Send
-from .schema import TYPE_NAMES
-from .values import kind_of, parse_literal
+from .schema import TYPE_NAMES, UNKNOWN, Schema
+from .values import RelativeDay, kind_of, parse_literal
+from .verbs.sort import text_key
 
 _CONSTANTS = ("text", "number", "date", "yes/no")
 
@@ -19,21 +22,47 @@ class Bound:
     type: str
     value: Any  # Name for columns, Literal for constants, raw text for a pattern
 
+    @classmethod
+    def sample(cls, param):
+        """A stand-in value: columns stand for themselves, constants for any value of the type."""
+        samples = {"text": "metin", "number": Decimal(1), "date": RelativeDay(0), "yes/no": True}
+        if param.type in ("column", "new column"):
+            return cls(param.type, ast.Name.of(param.name, bracketed=True))
+        if param.type == "pattern":
+            return cls("pattern", None)
+        return cls(param.type, ast.Literal(samples[param.type], param.name, given=True))
+
+
+class Bindings(dict):
+    """{parameter: Bound} inside the body of the step `owner`; empty and without an owner in the task itself."""
+
+    def __init__(self, values=(), owner=""):
+        super().__init__(values)
+        self.owner = owner
+
+    def outside(self, name):
+        """A name that is no parameter: in a body it belongs to the step alone."""
+        return ast.OwnName.within(self.owner, name) if self.owner else name
+
 
 class Binder:
-    def __init__(self, libraries, report):
+    def __init__(self, libraries, report, closed=None):
         self.libraries, self.report = libraries, report
+        self.closed = {} if closed is None else closed  # step word -> whether its body keeps to what it is given
         self.used = set()  # library names used by the task itself
         self.calls = []  # definitions being expanded
+        self.folders = {}  # folder -> the names of its files
 
     def steps(self, steps, scope, bindings=None):
-        return tuple(self._step(step, scope, bindings or {}) for step in steps)
+        return tuple(self._step(step, scope, Bindings() if bindings is None else bindings) for step in steps)
 
     def _step(self, step, scope, bindings):
         try:
             if isinstance(step, ast.Word):
                 return self._word(step, scope, bindings)
-            step = _substitute(step, bindings)
+            if bindings.owner:
+                _refuse_files(step)
+            step = self._find_files(_substitute(step, bindings))
             self._file_type(step, scope)
             return step
         except Fault as fault:
@@ -46,19 +75,37 @@ class Binder:
 
     def _file_type(self, step, scope):
         if isinstance(step, ast.Save):
-            file, job = step.file, "write"
-        elif isinstance(step, (ast.Open, ast.Match)) and step.source.kind == "file":
-            file, job = step.source.name, "read"
-        else:
-            return
+            self._known_type(step.file, "write", step, scope)
+        for file in ast.files_read(step):
+            self._known_type(file, "read", step, scope)
+
+    def _find_files(self, step):
+        """Looks into the folder of `Open every`, once for the whole run."""
+        every = step.source.every if isinstance(step, ast.Open) else None
+        if not every:
+            return step
+        if every.folder not in self.folders:
+            self.folders[every.folder] = self.libraries.folder.files_in(every.folder)
+        names = self.folders[every.folder]
+        if names is None:
+            raise Fault("K403", f"The folder {every.folder} was not found; it must be in the same folder as the task file.")
+        names = [n for n in names if n.lower().endswith("." + every.extension) and not n.startswith(("~$", "."))]
+        if not names:
+            raise Fault("K403", f"There is no .{every.extension} file in the folder {every.folder}.")
+        names.sort(key=lambda name: (text_key(name), name))
+        files = tuple(f"{every.folder}/{name}" for name in names)
+        return dataclasses.replace(step, source=dataclasses.replace(step.source, files=files))
+
+    def _known_type(self, file, job, step, scope):
         extension = file.rsplit(".", 1)[1].lower()
-        if extension not in scope.files:
+        library = self.libraries.find_file_type(extension, scope, step.line)
+        if library is None:
             if self.libraries.unresolved:
                 return
-            library = self.libraries.suggestion(extension=extension)
-            hint = f"Write 'Import {library}'." if library else "Import a library that defines this type."
+            known = self.libraries.known_file_types(scope)
+            hint = f"The known ones: {known}" if known else "Import a library that defines this type."
             raise Fault("K401", f"The file type .{extension} is not known. {hint}")
-        self._use(scope, scope.files[extension])
+        self._use(scope, library)
         definition = self.libraries.file_types[extension][0]
         if not (definition.writer if job == "write" else definition.reader):
             verb = "written" if job == "write" else "read"
@@ -70,7 +117,7 @@ class Binder:
         if step.name not in scope.steps:
             if self.libraries.unresolved:
                 return ast.Invalid(line=step.line)
-            library = self.libraries.suggestion(word=step.name)
+            library = self.libraries.suggestion(step.name)
             hint = f" Write 'Import {library}'." if library else ""
             raise Fault("K201", f"'{step.name}' is not a known step.{hint}")
         definition, own = scope.steps[step.name]
@@ -103,14 +150,36 @@ class Binder:
     def _expand(self, step, definition, own, values):
         if definition.name in self.calls:
             raise Fault("K603", f"The step '{definition.name}' calls itself.")
-        bindings = {p.name: Bound(p.type, values[p.name]) for p in definition.params}
+        bindings = Bindings({p.name: Bound(p.type, values[p.name]) for p in definition.params}, step.name)
         self.calls.append(definition.name)
         with self.report.enter(own.file, step.line):
-            body = self.steps(definition.body, own, bindings)
+            good = self._is_closed(definition, own)
+            body = self.steps(definition.body, own, bindings) if good else ()
         self.calls.pop()
+        if not good:
+            return ast.Invalid(line=step.line)
         return Group(step.name, own.file, body,
                      tuple(b.value for b in bindings.values() if b.type == "column"),
                      tuple(b.value for b in bindings.values() if b.type == "new column"), line=step.line)
+
+    def check_body(self, definition, own):
+        """Checks the body of a step without a caller: its parameters are the only columns."""
+        body = self.steps(definition.body, own, Bindings({p.name: Bound.sample(p) for p in definition.params}, definition.name))
+        given = {p.name: UNKNOWN for p in definition.params if p.type == "column"}
+        names = [p.name for p in definition.params if p.type in ("column", "new column")]
+        check_schemas(body, LibraryContext(self.report, names), Schema(given))
+
+    def _is_closed(self, definition, own):
+        """Reports columns that the body was not given (K611) and files (K612), once per step; other faults are found with the call."""
+        if definition.name not in self.closed:
+            self.closed[definition.name] = True
+            trial = Binder(self.libraries, Report(), self.closed)
+            trial.report.frames, trial.calls = list(self.report.frames), list(self.calls)
+            trial.check_body(definition, own)
+            found = [d for d in trial.report.found if d.code in ("K611", "K612")]
+            self.report.found += found
+            self.closed[definition.name] = not found
+        return self.closed[definition.name]
 
     def _check_constants(self, step, driver, types, values):
         constants = {n: v for n, v in values.items() if types[n] == "pattern"}
@@ -145,7 +214,7 @@ def _argument(arg, wanted, bindings, native):
         if not isinstance(value, ast.Field):
             raise Fault("K303", f"The field '{arg.name}' takes a column name, not '{arg.raw}'.")
         return _name(value.column, bindings)
-    passed = _binding(value.column, bindings) if isinstance(value, ast.Field) else None
+    passed = bindings.get(value.column) if isinstance(value, ast.Field) else None
     if wanted == "pattern":
         if passed and passed.type == "pattern":
             return passed.value
@@ -167,16 +236,24 @@ def _argument(arg, wanted, bindings, native):
     return literal
 
 
+def _refuse_files(step):
+    """A reader sees every file in the task itself (spec 16.5)."""
+    if isinstance(step, ast.Save):
+        raise Fault("K612", f"A library saves no file. Write 'Save as {step.file}' in the task, after the step of the library.")
+    source = getattr(step, "source", None)
+    if isinstance(source, ast.TableRef) and source.kind == "file":
+        if isinstance(step, ast.Open):
+            raise Fault("K612", f"A library opens no file. Write 'Open {source.name}' in the task, before the step of the library.")
+        raise Fault("K612", f"A library opens no file. Write 'Match with {source.name}' in the task, before the step of the library, "
+                            "and give the columns to the step as parameters.")
+
+
 # Substitution of parameters (spec 16.5)
 
-def _binding(name, bindings):
-    return None if name.bracketed else bindings.get(name)
-
-
 def _name(name, bindings):
-    found = _binding(name, bindings)
+    found = bindings.get(name)
     if found is None:
-        return name
+        return bindings.outside(name)
     if found.type not in ("column", "new column"):
         raise Fault("K303", f"The parameter '{name}' is not a column ({found.type}); a column name is needed here.")
     return found.value
@@ -184,9 +261,9 @@ def _name(name, bindings):
 
 def _expression(expr, bindings):
     if isinstance(expr, ast.Field):
-        found = _binding(expr.column, bindings)
+        found = bindings.get(expr.column)
         if found is None:
-            return expr
+            return ast.Field(bindings.outside(expr.column))
         if found.type == "pattern":
             raise Fault("K303", f"'{expr.column}' is a pattern and cannot be used in a calculation.")
         return found.value if found.type in _CONSTANTS else ast.Field(found.value)
@@ -194,7 +271,9 @@ def _expression(expr, bindings):
         return ast.BinOp(expr.op, _expression(expr.left, bindings), _expression(expr.right, bindings))
     if isinstance(expr, ast.DatePart):
         column = _name(expr.column, bindings)
-        return expr if column is expr.column else ast.DatePart(expr.unit, ast.Name.of(column, bracketed=True))
+        return ast.DatePart(expr.unit, column if isinstance(column, ast.OwnName) else ast.Name.of(column, bracketed=True))
+    if isinstance(expr, (ast.Literal, ast.Days)):
+        return dataclasses.replace(expr, raw=bindings.outside(expr.raw))
     if isinstance(expr, ast.Template):
         return ast.Template(tuple(p if isinstance(p, str) else _expression(p, bindings) for p in expr.parts))
     return expr
@@ -204,10 +283,11 @@ def _right_side(literal, bindings):
     if isinstance(literal, ast.Field):
         return _expression(literal, bindings)
     if literal.quoted or literal.raw not in bindings:
-        return literal
+        return dataclasses.replace(literal, raw=bindings.outside(literal.raw))
     found = bindings[literal.raw]
     if found.type not in _CONSTANTS:
-        raise Fault("K303", f"Only a fixed value can stand here; the parameter '{literal.raw}' is {found.type}.")
+        fix = f" To compare with the column, write [{literal.raw}]." if found.type != "pattern" else ""
+        raise Fault("K303", f"Only a fixed value can stand here; the parameter '{literal.raw}' is {found.type}.{fix}")
     return found.value
 
 
@@ -218,7 +298,7 @@ def _condition(part, bindings):
 
 
 def _substitute(node, bindings):
-    if not bindings:
+    if not bindings.owner:
         return node
     if isinstance(node, ast.Condition):
         return _condition(node, bindings)

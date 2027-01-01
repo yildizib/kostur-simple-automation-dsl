@@ -1,6 +1,6 @@
 Her müşteri için tek satırda bütün sayılar
 
-Import   csv, tr
+Import   tr
 Use      ödemeler.csv, müşteri-özeti.csv
 
 Do

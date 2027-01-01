@@ -28,9 +28,9 @@ The person gives the commands `kostur run`, `approve` and `schedule`. If `kostur
 ```task
 Weekly collection follow-up
 
-Import   excel, email
+Import   email
 When     every Monday at 09:00
-Use      faturalar.xlsx, customers.xlsx, tahsilat.xlsx, Email
+Use      faturalar.xlsx as input, customers.xlsx as input, tahsilat.xlsx as output, Email
 
 Do
   Open   faturalar.xlsx
@@ -61,6 +61,10 @@ Problem  E-posta is empty: skip and tell me
 
 The order of sections is fixed: `Import`, `When`, `Use`, `Do`, `Ask me`, `Problem`. `Ask me` and `Problem` are written **after** all steps, at the end of the file.
 `Use` contains every file named in the task (including the one that `Save` will write) and, if needed, the word `Email`; `outbox.csv` is not written there, the library creates it.
+Give every file its role, so that the reader sees what it is for: `faturalar.xlsx as input` is only read, `tahsilat.xlsx as output` is only written. A file with the wrong role is K316.
+`as output` also means that the file is written without a question and that an older one moves to `old/tahsilat 2027.01.04.xlsx`. Write `as output replacing old` only if the user says that no copy is needed,
+and `Ask me before Save` if they want to be asked. A result without a role is written over after a question, without a copy; a scheduled task then waits for approval every time.
+When the `Use` line gets long, end it with a comma and go on in the next line, indented; no other section can do this.
 `When` and `Problem` are optional. An e-mail sent from inside a library must also be written on the `Use` and `Ask me` lines. If there is an `Email`, `Ask me before Email` is required.
 The only pattern for `Problem` is the one in the template. The `When` patterns are only these: `every day at 09:00`, `every weekday at 09:00`, `every Monday at 09:00`, `every month on day 1 at 09:00` (day 1-28).
 
@@ -68,7 +72,9 @@ The only pattern for `Problem` is the one in the template. The `When` patterns a
 
 | Pattern | Note |
 |---|---|
-| `Open <file \| given-name>` | the first step; replaces the current table |
+| `Open <file>` or `Open <given-name>` | the first step; replaces the current table |
+| `Open <file>, <file>, file name as <new-column>` | several files as one table, rows one below the other; the column names must be the same. `, file name as <new-column>` is optional: the name of the file without its extension, to tell the branches apart |
+| `Open every .<extension> in <folder>` | all files of that type in a folder below the task, by name; `, file name as <new-column>` can follow. In `Use` the same words: `every .xlsx in branches`. Use it when files keep coming. Never `Save` into that folder with the same type |
 | `Call it <given-name>` | later return with `Open <given-name>` |
 | `Match with <file \| given-name> by <column>` | the column must have the same name in both tables; a key cannot repeat in the other table. If the names differ, copy first: `Add No: [Tedarikçi No]`, then `by No`. A row without a counterpart stays, its incoming columns are empty |
 | `Keep <condition>` / `Remove <condition>` | filters rows |
@@ -89,12 +95,10 @@ The only pattern for `Problem` is the one in the template. The `When` patterns a
 
 ## Libraries
 
-Without `Import` not even a file can be opened. The library of **every** extension that appears is written: a task that reads `.csv` and saves `.xlsx` needs `Import csv, excel`. A library step is written with `field  value` lines below it; all fields are required.
+`.xlsx` and `.csv` files are known by their extension and are **never** imported; writing `excel` or `csv` on the `Import` line is an error. A task that needs nothing from the table below has no `Import` line. A library step is written with `field  value` lines below it; all fields are required.
 
 | Import | What it brings |
 |---|---|
-| `excel` | `.xlsx` |
-| `csv` | `.csv` |
 | `email` | `Email [once per <column> [every <n> days]]` fields: `to`, `subject`, `body`; one e-mail for every row of the table; does not send, writes a draft to the file `outbox.csv` |
 | `smtp` | the same `Email` step, **really sends**; write it only if the person asked for real sending, and do not import it together with `email`. Do not ask for the password, do not write it to any file. The person puts `email.toml` in the task folder: `server`, `port`, `security` (`starttls`/`ssl`), `user`, `sender`; and adds the password with `security add-generic-password -s kostur-<server> -a <user> -w` |
 | `masking` | `Mask` fields: `from`, `first`, `last`, `into`; all characters are `*` except the first `first` and the last `last`; also works on a number column |
@@ -129,6 +133,7 @@ A pattern is always in quotes. Fields written by hand, such as a telephone numbe
     average Tutar       as ortalama ödeme
     highest Tutar       as en büyük ödeme
     lowest Tutar        as en küçük ödeme
+    earliest Ödeme Tarihi as ilk ödeme
     latest Ödeme Tarihi as son ödeme
 ```
 
@@ -151,8 +156,35 @@ Do
   Keep   late over days
 ```
 
+A library knows only its parameters and the columns it makes itself. Never write a column of the data in it (K611): add a parameter `paid  column`,
+write `Keep paid is no` in the library and `paid  Ödendi` in the task. Its names have only the letters a-z and A-Z (K602); texts for the person stay
+in the person's language, in quotes; write `yes` and `no`, not `evet` and `hayır`. `[name]` is the parameter too: `Keep left is [right]` compares two columns.
+
+A library names no file (K612): `Open`, `Match with <file>` and `Save` belong in the task; a table that the library named with `Call it` can be opened in it. A
+task opens its table before the first library step (K204). Only the columns that the task names leave the step; a column with a name of the library's own
+is gone after it and never clashes with the data, so give every result a `new column` parameter.
+
 Parameter types: `text`, `number`, `date`, `yes/no`, `column`, `new column`, `pattern`. `Native` instead of `Do` only connects to an installed Python
-driver; do not invent the name of a driver that does not exist, tell the person if one is needed.
+driver; do not invent the name of a driver that does not exist, tell the person if one is needed. A `Step` has
+`Native send with <driver>` or `Native calculate with <driver>, gives <text | number | date | yes/no>`, and a file type of your own is written so:
+
+```
+File     .<extension>
+Native   read with <driver>, write with <driver>
+```
+
+If the numbers and dates of the files follow neither `tr` nor `en-us`, write a library with the format and import it instead of them:
+
+```lib
+Library de
+
+Format
+  decimal    ","
+  thousands  "."
+  date       "DD.MM.YYYY"
+  yes        "ja"
+  no         "nein"
+```
 
 ## Conditions and values
 
@@ -164,6 +196,7 @@ driver; do not invent the name of a driver that does not exist, tell the person 
 - `over`, `under`, `before`, `after` do not include the limit; `at least` and `at most` do, and are only for numbers. "100 and above": `Keep Tutar at least 100`.
   In `Choose`, for "500 and above is large, 100 and above is medium": first `"büyük"  when Tutar at least 500`, then `"orta"  when Tutar at least 100`, last `"küçük"  otherwise`.
   `otherwise` also takes the empty value; if the column has empty cells, let the first option be `"bilinmiyor"  when Tutar is empty`.
+- A part of a text: `Açıklama contains kargo`, without regard to upper and lower case.
 - Two columns of the same row: `Ödenen under Tutar`, `Ödeme Tarihi after Vade Tarihi`; after `is` and `is not` the other column takes brackets,
   `Teslim Şehri is [Fatura Şehri]`, `Teslim Şehri is not [Fatura Şehri]`, because without them it is a value. Same type only (K303). No calculation in a condition: first `Add fark: Tutar - Ödenen`.
   If one of the two cells is empty the row is left out (except with `is not`): for "not fully paid" write `Ödenen under Tutar or Ödenen is empty`.

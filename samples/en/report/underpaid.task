@@ -1,6 +1,6 @@
 Invoices that are not fully paid
 
-Import   csv, en-us
+Import   en-us
 Use      payments.csv, underpaid.csv
 
 Do

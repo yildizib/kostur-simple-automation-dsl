@@ -8,6 +8,7 @@ class SaveEffect:
     file: str
     table: Any
     place: tuple  # (line, where)
+    old: str  # what becomes of an old file: "ask", "keep" or "replace" (outputs.py)
 
     def count(self):
         return len(self.table.rows)

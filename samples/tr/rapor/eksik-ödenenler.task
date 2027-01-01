@@ -1,6 +1,6 @@
 Tamamı ödenmemiş faturalar
 
-Import   csv, tr
+Import   tr
 Use      ödemeler.csv, eksik-ödenenler.csv
 
 Do

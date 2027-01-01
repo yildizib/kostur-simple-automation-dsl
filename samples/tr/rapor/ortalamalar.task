@@ -1,6 +1,6 @@
 Her müşterinin ortalama faturası ve iki toplam
 
-Import   csv, tr
+Import   tr
 Use      ödemeler.csv, ortalamalar.csv
 
 Do

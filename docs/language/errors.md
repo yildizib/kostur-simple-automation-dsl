@@ -16,7 +16,11 @@ The most common ones follow.
 |---|---|---|
 | `'Delete' is not a known step.` | a word that is neither in the core nor in an imported library | pick a verb from the list |
 | `'Email' is not a known step. Write 'Import email'.` | the library is not imported | add it to the `Import` line |
-| `The file type .xlsx is not known. Write 'Import excel'.` | no library for the file type | add it to the `Import` line |
+| `The file type .xls is not known. The known ones: .csv, .xlsx` | no library for the file type | save the file as `.xlsx` or `.csv` in Excel |
+| `.xlsx files are known without an import. Write: Import email` | `excel` or `csv` is on the `Import` line | use the line in the message |
+| `Files opened together must have the same columns as the first one, izmir.xlsx. ankara.xlsx: missing 'Tutar'; extra 'Tutar TL'.` | a header is written differently in one of the files | give the columns the same name in the files |
+| `There is no .xlsx file in the folder branches.` | `Open every` found nothing to read | put the files there, or correct the folder and the extension |
+| `branches/summary.xlsx would be read by 'Open every .xlsx in branches' in the next run.` | the result is saved into the folder that is read | save it in another folder |
 | `The When line is not understood: ...` | the time does not fit one of the four patterns | write one of the patterns in the message, for example `every Monday at 09:00` |
 | `The step 'Email' is missing fields: subject.` | a field is not written | add the missing field below the step |
 | `It is written like this: Total <column> by <column>, ... as <new-column> ...` | a line that does not fit the pattern | use the pattern shown |
@@ -34,6 +38,10 @@ The most common ones follow.
 | `'1250,50' can be one number or two. ...` (K109) | a comma without a space in `is any of` | `1250.50` for one number, `1250, 50` for two |
 | `The name 'Check in' contains the word 'in'. If it is the name of a column, write [Check in].` (K107) | a word of the language in a name | write the name in brackets |
 | `Write '1250.50' instead of '1.250,50'; in a task the decimal sign is a point.` | Turkish number format | a point for the decimal |
+| `X is written here, but the Use line 4 says 'as input'. ...` (K316) | a step saves a file that is only for reading, or opens one that is only for writing | correct the role in `Use`, or the file in the step |
+| `The Use line ends with a comma, but nothing follows. ...` (K104) | the last comma is too much, or the next line does not start with spaces | remove the comma or indent the next line |
+| `X could not be written; if the file is open, close it and try again. ... The old result is still there: X.` (K503) | the file is open in Excel, or the folder cannot be written to | close it and run the task again; nothing is lost |
+| `The old X could not be moved to the folder 'old', so nothing was written. ...` (K503) | the folder `old` cannot be made or written to | correct the folder, or write `as output replacing old` if no copy is needed |
 | `X is not allowed; add X to the Use line.` | the file or `Email` is not permitted | add it to `Use` if the person approves |
 | `Sending needs approval; add: Ask me before Email` | `Ask me` is missing | `Ask me before Email` |
 | `X is a file this task reads and cannot be written over. Give it another name.` | `Save` writes to the source | give another file name |
@@ -52,6 +60,10 @@ The most common ones follow.
 | `'2 weeks' cannot be written. ...` (K203) | only days can be added to a date | `Due Date + 14 days` |
 | `'month of' needs a date column; ...` (K303) | `month of` or `year of` a text or a number | look whether the dates in the file are real dates |
 | `'Step' is used only in a .lib file.` | a library word in a task | move the definition to a `.lib` file |
+| `The library does not know the column 'Paid'; ...` (K611) | a `.lib` file uses a column of the data that it was not given | add a parameter `paid  column`, write `paid` in the library and `paid  Paid` in the task |
+| `A library opens no file. ...`, `A library saves no file. ...` (K612) | `Open`, `Match` or `Save` with a file in a `.lib` file | write this line in the task, before or after the step of the library |
+| `'Overdue' works on a table that is open already. ...` (K204) | a library step is the first step of the task | write `Open <file>` above it |
+| `A name in a library has only the letters a-z and A-Z: ...` (K602) | a name of your data, or a text without quotes, in a `.lib` file | a parameter for the column; quotes around the text |
 | `Line 12 (collection.lib, line 8): ...` | the error is inside the library | look at the fields in the call first, then at the `.lib` file |
 
 ## Warnings

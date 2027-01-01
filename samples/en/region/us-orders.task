@@ -1,6 +1,6 @@
 Unpaid orders in US format
 
-Import   csv, en-us
+Import   en-us
 Use      orders.csv, unpaid.csv
 
 Do

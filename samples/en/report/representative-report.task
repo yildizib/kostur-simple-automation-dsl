@@ -1,7 +1,7 @@
 Overdue total by representative
 
-Import   excel, en-us
-Use      invoices.xlsx, customers.xlsx, representative-report.xlsx
+Import   en-us
+Use      invoices.xlsx as input, customers.xlsx as input, representative-report.xlsx as output
 
 Do
   Open   invoices.xlsx

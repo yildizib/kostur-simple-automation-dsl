@@ -1,0 +1,14 @@
+# "rows", "totals" and "sum" belong to the library; the task that calls it never sees them
+Library share
+
+Step     Share
+  amount   column
+  group    column
+  percent  new column
+Do
+  Call it  rows
+  Total    amount by group as sum
+  Call it  totals
+  Open     rows
+  Match    with totals by group
+  Add      percent: amount / sum * 100

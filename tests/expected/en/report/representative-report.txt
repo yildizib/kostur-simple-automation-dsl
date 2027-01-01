@@ -4,7 +4,9 @@ No errors.
 === explain
 Overdue total by representative
 
-It may use: invoices.xlsx, customers.xlsx, representative-report.xlsx
+It may read: invoices.xlsx, customers.xlsx
+It may write: representative-report.xlsx
+An old file moves to the folder 'old': representative-report.xlsx
 
 Steps:
   - invoices.xlsx is opened.

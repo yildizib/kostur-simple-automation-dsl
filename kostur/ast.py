@@ -21,6 +21,26 @@ class Name(str):
         return f"[{self}]" if self.bracketed else str(self)
 
 
+class OwnName(Name):
+    """A column or word of a library step itself. It equals no name outside the step, even one that is written the same (spec 16.5)."""
+    owner = ""  # the step word
+
+    @classmethod
+    def within(cls, owner, text):
+        name = cls.of(text, getattr(text, "bracketed", False))
+        name.owner = owner
+        return name
+
+    def __eq__(self, other):
+        return isinstance(other, OwnName) and self.owner == other.owner and str(self) == str(other)
+
+    def __ne__(self, other):
+        return not self == other
+
+    def __hash__(self):
+        return hash((self.owner, str(self)))
+
+
 # Expressions and conditions
 
 @dataclass(frozen=True)
@@ -97,9 +117,21 @@ Condition = Comparison | Joined
 
 
 @dataclass(frozen=True)
+class Every:
+    """All files of a type in a folder."""
+    extension: str
+    folder: str
+
+    def __str__(self):
+        return f"every .{self.extension} in {self.folder}"
+
+
+@dataclass(frozen=True)
 class TableRef:
     kind: str  # "file" | "name"
-    name: Name
+    name: Name  # several files: their names with commas
+    files: tuple = ()  # of kind "file": the files, in the order written
+    every: Every | None = None  # the files are found in its folder when the task is bound
 
 
 @dataclass(frozen=True)
@@ -120,6 +152,7 @@ class Step:
 @dataclass(frozen=True)
 class Open(Step):
     source: TableRef
+    into: Name | None = None  # the new column of `file name as`
 
 
 @dataclass(frozen=True)
@@ -253,9 +286,12 @@ class Invalid(Step):
 
 @dataclass(frozen=True)
 class Resource:
-    kind: str  # "file" | "step"
+    kind: str  # "file" | "every" | "step"
     name: str
     line: int
+    role: str | None = None  # "input" | "output"; only for a file
+    replacing: bool = False  # an output that keeps no old copy
+    every: Every | None = None
 
 
 @dataclass(frozen=True)
@@ -332,3 +368,8 @@ class Library:
     files: tuple
     format: Format | None = None
     file: str = ""
+
+
+def files_read(step):
+    """The data files that a step reads."""
+    return step.source.files if isinstance(step, (Open, Match)) else ()

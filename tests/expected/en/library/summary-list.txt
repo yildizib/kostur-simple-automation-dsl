@@ -4,7 +4,8 @@ No errors.
 === explain
 Collection list from two libraries
 
-It may use: invoices.xlsx, list.xlsx
+It may read: invoices.xlsx
+It may write: list.xlsx
 
 Steps:
   - invoices.xlsx is opened.
@@ -20,13 +21,13 @@ Steps:
 === try
 line   7  invoices.xlsx is opened.  → 7 rows
 line   8  The step Collect (report.lib):
-    line  10  Only these rows remain: Paid is no.  → 6 rows
-    line  11  The step Overdue (collection.lib):
+    line  11  Only these rows remain: Paid is no.  → 6 rows
+    line  12  The step Overdue (collection.lib):
         line   8  Only these rows remain: Due Date is before today.  → 5 rows
         line   9  The column 'days late' is added: today - Due Date.  → 5 rows
         line  10  Only these rows remain: days late is over 30.  → 3 rows
-    line  15  Sorted by the column 'days late', largest first.  → 3 rows
-line  12  The table is saved to the file list.xlsx.  → 3 rows
+    line  16  Sorted by the column 'days late', largest first.  → 3 rows
+line  13  The table is saved to the file list.xlsx.  → 3 rows
 
 If it had run:
 - 3 rows will be written to list.xlsx

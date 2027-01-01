@@ -12,13 +12,18 @@ what is wanted    how the part works  the lowest-level work the language cannot 
 
 | Import | What it brings | What does it do? |
 |---|---|---|
-| `excel` | `.xlsx` | opens and saves an Excel file; a text with line breaks is shown line by line; a text over 32,767 characters stops the task (K503) |
-| `csv` | `.csv` | opens and saves a CSV file |
 | `email` | `Email` | prepares an e-mail for every row (writes a draft to the file `outbox.csv`) |
 | `smtp` | `Email` | the same step, but **really sends** the e-mail |
 | `masking` | `Mask` | hides the middle of a value with `*` |
 | `regex` | `Rewrite`, `Extract` | replaces by a pattern, takes a part by a pattern |
 | `tr`, `en-us` | `Format` | how numbers, dates and yes/no are written in the data; `tr` if not written |
+
+Excel and CSV files need no `Import`; the extension says it all:
+
+- `.xlsx`: opens and saves an Excel file; a text with line breaks is shown line by line; a text over 32,767 characters stops the task (K503).
+- `.csv`: opens and saves a CSV file.
+
+A file type of your own is a library in `lib/` with a `File` definition, and is imported.
 
 ### Email
 
@@ -90,7 +95,7 @@ If the pattern does not match, `Rewrite` leaves the text **as it is** and `Extra
 `1.250` in the data file is one thousand two hundred and fifty in Turkey and one point two five in the USA. The import line of the task says which one it is:
 
 ```
-Import   csv, en-us
+Import   en-us
 ```
 
 - It changes how text cells are read and how numbers and dates look on the screen and in messages.
@@ -125,10 +130,16 @@ Do
   Keep   late over days
 ```
 
-- **The only rule:** every `Step` takes the current table and leaves a new table.
-- **Parameters** are used in the body by their names. All are required.
-- **If you add a new column,** take its name from the caller with `new column`; otherwise the names clash when the step is used twice.
-- **You cannot give permission:** if the library opens a file or sends e-mail, this must also be written on the `Use` and `Ask me` lines of the task.
+- **The only rule:** every `Step` takes the current table and leaves a new table. So the task opens a table first; a library step is never its first step.
+- **Parameters** are used in the body by their names. All are required. To compare two columns, write the second in brackets: `Keep left is [right]`.
+- **A library knows only the columns it is given** as a parameter or makes itself. The column of your data is written in the task: with the
+  parameter `paid  column` the library says `Keep paid is no` and the task writes `paid  Ödendi`. So the same library works with the data of everybody.
+- **Names have only the letters a-z and A-Z.** Quoted texts and comments may be in any language; yes and no are written `yes` and `no`.
+- **Only the columns that the task names leave the step.** For a result, take its name from the caller with `new column`. A column that you make under a
+  name of your own is gone after the step and never mixes with a column of the task, even if both have the same name. The same step can be called twice.
+- **A library names no file.** `Open`, `Match with` and `Save` with a file are written in the task, where the reader sees them. A table that the
+  library itself named with `Call it` can be opened and matched in it.
+- **You cannot give permission:** if the library sends e-mail, this must also be written on the `Use` and `Ask me` lines of the task.
 - **Check:** `kostur check lib/collection.lib`
 
 | Parameter type | What does the caller write? |
@@ -137,6 +148,24 @@ Do
 | `new column` | the name of the column to be added |
 | `text`, `number`, `date`, `yes/no` | a constant; in a `Native` step an expression is also possible |
 | `pattern` | the raw pattern in quotes; `\` and `{}` stay as they are |
+
+A step that makes a table and a column for itself; the task gets only `percent`:
+
+```lib
+Library share
+
+Step     Share
+  amount   column
+  group    column
+  percent  new column
+Do
+  Call it  rows
+  Total    amount by group as sum
+  Call it  totals
+  Open     rows
+  Match    with totals by group
+  Add      percent: amount / sum * 100
+```
 
 A library can import another library. For example, to hide regex behind a meaningful name:
 
@@ -164,6 +193,15 @@ Work that the language cannot do is connected to an installed Python driver:
 | `Native read with x, write with x` (under `File`) | turns the file into raw rows, writes the table | excel, csv |
 | `Native send with x` | sends every row outside | e-mail, SMS |
 | `Native calculate with x, gives text` | calculates one value for every row | mask, regex |
+
+A file type of your own needs only these lines; here text files are read and written like CSV files:
+
+```lib
+Library text-files
+
+File     .txt
+Native   read with csv, write with csv
+```
 
 A `.lib` file cannot contain Python code; it only writes the name of the installed driver. A driver has full access to the computer; install only
 drivers you trust. Permission, approval, `once per` and the history are in the core; a new `send` step gets them ready-made.

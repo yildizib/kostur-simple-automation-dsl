@@ -1,0 +1,40 @@
+=== check
+Line 8: every .xlsx in months: 3 files opened: months/2026-10.xlsx, months/2026-11.xlsx, months/2026-12.xlsx [B13]
+No errors.
+
+=== explain
+Sales of every month; each month has its own file
+
+It may read: every .xlsx in months
+It may write: sales-by-month.csv
+An old file moves to the folder 'old': sales-by-month.csv
+
+Steps:
+  - every .xlsx in months, by name: months/2026-10.xlsx, months/2026-11.xlsx, months/2026-12.xlsx are opened as one table, one below the other. 'Month' is the name of the file without its extension.
+  - For each Month: 'Sales' is the total of 'Amount', 'Pieces' is the total of 'Quantity'; only these columns remain.
+  - The table is saved to the file sales-by-month.csv.
+
+=== try
+line   8  every .xlsx in months, by name: months/2026-10.xlsx, months/2026-11.xlsx, months/2026-12.xlsx are opened as one table, one below the other. 'Month' is the name of the file without its extension.  → 6 rows
+line   9  For each Month: 'Sales' is the total of 'Amount', 'Pieces' is the total of 'Quantity'; only these columns remain.  → 3 rows
+line  12  The table is saved to the file sales-by-month.csv.  → 3 rows
+
+If it had run:
+- 3 rows will be written to sales-by-month.csv
+
+Notices:
+Line 8: every .xlsx in months: 3 files opened: months/2026-10.xlsx, months/2026-11.xlsx, months/2026-12.xlsx [B13]
+
+This was a rehearsal; nothing changed.
+
+=== run
+Line 8: every .xlsx in months: 3 files opened: months/2026-10.xlsx, months/2026-11.xlsx, months/2026-12.xlsx [B13]
+
+Done:
+- sales-by-month.csv written (3 rows)
+
+=== sales-by-month.csv
+Month,Sales,Pieces
+2026-10,2500,6
+2026-11,2650.5,13
+2026-12,1700,11

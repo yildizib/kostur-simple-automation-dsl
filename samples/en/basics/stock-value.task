@@ -1,6 +1,6 @@
 Value of the products in stock
 
-Import   csv, en-us
+Import   en-us
 Use      stock.csv, stock-value.csv
 
 Do

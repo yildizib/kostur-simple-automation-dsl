@@ -1,0 +1,12 @@
+Her ayın satışı; her ay kendi dosyasında
+
+Import   tr
+Use      every .xlsx in aylar as input, aylara-göre-satış.csv as output
+
+Do
+  # yeni ay için burada bir şey değişmez: dosyasını klasöre koyun
+  Open   every .xlsx in aylar, file name as Ay
+  Summarize by Ay
+    total Tutar as Satış
+    total Adet as Parça
+  Save   as aylara-göre-satış.csv

@@ -1,8 +1,8 @@
 from .. import ast
-from ..errors import Fault
+from ..errors import Fault, SyntaxFault
 from ..schema import EMPTY, NUMBER, TEXT, TYPE_NAMES, UNKNOWN, Schema
 from ..table import Row, Table, group_key
-from ..text import after, cut_at_by, parse_name, parse_table
+from ..text import after, cut_at_by, parse_every, parse_name, parse_table
 from ..values import canonical, kind_of
 from .base import Verb
 from .open import table_of, table_schema
@@ -13,6 +13,9 @@ class Match(Verb):
 
     def parse(self, src, line):
         table, key = cut_at_by(after(src, "with", self.usage), self.usage)
+        if len(table.split(",")) > 1 or parse_every(table):
+            raise SyntaxFault("K203", "Match takes one table. Open the files together in a step before, name the result with Call it, "
+                              "and write that name here.")
         return ast.Match(parse_table(table), parse_name(key), line=line)
 
     def check(self, step, schema, ctx):

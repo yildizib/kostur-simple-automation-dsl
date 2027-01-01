@@ -1,6 +1,6 @@
 Acil duruma göre geciken faturalar
 
-Import   excel, tr
+Import   tr
 Use      faturalar.xlsx, aciliyet.xlsx
 
 Do

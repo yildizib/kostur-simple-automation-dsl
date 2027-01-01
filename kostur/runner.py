@@ -4,12 +4,23 @@ from dataclasses import replace
 from .drivers import DriverFault, SendContext, Target
 from .effects import SaveEffect, SendEffect
 from .errors import Fault
+from .outputs import ASK, note, reason, store
 from .values import canonical, fold
 
 
 def yes(answer):
     """Only `y` or `yes` approves (spec 12.2)."""
     return answer is not None and fold(answer.strip()) in ("y", "yes")
+
+
+class Capture:
+    """Takes the bytes a `write` driver produces instead of writing them."""
+
+    def __init__(self):
+        self.data = b""
+
+    def write_bytes(self, name, data):
+        self.data = data
 
 
 class Applier:
@@ -79,14 +90,15 @@ class Applier:
         return False
 
     def _save(self, effect):
-        exists = self.env.exists(effect.file)
-        if self.asks(effect):
-            note = " The file exists and will be overwritten." if exists else ""
-            if not self._approved(effect, f"{effect.title()}.{note} Do you approve? [y/n] "):
-                return
-        self._write(effect)
-        self.done.append(f"{effect.file} written ({effect.count()} rows)")
+        if self.asks(effect) and not self._approved(effect, f"{effect.title()}.{note(effect, self.env)} Do you approve? [y/n] "):
+            return
+        self.save(effect)
         self._settled(effect, None)
+
+    def save(self, effect):
+        """Writes the file, keeps the old one if `Use` says so, and tells it in `done`."""
+        copy = store(self.env, effect, self.bytes_of(effect))
+        self.done.append(f"{effect.file} written ({effect.count()} rows)" + (f"; the old file is now {copy}" if copy else ""))
 
     def _prepare(self, effect):
         context = SendContext(self.env, self.ctx.title, self.ctx.today)
@@ -101,8 +113,8 @@ class Applier:
         context = self.contexts.get(id(effect))
         if context is None:
             return
-        note = f" ({context.session.note})" if context.session else ""
-        if not self._approved(effect, f"{effect.title()}{note}. Do you approve? [y/n] "):
+        session = f" ({context.session.note})" if context.session else ""
+        if not self._approved(effect, f"{effect.title()}{session}. Do you approve? [y/n] "):
             return
         done = "drafts written" if effect.driver.drafts else "records sent"
         sent = 0
@@ -137,23 +149,18 @@ class EffectRunner(Applier):
         self.approvals = {a.name for a in program.task.approvals}
 
     def asks(self, effect):
-        """Spec 12.2: a `Save` asks if it is named in `Ask me` or the file exists."""
-        return self.env.exists(effect.file) or "Save" in self.approvals
+        """Spec 12.2: a `Save` asks if it is named in `Ask me`, or if the file exists and is not `as output`."""
+        return "Save" in self.approvals or (effect.old == ASK and self.env.exists(effect.file))
 
-    def write(self, effect, folder):
-        """Writes the table through the driver of the file type; `folder` takes the bytes (spec 12.3)."""
+    def bytes_of(self, effect):
+        """The file as the driver of its type writes it (spec 12.3)."""
+        taken = Capture()
         _, _, writer = self.program.file_types[effect.file.rsplit(".", 1)[1].lower()]
-        target = Target(effect.file, folder, lambda value: canonical(value, self.program.fmt), self.program.fmt.decimal)
+        target = Target(effect.file, taken, lambda value: canonical(value, self.program.fmt), self.program.fmt.decimal)
         rows = [[row.values[c] for c in effect.table.columns] for row in effect.table.rows]
         try:
             writer.write(target, list(effect.table.columns), rows)
         except Exception as error:
-            raise Fault("K503", f"{effect.file} could not be written; if the file is open, close it and try again. "
-                         f"({reason(error)})") from error
-
-    def _write(self, effect):
-        self.write(effect, self.env)
-
-
-def reason(error):
-    return error.message if isinstance(error, Fault) else str(error) or type(error).__name__
+            still = f" The old result is still there: {effect.file}." if self.env.exists(effect.file) else ""
+            raise Fault("K503", f"{effect.file} could not be written. ({reason(error)}){still}") from error
+        return taken.data

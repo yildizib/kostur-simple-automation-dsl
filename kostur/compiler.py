@@ -1,10 +1,9 @@
 """The pipeline: parse, load libraries, bind, check (spec 10.1), then compute."""
 from dataclasses import dataclass
-from decimal import Decimal
 from typing import Any
 
 from . import ast
-from .bind import Binder, Bound
+from .bind import Binder
 from .check import CheckContext, check_rules, check_schemas
 from .engine import EMPTY_TABLE, RunContext, Stopped, compute
 from .errors import Fault, Report
@@ -12,7 +11,7 @@ from .library import Libraries
 from .parser import parse_library, parse_task
 from .program import Program
 from .sources import Sources, read_table
-from .values import TR, RelativeDay
+from .values import TR
 
 
 @dataclass(frozen=True)
@@ -76,15 +75,17 @@ def compute_task(compiled, host, observe=None, show=None):
 def describe_file(file, host, format_name=None):
     """(Table, Schema, notices, Format) of a data file, using the standard file types."""
     libraries = Libraries(host.env, host.standard, host.drivers, Report())
-    _, formats = libraries.task_scope([ast.Reference(name, 0) for name in host.standard.names()])
+    scope, formats = libraries.task_scope([ast.Reference(n, 0) for n in host.standard.names() if not libraries.only_file_types(n)])
     if format_name and format_name not in formats:
         _, formats = libraries.task_scope([ast.Reference(format_name, 0)])
         if format_name not in formats:
             raise Fault("K601", f"There is no library that defines a regional format named '{format_name}'.")
     fmt = formats[format_name] if format_name else TR
-    _, reader, _ = libraries.file_types.get(file.rsplit(".", 1)[-1].lower(), (None, None, None))
+    extension = file.rsplit(".", 1)[-1].lower()
+    libraries.find_file_type(extension, scope, 0)
+    _, reader, _ = libraries.file_types.get(extension, (None, None, None))
     if reader is None:
-        raise Fault("K401", f"{file}: this file type is not known. The known ones: {', '.join('.' + e for e in libraries.file_types)}")
+        raise Fault("K401", f"{file}: this file type is not known. The known ones: {libraries.known_file_types(scope)}")
     return *read_table(file, host.env, reader, fmt), fmt
 
 
@@ -104,16 +105,5 @@ def check_library(data, name, host):
             continue
         binder = Binder(libraries, report)
         binder.calls.append(step.name)
-        body = binder.steps(step.body, scope, {p.name: _sample(p) for p in step.params})
-        check_schemas(body, CheckContext(report, None))
+        binder.check_body(step, scope)
     return report
-
-
-def _sample(param):
-    """A stand-in value: columns stand for themselves, constants for any value of the type."""
-    samples = {"text": "metin", "number": Decimal(1), "date": RelativeDay(0), "yes/no": True}
-    if param.type in ("column", "new column"):
-        return Bound(param.type, ast.Name.of(param.name, bracketed=True))
-    if param.type == "pattern":
-        return Bound("pattern", None)
-    return Bound(param.type, ast.Literal(samples[param.type], param.name, given=True))

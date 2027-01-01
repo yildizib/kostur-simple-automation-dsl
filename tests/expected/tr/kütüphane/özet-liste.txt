@@ -4,12 +4,13 @@ No errors.
 === explain
 İki kütüphaneden tahsilat listesi
 
-It may use: faturalar.xlsx, liste.xlsx
+It may read: faturalar.xlsx
+It may write: liste.xlsx
 
 Steps:
   - faturalar.xlsx is opened.
   - The step Tahsil (rapor.lib):
-      - Only these rows remain: Ödendi is hayır.
+      - Only these rows remain: Ödendi is no.
       - The step Gecikmis (tahsilat.lib):
           - Only these rows remain: Vade Tarihi is before today.
           - The column 'gecikme günü' is added: today - Vade Tarihi.
@@ -20,13 +21,13 @@ Steps:
 === try
 line   7  faturalar.xlsx is opened.  → 7 rows
 line   8  The step Tahsil (rapor.lib):
-    line  10  Only these rows remain: Ödendi is hayır.  → 6 rows
-    line  11  The step Gecikmis (tahsilat.lib):
+    line  11  Only these rows remain: Ödendi is no.  → 6 rows
+    line  12  The step Gecikmis (tahsilat.lib):
         line   8  Only these rows remain: Vade Tarihi is before today.  → 5 rows
         line   9  The column 'gecikme günü' is added: today - Vade Tarihi.  → 5 rows
         line  10  Only these rows remain: gecikme günü is over 30.  → 3 rows
-    line  15  Sorted by the column 'gecikme günü', largest first.  → 3 rows
-line  12  The table is saved to the file liste.xlsx.  → 3 rows
+    line  16  Sorted by the column 'gecikme günü', largest first.  → 3 rows
+line  13  The table is saved to the file liste.xlsx.  → 3 rows
 
 If it had run:
 - 3 rows will be written to liste.xlsx

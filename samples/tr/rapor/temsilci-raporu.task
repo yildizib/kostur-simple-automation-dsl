@@ -1,7 +1,7 @@
 Temsilciye göre geciken toplam
 
-Import   excel, tr
-Use      faturalar.xlsx, müşteriler.xlsx, temsilci-raporu.xlsx
+Import   tr
+Use      faturalar.xlsx as input, müşteriler.xlsx as input, temsilci-raporu.xlsx as output
 
 Do
   Open   faturalar.xlsx

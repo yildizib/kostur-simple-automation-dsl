@@ -1,0 +1,17 @@
+Her satışın bölgesindeki ve satıcısındaki payı
+
+Import   pay, tr
+Use      satışlar.csv, paylar.csv as output
+
+Do
+  Open   satışlar.csv
+  Pay
+    tutar  Tutar
+    grup   Bölge
+    yuzde  bölge payı
+  Pay
+    tutar  Tutar
+    grup   Satıcı
+    yuzde  satıcı payı
+  Sort   by bölge payı, highest first
+  Save   as paylar.csv

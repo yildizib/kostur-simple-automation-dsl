@@ -4,7 +4,8 @@ No errors.
 === explain
 Ödenmemiş tutarlar müşteriye göre
 
-It may use: faturalar.xlsx, borçlar.xlsx
+It may read: faturalar.xlsx
+It may write: borçlar.xlsx
 
 Steps:
   - faturalar.xlsx is opened.

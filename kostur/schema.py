@@ -31,7 +31,7 @@ class Schema:
             return self.types[column]
         if not self.known:
             return UNKNOWN
-        raise Fault("K301", self._missing(column))
+        raise Fault("K301", self._missing(column), column)
 
     def _missing(self, column):
         by_fold = {fold(c): c for c in self.types}
@@ -53,6 +53,9 @@ class Schema:
     def adding(self, column, kind):
         examples = {k: v for k, v in self.examples.items() if k != column}
         return Schema({**self.types, column: kind}, self.known, examples)
+
+    def without(self, columns):
+        return Schema({c: t for c, t in self.types.items() if c not in columns}, self.known, self.examples)
 
     def only(self, columns):
         return Schema({c: self.types.get(c, UNKNOWN) for c in columns}, True, self.examples)

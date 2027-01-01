@@ -15,21 +15,23 @@ from tests.spec_tables import ROOT
 # E08 translated the messages (T01-T05) and the sample names (T06), and T11 moved the English set to `en/` with English data;
 # the hashes were renewed after reading the diff. E09 changed the sentence of one condition in weekly-collection (T01)
 # and the sentences about `Total` and `Count`, which now name the new column (T07); the numbers are the same (test_named_totals.py).
+# E10 tells in `explain` which files are read and which are written (T01), and what becomes of an
+# old result (T02); nothing else in these files changed.
 RESULTS_OF_0_1_0 = {
-    "region/us-orders.txt": "4e31b101a6d08498",
-    "email/real-sending.txt": "362e975ec463871d",
-    "email/weekly-collection.txt": "8c12608cb1420120",
-    "email/reminder.txt": "8dff3177b4fe277e",
-    "privacy/masked-list.txt": "ccdf59ccf21e0f76",
-    "privacy/hide-phone.txt": "3261462a8b3d131e",
-    "library/very-late.txt": "eadb75d42cd0f43b",
-    "library/summary-list.txt": "161df05984760bd5",
-    "report/urgency.txt": "c9c300154121bc0c",
-    "report/representative-report.txt": "c42bf3059e55fa8f",
-    "basics/low-stock.txt": "db941a8a2ccc0895",
-    "basics/debt-report.txt": "212689bb7d26f53a",
-    "basics/payment-status.txt": "3418715efee0370c",
-    "basics/stock-value.txt": "d350c40bf0181e93",
+    "region/us-orders.txt": "9d9765c1a6f0cf7e",
+    "email/real-sending.txt": "38a1e04b2177688c",
+    "email/weekly-collection.txt": "05f355687f44284a",
+    "email/reminder.txt": "ba88ced18d3fecae",
+    "privacy/masked-list.txt": "825a08e98de94545",
+    "privacy/hide-phone.txt": "51afa45916afa3f2",
+    "library/very-late.txt": "8306f1c0f3a96df8",
+    "library/summary-list.txt": "9851a6f3f108187d",
+    "report/urgency.txt": "e8f0142bea43dbda",
+    "report/representative-report.txt": "136aa74d7d4b5558",
+    "basics/low-stock.txt": "b5724ed759af7b0a",
+    "basics/debt-report.txt": "0f140fcdf4964a2e",
+    "basics/payment-status.txt": "48f57a80ea665038",
+    "basics/stock-value.txt": "e8ee1d675a190488",
 }
 
 

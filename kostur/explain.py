@@ -22,12 +22,36 @@ def sentence(step, today):
     return STEP_OF[type(step)].explain(step, today)
 
 
+def _uses(program):
+    """What the `Use` line permits, and what the steps do with each file."""
+    steps = [step for step, _ in walk(program.steps)]
+    read = {file for s in steps for file in ast.files_read(s)}
+    written = {s.file for s in steps if isinstance(s, ast.Save)}
+    kinds = {"It may read": [], "It may write": [], "An old file moves to the folder 'old'": [],
+             "An old file is replaced, no copy is kept": [], "It may send with": [], "Not used by any step": []}
+    for use in program.task.uses:
+        if use.kind == "step":
+            kinds["It may send with"].append(use.name)
+            continue
+        if use.every:
+            used = use.role or any(file.rpartition("/")[0] == use.every.folder for file in read)
+            kinds["It may read" if used else "Not used by any step"].append(use.name)
+            continue
+        places = [kind for kind, files, role in (("It may read", read, "input"), ("It may write", written, "output"))
+                  if use.name in files or use.role == role]
+        for place in places or ["Not used by any step"]:
+            kinds[place].append(use.name)
+        if use.role == "output":
+            kinds["An old file is replaced, no copy is kept" if use.replacing else "An old file moves to the folder 'old'"].append(use.name)
+    return [f"{kind}: {', '.join(names)}" for kind, names in kinds.items() if names] or ["It may use no file and no sending."]
+
+
 def explain(program, today):
     task = program.task
     lines = [task.title or "(task without a title)", ""]
     if task.when is not None:
         lines.append(f"When: {when_text(task.when)} (to set it up: kostur schedule)")
-    lines.append(f"It may use: {', '.join(u.name for u in task.uses) or 'no file and no sending'}")
+    lines += _uses(program)
     lines += ["", "Steps:"]
     lines += [f"  {'    ' * len(frames)}- {sentence(step, today)}" for step, frames in walk(program.steps)]
     if task.approvals or task.problems:

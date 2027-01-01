@@ -4,7 +4,8 @@ No errors.
 === explain
 Stoktaki ürünlerin değeri
 
-It may use: stok.csv, stok-değeri.csv
+It may read: stok.csv
+It may write: stok-değeri.csv
 
 Steps:
   - stok.csv is opened.

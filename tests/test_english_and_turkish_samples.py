@@ -35,6 +35,9 @@ TR_NAMES = {
     "library/invoices.xlsx": "kütüphane/faturalar.xlsx",
     "library/lib/collection.lib": "kütüphane/lib/tahsilat.lib",
     "library/lib/report.lib": "kütüphane/lib/rapor.lib",
+    "library/lib/share.lib": "kütüphane/lib/pay.lib",
+    "library/sales-shares.task": "kütüphane/satış-payları.task",
+    "library/sales.csv": "kütüphane/satışlar.csv",
     "library/summary-list.task": "kütüphane/özet-liste.task",
     "library/very-late.task": "kütüphane/çok-geciken.task",
     "privacy/call-list.csv": "gizlilik/arama-listesi.csv",
@@ -44,6 +47,9 @@ TR_NAMES = {
     "privacy/masked-list.task": "gizlilik/maskeli-liste.task",
     "region/orders.csv": "bölge/siparişler.csv",
     "region/us-orders.task": "bölge/odenmemis-siparisler.task",
+    "report/branch-totals.task": "rapor/şube-toplamları.task",
+    "report/branches/boston.csv": "rapor/şubeler/izmir.csv",
+    "report/branches/denver.xlsx": "rapor/şubeler/ankara.xlsx",
     "report/call-first.task": "rapor/önce-aranacaklar.task",
     "report/customers.xlsx": "rapor/müşteriler.xlsx",
     "report/invoices.xlsx": "rapor/faturalar.xlsx",
@@ -51,6 +57,10 @@ TR_NAMES = {
     "report/averages.task": "rapor/ortalamalar.task",
     "report/customer-summary.task": "rapor/müşteri-özeti.task",
     "report/last-month.task": "rapor/geçen-ay.task",
+    "report/monthly-sales.task": "rapor/aylık-satışlar.task",
+    "report/months/2026-10.xlsx": "rapor/aylar/2026-10.xlsx",
+    "report/months/2026-11.xlsx": "rapor/aylar/2026-11.xlsx",
+    "report/months/2026-12.xlsx": "rapor/aylar/2026-12.xlsx",
     "report/payments.csv": "rapor/ödemeler.csv",
     "report/reminder-dates.task": "rapor/hatırlatma-günleri.task",
     "report/recent-sales.task": "rapor/son-satışlar.task",
@@ -102,7 +112,7 @@ def test_e08_t11_c1_samples_hold_only_a_readme_and_the_two_sets():
 def test_e08_t11_c2_nothing_in_the_english_set_is_turkish():
     assert relative(EN) == set(TR_NAMES)
     kept = [p for p in (EXPECTED / "en").rglob("*.txt")]
-    assert len(kept) == 25
+    assert len(kept) == 28
     for path in files(EN) + kept:
         assert not TURKISH_LETTERS.search(path.relative_to(ROOT).as_posix()), path
         for text in texts(path):
@@ -112,7 +122,7 @@ def test_e08_t11_c2_nothing_in_the_english_set_is_turkish():
 def test_e08_t11_c3_the_turkish_set_mirrors_the_english_set_in_turkish():
     assert relative(TR) == set(TR_NAMES.values())
     names = [p.name for p in files(TR) if p.suffix == ".task"]
-    assert len(names) == 25
+    assert len(names) == 28
     assert any(TURKISH_LETTERS.search(name) for name in names) and any(not TURKISH_LETTERS.search(name) for name in names)
     data = [p for p in files(TR) if p.suffix in (".xlsx", ".csv")]
     for path in data:
@@ -136,7 +146,7 @@ def test_e08_t11_c3_the_two_sets_show_the_same_things():
 def test_e08_t11_c4_every_task_of_both_sets_keeps_its_result():
     tasks = sorted(test_samples.TASKS)
     assert set(tasks) == {p for p in files(EN) + files(TR) if p.suffix == ".task"}
-    assert len(tasks) == 50
+    assert len(tasks) == 56
     for path in tasks:
         kept = test_samples.expected_file(path)
         assert kept.exists() and kept.is_relative_to(EXPECTED / path.relative_to(SAMPLES).parts[0]), path
@@ -156,7 +166,7 @@ def test_e08_t11_c5_en_sets_write_the_american_format_and_tr_sets_the_turkish_on
     everything = "\n".join(p.read_text("utf-8") for p in files(EN) + files(TR) if p.suffix in (".task", ".lib"))
     used = set(re.findall(r"[\w-]+", " ".join(re.findall(r"^Import +(.+)", everything, re.M))))
     assert [verb for verb in CORE_VERBS if not re.search(rf"^ +{verb}\b", everything, re.M)] == []
-    assert sorted(set(LIBRARIES.names()) - used) == []
+    assert sorted(set(LIBRARIES.names()) - used) == ["csv", "excel"]  # never imported
 
 
 class Day(date):

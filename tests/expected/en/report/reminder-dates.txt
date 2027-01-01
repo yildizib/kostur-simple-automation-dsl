@@ -4,7 +4,8 @@ No errors.
 === explain
 Reminder dates and late fees
 
-It may use: payments.csv, reminder-dates.csv
+It may read: payments.csv
+It may write: reminder-dates.csv
 
 Steps:
   - payments.csv is opened.

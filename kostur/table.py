@@ -33,6 +33,12 @@ class Table:
     def with_rows(self, rows):
         return Table(self.columns, tuple(rows))
 
+    def without(self, columns):
+        if not columns:
+            return self
+        return Table(tuple(c for c in self.columns if c not in columns), tuple(
+            Row({c: v for c, v in row.values.items() if c not in columns}, row.origin) for row in self.rows))
+
 
 def clean(text):
     return " ".join(unicodedata.normalize("NFC", text).split())
@@ -59,16 +65,16 @@ def _read_cell(cell, fmt):
     return read_text_cell(unicodedata.normalize("NFC", str(cell)), fmt)
 
 
-def _find_header(rows):
+def _find_header(file, rows):
     if not rows:
-        raise Fault("K405", "The file has no data.")
+        raise Fault("K405", f"{file} has no data.")
     best, size = None, 0
     for index, (_, cells) in enumerate(rows[:10]):
         filled = [c for c in cells if not _is_blank(c)]
         if all(isinstance(c, str) for c in filled) and len(filled) > size:
             best, size = index, len(filled)
     if best is None:
-        raise Fault("K405", "The header row was not found; one of the first 10 rows must hold only column names.")
+        raise Fault("K405", f"The header row of {file} was not found; one of the first 10 rows must hold only column names.")
     return best
 
 
@@ -76,32 +82,67 @@ def _is_digit_string(value):
     return isinstance(value, str) and value.isascii() and value.isdigit()
 
 
-def build_table(file, grid, fmt=TR):
-    """(Table, Schema, notices) from the raw grid of a `read` driver."""
+@dataclass(frozen=True)
+class Part:
+    """One file before its cells are understood."""
+    file: str
+    numbers: tuple  # the real row numbers
+    columns: dict  # name -> raw cells
+    notices: tuple
+
+
+def read_part(file, grid):
+    """Finds the header in the raw grid of a `read` driver."""
     rows = [(number, list(cells)) for number, cells in grid if not all(map(_is_blank, cells))]
-    header = _find_header(rows)
+    header = _find_header(file, rows)
     names, columns, notices = rows[header][1], {}, []
     width = max(len(cells) for _, cells in rows[header:])
     data = rows[header + 1:]
     for position in range(width):
         cell = names[position] if position < len(names) else None
+        raw = [cells[position] if position < len(cells) else None for _, cells in data]
         if _is_blank(cell):
-            if any(position < len(cells) and not _is_blank(cells[position]) for _, cells in data):
+            if not all(map(_is_blank, raw)):
                 notices.append(("B07", f"{file}: column {position + 1} has no header and was not read."))
             continue
         name = clean(cell)
         if name in columns:
             raise Fault("K406", f"The header '{name}' is in {file} twice.")
-        columns[name] = position
+        columns[name] = raw
+    return Part(file, tuple(number for number, _ in data), columns, tuple(notices))
+
+
+def join_parts(parts, fmt=TR):
+    """(Table, Schema, notices) of one or several files, one below the other; the cells of all decide the type of a column."""
+    first = parts[0]
+    _same_columns(first, parts[1:])
+    origins = [(part.file, number) for part in parts for number in part.numbers]
     read = {}
-    for name, position in columns.items():
-        raw = [cells[position] if position < len(cells) else None for _, cells in data]
+    for name in first.columns:
+        raw = [cell for part in parts for cell in part.columns[name]]
         read[name] = _code_column(raw, [_read_cell(c, fmt) for c in raw], fmt)
-    schema = _schema(read, [number for number, _ in data], fmt)
-    table = Table(tuple(columns), tuple(
-        Row({name: values[i] for name, values in read.items()}, frozenset([(file, number)]))
-        for i, (number, _) in enumerate(data)))
-    return table, schema, notices
+    places = [f"row {number}" if len(parts) == 1 else f"{file} row {number}" for file, number in origins]
+    table = Table(tuple(first.columns), tuple(
+        Row({name: values[i] for name, values in read.items()}, frozenset([origin])) for i, origin in enumerate(origins)))
+    return table, _schema(read, places, fmt), [notice for part in parts for notice in part.notices]
+
+
+def _same_columns(first, others):
+    """The order may differ, the names may not."""
+    found = []
+    for part in others:
+        missing = [f"'{name}'" for name in first.columns if name not in part.columns]
+        extra = [f"'{name}'" for name in part.columns if name not in first.columns]
+        kinds = [f"{word} {', '.join(names)}" for word, names in (("missing", missing), ("extra", extra)) if names]
+        if kinds:
+            found.append(f"{part.file}: {'; '.join(kinds)}.")
+    if found:
+        raise Fault("K409", f"Files opened together must have the same columns as the first one, {first.file}. {' '.join(found)}")
+
+
+def build_table(file, grid, fmt=TR):
+    """(Table, Schema, notices) of one file."""
+    return join_parts([read_part(file, grid)], fmt)
 
 
 def _code_column(raw, values, fmt):
@@ -113,17 +154,17 @@ def _code_column(raw, values, fmt):
             for cell, value in zip(raw, values)]
 
 
-def _schema(columns, numbers, fmt):
+def _schema(columns, places, fmt):
     types, examples = {}, {}
     for name, values in columns.items():
         first = {}
-        for number, value in zip(numbers, values):
+        for place, value in zip(places, values):
             if value is not None:
-                first.setdefault(kind_of(value).value, (number, value))
+                first.setdefault(kind_of(value).value, (place, value))
         types[name] = EMPTY if not first else next(iter(first)) if len(first) == 1 else MIXED
         if len(first) > 1:
-            examples[name] = ", ".join(f"row {number}: {TYPE_NAMES[kind]} ({render(value, fmt)})"
-                                       for kind, (number, value) in first.items())
+            examples[name] = ", ".join(f"{place}: {TYPE_NAMES[kind]} ({render(value, fmt)})"
+                                       for kind, (place, value) in first.items())
     return Schema(types, True, examples)
 
 

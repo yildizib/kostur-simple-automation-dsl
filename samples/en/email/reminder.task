@@ -1,6 +1,6 @@
 Late invoice reminders
 
-Import   excel, email, en-us
+Import   email, en-us
 When     every weekday at 09:00
 Use      invoices.xlsx, customers.xlsx, Email
 

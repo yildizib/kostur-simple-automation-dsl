@@ -1,0 +1,40 @@
+=== check
+Line 8: every .xlsx in aylar: 3 files opened: aylar/2026-10.xlsx, aylar/2026-11.xlsx, aylar/2026-12.xlsx [B13]
+No errors.
+
+=== explain
+Her ayın satışı; her ay kendi dosyasında
+
+It may read: every .xlsx in aylar
+It may write: aylara-göre-satış.csv
+An old file moves to the folder 'old': aylara-göre-satış.csv
+
+Steps:
+  - every .xlsx in aylar, by name: aylar/2026-10.xlsx, aylar/2026-11.xlsx, aylar/2026-12.xlsx are opened as one table, one below the other. 'Ay' is the name of the file without its extension.
+  - For each Ay: 'Satış' is the total of 'Tutar', 'Parça' is the total of 'Adet'; only these columns remain.
+  - The table is saved to the file aylara-göre-satış.csv.
+
+=== try
+line   8  every .xlsx in aylar, by name: aylar/2026-10.xlsx, aylar/2026-11.xlsx, aylar/2026-12.xlsx are opened as one table, one below the other. 'Ay' is the name of the file without its extension.  → 6 rows
+line   9  For each Ay: 'Satış' is the total of 'Tutar', 'Parça' is the total of 'Adet'; only these columns remain.  → 3 rows
+line  12  The table is saved to the file aylara-göre-satış.csv.  → 3 rows
+
+If it had run:
+- 3 rows will be written to aylara-göre-satış.csv
+
+Notices:
+Line 8: every .xlsx in aylar: 3 files opened: aylar/2026-10.xlsx, aylar/2026-11.xlsx, aylar/2026-12.xlsx [B13]
+
+This was a rehearsal; nothing changed.
+
+=== run
+Line 8: every .xlsx in aylar: 3 files opened: aylar/2026-10.xlsx, aylar/2026-11.xlsx, aylar/2026-12.xlsx [B13]
+
+Done:
+- aylara-göre-satış.csv written (3 rows)
+
+=== aylara-göre-satış.csv
+Ay;Satış;Parça
+2026-10;2500;6
+2026-11;2650,5;13
+2026-12;1700;11

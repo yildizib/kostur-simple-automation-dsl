@@ -1,6 +1,6 @@
 Average invoice of each customer, and two totals
 
-Import   csv, en-us
+Import   en-us
 Use      payments.csv, averages.csv
 
 Do

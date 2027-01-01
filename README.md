@@ -13,7 +13,6 @@ Excel ve CSV dosyalarını süzer, birleştirir, toplar; rapor kaydeder, onayın
 ```
 Unpaid total by customer
 
-Import   excel
 Use      faturalar.xlsx, borclar.xlsx
 
 Do

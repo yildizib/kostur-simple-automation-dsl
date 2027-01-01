@@ -14,7 +14,7 @@ The columns used in the examples:
 ```task
 Unpaid total by customer
 
-Import   excel, en-us
+Import   en-us
 Use      invoices.xlsx, debts.xlsx
 
 Do
@@ -32,7 +32,7 @@ Do
 ```task
 Late invoice reminders
 
-Import   excel, email, en-us
+Import   email, en-us
 When     every weekday at 09:00
 Use      invoices.xlsx, customers.xlsx, Email
 
@@ -57,7 +57,7 @@ Problem  E-mail is empty: skip and tell me
 ```task
 One reminder per customer, listing every unpaid invoice
 
-Import   excel, email, en-us
+Import   email, en-us
 Use      invoices.xlsx, customers.xlsx, Email
 
 Do
@@ -84,9 +84,9 @@ Problem  E-mail is empty: skip and tell me
 ```task
 Weekly collection follow-up
 
-Import   excel, email, en-us
+Import   email, en-us
 When     every Monday at 09:00
-Use      invoices.xlsx, customers.xlsx, collection.xlsx, Email
+Use      invoices.xlsx as input, customers.xlsx as input, collection.xlsx as output, Email
 
 Do
   Open   invoices.xlsx
@@ -145,7 +145,7 @@ The task only uses it:
 ```task
 Invoices over 60 days late
 
-Import   excel, collection, en-us
+Import   collection, en-us
 Use      invoices.xlsx, very-late.xlsx
 
 Do
@@ -166,8 +166,8 @@ Do
 ```task
 Masked customer list
 
-Import   excel, masking, en-us
-Use      customers.xlsx, shared.xlsx
+Import   masking, en-us
+Use      customers.xlsx as input, shared.xlsx as output replacing old
 
 Do
   Open   customers.xlsx

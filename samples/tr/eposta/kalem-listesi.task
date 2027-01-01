@@ -1,6 +1,6 @@
 Müşteri başına tek hatırlatma, ödenmemiş her faturayı sıralayarak
 
-Import   excel, email, tr
+Import   email, tr
 Use      faturalar.xlsx, müşteriler.xlsx, Email
 
 Do

@@ -101,10 +101,10 @@ def test_e09_t01_c1_an_unfinished_line_is_refused_with_the_fix(condition, code, 
 def test_e09_t01_c1_every_part_is_checked_and_a_library_passes_its_values():
     assert [code for code, _ in errors("city is Van and (paid is no or amount is x)")] == ["K303"]
     assert [code for code, _ in errors("city is Van and missing is 1")] == ["K301"]
-    library = "Library far\n\nStep     Far\n  place  column\n  one    text\n  limit  number\nDo\n" \
-              "  Keep place is none of one, İzmir and (amount at least limit or paid is yes)\n"
+    library = "Library far\n\nStep     Far\n  place  column\n  one    text\n  limit  number\n  amount column\n  paid column\nDo\n" \
+              "  Keep place is none of one, \"İzmir\" and (amount at least limit or paid is yes)\n"
     found = World({"a.mem": ROWS}, {"far": library}).table(
-        task("Open a.mem\nFar\n  place city\n  one Van\n  limit 500", "mem, far"))[1]
+        task("Open a.mem\nFar\n  place city\n  one Van\n  limit 500\n  amount amount\n  paid paid", "mem, far"))[1]
     assert [str(row[0]) for row in found] == ["2"]
 
 

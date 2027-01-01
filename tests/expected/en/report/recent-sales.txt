@@ -5,7 +5,9 @@ No errors.
 Recent sales for the Monday meeting
 
 When: every Monday 08:30 (to set it up: kostur schedule)
-It may use: sales.csv, last-week.csv, to-another-city.csv, chairs.csv
+It may read: sales.csv
+It may write: last-week.csv, to-another-city.csv, chairs.csv
+An old file moves to the folder 'old': last-week.csv, to-another-city.csv, chairs.csv
 
 Steps:
   - sales.csv is opened.
@@ -19,15 +21,15 @@ Steps:
   - The table is saved to the file chairs.csv.
 
 === try
-line   8  sales.csv is opened.  → 12 rows
-line   9  Only these rows remain: Sale Date is in last week (today that is 21.12.2026 to 27.12.2026).  → 2 rows
-line  10  The table is saved to the file last-week.csv.  → 2 rows
-line  13  sales.csv is opened.  → 12 rows
-line  14  Only these rows remain: Sale Date is in this month (today that is 01.12.2026 to 31.12.2026) and City is not the same as the column 'Delivery City'.  → 2 rows
-line  15  The table is saved to the file to-another-city.csv.  → 2 rows
-line  17  sales.csv is opened.  → 12 rows
-line  18  Only these rows remain: Sale Date is in last 90 days (today that is 03.10.2026 to 31.12.2026) and Product contains "chair".  → 3 rows
-line  19  The table is saved to the file chairs.csv.  → 3 rows
+line   9  sales.csv is opened.  → 12 rows
+line  10  Only these rows remain: Sale Date is in last week (today that is 21.12.2026 to 27.12.2026).  → 2 rows
+line  11  The table is saved to the file last-week.csv.  → 2 rows
+line  14  sales.csv is opened.  → 12 rows
+line  15  Only these rows remain: Sale Date is in this month (today that is 01.12.2026 to 31.12.2026) and City is not the same as the column 'Delivery City'.  → 2 rows
+line  16  The table is saved to the file to-another-city.csv.  → 2 rows
+line  18  sales.csv is opened.  → 12 rows
+line  19  Only these rows remain: Sale Date is in last 90 days (today that is 03.10.2026 to 31.12.2026) and Product contains "chair".  → 3 rows
+line  20  The table is saved to the file chairs.csv.  → 3 rows
 
 If it had run:
 - 2 rows will be written to last-week.csv

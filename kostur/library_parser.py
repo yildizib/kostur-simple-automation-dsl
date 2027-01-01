@@ -5,10 +5,10 @@ from dataclasses import dataclass, field
 from . import ast
 from .errors import SyntaxFault
 from .expr import parse_plain
-from .lines import LOWER_NAME, STEP_WORD, LineReport, content, head_of, names, read_lines
+from .lines import LOWER_NAME, STEP_WORD, LineReport, content, head_of, names, parameter_name, read_lines
 from .steps import StepReader
 from .text import RESERVED, Src, usage_fault
-from .values import Format, fold
+from .values import Format, fold, parse_literal
 
 PARAM_TYPES = ("text", "number", "date", "yes/no", "column", "new column", "pattern")
 RESULT_TYPES = ("text", "number", "date", "yes/no")
@@ -36,6 +36,7 @@ class _Definition:
     body: object = None  # StepReader | Native | dict of file jobs
     body_line: int = 0
     broken: bool = False
+    foreign: bool = False  # a name with a letter outside ASCII, already reported
 
 
 class _LibraryParser:
@@ -50,6 +51,7 @@ class _LibraryParser:
         if not lines:
             raise SyntaxFault("K602", "The library is empty; the first line must be 'Library <name>'.")
         first, head = lines[0], head_of(lines[0], ("Library",))
+        self._ascii(first)
         if head and not lines[0].indented:
             lines = lines[1:]
             if head[1] != self.name:
@@ -57,6 +59,7 @@ class _LibraryParser:
         else:
             self.report.add(first.number, "K602", f"The first line must be 'Library {self.name}'.")
         for line in lines:
+            self._ascii(line)
             try:
                 self._line(line)
             except SyntaxFault as fault:
@@ -66,6 +69,21 @@ class _LibraryParser:
         self._finish()
         if not self.defined:
             self.report.add(first.number, "K602", "The library defines nothing; add Step, File or Format.")
+
+    def _ascii(self, line):
+        """Names are ASCII, so that a library does not hold the columns of one person's data (spec 16.1)."""
+        outside = re.sub(r'"(?:[^"]|"")*(?:"|$)', " ", line.text)
+        word = next((w for w in re.split(r"[\s,:.()\[\]{}]+", outside) if any(c.isalpha() and not c.isascii() for c in w)), None)
+        if not word:
+            return
+        advice = ""
+        if self.current and isinstance(self.current.body, StepReader):
+            self.current.foreign = line.indented
+            value = parse_literal(word)
+            advice = (f" Write: {'yes' if value else 'no'}" if isinstance(value, bool) else
+                      f" For a column of the data add a parameter, for example '{parameter_name(word)}  column', and write its name here."
+                      " A text is written in quotes.")
+        self.report.add(line.number, "K107", f"A name in a library has only the letters a-z and A-Z: '{word}'.{advice}")
 
     def _line(self, line):
         if line.indented:
@@ -189,6 +207,8 @@ class _LibraryParser:
             if body is None and not current.broken:
                 self.report.add(current.line, "K105", f"The step '{current.name}' has no 'Do' or 'Native' part.")
             return
+        if current.foreign:
+            body = (ast.Invalid(line=current.body_line), *body)  # its columns are not known, so none is reported as missing
         self._check_params(current, body)
         self.steps.append(ast.StepDef(current.name, tuple(current.params), body, current.line))
 

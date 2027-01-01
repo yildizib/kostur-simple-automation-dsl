@@ -1,6 +1,6 @@
 One reminder per customer, listing every unpaid invoice
 
-Import   excel, email, en-us
+Import   email, en-us
 Use      invoices.xlsx, customers.xlsx, Email
 
 Do

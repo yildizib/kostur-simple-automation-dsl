@@ -4,7 +4,8 @@ No errors.
 === explain
 Her müşterinin ortalama faturası ve iki toplam
 
-It may use: ödemeler.csv, ortalamalar.csv
+It may read: ödemeler.csv
+It may write: ortalamalar.csv
 
 Steps:
   - ödemeler.csv is opened.

@@ -20,7 +20,7 @@ Every folder comes with its own data and runs by itself. From the project root:
 | | `payment-status.task` | `Count` and `Show`; writes no file |
 | | `low-stock.task` | csv, empty cells, codes that begin with zero |
 | | `stock-value.task` | `Remove`, multiplication, writing the regional format openly with `Import en-us` |
-| `report` | `representative-report.task` | combining two files with `Match` |
+| `report` | `representative-report.task` | combining two files with `Match`; `as input` and `as output` in `Use` |
 | | `urgency.task` | `Add`, `Choose`, naming a table and returning to it |
 | | `call-first.task` | `and` and `or` with parentheses, `at least`, `at most`, `is none of` |
 | | `last-month.task` | the periods `in last month` and `in next 14 days`, every month; the notice about a row with an empty cell |
@@ -30,15 +30,18 @@ Every folder comes with its own data and runs by itself. From the project root:
 | | `reminder-dates.task` | `Fill`, numbers in `Choose`, `month of`, a date minus `3 days` |
 | | `underpaid.task` | comparing two columns of the same row: `under`, `after`, `is [column]` |
 | | `sales-by-year.task` | `year of`, adding two columns, `average`, `lowest` and `earliest` in `Summarize` |
-| | `recent-sales.task` | the periods `last week`, `this month` and `last 90 days`, `is not [column]`, `contains`, every Monday |
+| | `recent-sales.task` | the periods `last week`, `this month` and `last 90 days`, `is not [column]`, `contains`, every Monday; a `Use` line that goes on in the next line |
 | | `record-sales.task` | `Keep highest`, `Keep earliest`, `Keep lowest`; `last year`, `until`, `is not`, a division |
+| | `branch-totals.task` | `Open` with two files as one table, a csv and an Excel file whose columns are in another order; `file name as` |
+| | `monthly-sales.task` | `Open every .xlsx in` a folder with one file for each month; `Use` with `every` |
 | `email` | `reminder.task` | one e-mail for every invoice, once |
 | | `item-list.task` | one e-mail per customer listing all their unpaid invoices, with `Join` |
-| | `weekly-collection.task` | report and e-mail together; at most once a week |
+| | `weekly-collection.task` | report and e-mail together; at most once a week; the report of last week moves to the folder `old` |
 | | `real-sending.task` | the same reminder, really sent with `Import smtp` (needs settings) |
 | `library` | `very-late.task` | writing and using your own `Step` (`lib/collection.lib`) |
 | | `summary-list.task` | a library that uses another library (`lib/report.lib`) |
-| `privacy` | `masked-list.task` | taking personal data out with `Mask` and `Only` |
+| | `sales-shares.task` | the same `Step` twice; the columns and tables that it makes for itself stay inside it (`lib/share.lib`) |
+| `privacy` | `masked-list.task` | taking personal data out with `Mask` and `Only`; `replacing old`, so that no copy is kept |
 | | `hide-phone.task` | hiding a pattern behind a step with a meaningful name (`lib/hide.lib`) |
 | `region` | `us-orders.task` | US number and date format, csv with commas (`Import en-us`) |
 
@@ -83,7 +86,7 @@ The invoice dates were prepared for 31.12.2026; if you try on another day, the c
 ## The Turkish set
 
 `samples/tr/` has a folder and a task for every one above. The names are mixed on purpose: some have Turkish letters, some do not.
-Step and field names of a library stay ASCII (K107), so the library steps there are `Gecikmis` and `TelefonuGizle`.
+Step and field names of a library stay ASCII (K107), so the library steps there are `Gecikmis`, `Tahsil`, `Pay` and `TelefonuGizle`.
 
 | Folder | Task | English twin |
 |---|---|---|
@@ -103,12 +106,15 @@ Step and field names of a library stay ASCII (K107), so the library steps there 
 | | `yıllara-göre-satışlar.task` | `sales-by-year.task` |
 | | `son-satışlar.task` | `recent-sales.task` |
 | | `rekor-satışlar.task` | `record-sales.task` |
+| | `şube-toplamları.task` | `branch-totals.task` |
+| | `aylık-satışlar.task` | `monthly-sales.task` |
 | `eposta` | `hatırlatma.task` | `reminder.task` |
 | | `kalem-listesi.task` | `item-list.task` |
 | | `haftalik-tahsilat.task` | `weekly-collection.task` |
 | | `gerçek-gönderim.task` | `real-sending.task` |
 | `kütüphane` | `çok-geciken.task` | `very-late.task` |
 | | `özet-liste.task` | `summary-list.task` |
+| | `satış-payları.task` | `sales-shares.task` |
 | `gizlilik` | `maskeli-liste.task` | `masked-list.task` |
 | | `telefon-gizle.task` | `hide-phone.task` |
 | `bölge` | `odenmemis-siparisler.task` | `us-orders.task` (Turkish format, `Import tr`) |

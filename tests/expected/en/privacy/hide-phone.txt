@@ -4,7 +4,8 @@ No errors.
 === explain
 Call list without phone numbers
 
-It may use: call-list.csv, shared.csv
+It may read: call-list.csv
+It may write: shared.csv
 
 Steps:
   - call-list.csv is opened.

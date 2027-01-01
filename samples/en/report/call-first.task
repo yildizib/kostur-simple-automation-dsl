@@ -1,6 +1,6 @@
 Unpaid invoices to call about first
 
-Import   excel, en-us
+Import   en-us
 Use      invoices.xlsx, customers.xlsx, call-first.xlsx
 
 Do

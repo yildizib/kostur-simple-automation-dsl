@@ -1,6 +1,6 @@
 Önce aranacak ödenmemiş faturalar
 
-Import   excel, tr
+Import   tr
 Use      faturalar.xlsx, müşteriler.xlsx, önce-aranacaklar.xlsx
 
 Do

@@ -1,0 +1,12 @@
+Sales of every month; each month has its own file
+
+Import   en-us
+Use      every .xlsx in months as input, sales-by-month.csv as output
+
+Do
+  # a new month needs no change here: put its file into the folder
+  Open   every .xlsx in months, file name as Month
+  Summarize by Month
+    total Amount as Sales
+    total Quantity as Pieces
+  Save   as sales-by-month.csv

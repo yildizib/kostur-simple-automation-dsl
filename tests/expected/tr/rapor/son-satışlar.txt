@@ -5,7 +5,9 @@ No errors.
 Pazartesi toplantısı için son satışlar
 
 When: every Monday 08:30 (to set it up: kostur schedule)
-It may use: satışlar.csv, geçen-hafta.csv, başka-şehre.csv, koltuklar.csv
+It may read: satışlar.csv
+It may write: geçen-hafta.csv, başka-şehre.csv, koltuklar.csv
+An old file moves to the folder 'old': geçen-hafta.csv, başka-şehre.csv, koltuklar.csv
 
 Steps:
   - satışlar.csv is opened.
@@ -19,15 +21,15 @@ Steps:
   - The table is saved to the file koltuklar.csv.
 
 === try
-line   8  satışlar.csv is opened.  → 12 rows
-line   9  Only these rows remain: Satış Tarihi is in last week (today that is 21.12.2026 to 27.12.2026).  → 2 rows
-line  10  The table is saved to the file geçen-hafta.csv.  → 2 rows
-line  13  satışlar.csv is opened.  → 12 rows
-line  14  Only these rows remain: Satış Tarihi is in this month (today that is 01.12.2026 to 31.12.2026) and Şehir is not the same as the column 'Teslim Şehri'.  → 2 rows
-line  15  The table is saved to the file başka-şehre.csv.  → 2 rows
-line  17  satışlar.csv is opened.  → 12 rows
-line  18  Only these rows remain: Satış Tarihi is in last 90 days (today that is 03.10.2026 to 31.12.2026) and Ürün contains "koltuğu".  → 3 rows
-line  19  The table is saved to the file koltuklar.csv.  → 3 rows
+line   9  satışlar.csv is opened.  → 12 rows
+line  10  Only these rows remain: Satış Tarihi is in last week (today that is 21.12.2026 to 27.12.2026).  → 2 rows
+line  11  The table is saved to the file geçen-hafta.csv.  → 2 rows
+line  14  satışlar.csv is opened.  → 12 rows
+line  15  Only these rows remain: Satış Tarihi is in this month (today that is 01.12.2026 to 31.12.2026) and Şehir is not the same as the column 'Teslim Şehri'.  → 2 rows
+line  16  The table is saved to the file başka-şehre.csv.  → 2 rows
+line  18  satışlar.csv is opened.  → 12 rows
+line  19  Only these rows remain: Satış Tarihi is in last 90 days (today that is 03.10.2026 to 31.12.2026) and Ürün contains "koltuğu".  → 3 rows
+line  20  The table is saved to the file koltuklar.csv.  → 3 rows
 
 If it had run:
 - 2 rows will be written to geçen-hafta.csv

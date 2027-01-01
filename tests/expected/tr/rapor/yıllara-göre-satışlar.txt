@@ -4,7 +4,8 @@ No errors.
 === explain
 Her yılın satışları tek satırda
 
-It may use: satışlar.csv, yıllara-göre-satışlar.csv
+It may read: satışlar.csv
+It may write: yıllara-göre-satışlar.csv
 
 Steps:
   - satışlar.csv is opened.

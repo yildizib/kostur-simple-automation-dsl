@@ -1,6 +1,6 @@
 Invoices of last month
 
-Import   csv, en-us
+Import   en-us
 When     every month on day 1 at 09:00
 Use      payments.csv, last-month.csv
 

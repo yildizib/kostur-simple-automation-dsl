@@ -4,7 +4,8 @@ No errors.
 === explain
 One line for each customer, with every number
 
-It may use: payments.csv, customer-summary.csv
+It may read: payments.csv
+It may write: customer-summary.csv
 
 Steps:
   - payments.csv is opened.

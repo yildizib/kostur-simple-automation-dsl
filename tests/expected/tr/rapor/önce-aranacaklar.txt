@@ -4,7 +4,8 @@ No errors.
 === explain
 Önce aranacak ödenmemiş faturalar
 
-It may use: faturalar.xlsx, müşteriler.xlsx, önce-aranacaklar.xlsx
+It may read: faturalar.xlsx, müşteriler.xlsx
+It may write: önce-aranacaklar.xlsx
 
 Steps:
   - faturalar.xlsx is opened.

@@ -1,5 +1,6 @@
 """Finding, loading and combining libraries (spec 16.2, 16.3)."""
 from dataclasses import dataclass, field
+from functools import cached_property
 
 from . import ast
 from .library_parser import parse_library
@@ -31,7 +32,7 @@ class Libraries:
     def task_scope(self, imports):
         """(Scope, {library name: Format})."""
         scope, formats = Scope(), {}
-        for reference in imports:
+        for reference in self._without_file_types(imports):
             found = self._load(reference.name, reference.line)
             if found:
                 self._show(scope, reference.name, found)
@@ -47,6 +48,44 @@ class Libraries:
             scope.owners[step.name] = name
         for definition in library.files:
             scope.files[definition.extension] = name
+
+    @cached_property
+    def _shipped(self):
+        """{name: parsed library} of the standard libraries."""
+        return {name: parse_library(self.standard.read(name), f"{name}.lib")[0] for name in self.standard.names()}
+
+    def only_file_types(self, name):
+        """Whether a standard library defines nothing but file types; those are known without an import."""
+        library = self._shipped.get(name)
+        return bool(library and library.files and not library.steps and not library.format)
+
+    def _without_file_types(self, imports):
+        """Reports the imports of file types (K610) and returns the others."""
+        needless = list(dict.fromkeys(r.name for r in imports if self.only_file_types(r.name)))
+        if not needless:
+            return imports
+        others = [r for r in imports if r.name not in needless]
+        types = ", ".join(f".{f.extension}" for name in needless for f in self._shipped[name].files)
+        fix = f"Write: Import {', '.join(r.name for r in others)}" if others else "Delete the Import line."
+        self._fail(imports[0].line, "K610", f"{types} files are known without an import. {fix}")
+        return others
+
+    def find_file_type(self, extension, scope, line):
+        """The library of an extension that `scope` sees: an imported one, else a standard one. None if there is none."""
+        if extension not in scope.files:
+            name = next((n for n, library in self._shipped.items()
+                         if self.only_file_types(n) and extension in [f.extension for f in library.files]), None)
+            if name is None:
+                return None
+            if name not in self.loaded:
+                self._read(name, self.standard.read(name), line)
+            scope.files[extension] = name
+        return scope.files[extension]
+
+    def known_file_types(self, scope):
+        """The extensions that `scope` can use, for a message."""
+        shipped = {f.extension for name, library in self._shipped.items() if self.only_file_types(name) for f in library.files}
+        return ", ".join(f".{extension}" for extension in sorted(shipped | set(scope.files)))
 
     def _load(self, name, line):
         found = self._load_once(name, line)
@@ -101,7 +140,7 @@ class Libraries:
     def define(self, library, file):
         """Registers the definitions of a parsed library; its body steps are bound later."""
         scope = Scope(file)
-        for reference in library.imports:
+        for reference in self._without_file_types(library.imports):
             if found := self._load(reference.name, reference.line):
                 self._show(scope, reference.name, found)
         for step in library.steps:
@@ -145,10 +184,6 @@ class Libraries:
         writer = definition.writer and self._driver(definition.writer, "write", definition.line)
         self.file_types[definition.extension] = (definition, reader, writer)
 
-    def suggestion(self, word=None, extension=None):
-        """The standard library that would provide a word or an extension."""
-        for name in self.standard.names():
-            library, _ = parse_library(self.standard.read(name), f"{name}.lib")
-            if word in [s.name for s in library.steps] or extension in [f.extension for f in library.files]:
-                return name
-        return None
+    def suggestion(self, word):
+        """The standard library that would provide a word."""
+        return next((name for name, library in self._shipped.items() if word in [s.name for s in library.steps]), None)

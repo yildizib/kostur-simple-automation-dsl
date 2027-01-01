@@ -180,9 +180,9 @@ def test_e09_t08_c4_no_notice_when_the_cells_are_filled():
 
 
 def test_e09_t08_c4_in_a_library_step_the_notice_names_the_line_of_the_library():
-    libs = {"own": "Library own\n\nStep     Sum\n  what   column\n  into   new column\nDo\n"
+    libs = {"own": "Library own\n\nStep     Sum\n  who    column\n  what   column\n  n      new column\n  into   new column\nDo\n"
                    "  Summarize by who\n    count as n\n    total what as into\n"}
-    columns, rows, notices = compute("Sum\n  what  amount\n  into  debt", libs=libs, imports="mem, own")
+    columns, rows, notices = compute("Sum\n  who  who\n  what  amount\n  n     n\n  into  debt", libs=libs, imports="mem, own")
     assert columns == ("who", "n", "debt") and rows[0] == ("A", D(3), D(30))
     (notice,) = notices
-    assert notice.where.endswith("own.lib, line 9") and "'debt'" in notice.message and "Fill" not in notice.message
+    assert notice.where.endswith("own.lib, line 11") and "'debt'" in notice.message and "Fill" not in notice.message

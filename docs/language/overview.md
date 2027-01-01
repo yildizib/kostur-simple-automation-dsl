@@ -24,7 +24,7 @@ The extension is `.task`, the encoding UTF-8. One file is one task.
 ```task
 Late invoice reminders
 
-Import   excel, email
+Import   email
 When     every weekday at 09:00
 Use      faturalar.xlsx, customers.xlsx, Email
 
@@ -45,7 +45,7 @@ Problem  E-posta is empty: skip and tell me
 | Section | The question of the person | Required? |
 |---|---|---|
 | first line | What is this task called? | yes |
-| `Import` | Which ready parts does it use? | if there is a file, e-mail or another part |
+| `Import` | Which ready parts does it use? | if there is an e-mail, a region or another part; files need none |
 | `When` | When will it run? | no; `kostur schedule` sets up the schedule (section 9) |
 | `Use` | What may it touch? | if a file or e-mail is used |
 | `Do` | What will it do? | yes |
@@ -54,6 +54,18 @@ Problem  E-posta is empty: skip and tell me
 
 - The sections are written in the order above. `Problem` may appear more than once, the others at most once.
 - `Use` contains all files that are read and written and, if needed, the word `Email`.
+- A file in `Use` can say what it is for: `faturalar.xlsx as input` is only read, `collection.xlsx as output` is only written. The role is optional; with it
+  the reader sees the results of the task at once, and `check` refuses a step that does something else with the file.
+- A result `as output` is written without a question, also when the file is there from the last run. The old file is not lost: it moves to the folder `old` and
+  gets the day it was written, such as `old/collection 2027.01.04.xlsx`. With `collection.xlsx as output replacing old` no copy is kept.
+  `Ask me before Save` still asks. A file without a role is written over only after a question, and then no copy is kept.
+- `Use  every .xlsx in şubeler` lets the task read every Excel file of a folder; it never lets it write one.
+- A long `Use` line goes on in the next line after a comma. The next line starts with spaces:
+
+```
+Use      faturalar.xlsx as input, customers.xlsx as input,
+         collection.xlsx as output, Email
+```
 - `Ask me before` is followed by `Email`, `Save` or both, separated by a comma.
 - `Problem` has a single pattern: `<column> is empty: skip and tell me`.
 - `When` is written in four forms: `every day at 09:00`, `every weekday at 09:00` (Monday to Friday), `every Monday at 09:00`,
@@ -160,8 +172,8 @@ Written in `Add`.
 1. **Checking comes first.** All writing, column, type and permission errors are listed before the work begins.
 2. **First compute, then take effect.** `Save` and sending are applied in order after all steps have been computed
    successfully. If there is an error while computing, no file is written.
-3. **Permission:** a file or e-mail that is not on the `Use` line cannot be reached. A library cannot give itself permission.
-4. **Approval:** `Email` does not run without approval. `Save` always asks if it would write over an existing file.
+3. **Permission:** a file or e-mail that is not on the `Use` line cannot be reached. A library cannot give itself permission, and it names no file: every file stands in the task.
+4. **Approval:** `Email` does not run without approval. `Save` asks if it would write over an existing file that is not `as output`; the old file of an `as output` moves to the folder `old`.
    If the question cannot be asked, the answer counts as "no".
 5. **The source is protected:** `Save` cannot write to a file that the task opens or matches with.
 6. **Everything skipped is told:** an empty address, a record without a match, an e-mail that was sent before.
@@ -171,9 +183,11 @@ Written in `Add`.
 
 ## 8. Reading a table
 
-- Excel needs `Import excel`, CSV needs `Import csv`. In Excel the first sheet is read; in CSV the separator (`;`, tab or `,`) is understood from the file.
+- Excel (`.xlsx`) and CSV (`.csv`) files are known by their extension and need no `Import`. In Excel the first sheet is read; in CSV the separator (`;`, tab or `,`) is understood from the file.
 - The header row is the fullest row within the first 10 rows whose cells are all text. Titles above it,
   such as "2026 Invoice List", are skipped.
+- Several files with the same columns are read as one table: `Open izmir.xlsx, ankara.xlsx, file name as Şube`. The rows stand one below the other, and the
+  new column `Şube` says which file a row comes from. `Open every .xlsx in şubeler` reads all Excel files of a folder, also those that come later.
 - Rows that are completely empty are skipped. Two columns with the same name are an error.
 
 ## 9. Scheduling and approving later

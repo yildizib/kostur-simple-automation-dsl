@@ -5,7 +5,7 @@ General rules: [overview.md](overview.md) · Exact behaviour: [spec.md](spec.md)
 
 | Verb | What it does | Similar in Excel |
 |---|---|---|
-| [Open](#open) | opens a file or a named result | open a file |
+| [Open](#open) | opens a file, several files as one table, or a named result | open a file; copy the sheets of the branches below each other |
 | [Call](#call) | gives the result a name | a separate sheet |
 | [Match](#match) | brings columns from another table | VLOOKUP |
 | [Keep](#keep-and-remove) | keeps the rows that satisfy the condition | filter |
@@ -28,12 +28,29 @@ General rules: [overview.md](overview.md) · Exact behaviour: [spec.md](spec.md)
 
 ```
 Open <file>
+Open <file>, <file>
+Open <file>, <file>, file name as <new-column>
+Open every .<extension> in <folder>
+Open every .<extension> in <folder>, file name as <new-column>
 Open <given-name>
 ```
 
 - Replaces the current table. The first step in `Do` must be `Open`.
-- A library introduces the file type: `Import excel` for `.xlsx`, `Import csv` for `.csv`. The file must be written on the `Use` line.
+- The file type is known by the extension: `.xlsx` or `.csv`; no `Import` is needed. The file must be written on the `Use` line.
 - Names given with `Call it` are not written in `Use`.
+- Several files become one table: their rows stand one below the other, in the order written. Excel and CSV can be mixed.
+- The files must have the same column names; the order may differ. If not, the task stops and says which column is missing or extra in which file.
+- `file name as` adds a column that says which file a row comes from: `izmir` for `izmir.xlsx`.
+
+```
+Open   izmir.xlsx, ankara.csv, file name as Şube
+Total  Tutar by Şube as Toplam Tutar
+```
+
+- `Open every .xlsx in şubeler` opens all Excel files in the folder `şubeler`, in the order of their names. A file that is put there tomorrow is read without a
+  change in the task. `Use` names the folder the same way: `Use  every .xlsx in şubeler`.
+- The folders inside it, such as `old`, and the files Excel makes while a file is open (`~$...`) are not read. `try` and `run` list the files that were opened.
+- An empty folder stops the task. The result is saved somewhere else: `Save` into the same folder is refused, because the next run would read it.
 
 ## Call
 
@@ -267,8 +284,10 @@ Show
 Save as <file>
 ```
 
-- The file type must be imported and the file must be written on the `Use` line.
-- It cannot write to a file that the task reads. If it would write over another existing file, it asks.
+- The file is an `.xlsx` or a `.csv` file, and it must be written on the `Use` line.
+- It cannot write to a file that the task reads.
+- If the file is there already, the `Use` line decides: `as output` moves the old one to the folder `old` with the day it was written, `as output replacing old`
+  replaces it without a copy, and without a role `Save` asks before it writes over the file.
 - The saved file cannot be opened again in the same task; use `Call it` for that.
 
 ## Only

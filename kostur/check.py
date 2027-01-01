@@ -4,6 +4,7 @@ from .calls import CalculateStep, SendStep
 from .errors import Fault
 from .evaluate import comparisons
 from .history import identity_of
+from .lines import parameter_name
 from .program import Calculate, Group, Send, walk
 from .schema import Schema
 from .values import Period, RelativeDay
@@ -24,8 +25,21 @@ class _Rules:
         self.task, self.steps, self.report = task, steps, report
         self.identity = folder.identity
         self.allowed = {self.identity(u.name) for u in task.uses if u.kind == "file"}
+        self.folders = {self._place(u.every) for u in task.uses if u.every}  # what `every` lets the task read
+        self.roles = {}  # identity -> the first `Use` entry that gives the file a role
+        for use in task.uses:
+            if use.role and not use.every:
+                self.roles.setdefault(self.identity(use.name), use)
         self.words = {u.name for u in task.uses if u.kind == "step"}
         self.approved = {a.name for a in task.approvals}
+
+    def _place(self, every):
+        return every.extension, self.identity(every.folder)
+
+    def _place_of(self, file):
+        """The `every` that would read a file, as `_place` writes it. None for a file that `every` leaves out."""
+        folder, _, name = file.rpartition("/")
+        return (name.rsplit(".", 1)[1].lower(), self.identity(folder)) if folder and not name.startswith(("~$", ".")) else None
 
     def add(self, step, frames, code, message):
         """Reports at the step; inside a body the call line comes first."""
@@ -46,10 +60,10 @@ class _Rules:
 
     def _starts_with_open(self, steps):
         first = steps[0] if steps else None
-        while isinstance(first, Group) and first.steps:
-            first = first.steps[0]
-        if first is not None and not isinstance(first, (ast.Open, ast.Invalid)):
-            self.report.add(steps[0].line, "K204", "The first step must open a table: Open <file>")
+        if isinstance(first, (Group, Calculate, Send)):
+            self.report.add(first.line, "K204", f"'{first.word}' works on a table that is open already. Write first: Open <file>")
+        elif first is not None and not isinstance(first, (ast.Open, ast.Invalid)):
+            self.report.add(first.line, "K204", "The first step must open a table: Open <file>")
 
     def _sends(self, sends):
         seen = set()
@@ -72,11 +86,23 @@ class _Rules:
                     self.add(step, frames, "U04", message)
 
     def _files(self, sends):
-        reads = [(s.source.name, s, f) for s, f in self.steps if isinstance(s, (ast.Open, ast.Match)) and s.source.kind == "file"]
+        reads = [(file, s, f) for s, f in self.steps for file in ast.files_read(s)]
         saves = [(s.file, s, f) for s, f in self.steps if isinstance(s, ast.Save)]
+        opened = {self._place(s.source.every): s.source.name for s, _ in self.steps if isinstance(s, ast.Open) and s.source.every}
+        for step, frames in self.steps:
+            if isinstance(step, ast.Open) and step.source.every and self._place(step.source.every) not in self.folders:
+                self.add(step, frames, "K310", f"{step.source.name} is not allowed; add {step.source.name} to the Use line.")
         for file, step, frames in reads + saves:
-            if self.identity(file) not in self.allowed:
+            by_folder = not isinstance(step, ast.Save) and (step.source.every or self._place_of(file) in self.folders)
+            if not by_folder and self.identity(file) not in self.allowed:
                 self.add(step, frames, "K310", f"{file} is not allowed; add {file} to the Use line.")
+        for step, frames in self.steps:
+            seen = set()
+            for file in ast.files_read(step):
+                if self.identity(file) in seen:
+                    self.add(step, frames, "K317", f"{file} is written twice in this step, so its rows would count twice. Write it once.")
+                seen.add(self.identity(file))
+        self._roles(reads, saves)
         sources = {self.identity(file) for file, _, _ in reads}
         reserved = {self.identity(file): s.word for s, _ in sends for file in s.driver.reserved}
         targets = set()
@@ -84,20 +110,40 @@ class _Rules:
             identity = self.identity(file)
             if identity in sources:
                 self.add(step, frames, "K312", f"{file} is a file this task reads and cannot be written over. Give it another name.")
+            elif self._place_of(file) in opened:
+                self.add(step, frames, "K312", f"{file} would be read by 'Open {opened[self._place_of(file)]}' in the next run. "
+                         "Save it in another folder.")
             if identity in targets:
                 self.add(step, frames, "K313", f"{file} is saved twice.")
             if identity in reserved:
                 self.add(step, frames, "K313", f"{file} is already used by {reserved[identity]}. Give it another name.")
             targets.add(identity)
 
+    def _roles(self, reads, saves):
+        for use in self.task.uses:
+            first = self.roles.get(self.identity(use.name)) if use.role and not use.every else None
+            if first and (first.role, first.replacing) != (use.role, use.replacing):
+                self.report.add(use.line, "K316", f"{use.name} has two different roles on the Use line. Write it once, with one role.")
+        for role, steps, what in (("output", reads, "opened"), ("input", saves, "written")):
+            for file, step, frames in steps:
+                use = self.roles.get(self.identity(file))
+                if use and use.role == role:
+                    self.add(step, frames, "K316", f"{file} is {what} here, but the Use line {use.line} says 'as {role}'. "
+                             "Change the role there, or take another file here.")
+
     def _unused(self, sends):
         words = {s.word for s, _ in self.steps if isinstance(s, (Send, Calculate, Group))}
         if any(isinstance(s, ast.Invalid) for s, _ in self.steps):
             return
-        files = {self.identity(getattr(s, "file", None) if isinstance(s, ast.Save) else s.source.name) for s, _ in self.steps
-                 if isinstance(s, ast.Save) or (isinstance(s, (ast.Open, ast.Match)) and s.source.kind == "file")}
+        files = {self.identity(file) for s, _ in self.steps
+                 for file in ([s.file] if isinstance(s, ast.Save) else ast.files_read(s))}
+        folders = {self._place_of(file) for s, _ in self.steps for file in ast.files_read(s)}
         for use in self.task.uses:
-            if (use.name not in words) if use.kind == "step" else (self.identity(use.name) not in files):
+            if use.kind == "step":
+                used = use.name in words
+            else:
+                used = self._place(use.every) in folders if use.every else self.identity(use.name) in files
+            if not used:
                 self.report.add(use.line, "U01", f"{use.name} on the Use line is never used.")
         effects = {s.word for s, _ in sends} | ({"Save"} if any(isinstance(s, ast.Save) for s, _ in self.steps) else set())
         for approval in self.task.approvals:
@@ -136,10 +182,37 @@ class CheckContext:
             self.report.fault(self.line, fault)
             return otherwise
 
-    def source_schema(self, file):
+    def source_schema(self, files):
         if self.sources is None:
             return Schema.unknown()
-        return self.sources.schema(file, self.add)
+        return self.sources.schema(files, self.add)
+
+
+class LibraryContext(CheckContext):
+    """Checks the body of a step for every task that may call it: only the columns it is given exist (spec 16.5)."""
+
+    def __init__(self, report, columns):
+        super().__init__(report, None)
+        self.seen = set(columns)  # given or made so far
+
+    def attempt(self, action, otherwise):
+        try:
+            result = action()
+        except Fault as fault:
+            if fault.column is None or fault.column in self.seen:
+                self.report.fault(self.line, fault)
+            else:
+                self.add("K611", self._not_given(fault.column))
+            return otherwise
+        if isinstance(result, Schema):
+            self.seen |= set(result.types)
+        return result
+
+    def _not_given(self, column):
+        name = parameter_name(column)
+        fix = (f"Write '{name}'." if name in map(str, self.seen) else
+               f"Add a parameter, for example '{name}  column', and write '{name}' here; the task then writes '{name}  {column}'.")
+        return f"The library does not know the column '{column}'; it has only its parameters and the columns it makes. {fix}"
 
 
 def check_schemas(steps, ctx, schema=None):
@@ -169,4 +242,4 @@ def _check_group(step, schema, ctx):
     with ctx.report.enter(step.file, step.line):
         result = check_schemas(step.steps, ctx, schema)
     ctx.names = outer
-    return result
+    return result.without(step.own(result.types))

@@ -15,7 +15,7 @@ class Save(Verb):
         return schema
 
     def run(self, step, table, ctx):
-        ctx.effects.append(SaveEffect(step.file, table, ctx.place(step.line)))
+        ctx.effects.append(SaveEffect(step.file, table, ctx.place(step.line), ctx.old_file(step.file)))
         return table
 
     def explain(self, step, today):
