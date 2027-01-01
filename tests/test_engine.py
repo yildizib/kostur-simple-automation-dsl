@@ -76,7 +76,7 @@ def test_empty_field_message_names_the_column():
     w = world(PEOPLE + ["|ece@x|5"])
     compiled, ctx, _ = w.compute(send("Open a.mem\nPost\n  to adres\n  body \"Sayın {ad}\""))
     assert ctx is None
-    assert "'ad' boş" in compiled.report.errors[0].message and "4. satır" in compiled.report.errors[0].message
+    assert "'ad' is empty" in compiled.report.errors[0].message and "row 4" in compiled.report.errors[0].message
 
 
 def test_empty_key_and_invalid_address_are_skipped():
@@ -166,4 +166,4 @@ def test_effect_error_inside_a_library_names_both_places():
     compiled, ctx, _ = w.compute(task("Open a.mem\nN", "mem, l", "a.mem, Post", ASK))
     from kostur.runner import EffectRunner
     EffectRunner(compiled.program, ctx, w.env).apply(ctx.effects)
-    assert (compiled.report.errors[0].line, compiled.report.errors[0].where) == (6, "l.lib, satır 5")
+    assert (compiled.report.errors[0].line, compiled.report.errors[0].where) == (6, "l.lib, line 5")

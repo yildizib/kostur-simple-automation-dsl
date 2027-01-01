@@ -3,10 +3,10 @@
 Both people and AI read the error message. That is why every message line names the problem and, where possible, the fix:
 
 ```
-Satır 9: 'Müsteri' sütunu yok. 'Müşteri' mi demek istediniz? Olanlar: Müşteri, Tutar, E-posta
+Line 9: There is no column 'Müsteri'. Did you mean 'Müşteri'? The columns are: Müşteri, Tutar, E-posta
 ```
 
-The program's messages are still Turkish; E08 makes them English. The tables below quote them as they are printed today.
+The messages of the check phase are English. Those of the run phase (the second table onwards) are still Turkish; E08 makes them English too. The tables quote them as they are printed today.
 Every message ends with a code (`[K301]`). All codes: [spec.md](spec.md), section 15.
 The most common ones follow.
 
@@ -14,23 +14,23 @@ The most common ones follow.
 
 | Message | Cause | Fix |
 |---|---|---|
-| `'Delete' diye bir adım yok.` | a word that is neither in the core nor in an imported library | pick a verb from the list |
-| `'Email' tanınmıyor. Import email ekleyin.` | the library is not imported | add it to the `Import` line |
-| `'.xlsx' tanınmıyor. Import excel ekleyin.` | no library for the file type | add it to the `Import` line |
-| `When satırı anlaşılmadı: ...` | the time does not fit one of the four patterns | write one of the patterns in the message, for example `every Monday at 09:00` |
-| `Email için 'subject' eksik.` | a field is not written | add the missing field below the step |
-| `Total şöyle yazılır: Total <column> by <column>` | a line that does not fit the pattern | use the pattern shown |
-| `'X' sütunu yok.` | the name is wrong, or the column was dropped after `Total` | get the name with `kostur sutunlar`; add it to the `by` list |
-| `'X' sütununda tarih var, ama sayı ile karşılaştırılıyor.` | wrong operator or value | `before`/`after` for dates, `over`/`under` for numbers |
-| `'X' sütununda karışık tipler var.` | a number and a text together in Excel | fix the named line in Excel |
-| `'1.250,50' görevde böyle yazılmaz. 1250.50 yazın.` | Turkish number format | a point for the decimal |
-| `'X' için izin yok. Use satırına ekleyin.` | the file or `Email` is not permitted | add it to `Use` if the person approves |
-| `Email için onay satırı gerekli.` | `Ask me` is missing | `Ask me before Email` |
-| `'X' görevin okuduğu dosya, üzerine yazılamaz.` | `Save` writes to the source | give another file name |
-| `'X' sütunu zaten var.` | `Add` or `Choose` uses an existing name | give a new name |
-| `Choose son satırı otherwise olmalı.` | there is no default value | add `"..." otherwise` |
-| `'Step' yalnızca .lib dosyasında kullanılır.` | a library word in a task | move the definition to a `.lib` file |
-| `Satır 12 (tahsilat.lib, satır 8): ...` | the error is inside the library | look at the fields in the call first, then at the `.lib` file |
+| `'Delete' is not a known step.` | a word that is neither in the core nor in an imported library | pick a verb from the list |
+| `'Email' is not a known step. Write 'Import email'.` | the library is not imported | add it to the `Import` line |
+| `The file type .xlsx is not known. Write 'Import excel'.` | no library for the file type | add it to the `Import` line |
+| `The When line is not understood: ...` | the time does not fit one of the four patterns | write one of the patterns in the message, for example `every Monday at 09:00` |
+| `The step 'Email' is missing fields: subject.` | a field is not written | add the missing field below the step |
+| `It is written like this: Total <column> by <column>` | a line that does not fit the pattern | use the pattern shown |
+| `There is no column 'X'.` | the name is wrong, or the column was dropped after `Total` | get the name with `kostur sutunlar`; add it to the `by` list |
+| `The column 'X' is date; 'over' is used only on a number column.` | wrong operator or value | `before`/`after` for dates, `over`/`under` for numbers |
+| `The column 'X' has values of different types: ...` | a number and a text together in Excel | fix the named line in Excel |
+| `Write '1250.50' instead of '1.250,50'; in a task the decimal sign is a point.` | Turkish number format | a point for the decimal |
+| `X is not allowed; add X to the Use line.` | the file or `Email` is not permitted | add it to `Use` if the person approves |
+| `Sending needs approval; add: Ask me before Email` | `Ask me` is missing | `Ask me before Email` |
+| `X is a file this task reads and cannot be written over. Give it another name.` | `Save` writes to the source | give another file name |
+| `The column 'X' already exists; give it another name.` | `Add` or `Choose` uses an existing name | give a new name |
+| `The last line of a Choose step must be "<template>" otherwise.` | there is no default value | add `"..." otherwise` |
+| `'Step' is used only in a .lib file.` | a library word in a task | move the definition to a `.lib` file |
+| `Line 12 (tahsilat.lib, line 8): ...` | the error is inside the library | look at the fields in the call first, then at the `.lib` file |
 
 ## Found while computing
 

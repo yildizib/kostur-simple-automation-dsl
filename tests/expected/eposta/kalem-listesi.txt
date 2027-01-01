@@ -7,25 +7,25 @@ One reminder per customer, listing every unpaid invoice
 Kullanabildikleri: faturalar.xlsx, musteriler.xlsx, Email
 
 Adımlar:
-  - faturalar.xlsx açılır.
-  - Yalnızca şu satırlar kalır: Ödendi değeri hayır.
-  - 'Müşteri Kodu' değeri aynı olan satırın bilgileri musteriler.xlsx içinden eklenir.
-  - 'Kalem' sütunu eklenir: "{Fatura No} - {Tutar} TL - son ödeme {Son Ödeme}".
-  - Her Müşteri, E-posta için 'Kalem' değerleri alt alta tek metne birleştirilir; yalnızca bu sütunlar kalır.
-  - Her satır için bir Email gönderilir (to: E-posta; subject: "Ödenmemiş faturalarınız"; body: "Sayın {Müşteri}, ödenmemiş faturalarınız:
-{Kalem}"). Aynı 'E-posta' için yalnızca bir kez.
+  - faturalar.xlsx is opened.
+  - Only these rows remain: Ödendi is hayır.
+  - The information of the row with the same 'Müşteri Kodu' is added from musteriler.xlsx.
+  - The column 'Kalem' is added: "{Fatura No} - {Tutar} TL - son ödeme {Son Ödeme}".
+  - For each Müşteri, E-posta, the values of 'Kalem' are joined into one text, one per line; only these columns remain.
+  - One Email is sent for every row (to: E-posta; subject: "Ödenmemiş faturalarınız"; body: "Sayın {Müşteri}, ödenmemiş faturalarınız:
+{Kalem}"). For the same 'E-posta', only once.
 
 Önce size sorulur: Email
 'E-posta' boş olan satır gönderimde atlanır ve bildirilir.
 
 === dene
-  7. satır  faturalar.xlsx açılır.  → 7 satır
-  8. satır  Yalnızca şu satırlar kalır: Ödendi değeri hayır.  → 6 satır
-  9. satır  'Müşteri Kodu' değeri aynı olan satırın bilgileri musteriler.xlsx içinden eklenir.  → 6 satır
- 10. satır  'Kalem' sütunu eklenir: "{Fatura No} - {Tutar} TL - son ödeme {Son Ödeme}".  → 6 satır
- 11. satır  Her Müşteri, E-posta için 'Kalem' değerleri alt alta tek metne birleştirilir; yalnızca bu sütunlar kalır.  → 4 satır
- 12. satır  Her satır için bir Email gönderilir (to: E-posta; subject: "Ödenmemiş faturalarınız"; body: "Sayın {Müşteri}, ödenmemiş faturalarınız:
-{Kalem}"). Aynı 'E-posta' için yalnızca bir kez.  → 2 satır
+  7. satır  faturalar.xlsx is opened.  → 7 satır
+  8. satır  Only these rows remain: Ödendi is hayır.  → 6 satır
+  9. satır  The information of the row with the same 'Müşteri Kodu' is added from musteriler.xlsx.  → 6 satır
+ 10. satır  The column 'Kalem' is added: "{Fatura No} - {Tutar} TL - son ödeme {Son Ödeme}".  → 6 satır
+ 11. satır  For each Müşteri, E-posta, the values of 'Kalem' are joined into one text, one per line; only these columns remain.  → 4 satır
+ 12. satır  One Email is sent for every row (to: E-posta; subject: "Ödenmemiş faturalarınız"; body: "Sayın {Müşteri}, ödenmemiş faturalarınız:
+{Kalem}"). For the same 'E-posta', only once.  → 2 satır
 
 Çalıştırılsaydı:
 - Email: 2 taslak yazılacak
@@ -42,16 +42,16 @@ F-203 - 4.800 TL - son ödeme 21.11.2026
 F-207 - 1.500 TL - son ödeme 20.01.2027
 
 Bildirimler:
-Satır 9: musteriler.xlsx içinde karşılığı yok: M5 [B02]
-Satır 12: 'E-posta' boş, atlandı (faturalar.xlsx 8. satır) [B01]
-Satır 12: 'E-posta' boş, atlandı (faturalar.xlsx 9. satır) [B01]
+Line 9: No match in musteriler.xlsx: M5 [B02]
+Line 12: 'E-posta' is empty, skipped (faturalar.xlsx row 8) [B01]
+Line 12: 'E-posta' is empty, skipped (faturalar.xlsx row 9) [B01]
 
 Bu bir denemeydi; hiçbir şey değişmedi.
 
 === calistir
-Satır 9: musteriler.xlsx içinde karşılığı yok: M5 [B02]
-Satır 12: 'E-posta' boş, atlandı (faturalar.xlsx 8. satır) [B01]
-Satır 12: 'E-posta' boş, atlandı (faturalar.xlsx 9. satır) [B01]
+Line 9: No match in musteriler.xlsx: M5 [B02]
+Line 12: 'E-posta' is empty, skipped (faturalar.xlsx row 8) [B01]
+Line 12: 'E-posta' is empty, skipped (faturalar.xlsx row 9) [B01]
 
 Yapılanlar:
 - Email: 2 taslak yazıldı

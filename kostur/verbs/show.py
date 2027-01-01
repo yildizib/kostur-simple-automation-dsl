@@ -19,4 +19,4 @@ class Show(Verb):
         return table
 
     def explain(self, step):
-        return "Tablo ekranda gösterilir."
+        return "The table is shown on the screen."

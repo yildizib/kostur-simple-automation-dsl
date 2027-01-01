@@ -7,16 +7,16 @@ Masked customer list
 Kullanabildikleri: musteriler.xlsx, paylasim.xlsx
 
 Adımlar:
-  - musteriler.xlsx açılır.
-  - 'maskeli e-posta' sütunu Mask ile hesaplanır (from: E-posta, first: 2, last: 4).
-  - Yalnızca şu sütunlar kalır: Müşteri Kodu, Temsilci, maskeli e-posta.
-  - Tablo paylasim.xlsx dosyasına kaydedilir.
+  - musteriler.xlsx is opened.
+  - The column 'maskeli e-posta' is calculated with Mask (from: E-posta, first: 2, last: 4).
+  - Only these columns remain: Müşteri Kodu, Temsilci, maskeli e-posta.
+  - The table is saved to the file paylasim.xlsx.
 
 === dene
-  7. satır  musteriler.xlsx açılır.  → 4 satır
-  8. satır  'maskeli e-posta' sütunu Mask ile hesaplanır (from: E-posta, first: 2, last: 4).  → 4 satır
- 13. satır  Yalnızca şu sütunlar kalır: Müşteri Kodu, Temsilci, maskeli e-posta.  → 4 satır
- 14. satır  Tablo paylasim.xlsx dosyasına kaydedilir.  → 4 satır
+  7. satır  musteriler.xlsx is opened.  → 4 satır
+  8. satır  The column 'maskeli e-posta' is calculated with Mask (from: E-posta, first: 2, last: 4).  → 4 satır
+ 13. satır  Only these columns remain: Müşteri Kodu, Temsilci, maskeli e-posta.  → 4 satır
+ 14. satır  The table is saved to the file paylasim.xlsx.  → 4 satır
 
 Çalıştırılsaydı:
 - paylasim.xlsx dosyasına 4 satır yazılacak

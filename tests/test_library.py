@@ -48,7 +48,7 @@ def test_call_errors(change, code):
 
 def test_error_in_a_body_names_both_places():
     error = world(gec=LATE).check(task(CALL.replace("due vade", "due ad"), "mem, gec")).report.errors[0]
-    assert error.line == 6 and error.where == "gec.lib, satır 8"
+    assert error.line == 6 and error.where == "gec.lib, line 8"
 
 
 def test_parameter_wins_over_a_column_unless_bracketed():

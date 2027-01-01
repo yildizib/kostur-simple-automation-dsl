@@ -28,4 +28,4 @@ class Choose(Verb):
 
     def explain(self, step):
         cases = "; ".join(f"{explain_condition(c)} ise {describe(t)}" for t, c in step.cases)
-        return f"'{step.name}' sütunu seçilir: {cases + '; ' if cases else ''}hiçbiri değilse {describe(step.default)}."
+        return f"The column '{step.name}' is chosen: {cases + '; ' if cases else ''}if none applies, {describe(step.default)}."

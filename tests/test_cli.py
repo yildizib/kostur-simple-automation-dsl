@@ -113,7 +113,7 @@ def test_columns(capsys):
     assert "1 boş hücre" in capsys.readouterr().out
     orders = str(SAMPLES / "bolge/orders.csv")
     cli.main(["sutunlar", orders, "--format", "en-us"])
-    assert "Date    tarih" in capsys.readouterr().out
+    assert "Date    date" in capsys.readouterr().out
     assert cli.main(["sutunlar", orders, "--format", "yok"]) == 1
     assert cli.main(["sutunlar", str(SAMPLES / "README.md")]) == 1
 

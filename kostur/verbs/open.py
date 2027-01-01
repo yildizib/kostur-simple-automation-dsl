@@ -8,7 +8,7 @@ def table_schema(source, ctx):
     if source.kind == "file":
         return ctx.source_schema(source.name)
     if source.name not in ctx.names:
-        raise Fault("K302", f"'{source.name}' adı verilmemiş; önce 'Call it {source.name}' yazın.")
+        raise Fault("K302", f"The name '{source.name}' was not given; write 'Call it {source.name}' first.")
     return ctx.names[source.name]
 
 
@@ -29,4 +29,4 @@ class Open(Verb):
         return table_of(step.source, ctx)
 
     def explain(self, step):
-        return f"{step.source.name} açılır." if step.source.kind == "file" else f"'{step.source.name}' tablosuna dönülür."
+        return f"{step.source.name} is opened." if step.source.kind == "file" else f"Back to the table '{step.source.name}'."

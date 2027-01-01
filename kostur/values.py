@@ -97,7 +97,7 @@ def parse_literal(raw):
         return RelativeDay(0)
     if m := re.fullmatch(r"([0-9]+) days ago", raw):
         if len(m[1]) > 9 or int(m[1]) > _MAX_DAYS_AGO:
-            raise SyntaxFault("K110", f"'{raw}' takvimin dışına çıkıyor.")
+            raise SyntaxFault("K110", f"'{raw}' is not a date on the calendar.")
         return RelativeDay(int(m[1]))
     try:
         if (day := _calendar_day(raw)) is not None:
@@ -109,7 +109,7 @@ def parse_literal(raw):
     if re.fullmatch(r"-?[0-9.]*,[0-9]+|-?[0-9]{1,3}(\.[0-9]{3}){2,}", raw):
         fixed = raw.replace(".", "").replace(",", ".")
         fixed = re.sub(r"^(-?)\.", r"\g<1>0.", fixed)
-        raise SyntaxFault("K109", f"'{raw}' yerine '{fixed}' yazın; görevde ondalık işareti noktadır.")
+        raise SyntaxFault("K109", f"Write '{fixed}' instead of '{raw}'; in a task the decimal sign is a point.")
     return raw
 
 

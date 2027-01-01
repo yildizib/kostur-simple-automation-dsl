@@ -8,37 +8,37 @@ Ne zaman: her pazartesi 09:00 (kurmak için: kostur zamanla)
 Kullanabildikleri: faturalar.xlsx, musteriler.xlsx, tahsilat.xlsx, Email
 
 Adımlar:
-  - faturalar.xlsx açılır.
-  - Yalnızca şu satırlar kalır: Ödendi değeri hayır.
-  - Yalnızca şu satırlar kalır: Son Ödeme, bugünden önce.
-  - 'gecikme' sütunu eklenir: today - Son Ödeme.
-  - 'Müşteri Kodu' değeri aynı olan satırın bilgileri musteriler.xlsx içinden eklenir.
-  - 'durum' sütunu seçilir: gecikme, 60 değerinden büyük ise "acil"; gecikme, 30 değerinden büyük ise "uyarı"; hiçbiri değilse "hatırlatma".
-  - Bu tabloya 'geciken faturalar' adı verilir.
-  - 'gecikme' sütununa göre büyükten küçüğe sıralanır.
-  - Tablo tahsilat.xlsx dosyasına kaydedilir.
-  - 'geciken faturalar' tablosuna dönülür.
-  - Yalnızca şu satırlar kalır: durum değeri acil veya durum değeri uyarı.
-  - Her Müşteri, E-posta için 'Tutar' toplanır; yalnızca bu sütunlar kalır.
-  - Her satır için bir Email gönderilir (to: E-posta; subject: "Ödeme hatırlatması"; body: "Sayın {Müşteri}, 30 günden fazla gecikmiş {Tutar} TL ödemeniz var."). Aynı 'E-posta' için 7 günde en çok bir kez.
+  - faturalar.xlsx is opened.
+  - Only these rows remain: Ödendi is hayır.
+  - Only these rows remain: Son Ödeme is before today.
+  - The column 'gecikme' is added: today - Son Ödeme.
+  - The information of the row with the same 'Müşteri Kodu' is added from musteriler.xlsx.
+  - The column 'durum' is chosen: gecikme is over 60 ise "acil"; gecikme is over 30 ise "uyarı"; if none applies, "hatırlatma".
+  - This table is named 'geciken faturalar'.
+  - Sorted by the column 'gecikme', largest first.
+  - The table is saved to the file tahsilat.xlsx.
+  - Back to the table 'geciken faturalar'.
+  - Only these rows remain: durum is acil or durum is uyarı.
+  - For each Müşteri, E-posta, 'Tutar' is totalled; only these columns remain.
+  - One Email is sent for every row (to: E-posta; subject: "Ödeme hatırlatması"; body: "Sayın {Müşteri}, 30 günden fazla gecikmiş {Tutar} TL ödemeniz var."). For the same 'E-posta', at most once in 7 days.
 
 Önce size sorulur: Email
 'E-posta' boş olan satır gönderimde atlanır ve bildirilir.
 
 === dene
-  8. satır  faturalar.xlsx açılır.  → 7 satır
-  9. satır  Yalnızca şu satırlar kalır: Ödendi değeri hayır.  → 6 satır
- 10. satır  Yalnızca şu satırlar kalır: Son Ödeme, bugünden önce.  → 5 satır
- 11. satır  'gecikme' sütunu eklenir: today - Son Ödeme.  → 5 satır
- 12. satır  'Müşteri Kodu' değeri aynı olan satırın bilgileri musteriler.xlsx içinden eklenir.  → 5 satır
- 13. satır  'durum' sütunu seçilir: gecikme, 60 değerinden büyük ise "acil"; gecikme, 30 değerinden büyük ise "uyarı"; hiçbiri değilse "hatırlatma".  → 5 satır
- 17. satır  Bu tabloya 'geciken faturalar' adı verilir.  → 5 satır
- 19. satır  'gecikme' sütununa göre büyükten küçüğe sıralanır.  → 5 satır
- 20. satır  Tablo tahsilat.xlsx dosyasına kaydedilir.  → 5 satır
- 23. satır  'geciken faturalar' tablosuna dönülür.  → 5 satır
- 24. satır  Yalnızca şu satırlar kalır: durum değeri acil veya durum değeri uyarı.  → 3 satır
- 25. satır  Her Müşteri, E-posta için 'Tutar' toplanır; yalnızca bu sütunlar kalır.  → 3 satır
- 26. satır  Her satır için bir Email gönderilir (to: E-posta; subject: "Ödeme hatırlatması"; body: "Sayın {Müşteri}, 30 günden fazla gecikmiş {Tutar} TL ödemeniz var."). Aynı 'E-posta' için 7 günde en çok bir kez.  → 2 satır
+  8. satır  faturalar.xlsx is opened.  → 7 satır
+  9. satır  Only these rows remain: Ödendi is hayır.  → 6 satır
+ 10. satır  Only these rows remain: Son Ödeme is before today.  → 5 satır
+ 11. satır  The column 'gecikme' is added: today - Son Ödeme.  → 5 satır
+ 12. satır  The information of the row with the same 'Müşteri Kodu' is added from musteriler.xlsx.  → 5 satır
+ 13. satır  The column 'durum' is chosen: gecikme is over 60 ise "acil"; gecikme is over 30 ise "uyarı"; if none applies, "hatırlatma".  → 5 satır
+ 17. satır  This table is named 'geciken faturalar'.  → 5 satır
+ 19. satır  Sorted by the column 'gecikme', largest first.  → 5 satır
+ 20. satır  The table is saved to the file tahsilat.xlsx.  → 5 satır
+ 23. satır  Back to the table 'geciken faturalar'.  → 5 satır
+ 24. satır  Only these rows remain: durum is acil or durum is uyarı.  → 3 satır
+ 25. satır  For each Müşteri, E-posta, 'Tutar' is totalled; only these columns remain.  → 3 satır
+ 26. satır  One Email is sent for every row (to: E-posta; subject: "Ödeme hatırlatması"; body: "Sayın {Müşteri}, 30 günden fazla gecikmiş {Tutar} TL ödemeniz var."). For the same 'E-posta', at most once in 7 days.  → 2 satır
 
 Çalıştırılsaydı:
 - tahsilat.xlsx dosyasına 5 satır yazılacak
@@ -52,14 +52,14 @@ Adımlar:
     body: Sayın Ayşe Yılmaz, 30 günden fazla gecikmiş 4.800 TL ödemeniz var.
 
 Bildirimler:
-Satır 12: musteriler.xlsx içinde karşılığı yok: M5 [B02]
-Satır 26: 'E-posta' boş, atlandı (faturalar.xlsx 9. satır) [B01]
+Line 12: No match in musteriler.xlsx: M5 [B02]
+Line 26: 'E-posta' is empty, skipped (faturalar.xlsx row 9) [B01]
 
 Bu bir denemeydi; hiçbir şey değişmedi.
 
 === calistir
-Satır 12: musteriler.xlsx içinde karşılığı yok: M5 [B02]
-Satır 26: 'E-posta' boş, atlandı (faturalar.xlsx 9. satır) [B01]
+Line 12: No match in musteriler.xlsx: M5 [B02]
+Line 26: 'E-posta' is empty, skipped (faturalar.xlsx row 9) [B01]
 
 Yapılanlar:
 - tahsilat.xlsx yazıldı (5 satır)

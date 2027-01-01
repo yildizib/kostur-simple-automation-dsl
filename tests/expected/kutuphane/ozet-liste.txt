@@ -7,26 +7,26 @@ Collection list from two libraries
 Kullanabildikleri: faturalar.xlsx, liste.xlsx
 
 Adımlar:
-  - faturalar.xlsx açılır.
+  - faturalar.xlsx is opened.
   - Collect adımı (rapor.lib):
-      - Yalnızca şu satırlar kalır: Ödendi değeri hayır.
+      - Only these rows remain: Ödendi is hayır.
       - Overdue adımı (tahsilat.lib):
-          - Yalnızca şu satırlar kalır: Son Ödeme, bugünden önce.
-          - 'gecikme' sütunu eklenir: today - Son Ödeme.
-          - Yalnızca şu satırlar kalır: gecikme, 30 değerinden büyük.
-      - 'gecikme' sütununa göre büyükten küçüğe sıralanır.
-  - Tablo liste.xlsx dosyasına kaydedilir.
+          - Only these rows remain: Son Ödeme is before today.
+          - The column 'gecikme' is added: today - Son Ödeme.
+          - Only these rows remain: gecikme is over 30.
+      - Sorted by the column 'gecikme', largest first.
+  - The table is saved to the file liste.xlsx.
 
 === dene
-  7. satır  faturalar.xlsx açılır.  → 7 satır
+  7. satır  faturalar.xlsx is opened.  → 7 satır
   8. satır  Collect adımı (rapor.lib):
-     10. satır  Yalnızca şu satırlar kalır: Ödendi değeri hayır.  → 6 satır
+     10. satır  Only these rows remain: Ödendi is hayır.  → 6 satır
      11. satır  Overdue adımı (tahsilat.lib):
-          8. satır  Yalnızca şu satırlar kalır: Son Ödeme, bugünden önce.  → 5 satır
-          9. satır  'gecikme' sütunu eklenir: today - Son Ödeme.  → 5 satır
-         10. satır  Yalnızca şu satırlar kalır: gecikme, 30 değerinden büyük.  → 3 satır
-     15. satır  'gecikme' sütununa göre büyükten küçüğe sıralanır.  → 3 satır
- 12. satır  Tablo liste.xlsx dosyasına kaydedilir.  → 3 satır
+          8. satır  Only these rows remain: Son Ödeme is before today.  → 5 satır
+          9. satır  The column 'gecikme' is added: today - Son Ödeme.  → 5 satır
+         10. satır  Only these rows remain: gecikme is over 30.  → 3 satır
+     15. satır  Sorted by the column 'gecikme', largest first.  → 3 satır
+ 12. satır  The table is saved to the file liste.xlsx.  → 3 satır
 
 Çalıştırılsaydı:
 - liste.xlsx dosyasına 3 satır yazılacak

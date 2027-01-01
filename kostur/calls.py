@@ -6,7 +6,7 @@ from .errors import Fault
 from .evaluate import check_expression, describe, evaluate
 from .history import identity_of, sent_notice
 from .program import Calculate, Send
-from .schema import EMPTY, MIXED, TURKISH, UNKNOWN
+from .schema import EMPTY, MIXED, TYPE_NAMES, UNKNOWN
 from .values import canonical, key_text, kind_of
 from .verbs.add import add_column
 
@@ -23,8 +23,8 @@ def _check_values(step, schema):
         if found == MIXED:
             schema.unmixed(value.column)
         if found not in (wanted, EMPTY, UNKNOWN):
-            hint = f' Metin içinde yazın: "{{{describe(value)}}}"' if wanted == "text" else ""
-            raise Fault("K303", f"'{name}' alanı {TURKISH[wanted]} ister, '{describe(value)}' {TURKISH[found]}.{hint}")
+            hint = f' Write it inside a text: "{{{describe(value)}}}"' if wanted == "text" else ""
+            raise Fault("K303", f"The field '{name}' needs {TYPE_NAMES[wanted]}, but '{describe(value)}' is {TYPE_NAMES[found]}.{hint}")
 
 
 def _fields(step, row, ctx, written={}):
@@ -62,7 +62,7 @@ class CalculateStep:
             except Fault as fault:
                 raise Fault("K507", f"{step.word}: {fault.message} ({row.place()})") from None
             except Exception as error:
-                raise Fault("K507", f"{step.word} hesaplanamadı: {error} ({row.place()})") from error
+                raise Fault("K507", f"{step.word} could not be calculated: {error} ({row.place()})") from error
             if isinstance(result, str):
                 result = result.strip() or None
             try:
@@ -70,13 +70,13 @@ class CalculateStep:
             except TypeError:
                 right = False
             if not right:
-                raise Fault("K507", f"{step.word} {TURKISH[step.result]} yerine başka bir değer üretti ({row.place()}).")
+                raise Fault("K507", f"{step.word} produced something other than {TYPE_NAMES[step.result]} ({row.place()}).")
             return result
         return add_column(table, step.target, value)
 
     def explain(self, step):
         given = ", ".join(f"{n}: {v if isinstance(v, str) else describe(v)}" for n, v in step.values.items())
-        return f"'{step.target}' sütunu {step.word} ile hesaplanır ({given})."
+        return f"The column '{step.target}' is calculated with {step.word} ({given})."
 
 
 class SendStep:
@@ -98,7 +98,7 @@ class SendStep:
             if empty := [n for n, v in fields.items() if v is None]:
                 raise Fault("K504", self._empty_message(step, empty[0], row))
             if step.driver.validate and (problem := step.driver.validate(fields)):
-                ctx.add("B04", f"Atlandı, {problem} ({row.place()})")
+                ctx.add("B04", f"Skipped, {problem} ({row.place()})")
                 continue
             ready.append((row, fields))
         messages = self._once_per(step, ready, ctx) if step.once_per else [(r, f, None) for r, f in ready]
@@ -111,7 +111,7 @@ class SendStep:
         for column in columns:
             skipped = [r for r in rows if r.values[column] is None]
             for row in skipped:
-                ctx.add("B01", f"'{column}' boş, atlandı ({row.place()})")
+                ctx.add("B01", f"'{column}' is empty, skipped ({row.place()})")
             rows = [r for r in rows if r.values[column] is not None]
         return rows
 
@@ -124,20 +124,21 @@ class SendStep:
                     for c in columns(part)] if hasattr(expr, "parts") or hasattr(expr, "left") else []
         cause = next((c for c in columns(step.values[name]) if row.values[c] is None), None)
         if cause is None:
-            return f"'{name}' alanı boş kaldı ({row.place()})."
-        return f"'{name}' alanı boş, çünkü '{cause}' boş ({row.place()}). Atlamak için: Problem {cause} is empty: skip and tell me"
+            return f"The field '{name}' stayed empty ({row.place()})."
+        return (f"The field '{name}' is empty because '{cause}' is empty ({row.place()}). "
+                f"To skip it: Problem {cause} is empty: skip and tell me")
 
     def _once_per(self, step, ready, ctx):
         found, result, sent_before = {}, [], []
         for row, fields in ready:
             value = row.values[step.once_per]
             if value is None:
-                ctx.add("B01", f"'{step.once_per}' boş, atlandı ({row.place()})")
+                ctx.add("B01", f"'{step.once_per}' is empty, skipped ({row.place()})")
                 continue
             key = key_text(value)
             if key in found:
-                raise Fault("K505", f"'{step.once_per}' değeri {key} iki satırda var ({found[key].place()}; {row.place()}). "
-                                    f"Önce tek satırda birleştirin: Total <column> by {step.once_per}, ...")
+                raise Fault("K505", f"The value {key} of '{step.once_per}' is in two rows ({found[key].place()}; {row.place()}). "
+                                    f"Join them into one row first: Total <column> by {step.once_per}, ...")
             found[key] = row
         for row, fields in ready:
             if row.values[step.once_per] is None:
@@ -154,7 +155,7 @@ class SendStep:
     def explain(self, step):
         limit = ""
         if step.once_per:
-            often = f"{step.every_days} günde en çok bir kez" if step.every_days else "yalnızca bir kez"
-            limit = f" Aynı '{step.once_per}' için {often}."
+            often = f"at most once in {step.every_days} days" if step.every_days else "only once"
+            limit = f" For the same '{step.once_per}', {often}."
         fields = "; ".join(f"{n}: {describe(v)}" for n, v in step.values.items())
-        return f"Her satır için bir {step.word} gönderilir ({fields}).{limit}"
+        return f"One {step.word} is sent for every row ({fields}).{limit}"

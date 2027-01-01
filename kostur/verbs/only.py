@@ -18,4 +18,4 @@ class Only(Verb):
         return Table(step.columns, tuple(Row({c: r.values[c] for c in step.columns}, r.origin) for r in table.rows))
 
     def explain(self, step):
-        return f"Yalnızca şu sütunlar kalır: {', '.join(step.columns)}."
+        return f"Only these columns remain: {', '.join(step.columns)}."

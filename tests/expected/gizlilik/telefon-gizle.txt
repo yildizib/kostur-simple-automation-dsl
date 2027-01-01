@@ -7,20 +7,20 @@ Call list without phone numbers
 Kullanabildikleri: arama-listesi.csv, paylasim.csv
 
 Adımlar:
-  - arama-listesi.csv açılır.
+  - arama-listesi.csv is opened.
   - HidePhone adımı (gizle.lib):
-      - 'gizli telefon' sütunu Rewrite ile hesaplanır (from: Telefon, pattern: \d{3}(?=\d{4}$), with: "***").
-  - 'sipariş' sütunu Extract ile hesaplanır (from: Not, pattern: SP-\d+).
-  - Yalnızca şu sütunlar kalır: Ad, gizli telefon, sipariş.
-  - Tablo paylasim.csv dosyasına kaydedilir.
+      - The column 'gizli telefon' is calculated with Rewrite (from: Telefon, pattern: \d{3}(?=\d{4}$), with: "***").
+  - The column 'sipariş' is calculated with Extract (from: Not, pattern: SP-\d+).
+  - Only these columns remain: Ad, gizli telefon, sipariş.
+  - The table is saved to the file paylasim.csv.
 
 === dene
-  7. satır  arama-listesi.csv açılır.  → 2 satır
+  7. satır  arama-listesi.csv is opened.  → 2 satır
   8. satır  HidePhone adımı (gizle.lib):
-      9. satır  'gizli telefon' sütunu Rewrite ile hesaplanır (from: Telefon, pattern: \d{3}(?=\d{4}$), with: "***").  → 2 satır
- 11. satır  'sipariş' sütunu Extract ile hesaplanır (from: Not, pattern: SP-\d+).  → 2 satır
- 15. satır  Yalnızca şu sütunlar kalır: Ad, gizli telefon, sipariş.  → 2 satır
- 16. satır  Tablo paylasim.csv dosyasına kaydedilir.  → 2 satır
+      9. satır  The column 'gizli telefon' is calculated with Rewrite (from: Telefon, pattern: \d{3}(?=\d{4}$), with: "***").  → 2 satır
+ 11. satır  The column 'sipariş' is calculated with Extract (from: Not, pattern: SP-\d+).  → 2 satır
+ 15. satır  Only these columns remain: Ad, gizli telefon, sipariş.  → 2 satır
+ 16. satır  The table is saved to the file paylasim.csv.  → 2 satır
 
 Çalıştırılsaydı:
 - paylasim.csv dosyasına 2 satır yazılacak

@@ -17,11 +17,11 @@ class Count(Verb):
     def check(self, step, schema, ctx):
         check_columns(step.groups, schema, "'by'")
         if "count" in step.groups:
-            raise Fault("K308", "'count' sonuç sütununun adıdır, gruplarda olamaz.")
+            raise Fault("K308", "'count' is the name of the result column and cannot be a group.")
         return schema.only(step.groups).adding("count", NUMBER)
 
     def run(self, step, table, ctx):
         return grouped(table, step.groups, "count", lambda members: Decimal(len(members)))
 
     def explain(self, step):
-        return f"Her {', '.join(step.groups)} için satır sayısı 'count' sütununa yazılır."
+        return f"For each {', '.join(step.groups)}, the number of rows is written to the column 'count'."
