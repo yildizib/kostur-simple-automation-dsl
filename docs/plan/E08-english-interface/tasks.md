@@ -1,0 +1,80 @@
+# E08 english-interface: tasks
+
+## T01 check-messages-english
+status: planned | issue: | branch: | pr: | depends: none
+Goal: Every message that a task meets before it runs, a parse or check error, is English.
+- [ ] E08-T01-C1: The message of each K1xx, K2xx and K3xx error that the parser, the checks and the library reader raise is English, with the same code and the same place in the text.
+- [ ] E08-T01-C2: A test fails when a string of the modules `lines`, `parser`, `check`, `bind`, `expr`, `calls`, `steps`, `values`, `schema`, `table`, `library`, `library_parser` and `kostur/verbs/` has a Turkish letter.
+Out of scope: Messages of the run and of the commands; the names of commands, files and settings.
+Documents: `docs/dil/hatalar.md` (the rows of the check phase)
+
+## T02 run-messages-english
+status: planned | issue: | branch: | pr: | depends: T01
+Goal: What a person reads while a task runs, and the explanation of a task, is English.
+- [ ] E08-T02-C1: The messages of K4xx and K5xx errors, of the questions before sending, of the approval, of the list of waiting work and of the trace are English.
+- [ ] E08-T02-C2: `explain` describes every verb in English sentences; the words of `Format` (`evet`, `hayır`) are data and stay.
+- [ ] E08-T02-C3: The test of T01 covers every module of `kostur/` except `cli.py`.
+Out of scope: Help text and names of commands; settings.
+Documents: `docs/dil/hatalar.md` (the rest of the rows), `docs/dil/fiiller.md` (the sentences of `explain`)
+
+## T03 english-commands
+status: planned | issue: | branch: | pr: | depends: T02
+Goal: A person types English commands and reads English help and output.
+- [ ] E08-T03-C1: `kostur` knows `check`, `explain`, `try`, `debug`, `run`, `prepare`, `approve`, `columns` and `pending`, with the options `--notify` and `--watch`.
+- [ ] E08-T03-C2: An old command such as `dene` ends like any unknown command, with no hint of the new name.
+- [ ] E08-T03-C3: Help, prompts and every line of output of `kostur/cli.py` are English.
+Out of scope: The settings and the scheduler.
+Documents: `docs/dil/spec.md` (the commands), `docs/skills/writing-kostur-tasks/SKILL.md`, `samples/README.md`
+
+## T04 english-settings-and-scheduling
+status: planned | issue: | branch: | pr: | depends: T03
+Goal: The settings, the outbox and the scheduled jobs carry English names and speak English.
+- [ ] E08-T04-C1: The settings are read from `email.toml` with the keys `server`, `port`, `security`, `user`, `sender`, and the password from `KOSTUR_SMTP_PASSWORD`; the old file and variable are not read.
+- [ ] E08-T04-C2: The outbox is `outbox.csv`; a file `giden.csv` is not used.
+- [ ] E08-T04-C3: The launchd and systemd jobs, their labels, their files and the lines of `kostur prepare --list` are English and are made with the new command names.
+- [ ] E08-T04-C4: A missing or wrong setting is a message in English that names the setting by its new name.
+Out of scope: Sending a real e-mail; the user's existing jobs, who schedule again (release note).
+Documents: `docs/dil/kutuphaneler.md`, `docs/dil/hatalar.md`, `libs/README.md`, `samples/README.md`, `docs/architecture/adr/0003-optional-attachment.md` (names only)
+
+## T05 english-library-names
+status: planned | issue: | branch: | pr: | depends: T04
+Goal: The standard libraries have English names and English text.
+- [ ] E08-T05-C1: The library `maskeleme` is `masking`, in `libs/`, in the entry points and in the tests; `import maskeleme` is an unknown library.
+- [ ] E08-T05-C2: The messages and comments of the drivers in `libs/` are English; `tr` and `en-us` keep their names and their Turkish and American data.
+- [ ] E08-T05-C3: The test of T01 covers `libs/`.
+Out of scope: The library `turkish` of E05.
+Documents: `docs/dil/kutuphaneler.md`, `docs/dil/spec.md` (the library names), `libs/README.md`
+
+## T06 english-sample-names
+status: planned | issue: | branch: | pr: | depends: T05
+Goal: The samples, their data and their kept results have English names and English text.
+- [ ] E08-T06-C1: The folders of `samples/` and of `tests/expected/` are `basics`, `email`, `report`, `library`, `privacy`, `region` and `orders`, and every file inside has an English name.
+- [ ] E08-T06-C2: Every sample task, its column names in the data files and its comments are English.
+- [ ] E08-T06-C3: The result of every sample equals its kept result, after the words of the messages and the column names are renamed; the numbers and the drafts are the same.
+Out of scope: New samples; the values in the data.
+Documents: `samples/README.md`, `docs/dil/ornekler.md` (the examples equal the samples)
+
+## T07 english-document-names
+status: planned | issue: | branch: | pr: | depends: T06
+Goal: The documents and the folders of the project have English names, and every link finds its target.
+- [ ] E08-T07-C1: `docs/dil` is `docs/language`, and its files are `spec.md`, `overview.md`, `verbs.md`, `libraries.md`, `errors.md` and `examples.md`.
+- [ ] E08-T07-C2: A test finds every link of every document and of the code that points to a path, and all of them exist.
+- [ ] E08-T07-C3: No file or directory of the repository has a Turkish letter in its name, except the closed record in `docs/plan/` and `docs/superpowers/brainstorm/`, listed in the test.
+Out of scope: The content of the documents, which is English already.
+Documents: all that name a path: `AGENTS.md`, `README.md`, `docs/`, `samples/README.md`, `libs/README.md`
+
+## T08 epic-criteria-and-release-note
+status: planned | issue: | branch: | pr: | depends: T07
+Goal: The epic criteria are proven by tests with their IDs, and a user of 0.1.0 learns what to change.
+- [ ] E08-T08-C1: A test named for each of E08-C1 to E08-C6 exists and passes.
+- [ ] E08-T08-C2: `docs/release-notes/0.2.0.md` lists every old name with its new one (commands, options, settings, variable, library, folders) and says: schedule again, rename the settings and the imports.
+Out of scope: The release itself; the project page.
+Documents: `docs/release-notes/0.2.0.md`, `README.md` (names only)
+
+## T09 english-project-page
+status: planned | issue: | branch: | pr: | depends: T08
+Goal: The project page shows English commands, names and outputs.
+- [ ] E08-T09-C1: `index.html` and `page.js` on `gh-pages` show the new commands, names and outputs, and not one old name.
+- [ ] E08-T09-C2 [manual]: The developer has looked at the page and it reads well.
+Out of scope: The Turkish text of the page, where only the names change; a new design.
+Documents: `gh-pages` (`index.html`, `page.js`)
