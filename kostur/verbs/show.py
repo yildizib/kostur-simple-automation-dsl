@@ -18,5 +18,5 @@ class Show(Verb):
         ctx.show(table)
         return table
 
-    def explain(self, step):
+    def explain(self, step, today):
         return "The table is shown on the screen."

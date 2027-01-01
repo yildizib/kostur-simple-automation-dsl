@@ -120,6 +120,22 @@ An unquoted value is tried in this order:
 - A quoted value is always Text. An empty string `""` in a condition is an error; `is empty` is suggested (K111).
 - Every literal also keeps its raw text (needed in 8.4).
 
+### 3.5 Periods
+
+A period is written only after `in`, in a condition. It is a run of whole days, and both ends belong to it. With `today` = D:
+
+| Written | First day | Last day |
+|---|---|---|
+| `last week` | Monday of the week before the week of D | the Sunday after it |
+| `last month` | day 1 of the month before the month of D | last day of that month |
+| `last year` | 1 January of the year before | 31 December of the year before |
+| `this month` | day 1 of the month of D | last day of the month of D, also if it is still to come |
+| `last <n> days` | D - (n - 1) | D |
+| `next <n> days` | D | D + (n - 1) |
+
+- A week starts on Monday. `last <n> days` and `next <n> days` are n days and both include today; n is 1 or more, else K203, and at most 100000, else K110.
+- Anything else after `in` is K203, and the message lists the forms.
+
 ## 4. Grammar
 
 EBNF: `[ ]` optional, `{ }` zero or more, `|` alternative. Words are separated by at least one whitespace.
@@ -164,8 +180,10 @@ interval      = "every" , positive-integer , "days" ;
 condition     = operand , ( { "and" , operand } | { "or" , operand } ) ;
 operand       = comparison | "(" , condition , ")" ;
 comparison    = column , ( "is empty" | "is not empty" | ( "is" | "is not" ) , ( literal | bracketed-name )
-                         | order , ( literal | column ) | "contains" , literal | list-operator , literal , { "," , literal } ) ;
-order         = "over" | "under" | "at least" | "at most" | "before" | "after" ;
+                         | order , ( literal | column ) | "contains" , literal | list-operator , literal , { "," , literal }
+                         | "in" , period ) ;
+order         = "over" | "under" | "at least" | "at most" | "before" | "after" | "from" | "until" ;
+period        = "last" , ( "week" | "month" | "year" ) | "this" , "month" | ( "last" | "next" ) , positive-integer , "days" ;
 list-operator = "is any of" | "is none of" ;
 
 expression    = term , { ( "+" | "-" ) , term } ;
@@ -183,7 +201,7 @@ columns       = column , { "," , column } ;
    only K201, never a pattern error. If a standard library defines the word, the `Import` line is suggested.
 2. Separator words are searched for outside opaque regions, as whole words, at their **leftmost** occurrence.
 3. In a condition `(` and `)` are symbols everywhere, and the whole words `and` and `or` separate its parts. In each part the leftmost operator
-   (`is`, `over`, `under`, `at least`, `at most`, `before`, `after`, `contains`) separates the column from the value.
+   (`is`, `over`, `under`, `at least`, `at most`, `before`, `after`, `contains`, `in`, `from`, `until`) separates the column from the value.
    `and` and `or` next to each other without parentheses are K114, and the message shows both ways to write the line: `a or b and c` is either
    `(a or b) and c` or `a or (b and c)`. Parentheses may be nested up to 100 deep.
 4. After `is`, the rest is tried in order: exactly `not empty`, exactly `empty`, `any of <values>`, `none of <values>`, `not <value>`, `<value>`.
@@ -193,6 +211,8 @@ columns       = column , { "," , column } ;
    for `şehir is Aydın or İzmir` the message suggests `şehir is any of Aydın, İzmir` and the quotes.
    After an `order` word, what fits none of the forms 1-5 of 3.4 is a column: `Ödenen under Tutar`. After `is` and `is not` only a bracketed name
    is a column: `Teslim Şehri is [Fatura Şehri]`. `contains` and the lists take no column (K203).
+   If `in`, `from` or `until` is the leftmost operator, no period or value follows it, and another operator stands later in the part, the word belongs
+   to a name: `Check in is x` is K107 and the message shows `[Check in]`.
    In the list of `is any of` and `is none of` a comma between two digits without a space is K109: `is any of 1250,50` may be one number or two.
 6. In expressions `(` and `)` are symbols everywhere, `+ - * /` only when surrounded by whitespace. The whole text between symbols is
    one operand: a literal if it matches forms 1-5 of 3.4, otherwise a column (8.3 if it is both). `[2026]` is always a column.
@@ -228,7 +248,7 @@ FormatDef(decimal, thousands, date, yes, no)
 TableRef(kind: file | name, name)
 Arg(name, value: Expr | Quoted(raw), raw)
 Condition = Comparison | Joined(word: and | or, parts: [Condition])          at least two parts
-Comparison(column, operator, values: [Literal | Field])                    none for is empty, several for a list-operator
+Comparison(column, operator, values: [Literal | Field])                    none for is empty, several for a list-operator, a period for in
 Expr = Template(parts: [text | Field(column)]) | BinOp(op, left, right) | Field(column) | Literal(type, value, raw)
 ```
 
@@ -341,6 +361,8 @@ Every row carries the file it came from and the set of its real row numbers ther
 | `over`, `under` | Number | Number | `>`, `<` |
 | `at least`, `at most` | Number | Number | `>=`, `<=` |
 | `before`, `after` | Date | Date | `<`, `>` |
+| `from`, `until` | Date | Date | `>=`, `<=` |
+| `in` | Date | period (3.5) | the day is in the period |
 | `contains` | all | any | the folded rendering contains the literal's folded raw text |
 | `is empty`, `is not empty` | all | none | the cell is Empty, is not Empty |
 
@@ -414,6 +436,8 @@ All stages run, and everything found is listed in line order, then code order. W
 | `Problem` present but no send step | K203 |
 | A name in `Use` or `Ask me` is never used; an imported library is never used | U01 |
 | `When` and a send step present, no `once per` | U02 |
+| `When every month`, and a `Keep` with `in last <n> days`, n from 28 to 31; `in last month` is suggested | U04 |
+| `When every weekday`, and a `Keep` with `is today`; `When every day` and `in last 3 days` are suggested | U04 |
 
 These rules apply **after** `Step` bodies are expanded: everything a library reads, writes or sends must be named in the task's own
 `Use` and `Ask me` lines. A library cannot grant permission.
@@ -613,7 +637,7 @@ The output schema is `S`, the result the remaining rows. One send per remaining 
 |---|---|
 | `kostur check <task>` | section 10; says so if nothing is wrong |
 | `kostur check <x.lib>` | checks a library on its own: syntax, imports, drivers, parameters (16.7) |
-| `kostur explain <task>` | parses, loads the libraries and describes each step in one English sentence; expands `Step` bodies, indented. Needs no data files |
+| `kostur explain <task>` | parses, loads the libraries and describes each step in one English sentence; expands `Step` bodies, indented. A period is shown with its real first and last day of today, as in `try` and `debug`. Needs no data files |
 | `kostur try <task>` | check + compute; row count of each step, effects, notices; `Step` bodies are shown indented |
 | `kostur debug <task> [--watch <value>]` | like `try`; after each step shows the table and the number of dropped rows, and waits |
 | `kostur run <task>` | check + compute + effects |
@@ -725,6 +749,7 @@ contain the line, the offending text and, where there is one, the fix.
 | U01 | unused name in `Use` or `Ask me`, or unused library |
 | U02 | scheduled sending without `once per` |
 | U03 | a number with three decimals may have been meant as thousands |
+| U04 | with this `When` line a condition leaves out days that no run ever looks at |
 | **Notices** | |
 | B01 | row skipped because of an empty value |
 | B02 | no counterpart found in `Match` |
@@ -896,6 +921,8 @@ With the `tr` format; 17.6 has the same for `en-us`.
 | `şehir is none of "a, b", c` | `şehir` | is none of | a, b, c |
 | `Ödenen under Tutar` | `Ödenen` | under | `Tutar` |
 | `a is [b c]` | a | is | [b c] |
+| `Tarih in last month` | `Tarih` | in | last month |
+| `Tarih from 30 days ago` | `Tarih` | from | 30 days ago |
 
 ### 17.4 Behaviour
 
@@ -917,6 +944,9 @@ With the `tr` format; 17.6 has the same for `en-us`.
 | `Keep şehir is not Aydın or şehir is not İzmir` | K314 |
 | `Keep Ödenen under Tutar`, `Ödenen` is Empty in one row | that row is left out |
 | a column `Van`, `Keep şehir is Van` | K315 |
+| `Keep Tarih in last month` on 1 January 2027 | 1-31 December 2026 |
+| `Keep Tarih in last week` on Friday 1 January 2027 | 21-27 December 2026 |
+| `Keep Tarih in next 7 days` on 1 January 2027 | 1-7 January 2027 |
 | column `001, 002, 123`, `Keep Kod is 123` | one row |
 | text `=1+1`, `Save` to xlsx | the cell is text |
 | using a column dropped by `Total` | K301 |

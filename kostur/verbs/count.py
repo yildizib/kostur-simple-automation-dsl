@@ -23,5 +23,5 @@ class Count(Verb):
     def run(self, step, table, ctx):
         return grouped(table, step.groups, "count", lambda members: Decimal(len(members)))
 
-    def explain(self, step):
+    def explain(self, step, today):
         return f"For each {', '.join(step.groups)}, the number of rows is written to the column 'count'."

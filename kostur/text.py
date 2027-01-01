@@ -4,7 +4,7 @@ import re
 from .ast import Name, TableRef
 from .errors import SyntaxFault
 
-OPERATORS = ("is", "over", "under", "at least", "at most", "before", "after", "contains")
+OPERATORS = ("is", "over", "under", "at least", "at most", "before", "after", "contains", "in", "from", "until")
 RESERVED = {"is", "or", "and", "by", "to", "when", "otherwise", "with", "over", "under", "before", "after", "contains", "every",
             "in", "at", "as", "per", "from", "until"}
 _OPAQUE = "\0"

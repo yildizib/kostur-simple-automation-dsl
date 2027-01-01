@@ -114,6 +114,8 @@ Used in `Keep`, `Remove` and `Choose`.
 | `over`, `under` | number | greater, less (without the limit itself) |
 | `at least`, `at most` | number | the limit itself or greater, the limit itself or less |
 | `before`, `after` | date | earlier, later (without that day) |
+| `from`, `until` | date | that day or later, that day or earlier |
+| `in <period>` | date | the day is in the period |
 | `contains` | all | the text seen on the screen contains this |
 | `is empty`, `is not empty` | all | the cell is empty, is filled |
 
@@ -122,9 +124,14 @@ Used in `Keep`, `Remove` and `Choose`.
   `Ödendi is no and (Tutar at least 3000 or gecikme over 60)`. Without them `check` shows both ways to write the line.
 - **Several values of one column:** `şehir is any of Aydın, İzmir`. For "neither of them" write `şehir is none of Aydın, İzmir`;
   `şehir is not Aydın or şehir is not İzmir` is true for every city, so `check` refuses it.
+- **Periods**, always whole days: `in last week` (Monday to Sunday), `in last month`, `in last year`, `in this month`,
+  `in last <n> days`, `in next <n> days`. `last month` is the calendar month before this one. `in last 7 days` and `in next 7 days` are seven days
+  and both include today. A scheduled task needs no change: the period moves with the day of the run. `explain` and `try` show the real
+  first and last day: `Tarih is in last month (today that is 01.11.2026 to 30.11.2026)`.
 - In a list, put a space after the comma: `is any of 1250, 50`. `1250,50` is refused, because it may also be one number.
 - `is` and `contains` ignore case; `I`, `İ`, `ı`, `i` count as the same.
-- **Two columns of the same row:** after `over`, `under`, `at least`, `at most`, `before` and `after` write the name of the other column:
+- **Two columns of the same row:** after `over`, `under`, `at least`, `at most`, `before`, `after`, `from` and `until`
+  write the name of the other column:
   `Ödenen under Tutar`, `Ödeme Tarihi after Vade Tarihi`. After `is` and `is not` write it in brackets: `Teslim Şehri is [Fatura Şehri]`;
   without brackets it is a value. Both columns must have the same type. To compare with a calculation, first make a column with `Add`.
 - If a word is a value and also the name of a column, `check` does not guess: write `[Van]` for the column, `"Van"` for the value.

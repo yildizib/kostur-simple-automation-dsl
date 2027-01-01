@@ -13,23 +13,23 @@ def when_text(when):
     return f"{which} {when.hour:02d}:{when.minute:02d}"
 
 
-def sentence(step):
-    """One sentence for one bound step."""
+def sentence(step, today):
+    """One sentence for one bound step, as it would work today."""
     if isinstance(step, Group):
         return f"The step {step.word} ({step.file}):"
     if isinstance(step, ast.Invalid):
         return "(a step that is not understood)"
-    return STEP_OF[type(step)].explain(step)
+    return STEP_OF[type(step)].explain(step, today)
 
 
-def explain(program):
+def explain(program, today):
     task = program.task
     lines = [task.title or "(task without a title)", ""]
     if task.when is not None:
         lines.append(f"When: {when_text(task.when)} (to set it up: kostur schedule)")
     lines.append(f"It may use: {', '.join(u.name for u in task.uses) or 'no file and no sending'}")
     lines += ["", "Steps:"]
-    lines += [f"  {'    ' * len(frames)}- {sentence(step)}" for step, frames in walk(program.steps)]
+    lines += [f"  {'    ' * len(frames)}- {sentence(step, today)}" for step, frames in walk(program.steps)]
     if task.approvals or task.problems:
         lines.append("")
     if task.approvals:

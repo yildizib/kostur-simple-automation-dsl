@@ -4,7 +4,7 @@ import re
 from .ast import BinOp, Comparison, Field, Joined, Literal, Template
 from .errors import SyntaxFault
 from .text import OPERATORS, Src, parse_name
-from .values import looks_like_thousands, parse_literal
+from .values import PERIODS, looks_like_thousands, parse_literal, parse_period
 
 _ESCAPES = {'""': '"', r"\n": "\n", r"\\": "\\"}
 _MAX_DEPTH = 100
@@ -57,7 +57,7 @@ def _literal(raw, notes):
 # Conditions
 
 _LISTS = {"any": "is any of", "none": "is none of"}
-_ORDER = ("over", "under", "at least", "at most", "before", "after")
+_ORDER = ("over", "under", "at least", "at most", "before", "after", "from", "until")
 _LIST_FOR = {"is": "is any of", "is any of": "is any of", "is not": "is none of", "is none of": "is none of"}
 
 
@@ -164,7 +164,8 @@ def _comparison(src):
     found = src.find(*OPERATORS)
     if not found:
         raise SyntaxFault("K203", "A condition is written like this: <column> is <literal>; instead of is you can use over, under, "
-                                  "at least, at most, before, after, contains, is any of, is none of, is empty, is not empty.")
+                                  "at least, at most, before, after, from, until, in, contains, is any of, is none of, "
+                                  "is empty, is not empty.")
     left, rest = src.cut(found)
     operator = found[0]
     if not left:
@@ -182,7 +183,25 @@ def _comparison(src):
                                       f'If it is a value, use quotes: "{rest.text}"')
         if rest.text == "not" or rest.mask.startswith("not "):
             operator, rest = "is not", rest[4:].strip()
+            if rest.mask.startswith("in ") and parse_period(rest.text[3:]):
+                raise SyntaxFault("K203", f"'is not in' cannot be written. Use Remove: Remove {left.text} {rest.text}")
+    if operator in ("in", "from", "until") and (m := rest.find(*OPERATORS)):
+        value = rest[:m.start()].strip().text
+        if not (parse_period(value) if operator == "in" else value and not isinstance(parse_literal(value), str)):
+            name = src.text[:found.end() + 1 + m.start()].strip()
+            raise SyntaxFault("K107", f"The name '{name}' contains the word '{operator}'. If it is the name of a column, write [{name}].")
+    if operator == "in":
+        return Comparison(column, operator, (_period(rest),))
     return Comparison(column, operator, (_value(rest, operator),))
+
+
+def _period(src):
+    if src.find(*OPERATORS):
+        raise SyntaxFault("K112", "Join two conditions with 'and', and write the column in each of them.")
+    found = parse_period(src.text)
+    if found is None:
+        raise SyntaxFault("K203", f"After 'in' one of these is written: {', '.join(PERIODS)}. It is not: {src.text or 'nothing'}")
+    return Literal(found, src.text)
 
 
 def _values(src, operator):
@@ -208,7 +227,7 @@ def _value(src, operator):
         if operator in ("is", "is not", *_ORDER):
             return Field(parse_name(src))
         raise SyntaxFault("K203", f"After '{operator}' only fixed values can be written, not the column {src.text}. "
-                                  "To compare with a column use is, is not, over, under, at least, at most, before or after.")
+                                  "To compare with a column use is, is not, over, under, at least, at most, before, after, from or until.")
     literal = _literal(src.text, src.notes)
     if not isinstance(literal.value, str):
         return literal

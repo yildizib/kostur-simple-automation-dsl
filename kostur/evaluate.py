@@ -7,10 +7,11 @@ from .errors import Fault
 from .schema import BOOL, DATE, EMPTY, NUMBER, TEXT, TYPE_NAMES, UNKNOWN
 from .values import NUMBERS, RelativeDay, fold, kind_of, other_spellings, render
 
-_NEEDS = {"over": NUMBER, "under": NUMBER, "at least": NUMBER, "at most": NUMBER, "before": DATE, "after": DATE}
+_NEEDS = {"over": NUMBER, "under": NUMBER, "at least": NUMBER, "at most": NUMBER, "before": DATE, "after": DATE,
+          "from": DATE, "until": DATE, "in": DATE}
 _EQUALITY = ("is", "is not", "is any of", "is none of", "is empty", "is not empty")
 _NEGATIVE = ("is not", "is none of")
-_ORDER = {"over": gt, "after": gt, "under": lt, "before": lt, "at least": ge, "at most": le}
+_ORDER = {"over": gt, "after": gt, "under": lt, "before": lt, "at least": ge, "at most": le, "from": ge, "until": le}
 
 
 # Checking
@@ -36,7 +37,8 @@ def _check_comparison(part, schema):
         if isinstance(value, Field):
             _check_columns(part, value.column, column, schema.unmixed(value.column))
         else:
-            _refuse_unclear(value, schema, text=column == TEXT, operator=part.operator)
+            if part.operator != "in":
+                _refuse_unclear(value, schema, text=column == TEXT, operator=part.operator)
             _check_value(part, value, column)
 
 
@@ -77,6 +79,13 @@ def _check_value(part, literal, column):
         raise Fault("K303", f"The column '{part.column}' is {TYPE_NAMES[column]}, but '{literal.raw}' is {TYPE_NAMES[kind]}.")
 
 
+def comparisons(condition):
+    """Every comparison of a condition."""
+    if isinstance(condition, Comparison):
+        return [condition]
+    return [found for part in condition.parts for found in comparisons(part)]
+
+
 def _alternatives(condition):
     """The parts of an `or`, with an `or` in parentheses opened."""
     for part in condition.parts:
@@ -101,7 +110,7 @@ def _refuse_always_true(condition, schema):
         cells = {True, False} if kind == BOOL else {"\0other", *(key(v) for part in parts for v in part.values)}
         if not all(any(_covers(part, cell, key) for part in parts) for cell in (None, *cells)):
             continue
-        message = f"Every row meets this condition: {' or '.join(explain_condition(p) for p in parts)}."
+        message = f"Every row meets this condition: {' or '.join(explain_condition(p, None) for p in parts)}."
         refused = {key(v): v.written for part in parts if part.operator in _NEGATIVE for v in part.values}
         if len(refused) > 1:
             message += f" To leave out all of them write: {parts[0].column.written} is none of {', '.join(refused.values())}"
@@ -172,6 +181,9 @@ def _compare(part, row, run):
         return fold(values[0].raw) in fold(render(cell, run.fmt))
     if operator in _EQUALITY:
         return any(_equal(cell, value, run) for value in values) != (operator in _NEGATIVE)
+    if operator == "in":
+        first, last = values[0].value.resolve(run.today)
+        return first <= cell <= last
     limit = literal_value(values[0], run.today) if isinstance(values[0], Literal) else values[0]
     return _ORDER[operator](cell, limit)
 
@@ -223,16 +235,23 @@ def _day_phrase(value, operator):
     return f"{operator} today" if value.days == 0 else f"{operator} {value.days} days ago"
 
 
-def explain_condition(condition):
+_SAID = {"from": "on or after", "until": "on or before"}
+
+
+def explain_condition(condition, today):
+    """The condition in words; a period is shown with its real days of `today`."""
     if isinstance(condition, Joined):
         return f" {condition.word} ".join(
-            f"({explain_condition(p)})" if isinstance(p, Joined) else explain_condition(p) for p in condition.parts)
+            f"({explain_condition(p, today)})" if isinstance(p, Joined) else explain_condition(p, today) for p in condition.parts)
     column, operator, values = condition.column, condition.operator, condition.values
     if values and isinstance(values[0], Field):
-        words = {"is": "is the same as", "is not": "is not the same as"}.get(operator, f"is {operator}")
+        words = {"is": "is the same as", "is not": "is not the same as"}.get(operator, f"is {_SAID.get(operator, operator)}")
         return f"{column} {words} the column '{values[0].column}'"
-    if operator in ("before", "after"):
-        return f"{column} is {_day_phrase(values[0].value, operator)}"
+    if operator in ("before", "after", "from", "until"):
+        return f"{column} is {_day_phrase(values[0].value, _SAID.get(operator, operator))}"
+    if operator == "in":
+        first, last = values[0].value.resolve(today)
+        return f"{column} is in {values[0].raw} (today that is {render(first)} to {render(last)})"
     if operator in ("is any of", "is none of"):
         return f"{column} {operator} {', '.join(v.written for v in values)}"
     if operator == "contains":

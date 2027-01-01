@@ -57,5 +57,5 @@ class Match(Verb):
             ctx.add("B02", f"No match in {step.source.name}: {', '.join(dict.fromkeys(missing))}")
         return Table(table.columns + tuple(new), tuple(rows))
 
-    def explain(self, step):
+    def explain(self, step, today):
         return f"The information of the row with the same '{step.key}' is added from {step.source.name}."

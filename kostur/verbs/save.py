@@ -18,5 +18,5 @@ class Save(Verb):
         ctx.effects.append(SaveEffect(step.file, table, ctx.place(step.line)))
         return table
 
-    def explain(self, step):
+    def explain(self, step, today):
         return f"The table is saved to the file {step.file}."

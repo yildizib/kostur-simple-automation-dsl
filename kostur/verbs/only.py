@@ -17,5 +17,5 @@ class Only(Verb):
     def run(self, step, table, ctx):
         return Table(step.columns, tuple(Row({c: r.values[c] for c in step.columns}, r.origin) for r in table.rows))
 
-    def explain(self, step):
+    def explain(self, step, today):
         return f"Only these columns remain: {', '.join(step.columns)}."

@@ -150,7 +150,7 @@ driver; do not invent the name of a driver that does not exist, tell the person 
 
 ## Conditions and values
 
-- Operators: `is`, `is not`, `is any of`, `is none of`, `over`, `under`, `at least`, `at most`, `before`, `after`, `contains`, `is empty`, `is not empty`.
+- Operators: `is`, `is not`, `is any of`, `is none of`, `over`, `under`, `at least`, `at most`, `before`, `after`, `from`, `until`, `in <period>`, `contains`, `is empty`, `is not empty`.
 - And, or: both sides are a complete condition, `Ödendi is no and gecikme over 60`. When a line has both, parentheses are required:
   `Ödendi is no and (Tutar at least 3000 or gecikme over 60)`. If such a line gets long, two `Keep` lines are easier to read; they mean `and`.
 - Several values of one column: `şehir is any of Aydın, İzmir`, and for neither of them `şehir is none of Aydın, İzmir`.
@@ -162,8 +162,11 @@ driver; do not invent the name of a driver that does not exist, tell the person 
   `Teslim Şehri is [Fatura Şehri]`, because without them it is a value. Same type only (K303). No calculation in a condition: first `Add fark: Tutar - Ödenen`.
   If one of the two cells is empty the row is left out (except with `is not`): for "not fully paid" write `Ödenen under Tutar or Ödenen is empty`.
 - A bare word that is a value and also the name of a column is refused (K315): `[Van]` is the column, `"Van"` the value.
-- Date: `31.12.2026`, `today`, `30 days ago`; there is no month or year unit (5 years: `before 1825 days ago`, say that it is approximate; 3 years is 1095 days).
-  The month of December: `Keep Tarih after 30.11.2026` and `Keep Tarih before 01.01.2027`; say that you assumed the year. `before today` does not include today.
+- Date: `31.12.2026`, `today`, `30 days ago` (5 years: `before 1825 days ago`, say that it is approximate; 3 years is 1095 days).
+  `from` and `until` include the day, `after` and `before` do not. December 2026: `Keep Tarih from 01.12.2026 and Tarih until 31.12.2026`; say that you assumed the year.
+- Period, only after `in`: `last week` (Monday to Sunday), `last month`, `last year`, `this month`, `last <n> days`, `next <n> days` (n days, today included).
+  There is no other form: no `this week`, `next month`, `last 2 months`. "Last month" is always `Keep Tarih in last month`, never two fixed dates and never
+  `in last 30 days` (U04 in a monthly task). For "not in it" use `Remove`. In a task with `every weekday`, `is today` misses the weekend (U04).
 - Yes/no: `yes`, `no`.
 - Number: `1250.50`. A decimal point, no thousands separator.
 - Calculation: `+ - * /` and parentheses, with a space on both sides. `date - date` gives the number of days; a number is not added to a date.

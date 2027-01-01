@@ -32,6 +32,32 @@ class RelativeDay:
 
 
 @dataclass(frozen=True)
+class Period:
+    """A run of whole days around today, such as `last month` or `next 7 days` (spec 3.5)."""
+    which: str  # "last" | "this" | "next"
+    unit: str  # "week" | "month" | "year" | "days"
+    count: int = 1
+
+    def resolve(self, today):
+        """Its first and last day; both belong to it."""
+        if self.unit == "days":
+            others = timedelta(days=self.count - 1)
+            return (today - others, today) if self.which == "last" else (today, today + others)
+        if self.unit == "week":
+            monday = today - timedelta(days=today.weekday() + 7)
+            return monday, monday + timedelta(days=6)
+        if self.unit == "year":
+            return date(today.year - 1, 1, 1), date(today.year - 1, 12, 31)
+        first = today.replace(day=1)
+        if self.which == "last":
+            return (first - timedelta(days=1)).replace(day=1), first - timedelta(days=1)
+        return first, (first + timedelta(days=31)).replace(day=1) - timedelta(days=1)
+
+
+PERIODS = ("last week", "last month", "last year", "this month", "last 30 days", "next 7 days")
+
+
+@dataclass(frozen=True)
 class Format:
     """How a region writes numbers, dates and yes/no in data (spec 16.9)."""
     decimal: str = ","
@@ -59,7 +85,7 @@ def kind_of(value):
         return Kind.BOOL
     if isinstance(value, Decimal):
         return Kind.NUMBER
-    if isinstance(value, (date, RelativeDay)):
+    if isinstance(value, (date, RelativeDay, Period)):
         return Kind.DATE
     if isinstance(value, str):
         return Kind.TEXT
@@ -111,6 +137,17 @@ def parse_literal(raw):
         fixed = re.sub(r"^(-?)\.", r"\g<1>0.", fixed)
         raise SyntaxFault("K109", f"Write '{fixed}' instead of '{raw}'; in a task the decimal sign is a point.")
     return raw
+
+
+def parse_period(raw):
+    """The period after `in`, or None (spec 3.5)."""
+    if raw in PERIODS[:4]:
+        return Period(*raw.split())
+    if not (m := re.fullmatch(r"(last|next) ([0-9]+) days", raw)) or not int(m[2][:20]):
+        return None
+    if len(m[2]) > 9 or int(m[2]) > _MAX_DAYS_AGO:
+        raise SyntaxFault("K110", f"'{raw}' goes beyond the calendar.")
+    return Period(m[1], "days", int(m[2]))
 
 
 def looks_like_thousands(raw):

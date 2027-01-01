@@ -29,6 +29,8 @@ The most common ones follow.
 | `'Van' is a value and also the name of a column. ...` (K315) | `City is Van` in a table with a column `Van` | `[Van]` for the column, `"Van"` for the value |
 | `The column 'Paid Amount' is number and the column 'City' is text. ...` (K303) | two columns of different types are compared | compare columns of the same type |
 | `There is no column 'X'.` after `over`, `under`, `before`, `after` and similar words | a word there is the name of a column | a number, a date or an existing column |
+| `After 'in' one of these is written: ...` (K203) | `Date in December`, `Date in last 2 months` | a period of the list, or `Date from 01.12.2026 and Date until 31.12.2026` |
+| `'is not in' cannot be written. ...` (K203) | `Keep Date is not in last month` | `Remove Date in last month` |
 | `'1250,50' can be one number or two. ...` (K109) | a comma without a space in `is any of` | `1250.50` for one number, `1250, 50` for two |
 | `The name 'Check in' contains the word 'in'. If it is the name of a column, write [Check in].` (K107) | a word of the language in a name | write the name in brackets |
 | `Write '1250.50' instead of '1.250,50'; in a task the decimal sign is a point.` | Turkish number format | a point for the decimal |
@@ -39,6 +41,15 @@ The most common ones follow.
 | `The last line of a Choose step must be "<template>" otherwise.` | there is no default value | add `"..." otherwise` |
 | `'Step' is used only in a .lib file.` | a library word in a task | move the definition to a `.lib` file |
 | `Line 12 (collection.lib, line 8): ...` | the error is inside the library | look at the fields in the call first, then at the `.lib` file |
+
+## Warnings
+
+They begin with `U` and do not stop the task.
+
+| Message | Cause | Fix |
+|---|---|---|
+| `Months are not equally long, so 'in last 30 days' ...` (U04) | `in last 30 days` in a task with `When every month` | `in last month` |
+| `The task does not run on Saturday and Sunday, ...` (U04) | `is today` in a task with `When every weekday` | `When every day`, or `in last 3 days` |
 
 ## Found while computing
 

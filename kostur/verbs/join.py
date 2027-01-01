@@ -27,6 +27,6 @@ class Join(Verb):
             return "\n".join(shown) if shown else None
         return grouped(table, step.groups, step.column, lines)
 
-    def explain(self, step):
+    def explain(self, step, today):
         return (f"For each {', '.join(step.groups)}, the values of '{step.column}' are joined into one text, "
                 f"one per line; only these columns remain.")

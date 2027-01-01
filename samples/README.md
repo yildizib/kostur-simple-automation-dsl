@@ -23,6 +23,7 @@ Every folder comes with its own data and runs by itself. From the project root:
 | `report` | `representative-report.task` | combining two files with `Match` |
 | | `urgency.task` | `Add`, `Choose`, naming a table and returning to it |
 | | `call-first.task` | `and` and `or` with parentheses, `at least`, `at most`, `is none of` |
+| | `last-month.task` | the periods `in last month` and `in next 14 days`, every month |
 | | `underpaid.task` | comparing two columns of the same row: `under`, `after`, `is [column]` |
 | `email` | `reminder.task` | one e-mail for every invoice, once |
 | | `item-list.task` | one e-mail per customer listing all their unpaid invoices, with `Join` |
@@ -86,6 +87,7 @@ Step and field names of a library stay ASCII (K107), so the library steps there 
 | `rapor` | `temsilci-raporu.task` | `representative-report.task` |
 | | `aciliyet.task` | `urgency.task` |
 | | `önce-aranacaklar.task` | `call-first.task` |
+| | `geçen-ay.task` | `last-month.task` |
 | | `eksik-ödenenler.task` | `underpaid.task` |
 | `eposta` | `hatırlatma.task` | `reminder.task` |
 | | `kalem-listesi.task` | `item-list.task` |
