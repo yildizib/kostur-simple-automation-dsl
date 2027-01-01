@@ -54,11 +54,11 @@ jobs:
             echo "== $task"
             clean/bin/kostur check "$task"
           done
-          clean/bin/kostur try samples/temel/borc-raporu.task
+          clean/bin/kostur try samples/basics/debt-report.task
       - name: Try the install script
         run: |
           sh install.sh
-          ~/.local/bin/kostur check samples/temel/borc-raporu.task
+          ~/.local/bin/kostur check samples/basics/debt-report.task
         env:
           KOSTUR_SOURCE: ${{ github.workspace }}
       - uses: actions/upload-artifact@v7
