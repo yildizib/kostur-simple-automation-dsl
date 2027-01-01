@@ -56,7 +56,7 @@ Done:
 
 === drafts.xlsx
 [Sheet]
-'to' (General) | 'subject' (General) | 'body' (General)
-'harper@example.com' (General) | 'Payment reminder: F-201' (General) | 'Dear Harper Ltd, your invoice F-201 of 12,500.50 USD is overdue.' (General)
-'harper@example.com' (General) | 'Payment reminder: F-202' (General) | 'Dear Harper Ltd, your invoice F-202 of 3,000 USD is overdue.' (General)
-'alice@example.com' (General) | 'Payment reminder: F-203' (General) | 'Dear Alice Young, your invoice F-203 of 4,800 USD is overdue.' (General)
+'to' (General) | 'subject' (General) | 'body' (General) | 'last sent' (General)
+'harper@example.com' (General) | 'Payment reminder: F-201' (General) | 'Dear Harper Ltd, your invoice F-201 of 12,500.50 USD is overdue.' (General) | None (General)
+'harper@example.com' (General) | 'Payment reminder: F-202' (General) | 'Dear Harper Ltd, your invoice F-202 of 3,000 USD is overdue.' (General) | None (General)
+'alice@example.com' (General) | 'Payment reminder: F-203' (General) | 'Dear Alice Young, your invoice F-203 of 4,800 USD is overdue.' (General) | None (General)

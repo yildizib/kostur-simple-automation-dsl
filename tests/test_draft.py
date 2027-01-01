@@ -10,7 +10,7 @@ from tests.test_send_channel import LETTER, SEND, messages, shipped, world
 DRAFT = SEND.replace("Send letter once per who", "Draft letter")
 TO_FILE = DRAFT.replace("Draft letter", "Draft letter as d.mem")
 FILES = "a.mem, d.mem"
-ROWS = [["to", "body"], ["a@x", "Hello a@x"], ["b@x", "Hello b@x"]]
+ROWS = [["to", "body", "last sent"], ["a@x", "Hello a@x", ""], ["b@x", "Hello b@x", ""]]
 
 
 def no_post(w):
@@ -48,8 +48,9 @@ def test_e11_t02_c1_a_draft_keeps_no_history():
         w.run(task(DRAFT, "mem", "a.mem"))
     assert w.env.shown[0] == w.env.shown[1]
     assert w.run(task(SEND, "mem", "a.mem, Send letter", "Ask me before Send letter"))[0] and len(w.sent) == 2
+    history = dict(w.env.files)
     w.run(task(DRAFT, "mem", "a.mem"))
-    assert w.env.shown[-1] == w.env.shown[0]
+    assert w.env.files == history
 
 
 @pytest.mark.parametrize("use, extra, line", [("a.mem, Draft letter", "", "Use"), ("a.mem", "Ask me before Draft letter", "Ask me")])

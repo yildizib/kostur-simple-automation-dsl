@@ -120,7 +120,7 @@ ASK = "Ask me before Post"
     (task(SEND, "mem, post", "a.mem, Post", ASK), []),
     (task(SEND, "mem, post", "a.mem", ASK), ["K310"]),
     (task(SEND, "mem, post", "a.mem, Post"), ["K311"]),
-    (task(SEND.replace(" once per ad", ""), "mem, post", "a.mem, Post", ASK, "every Monday at 09:00"), ["U02"]),
+    (task(SEND.replace("once per ad", "every time"), "mem, post", "a.mem, Post", ASK, "every Monday at 09:00"), []),
     (task(SEND + SEND[10:], "mem, post", "a.mem, Post", ASK), ["K309"]),
     (task("Open a.mem", use=""), ["K310"]),
     (task("Open a.mem\nSave as a.mem", use="a.mem"), ["K312"]),
@@ -135,7 +135,7 @@ def test_permission_rules(text, codes):
 
 
 def test_a_library_cannot_grant_permission():
-    libs = {"l": step("Notify", "adres column,ad column", body="Post\n  to adres\n  body ad", imports="post")}
+    libs = {"l": step("Notify", "adres column,ad column", body="Post every time\n  to adres\n  body ad", imports="post")}
     assert world(**libs).codes(task("Open a.mem\nNotify\n  adres adres\n  ad ad", "mem, l", "a.mem")) == ["K310", "K311"]
     assert world(**libs).codes(task("Open a.mem\nNotify\n  adres adres\n  ad ad", "mem, l", "a.mem, Post", ASK)) == []
 

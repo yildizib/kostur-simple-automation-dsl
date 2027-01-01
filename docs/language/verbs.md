@@ -312,10 +312,11 @@ Draft email  as <file>
 ```
 
 - Prepares the e-mail of every row and sends nothing. Nothing is asked, and `Use` and `Ask me` do not name it.
-- Without a file the e-mails are shown on the screen. With `as taslaklar.xlsx` they are written to that file, with one column for each field; the rules are those of [Save](#save),
+- Without a file the e-mails are shown on the screen. With `as taslaklar.xlsx` they are written to that file, with one column for each field and the column `last sent`; the rules are those of [Save](#save),
   so the file is in `Use`, best `as output`.
+- If this task really sent to an address before, the draft says on which day: below the e-mail on the screen, in the column `last sent` in the file.
 - A scheduled task has nobody at the screen; with `When` the file is required.
-- A draft counts as sent to nobody, so it has no `once per`. Rows with a wrong address or an empty `Problem` column are left out and reported, as in `Send`.
+- A draft counts as sent to nobody, so it has neither `once per` nor `every time`. Rows with a wrong address or an empty `Problem` column are left out and reported, as in `Send`.
 
 ```
 Draft email  as taslaklar.xlsx
@@ -327,6 +328,12 @@ Draft email  as taslaklar.xlsx
 ## Send
 
 ```
+Send email  once per <column>
+Send email  once per <column> every <n> days
+Send email  every time
+```
+
+```
 Send email  once per E-posta every 7 days
   to       E-posta
   subject  "Ödeme hatırlatması"
@@ -334,7 +341,9 @@ Send email  once per E-posta every 7 days
 ```
 
 - Really sends one e-mail for every row, after you approve. `Use` has `Send email`, and the task ends with `Ask me   before Send email`.
-- `once per E-posta` sends only once to the same value; with `every 7 days` again after 7 days.
+- The line always says how often the same person may get it; without it the task is refused. `once per E-posta` sends only once to the same value; with `every 7 days` again after 7 days;
+  `every time` sends at every run, for example a report to your own team.
+- `a@x.com` and `A@X.com` are the same person.
 - Nothing is imported. The server and the sender are in the file `email.toml`: [libraries.md](libraries.md#e-mail-draft-email-and-send-email).
 
 ## Mask and others

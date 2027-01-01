@@ -61,7 +61,7 @@ def test_e01_c1_e01_t03_c2_e01_t04_c2_e08_t12_c1_from_excel_to_the_draft_of_an_e
     (tmp_path / "acik.task").write_text(TASK, encoding="utf-8")
     run(clean / "kostur", "run", "acik.task", folder=tmp_path, timeout=60)
     assert (tmp_path / "drafts.csv").read_bytes().decode("utf-8-sig") == (
-        "to,subject,body\r\n"
-        'harper@example.com,Your open invoices,"Dear Harper Ltd, your open invoices total 15,500.50 USD."\r\n'
-        'alice@example.com,Your open invoices,"Dear Alice Young, your open invoices total 6,300 USD."\r\n'
+        "to,subject,body,last sent\r\n"
+        'harper@example.com,Your open invoices,"Dear Harper Ltd, your open invoices total 15,500.50 USD.",\r\n'
+        'alice@example.com,Your open invoices,"Dear Alice Young, your open invoices total 6,300 USD.",\r\n'
     )

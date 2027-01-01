@@ -56,7 +56,7 @@ Done:
 
 === taslaklar.xlsx
 [Sheet]
-'to' (General) | 'subject' (General) | 'body' (General)
-'demir@example.com' (General) | 'Ödeme hatırlatması: F-201' (General) | 'Sayın Demir Ltd, F-201 numaralı 12.500,50 TL tutarındaki faturanızın vadesi geçti.' (General)
-'demir@example.com' (General) | 'Ödeme hatırlatması: F-202' (General) | 'Sayın Demir Ltd, F-202 numaralı 3.000 TL tutarındaki faturanızın vadesi geçti.' (General)
-'ayse@example.com' (General) | 'Ödeme hatırlatması: F-203' (General) | 'Sayın Ayşe Yılmaz, F-203 numaralı 4.800 TL tutarındaki faturanızın vadesi geçti.' (General)
+'to' (General) | 'subject' (General) | 'body' (General) | 'last sent' (General)
+'demir@example.com' (General) | 'Ödeme hatırlatması: F-201' (General) | 'Sayın Demir Ltd, F-201 numaralı 12.500,50 TL tutarındaki faturanızın vadesi geçti.' (General) | None (General)
+'demir@example.com' (General) | 'Ödeme hatırlatması: F-202' (General) | 'Sayın Demir Ltd, F-202 numaralı 3.000 TL tutarındaki faturanızın vadesi geçti.' (General) | None (General)
+'ayse@example.com' (General) | 'Ödeme hatırlatması: F-203' (General) | 'Sayın Ayşe Yılmaz, F-203 numaralı 4.800 TL tutarındaki faturanızın vadesi geçti.' (General) | None (General)

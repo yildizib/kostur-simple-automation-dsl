@@ -12,7 +12,7 @@ Every folder comes with its own data and runs by itself. From the project root:
 .venv/bin/kostur try   samples/en/basics/debt-report.task
 ```
 
-`try` changes nothing. `run` writes files. Tasks with `Draft email` send nothing; they show the e-mails or write them to a file. `real-sending.task` and `weekly-collection.task`, which use `Send email`, really send, after your approval.
+`try` changes nothing. `run` writes files. Tasks with `Draft email` send nothing; they show the e-mails or write them to a file. `real-sending.task`, `weekly-collection.task` and `open-total.task`, which use `Send email`, really send, after your approval.
 
 | Folder | Task | What it shows |
 |---|---|---|
@@ -37,6 +37,7 @@ Every folder comes with its own data and runs by itself. From the project root:
 | `email` | `reminder.task` | one e-mail for every invoice, as drafts in the file `drafts.xlsx` |
 | | `item-list.task` | one e-mail per customer listing all their unpaid invoices, with `Join`; the drafts are shown on the screen |
 | | `weekly-collection.task` | report and real e-mail together (needs settings); at most once a week; the report of last week moves to the folder `old` |
+| | `open-total.task` | one e-mail to the same address every Friday, with `every time`; one row made with `Summarize` (needs settings) |
 | | `real-sending.task` | the reminder, really sent with `Send email` (needs settings) |
 | `library` | `very-late.task` | writing and using your own `Step` (`lib/collection.lib`) |
 | | `summary-list.task` | a library that uses another library (`lib/report.lib`) |
@@ -111,6 +112,7 @@ Step and field names of a library stay ASCII (K107), so the library steps there 
 | `eposta` | `hatırlatma.task` | `reminder.task` |
 | | `kalem-listesi.task` | `item-list.task` |
 | | `haftalik-tahsilat.task` | `weekly-collection.task` |
+| | `açık-toplam.task` | `open-total.task` |
 | | `gerçek-gönderim.task` | `real-sending.task` |
 | `kütüphane` | `çok-geciken.task` | `very-late.task` |
 | | `özet-liste.task` | `summary-list.task` |

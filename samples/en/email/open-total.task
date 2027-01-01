@@ -1,0 +1,20 @@
+Weekly total of the unpaid invoices
+
+Import   en-us
+When     every Friday at 16:00
+Use      invoices.xlsx as input, Send email
+
+Do
+  Open   invoices.xlsx
+  Keep   Paid is no
+  Summarize by Paid
+    count         as Invoices
+    total Amount  as Total
+
+  # the same address every Friday, so it is sent every time
+  Send email  every time
+    to       "accounting@example.com"
+    subject  "Unpaid invoices"
+    body     "{Invoices} invoices are not paid yet, {Total} USD in total."
+
+Ask me   before Send email

@@ -276,6 +276,7 @@ class Word(Step):
     fault: Any = None
     broken: bool = False
     file: str | None = None  # of `Draft <channel> as <file>`
+    every_time: bool = False
 
 
 @dataclass(frozen=True)

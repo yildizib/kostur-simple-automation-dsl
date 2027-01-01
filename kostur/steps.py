@@ -11,20 +11,22 @@ from .verbs import CORE_VERBS
 from .verbs.summarize import no_lines, parse_summary
 
 
-def _once_per(src, name):
-    """(column, days) of a library step's own line."""
+def _repeat(src, name):
+    """(column, days, True if `every time`) of a library step's own line."""
     usage = f"{name} once per <column> every <n> days; the fields are written indented on the lines below"
     if not src:
-        return None, None
+        return None, None, False
+    if src.mask == "every time":
+        return None, None, True
     rest = after(src, "once per", usage)
     every = rest.find("every")
     if not every:
-        return parse_name(rest), None
+        return parse_name(rest), None, False
     column, interval = rest.cut(every)
     m = re.fullmatch(r"([0-9]{1,6}) days", interval.text)
     if not m or not int(m[1]):
         raise usage_fault(usage)
-    return parse_name(column), int(m[1])
+    return parse_name(column), int(m[1]), False
 
 
 def _channel(verb, src):
@@ -40,8 +42,8 @@ def _draft_file(src, word):
     """The file of `Draft <channel> as <file>`, or None."""
     if not src:
         return None
-    if src.mask.startswith("once per"):
-        raise SyntaxFault("K203", f"A draft counts as sent to nobody, so it has no 'once per'. Write only: {word}")
+    if m := re.match("once per|every time", src.mask):
+        raise SyntaxFault("K203", f"A draft counts as sent to nobody, so it has no '{m[0]}'. Write only: {word}")
     return parse_file(after(src, "as", f"{word}  or  {word} as <file>; the fields are written indented on the lines below"))
 
 
@@ -145,14 +147,15 @@ class StepReader:
             if word in ("Send", "Draft"):
                 word, src = _channel(word, src)
             once_per = every_days = file = fault = None
+            every_time = False
             try:
                 if drafting:
                     file = _draft_file(src, word)
                 else:
-                    once_per, every_days = _once_per(src, word)
+                    once_per, every_days, every_time = _repeat(src, word)
             except SyntaxFault as found:
                 fault = self.report.diagnostic(number, found.code, found.message)
-            node = ast.Word(word, (), once_per, every_days, fault, file=file, line=number)
+            node = ast.Word(word, (), once_per, every_days, fault, file=file, every_time=every_time, line=number)
             self.block = _Block("word", len(self.steps), number, node)
             self.steps.append(node)
 

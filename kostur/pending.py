@@ -9,6 +9,7 @@ from decimal import Decimal
 from .drivers import Fields
 from .effects import Message, SendEffect, StoredSave
 from .errors import Fault
+from .history import Identity
 from .outputs import ASK, KEEP, REPLACE
 from .values import Format, canonical
 
@@ -88,7 +89,7 @@ def _encode_effect(effect):
                 "data": base64.b64encode(effect.data).decode("ascii")}
     messages = [{"fields": {name: _encode_value(value) for name, value in m.fields.items()}, "key": m.key, "origin": m.origin}
                 for m in effect.messages]
-    return {"kind": "send", "word": effect.word, "driver": effect.driver.name, "identity": effect.identity,
+    return {"kind": "send", "word": effect.word, "driver": effect.driver.name, "identity": list(effect.identity),
             "every_days": effect.every_days, **common, "messages": messages}
 
 
@@ -143,5 +144,5 @@ def _decode_effect(data, fmt, drivers):
                                     lambda value: canonical(value, fmt)),
                              None if m["key"] is None else _text(m["key"]), _text(m["origin"]))
                      for m in data["messages"])
-    every = data["every_days"]
-    return SendEffect(_text(data["word"]), drivers[name], messages, _text(data["identity"]), place, None if every is None else int(every))
+    every = None if data["every_days"] is None else int(data["every_days"])
+    return SendEffect(_text(data["word"]), drivers[name], messages, Identity(*map(_text, data["identity"])), place, every)
