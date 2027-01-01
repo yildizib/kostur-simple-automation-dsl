@@ -21,8 +21,8 @@ class RunContext:
     def add(self, code, message):
         self.report.add(self.line, code, message)
 
-    def source_table(self, file):
-        return self.sources.table(file)
+    def source_table(self, files):
+        return self.sources.table(files)
 
     def old_file(self, file):
         """What `Use` says about an older file of that name (spec 12.3)."""

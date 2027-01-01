@@ -7,14 +7,14 @@ from itertools import islice
 from kostur.drivers import Driver, DriverFault
 
 
-def decode(data):
+def decode(data, name="the file"):
     try:
         return data.decode("utf-8-sig")
     except UnicodeDecodeError:
         try:
             return data.decode("cp1254")
         except UnicodeDecodeError:
-            raise DriverFault("K404", "the character encoding of the file is not known; save it as UTF-8.") from None
+            raise DriverFault("K404", f"the character encoding of {name} is not known; save it as UTF-8.") from None
 
 
 def _records(text, separator):
@@ -44,7 +44,7 @@ def encode(rows, new=True, separator=";"):
 
 
 def read(source):
-    text = decode(source.read_bytes())
+    text = decode(source.read_bytes(), source.name)
     reader = _records(text, find_separator(text))
     grid, start = [], 1
     try:

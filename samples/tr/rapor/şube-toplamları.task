@@ -1,0 +1,15 @@
+Her biri kendi dosyasında duran şube satışları
+
+Import   tr
+Use      şubeler/izmir.csv as input, şubeler/ankara.xlsx as input
+
+Do
+  # iki dosya tek tablo olur; şubeyi dosyanın adı söyler
+  Open   şubeler/izmir.csv, şubeler/ankara.xlsx, file name as Şube
+  Call it bütün satışlar
+  Total  Tutar by Şube as Toplam Satış
+  Show
+
+  Open   bütün satışlar
+  Keep   2 highest Tutar
+  Show

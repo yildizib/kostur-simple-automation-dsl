@@ -46,11 +46,11 @@ class Binder:
 
     def _file_type(self, step, scope):
         if isinstance(step, ast.Save):
-            file, job = step.file, "write"
-        elif isinstance(step, (ast.Open, ast.Match)) and step.source.kind == "file":
-            file, job = step.source.name, "read"
-        else:
-            return
+            self._known_type(step.file, "write", step, scope)
+        for file in ast.files_read(step):
+            self._known_type(file, "read", step, scope)
+
+    def _known_type(self, file, job, step, scope):
         extension = file.rsplit(".", 1)[1].lower()
         library = self.libraries.find_file_type(extension, scope, step.line)
         if library is None:

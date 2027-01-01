@@ -25,7 +25,7 @@ def sentence(step, today):
 def _uses(program):
     """What the `Use` line permits, and what the steps do with each file."""
     steps = [step for step, _ in walk(program.steps)]
-    read = {s.source.name for s in steps if isinstance(s, (ast.Open, ast.Match)) and s.source.kind == "file"}
+    read = {file for s in steps for file in ast.files_read(s)}
     written = {s.file for s in steps if isinstance(s, ast.Save)}
     kinds = {"It may read": [], "It may write": [], "An old file moves to the folder 'old'": [],
              "An old file is replaced, no copy is kept": [], "It may send with": [], "Not used by any step": []}

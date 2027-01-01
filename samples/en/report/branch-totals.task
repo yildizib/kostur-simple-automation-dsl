@@ -1,0 +1,15 @@
+The sales of the branches, each in its own file
+
+Import   en-us
+Use      branches/boston.csv as input, branches/denver.xlsx as input
+
+Do
+  # the two files become one table; the name of the file tells the branch
+  Open   branches/boston.csv, branches/denver.xlsx, file name as Branch
+  Call it all sales
+  Total  Amount by Branch as Total Sales
+  Show
+
+  Open   all sales
+  Keep   2 highest Amount
+  Show

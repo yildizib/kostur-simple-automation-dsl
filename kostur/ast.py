@@ -99,7 +99,8 @@ Condition = Comparison | Joined
 @dataclass(frozen=True)
 class TableRef:
     kind: str  # "file" | "name"
-    name: Name
+    name: Name  # several files: their names with commas
+    files: tuple = ()  # of kind "file": the files, in the order written
 
 
 @dataclass(frozen=True)
@@ -120,6 +121,7 @@ class Step:
 @dataclass(frozen=True)
 class Open(Step):
     source: TableRef
+    into: Name | None = None  # the new column of `file name as`
 
 
 @dataclass(frozen=True)
@@ -334,3 +336,8 @@ class Library:
     files: tuple
     format: Format | None = None
     file: str = ""
+
+
+def files_read(step):
+    """The data files that a step reads."""
+    return step.source.files if isinstance(step, (Open, Match)) else ()

@@ -185,6 +185,8 @@ Written in `Add`.
 - Excel (`.xlsx`) and CSV (`.csv`) files are known by their extension and need no `Import`. In Excel the first sheet is read; in CSV the separator (`;`, tab or `,`) is understood from the file.
 - The header row is the fullest row within the first 10 rows whose cells are all text. Titles above it,
   such as "2026 Invoice List", are skipped.
+- Several files with the same columns are read as one table: `Open izmir.xlsx, ankara.xlsx, file name as Şube`. The rows stand one below the other, and the
+  new column `Şube` says which file a row comes from.
 - Rows that are completely empty are skipped. Two columns with the same name are an error.
 
 ## 9. Scheduling and approving later
