@@ -12,7 +12,7 @@ Out of scope: `Draft email` (T02); `Send without asking` (T08).
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/errors.md`, `docs/language/verbs.md`, `docs/language/libraries.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `libs/README.md`, `samples/`
 
 ## T02 draft-email
-status: verified | issue: github#98 | branch: feature/E11-T02-draft-email | pr: | depends: T01
+status: completed | issue: github#98 | branch: feature/E11-T02-draft-email | pr: #99 (610937f) | depends: T01
 Goal: A person tries out the e-mails of a task without sending anything and sees where the drafts are.
 - [x] E11-T02-C1: `Draft email` shows the drafts on the screen, asks nothing, needs no `Ask me` line and sends nothing.
 - [x] E11-T02-C2: `Draft email as <file>` writes the drafts to a file named in `Use`; for an existing file the rules of `Save` hold.
