@@ -67,3 +67,4 @@ Notes: Which OCR tool is used is decided before the epic is opened.
 - 2027-01-01: 0.2.0, E02, E03, E04, E05, E06, E07: Translate the plan into English; the content does not change
 - 2027-01-01: E08: The developer decided that E08 replaces the Turkish names at once, without support for the old ones, and covers settings, library and file names and the project page too
 - 2027-01-01: E08: The developer decided that file names and directory names become English too
+- 2027-01-01: E08: The developer asked for a task that gives the files in `.kostur/` (lock, pending approvals, send history, scheduler log) English names; added as T10, between T04 and T05; no epic criterion changes

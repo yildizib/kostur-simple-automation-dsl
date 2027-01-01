@@ -36,8 +36,17 @@ Goal: The settings, the outbox and the scheduled jobs carry English names and sp
 Out of scope: Sending a real e-mail; the user's existing jobs, who schedule again (release note).
 Documents: `docs/dil/kutuphaneler.md`, `docs/dil/hatalar.md`, `libs/README.md`, `samples/README.md`, `docs/architecture/adr/0003-optional-attachment.md` (names only)
 
-## T05 english-library-names
+## T10 english-internal-file-names
 status: planned | issue: | branch: | pr: | depends: T04
+Goal: The files that Koştur keeps in the `.kostur/` folder of a task carry English names.
+- [ ] E08-T10-C1: The lock is `.kostur/lock`, the send history is `.kostur/sent.json`, the pending approvals are in `.kostur/pending/` and the scheduler log is `.kostur/scheduler.log`; the old names are not read or written.
+- [ ] E08-T10-C2: A test runs `prepare`, `approve` and `run` in a temporary folder and finds that no file or directory under `.kostur/` has a Turkish letter or an old name.
+- [ ] E08-T10-C3: The documents name the new files, and the release note of T08 lists the old and the new names.
+Out of scope: Reading the old files of 0.1.0: a pending approval or a send history of 0.1.0 is not carried over, and the release note says so.
+Documents: `docs/dil/spec.md` (the lock, the pending store, the send history)
+
+## T05 english-library-names
+status: planned | issue: | branch: | pr: | depends: T10
 Goal: The standard libraries have English names and English text.
 - [ ] E08-T05-C1: The library `maskeleme` is `masking`, in `libs/`, in the entry points and in the tests; `import maskeleme` is an unknown library.
 - [ ] E08-T05-C2: The messages and comments of the drivers in `libs/` are English; `tr` and `en-us` keep their names and their Turkish and American data.
