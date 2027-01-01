@@ -360,7 +360,8 @@ Every row carries the file it came from and the set of its real row numbers ther
 ### 8.3 A word that is a value and a column
 
 An unquoted literal in a condition, also in a list and after `contains`, and an unquoted literal in an expression, is K315 if the table has a column
-with exactly that name: `Add kopya: No` in a table with a column `No`. The program does not guess; the message shows the spelling of the column, `[No]`, and
+with exactly that name: `Add kopya: No` in a table with a column `No`. The program does not guess; the message shows the spelling of the column, `[No]`
+(or says that no column can be written there: in a list and after `contains`), and
 another spelling of the value: quotes for a text, or the same value written differently (`hayır`, `2026.0`). A value given to a parameter of a library step is
 not looked at.
 

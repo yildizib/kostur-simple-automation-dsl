@@ -85,8 +85,9 @@ CLASH = ["row|city|Van|no|2026|paid", "1|Van|x|1|5|evet", "2|x|x|2|6|hayır"]
 
 @pytest.mark.parametrize("step, column, value", [
     ("Keep city is Van", "[Van]", '"Van"'), ("Keep city is not Van", "[Van]", '"Van"'),
-    ("Keep city is any of Bursa, Van", "[Van]", '"Van"'),
-    ("Keep city contains Van", "[Van]", '"Van"'), ("Keep paid is no", "[no]", "hayır"), ("Keep row over 2026", "[2026]", "2026.0"),
+    ("Keep city is any of Bursa, Van", "After 'is any of' no column", '"Van"'),
+    ("Keep city contains Van", "After 'contains' no column", '"Van"'),
+    ("Keep paid is no", "[no]", "hayır"), ("Keep row over 2026", "[2026]", "2026.0"),
     ("Add copy: no", "[no]", "hayır"), ("Add sum: row + 2026", "[2026]", "2026.0")])
 def test_e09_t02_c3_a_word_that_is_a_value_and_a_column_is_refused(step, column, value):
     (code, message), = errors(step, CLASH)

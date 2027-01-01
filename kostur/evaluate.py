@@ -29,14 +29,14 @@ def _check_comparison(part, schema):
     if part.operator in ("is empty", "is not empty", "contains"):
         schema.type(part.column)
         for value in part.values:
-            _refuse_unclear(value, schema, text=True)
+            _refuse_unclear(value, schema, text=True, operator=part.operator)
         return
     column = schema.unmixed(part.column)
     for value in part.values:
         if isinstance(value, Field):
             _check_columns(part, value.column, column, schema.unmixed(value.column))
         else:
-            _refuse_unclear(value, schema, text=column == TEXT)
+            _refuse_unclear(value, schema, text=column == TEXT, operator=part.operator)
             _check_value(part, value, column)
 
 
@@ -49,16 +49,18 @@ def _check_columns(part, other, kind, other_kind):
     raise Fault("K303", f"The column '{part.column}' is {TYPE_NAMES[kind]} and the column '{other}' is {TYPE_NAMES[other_kind]}.{hint}")
 
 
-def _refuse_unclear(literal, schema, text=False):
-    """K315: a bare word that is a value and the name of a column. `text`: it is compared with a text, so quotes are right."""
+def _refuse_unclear(literal, schema, text=False, operator=None):
+    """K315: a bare word that is a value and the name of a column. `text`: it is compared with a text, so quotes are right.
+    A list and `contains` take no column, so brackets are not suggested there."""
     if literal.quoted or literal.given or literal.raw not in schema:
         return
     if text or isinstance(literal.value, str):
         value = f'"{literal.raw}"'
     else:
         value = next((s for s in other_spellings(literal.value, literal.raw) if s not in schema), f'"{literal.raw}"')
-    raise Fault("K315", f"'{literal.raw}' is a value and also the name of a column. "
-                        f"For the column write [{literal.raw}], for the value write {value}")
+    column = (f"After '{operator}' no column can be written" if operator in ("contains", "is any of", "is none of")
+              else f"For the column write [{literal.raw}]")
+    raise Fault("K315", f"'{literal.raw}' is a value and also the name of a column. {column}, for the value write {value}")
 
 
 def _check_value(part, literal, column):
