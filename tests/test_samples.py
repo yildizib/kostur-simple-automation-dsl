@@ -58,7 +58,7 @@ def test_sample(path, tmp_path, capsys, monkeypatch):
         result.append(f"=== {command}\n{found.out}")
     assert contents(folder) == before
     monkeypatch.setattr(env.LocalEnvironment, "ask", lambda self, question: "y")
-    really_sends = "smtp" in path.read_text("utf-8")  # without settings it must stop before doing anything
+    really_sends = "Send email" in path.read_text("utf-8")  # without settings it must stop before doing anything
     assert cli.main(["run", str(folder / path.name)]) == (1 if really_sends else 0)
     ran = capsys.readouterr()
     if really_sends:
@@ -109,5 +109,5 @@ def test_samples_use_the_whole_language():
     text = "\n".join(p.read_text("utf-8") for p in SAMPLES.rglob("*.*") if p.suffix in (".task", ".lib"))
     imported = set(re.findall(r"[\w-]+", " ".join(re.findall(r"^Import +(.+)", text, re.M))))
     assert [verb for verb in CORE_VERBS if not re.search(rf"^ +{verb}\b", text, re.M)] == []
-    assert sorted(set(LIBRARIES.names()) - imported) == ["csv", "excel"]  # never imported
+    assert sorted(set(LIBRARIES.names()) - imported) == ["csv", "excel", "smtp"]  # never imported
     assert ".csv" in text and ".xlsx" in text

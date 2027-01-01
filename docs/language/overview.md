@@ -173,13 +173,13 @@ Written in `Add`.
 2. **First compute, then take effect.** `Save` and sending are applied in order after all steps have been computed
    successfully. If there is an error while computing, no file is written.
 3. **Permission:** a file or e-mail that is not on the `Use` line cannot be reached. A library cannot give itself permission, and it names no file: every file stands in the task.
-4. **Approval:** `Email` does not run without approval. `Save` asks if it would write over an existing file that is not `as output`; the old file of an `as output` moves to the folder `old`.
+4. **Approval:** `Send email` and `Email` do not run without approval. `Save` asks if it would write over an existing file that is not `as output`; the old file of an `as output` moves to the folder `old`.
    If the question cannot be asked, the answer counts as "no".
 5. **The source is protected:** `Save` cannot write to a file that the task opens or matches with.
 6. **Everything skipped is told:** an empty address, a record without a match, an e-mail that was sent before.
 
-`Import email` does not send the e-mail, it writes a draft to the file `outbox.csv`. To really send, write `Import smtp`
-([libraries.md](libraries.md)). The approval question says which of the two it is.
+`Send email` really sends ([libraries.md](libraries.md)); it is written the same way in `Use` and after `Ask me before`. The step `Email` with `Import email` does not
+send, it writes a draft to the file `outbox.csv`. The approval question says which of the two it is.
 
 ## 8. Reading a table
 

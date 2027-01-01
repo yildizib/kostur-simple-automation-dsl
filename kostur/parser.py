@@ -4,7 +4,7 @@ import re
 from . import ast
 from .errors import SyntaxFault
 from .library_parser import parse_library
-from .lines import LIBRARY_ONLY, LOWER_NAME, SECTIONS, STEP_WORD, LineReport, content, head_of, names, read_lines
+from .lines import LIBRARY_ONLY, LOWER_NAME, SECTIONS, SENDING, STEP_WORD, LineReport, content, head_of, names, read_lines
 from .steps import StepReader
 from .text import Src, is_file_name, parse_every, parse_file, parse_name
 from .values import fold
@@ -115,7 +115,7 @@ class _TaskParser:
             m = re.match(r"before[ \t]+", rest)
             if not m:
                 raise SyntaxFault("K104", "It is written like this: Ask me before <effect>, ...")
-            self.approvals += names(rest[m.end():], STEP_WORD, number, "effect name")
+            self.approvals += names(rest[m.end():], rf"{SENDING}|{STEP_WORD}", number, "effect name")
         else:
             self.problems.append(self._problem(Src.of(rest), number))
 
@@ -140,7 +140,7 @@ class _TaskParser:
                 raise SyntaxFault("K203", f"'{whole}' is not understood. It is written like this: <file> as input, <file> as output "
                                   "or <file> as output replacing old. "
                                   "If 'as' belongs to the name of the file, write the name in square brackets.")
-        if re.fullmatch(STEP_WORD, src.text):
+        if re.fullmatch(rf"{SENDING}|{STEP_WORD}", src.text):
             if role:
                 raise SyntaxFault("K203", f"Only a file is input or output; write only {src.text}.")
             return ast.Resource("step", src.text, number)

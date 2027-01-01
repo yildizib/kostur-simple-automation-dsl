@@ -58,7 +58,7 @@ Each line is of the first kind that matches:
 - If the title line starts with a section word, the title is missing (K102).
 - Section words: `Import`, `When`, `Use`, `Do`, `Ask me`, `Problem`, in this order (K103). All but `Problem` appear at
   most once (K103). `Do` is required and has at least one step (K105).
-- `Library`, `Step`, `File`, `Format` and `Native` are only valid in `.lib` files; in a task they are K202.
+- `Library`, `Step`, `File`, `Channel`, `Format` and `Native` are only valid in `.lib` files; in a task they are K202.
 - Nothing else is written on the `Do` line. The other sections have their content on the same line, and it cannot be empty (K104).
 - A `When` line that does not follow the grammar is K113; the message lists the four forms: `every day at 09:00`, `every weekday at 09:00`,
   `every Monday at 09:00`, `every month on day 1 at 09:00`. `weekday` is Monday to Friday. Day names are compared folded. The hour is 0-23 with one
@@ -152,15 +152,15 @@ day-name      = "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Sa
 day           = 1 .. 28 ;
 time          = hour , ":" , minute ;
 use           = "Use" , resource , { "," , resource } ;
-resource      = step-word | file , [ "as" , ( "input" | "output" , [ "replacing old" ] ) ] | every-file , [ "as" , "input" ] ;
+resource      = step-word | "Send" , channel | file , [ "as" , ( "input" | "output" , [ "replacing old" ] ) ] | every-file , [ "as" , "input" ] ;
 every-file    = "every" , "." , extension , "in" , folder ;
 do            = "Do" , step , { step } ;
 ask-me        = "Ask me" , "before" , effect , { "," , effect } ;
-effect        = step-word | "Save" ;
+effect        = step-word | "Send" , channel | "Save" ;
 problem       = "Problem" , column , "is empty: skip and tell me" ;
 
 step          = open | call | match | keep | pick | remove | fill | add | choose
-              | sort | total | average | count | summarize | join | show | save | only | word ;
+              | sort | total | average | count | summarize | join | show | save | only | send | word ;
 
 open          = "Open" , ( ( file , { "," , file } | every-file ) , [ "," , "file name as" , new-column ] | given-name ) ;
 call          = "Call" , "it" , given-name ;
@@ -184,6 +184,7 @@ join          = "Join" , column , "by" , columns ;
 show          = "Show" ;
 save          = "Save" , "as" , file ;
 only          = "Only" , columns ;
+send          = "Send" , channel , [ "once per" , column , [ interval ] ] , { field } ;
 word          = step-word , [ "once per" , column , [ interval ] ] , { field } ;
 field         = field-name , ( string | expression ) ;
 interval      = "every" , positive-integer , "days" ;
@@ -210,7 +211,9 @@ columns       = column , { "," , column } ;
 
 1. If the first word of a step is not a core verb, the line is parsed as `word`; the checker decides whether it is defined.
    A line that does not fit its core verb's pattern is K203, and the message shows the correct pattern. An undefined word gets
-   only K201, never a pattern error. If a standard library defines the word, the `Import` line is suggested.
+   only K201, never a pattern error. If a standard library defines the word, the `Import` line is suggested; if the word
+   is the name of a channel (`Email`), `Send email` is.
+   `Send` is always followed by a channel, in lowercase ASCII letters (K203); `Send` and the channel together are the word of the step.
 2. Separator words are searched for outside opaque regions, as whole words, at their **leftmost** occurrence.
 3. In a condition `(` and `)` are symbols everywhere, and the whole words `and` and `or` separate its parts. In each part the leftmost operator
    (`is`, `over`, `under`, `at least`, `at most`, `before`, `after`, `contains`, `in`, `from`, `until`) separates the column from the value.
@@ -503,7 +506,7 @@ All stages run, and everything found is listed in line order, then code order. W
 |---|---|
 | The first step must be `Open`. A library step works on a table that is open already, so it cannot be the first | K204 |
 | Every file used must be in `Use` | K310 |
-| Every send step used (`Native send`) must be in `Use` | K310 |
+| Every send step used (`Native send`) must be in `Use`, a channel as `Send <channel>` | K310 |
 | Every send step used needs `Ask me before <step>` | K311 |
 | A file `as input` cannot be a `Save` target, a file `as output` cannot be read with `Open` or `Match`, and a file has one role | K316 |
 | A `Save` target cannot be a file the task reads with `Open` or `Match` (regardless of order), nor one that its `Open every` would read next time | K312 |
@@ -618,6 +621,8 @@ A `Word` node is bound to the `Step` definition with its name.
 - **Check:** the word is defined (K201). Every parameter is given exactly once: extra or repeated is K207, missing K208.
   Values follow 16.4. `once per` is only allowed on `send` steps (K203); the `every` number is at least 1 (K203).
 - **With a `Do` body:** 16.5. **`Native calculate`:** 16.6. **`Native send`:** section 13.
+
+- **`Send <channel>`** is bound to the `Channel` definition with that name (16.1) and is a send step: section 13.
 
 ### 11.13 Only
 
@@ -738,7 +743,7 @@ nothing is done.
 
 ## 13. Send steps
 
-Steps defined with `Native send`, such as `Email`. The rules below belong to the core; a library cannot change them.
+Steps defined with `Native send`, such as `Send email`. The rules below belong to the core; a library cannot change them.
 
 ### 13.1 Checking
 
@@ -883,7 +888,7 @@ contain the line, the offending text and, where there is one, the fix.
 | K607 | two libraries with the same name |
 | K608 | invalid parameter definition |
 | K609 | invalid `Format` definition |
-| K610 | `Import` of a library that brings only file types; the message shows the line without it |
+| K610 | `Import` of a library that brings only file types or channels; the message shows what to write instead |
 | K611 | a library uses a column that it was not given and did not make |
 | K612 | a library opens, matches or saves a file |
 | **Warnings** | |
@@ -908,17 +913,17 @@ contain the line, the offending text and, where there is one, the fix.
 
 ## 16. Libraries
 
-A library is a reusable piece of automation. It defines three things: **`Step`** (a new step word), **`File`** (a new file type) and
-**`Format`** (how a region writes numbers, dates and yes/no).
+A library is a reusable piece of automation. It defines four things: **`Step`** (a new step word), **`File`** (a new file type),
+**`Channel`** (a way to send, used with `Send`) and **`Format`** (how a region writes numbers, dates and yes/no).
 
 ### 16.1 File and grammar
 
 The file is `<name>.lib`; encoding and line rules are those of section 1. The name on the `Library` line equals the file name (K602).
-`Library`, `Import`, `Step`, `File`, `Format`, `Do` and `Native` are written at column 0, parameters, format fields and steps indented.
+`Library`, `Import`, `Step`, `File`, `Channel`, `Format`, `Do` and `Native` are written at column 0, parameters, format fields and steps indented.
 
 ```ebnf
 library       = "Library" , library-name , [ import ] , definition , { definition } ;
-definition    = step-def | file-def | format-def ;
+definition    = step-def | file-def | channel-def | format-def ;
 step-def      = "Step" , step-word , { parameter } , ( do | native-job ) ;
 parameter     = field-name , type ;
 type          = "text" | "number" | "date" | "yes/no" | "column" | "new column" | "pattern" ;
@@ -926,6 +931,7 @@ native-job    = "Native" , ( "send with" , driver
                            | "calculate with" , driver , "," , "gives" , result-type ) ;
 result-type   = "text" | "number" | "date" | "yes/no" ;
 file-def      = "File" , "." , extension , "Native" , file-job , { "," , file-job } ;
+channel-def   = "Channel" , channel , { parameter } , native-job ;                       (* native-job: only `send with` *)
 file-job      = ( "read" | "write" ) , "with" , driver ;
 format-def    = "Format" , format-field , { format-field } ;
 format-field  = ( "decimal" | "thousands" | "date" | "yes" | "no" ) , string ;
@@ -940,11 +946,11 @@ written `no`, and a text such as `"İzmir"` stands in quotes. The names of the d
 
 - `Import x` looks for `lib/x.lib` in the task folder, then in the standard library folder. Found in both: K607;
   neither silently hides the other. Found in neither: K601.
-- A standard library that defines **only** file types is never imported: it is loaded when a file with its extension is used. Naming it on an
-  `Import` line is K610, and the message shows the line without it. A file type of your own, in `lib/`, is imported like every library;
-  for the files that import it, it comes before the standard one of the same extension.
+- A standard library that defines **only** file types or channels is never imported: it is loaded when a file with its extension, or `Send` with its
+  channel, is used. Naming it on an `Import` line is K610, and the message shows what to write instead. A file type or a channel of your own, in `lib/`,
+  is imported like every library; for the files that import it, it comes before the standard one of the same name.
 - Libraries may import each other. A cycle is K603. A library is loaded once per run.
-- Across **all** loaded libraries, step words and extensions must be unique, and a core verb cannot be redefined (K604).
+- Across **all** loaded libraries, step words, channels and extensions must be unique, and a core verb or `Send` cannot be redefined (K604).
 
 ### 16.3 Visibility
 
@@ -1146,13 +1152,15 @@ With the `tr` format; 17.6 has the same for `en-us`.
 | `Import excel, email` | K610, `Import email` shown |
 | `Import excel` | K610, "Delete the Import line." |
 | `Open a.pdf`, a type that no library defines | K401, the known types in the message |
-| `Email` without `Import email` | K201, `Import email` suggested |
+| `Email` without `Import email` | K201, `Send email` suggested |
+| `Import smtp` | K610, `Send email` shown |
+| `Send pigeon`, a channel that no library defines | K201, the known channels in the message |
 | the core package on its own | contains no `xlsx`, `csv` or `email`; its tests run with in-memory test drivers |
 | calling `Overdue` vs. writing its body by hand | the same table |
 | `Email` inside a library, missing from the task's `Use` | K310 |
 | imports `a` → `b` → `a` | K603 |
 | `Step Email` in two libraries | K604 |
-| `Step Keep` | K604 |
+| `Step Keep`, `Step Send` | K604 |
 | `Import tr, en-us` | K604 |
 | `Format` changed between two runs with `once per` | nothing sent again |
 | `lib/email.lib` in the task folder | K607 |
@@ -1245,7 +1253,7 @@ Native   send with outbox
 ```
 
 - In 0.1 the `outbox` driver does not really send: it appends `date;to;subject;body` to `outbox.csv` in the task folder, writing a header if the file is new.
-  For real sending, write `Import smtp` instead of `Import email` (18.7); nothing else in the task changes.
+  To really send, write `Send email` (18.7).
 - `validate`: the address has exactly one `@` with text on both sides, and no whitespace, comma, semicolon or control character. The subject has no line break.
 
 ### 18.4 regex
@@ -1321,14 +1329,14 @@ Other regions are added the same way, as a new `.lib` file.
 ```lib
 Library smtp
 
-Step     Email
+Channel  email
   to       text
   subject  text
   body     text
 Native   send with smtp
 ```
 
-The same `Email` step as 18.3, but it **really sends**. Importing both is K604, so the `Import` line shows which one a task uses.
+`Send email`, with the fields of 18.3, **really sends**. It needs no `Import` line; the step itself says that it sends.
 
 - Settings are in `email.toml` in the task folder:
 

@@ -1,6 +1,6 @@
 Library smtp
 
-Step     Email
+Channel  email
   to       text
   subject  text
   body     text

@@ -13,12 +13,13 @@ what is wanted    how the part works  the lowest-level work the language cannot 
 | Import | What it brings | What does it do? |
 |---|---|---|
 | `email` | `Email` | prepares an e-mail for every row (writes a draft to the file `outbox.csv`) |
-| `smtp` | `Email` | the same step, but **really sends** the e-mail |
 | `masking` | `Mask` | hides the middle of a value with `*` |
 | `regex` | `Rewrite`, `Extract` | replaces by a pattern, takes a part by a pattern |
 | `tr`, `en-us` | `Format` | how numbers, dates and yes/no are written in the data; `tr` if not written |
 
-Excel and CSV files need no `Import`; the extension says it all:
+`Send email` **really sends** an e-mail for every row and needs no `Import` ([below](#real-sending-send-email)).
+
+Excel and CSV files need no `Import` either; the extension says it all:
 
 - `.xlsx`: opens and saves an Excel file; a text with line breaks is shown line by line; a text over 32,767 characters stops the task (K503).
 - `.csv`: opens and saves a CSV file.
@@ -40,9 +41,22 @@ Email  once per Fatura No every 7 days
 - If the same value is in two rows, the task stops; first combine them with `Total ... as ...`.
 - If a field stays empty, the task stops. To skip instead: `Problem E-posta is empty: skip and tell me`.
 
-#### Real sending: `smtp`
+#### Real sending: `Send email`
 
-Write `Import smtp` instead of `Import email`; the `Email` step stays the same. The two are not imported together.
+```
+Use      faturalar.xlsx, Send email
+
+Do
+  Open   faturalar.xlsx
+  Send email  once per Fatura No
+    to       E-posta
+    subject  "Ödeme hatırlatması"
+    body     "Sayın {Müşteri}, {Tutar} TL ödemeniz gecikti."
+
+Ask me   before Send email
+```
+
+`Send email` has the fields and the rules of `Email` above, and it really sends. It is not imported; `Use` and `Ask me before` name it as `Send email`.
 Put `email.toml` in the task folder:
 
 ```toml
@@ -61,7 +75,7 @@ sender   = "Accounting <report@example.com>"
 - If the settings or the password are missing, the task stops without asking and writes no file.
 - If the server does not accept an address, that record is skipped and reported; it is tried again at the next run.
 - If the connection breaks in the middle, the task stops and says to whom the last message went. That message may have arrived; check before running again.
-- Drafts written with `email` do not count as sent; switching to `smtp` does not prevent the real sending.
+- Drafts written with `email` do not count as sent; switching to `Send email` does not prevent the real sending.
 
 ### Mask
 
@@ -141,6 +155,16 @@ Do
   library itself named with `Call it` can be opened and matched in it.
 - **You cannot give permission:** if the library sends e-mail, this must also be written on the `Use` and `Ask me` lines of the task.
 - **Check:** `kostur check lib/collection.lib`
+- **A way to send** that has a driver of its own is a `Channel`. The task imports the library and writes `Send` with the name of the channel:
+
+```lib
+Library letter
+
+Channel  letter
+  to       text
+  body     text
+Native   send with letter
+```
 
 | Parameter type | What does the caller write? |
 |---|---|

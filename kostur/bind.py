@@ -114,13 +114,12 @@ class Binder:
     # Library words
 
     def _word(self, step, scope, bindings):
-        if step.name not in scope.steps:
+        found = self.libraries.find_step(step.name, scope, step.line)
+        if found is None:
             if self.libraries.unresolved:
                 return ast.Invalid(line=step.line)
-            library = self.libraries.suggestion(step.name)
-            hint = f" Write 'Import {library}'." if library else ""
-            raise Fault("K201", f"'{step.name}' is not a known step.{hint}")
-        definition, own = scope.steps[step.name]
+            raise Fault("K201", f"'{step.name}' is not a known step.{self._instead(step.name, scope)}")
+        definition, own = found
         self._use(scope, scope.owners.get(step.name))
         if step.fault:
             raise Fault(step.fault.code, step.fault.message)
@@ -146,6 +145,16 @@ class Binder:
         types.pop(target)
         self._check_constants(step, driver, types, values)
         return Calculate(step.name, driver, types, values, name, native.result, line=step.line)
+
+    def _instead(self, word, scope):
+        """What to write for a word that is not known."""
+        sending = self.libraries.sending_words(scope)
+        if f"Send {word.lower()}" in sending:
+            return f" Write: Send {word.lower()}"
+        if word.startswith("Send "):
+            return f" The known ones: {', '.join(sending)}" if sending else " Import a library that defines this channel."
+        library = self.libraries.suggestion(word)
+        return f" Write 'Import {library}'." if library else ""
 
     def _expand(self, step, definition, own, values):
         if definition.name in self.calls:

@@ -19,7 +19,7 @@ from tests.spec_tables import ROOT
 # old result (T02); nothing else in these files changed.
 RESULTS_OF_0_1_0 = {
     "region/us-orders.txt": "9d9765c1a6f0cf7e",
-    "email/real-sending.txt": "38a1e04b2177688c",
+    "email/real-sending.txt": "09bcd6f262368ea9",
     "email/weekly-collection.txt": "05f355687f44284a",
     "email/reminder.txt": "ba88ced18d3fecae",
     "privacy/masked-list.txt": "825a08e98de94545",

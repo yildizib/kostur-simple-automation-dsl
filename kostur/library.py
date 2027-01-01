@@ -32,7 +32,7 @@ class Libraries:
     def task_scope(self, imports):
         """(Scope, {library name: Format})."""
         scope, formats = Scope(), {}
-        for reference in self._without_file_types(imports):
+        for reference in self._importable(imports):
             found = self._load(reference.name, reference.line)
             if found:
                 self._show(scope, reference.name, found)
@@ -54,27 +54,34 @@ class Libraries:
         """{name: parsed library} of the standard libraries."""
         return {name: parse_library(self.standard.read(name), f"{name}.lib")[0] for name in self.standard.names()}
 
-    def only_file_types(self, name):
-        """Whether a standard library defines nothing but file types; those are known without an import."""
+    def needs_no_import(self, name):
+        """Whether a standard library defines nothing but file types and channels; those are known without an import."""
         library = self._shipped.get(name)
-        return bool(library and library.files and not library.steps and not library.format)
+        return bool(library and (library.files or library.steps) and not library.format and all(s.channel for s in library.steps))
 
-    def _without_file_types(self, imports):
-        """Reports the imports of file types (K610) and returns the others."""
-        needless = list(dict.fromkeys(r.name for r in imports if self.only_file_types(r.name)))
+    def _importable(self, imports):
+        """Reports the imports of file types and channels (K610) and returns the others."""
+        needless = list(dict.fromkeys(r.name for r in imports if self.needs_no_import(r.name)))
         if not needless:
             return imports
         others = [r for r in imports if r.name not in needless]
         types = ", ".join(f".{f.extension}" for name in needless for f in self._shipped[name].files)
         fix = f"Write: Import {', '.join(r.name for r in others)}" if others else "Delete the Import line."
-        self._fail(imports[0].line, "K610", f"{types} files are known without an import. {fix}")
+        known = [f"{types} files"] if types else []
+        words = [step for name in needless for step in self._shipped[name].steps]
+        known += [f"'{step.name}'" for step in words]
+        for step in words:
+            old = step.channel.capitalize()
+            fix = f"{fix.rstrip('.')}; where '{old}' stood, in Use, in Do and after 'Ask me before', write: {step.name}"
+        verb = "are" if types or len(known) > 1 else "is"
+        self._fail(imports[0].line, "K610", f"{' and '.join(known)} {verb} known without an import. {fix}")
         return others
 
     def find_file_type(self, extension, scope, line):
         """The library of an extension that `scope` sees: an imported one, else a standard one. None if there is none."""
         if extension not in scope.files:
             name = next((n for n, library in self._shipped.items()
-                         if self.only_file_types(n) and extension in [f.extension for f in library.files]), None)
+                         if self.needs_no_import(n) and extension in [f.extension for f in library.files]), None)
             if name is None:
                 return None
             if name not in self.loaded:
@@ -82,9 +89,31 @@ class Libraries:
             scope.files[extension] = name
         return scope.files[extension]
 
+    def find_step(self, word, scope, line):
+        """(StepDef, Scope) of a word that `scope` sees: an imported or own one, else a standard channel. None if there is none."""
+        if word not in scope.steps:
+            name = next((n for n, library in self._shipped.items()
+                         if self.needs_no_import(n) and word in [s.name for s in library.steps]), None)
+            if name is None:
+                return None
+            if name not in self.loaded:
+                self._read(name, self.standard.read(name), line)
+            found = self.loaded[name][1].steps.get(word)
+            if found is None:  # the same channel is in another library too, which is reported (K604)
+                self.unresolved = True
+                return None
+            scope.steps[word] = found
+            scope.owners[word] = name
+        return scope.steps[word]
+
+    def sending_words(self, scope):
+        """The `Send <channel>` words that `scope` can use."""
+        shipped = {s.name for name, library in self._shipped.items() if self.needs_no_import(name) for s in library.steps}
+        return sorted(shipped | {word for word, (step, _) in scope.steps.items() if step.channel})
+
     def known_file_types(self, scope):
         """The extensions that `scope` can use, for a message."""
-        shipped = {f.extension for name, library in self._shipped.items() if self.only_file_types(name) for f in library.files}
+        shipped = {f.extension for name, library in self._shipped.items() if self.needs_no_import(name) for f in library.files}
         return ", ".join(f".{extension}" for extension in sorted(shipped | set(scope.files)))
 
     def _load(self, name, line):
@@ -140,11 +169,11 @@ class Libraries:
     def define(self, library, file):
         """Registers the definitions of a parsed library; its body steps are bound later."""
         scope = Scope(file)
-        for reference in self._without_file_types(library.imports):
+        for reference in self._importable(library.imports):
             if found := self._load(reference.name, reference.line):
                 self._show(scope, reference.name, found)
         for step in library.steps:
-            if step.name in CORE_VERBS:
+            if step.name in CORE_VERBS or step.name == "Send":
                 self._fail(step.line, "K604", f"'{step.name}' is a verb of the core and cannot be defined again.")
             elif step.name in self.words:
                 self._fail(step.line, "K604", f"'{step.name}' is also defined in {self.words[step.name]}.")
