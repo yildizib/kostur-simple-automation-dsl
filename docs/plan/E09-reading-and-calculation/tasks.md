@@ -77,12 +77,12 @@ Out of scope: Several summaries at once (T08).
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/verbs.md`, `docs/language/errors.md`, `docs/language/examples.md`, `docs/language/libraries.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `README.md`, `samples/`
 
 ## T08 summarize
-status: in_progress | issue: github#71 | branch: feature/E09-T08-summarize | pr: | depends: T07
+status: verified | issue: github#71 | branch: feature/E09-T08-summarize | pr: | depends: T07
 Goal: A person gets the total, the average, the newest date and the number of rows of each customer in one step.
-- [ ] E09-T08-C1: `Summarize by <column>, ...` with lines `total`, `average`, `highest`, `lowest`, `latest`, `earliest` and `count as` gives one row per group with the named columns in the order of the lines; without `by` it gives one row.
-- [ ] E09-T08-C2: Each line gives the same value as the verb or the choice that does it alone.
-- [ ] E09-T08-C3: A name given twice, a line of the wrong type and a `Summarize` without lines are refused, each with the line it is about.
-- [ ] E09-T08-C4: Empty cells follow the rules of T07, and the notice names the line they belong to.
+- [x] E09-T08-C1: `Summarize by <column>, ...` with lines `total`, `average`, `highest`, `lowest`, `latest`, `earliest` and `count as` gives one row per group with the named columns in the order of the lines; without `by` it gives one row.
+- [x] E09-T08-C2: Each line gives the same value as the verb or the choice that does it alone.
+- [x] E09-T08-C3: A name given twice, a line of the wrong type and a `Summarize` without lines are refused, each with the line it is about.
+- [x] E09-T08-C4: Empty cells follow the rules of T07, and the notice names the line they belong to.
 Out of scope: The median; a text joined inside `Summarize`, for which there is `Join`.
 Documents: `docs/language/spec.md`, `docs/language/verbs.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `samples/`
 
