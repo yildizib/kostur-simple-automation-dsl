@@ -29,12 +29,12 @@ Out of scope: Changing the small `weekly-collection.task`.
 Documents: `samples/README.md`, `samples/`
 
 ## T04 company-data
-status: in_progress | issue: github#122 | branch: feature/E13-T04-company-data | pr: | depends: T03
+status: verified | issue: github#122 | branch: feature/E13-T04-company-data | pr: | depends: T03
 Goal: The files of an invented company lie ready, and anyone can make them again.
-- [ ] E13-T04-C1: The script writes the files of 6 branches, invoices, payments, customers, products and targets for both sets; the same seed gives the same contents as the files in git.
-- [ ] E13-T04-C2: The sales of the branches together have 5,000 to 10,000 rows.
-- [ ] E13-T04-C3: The data has empty cells, names written in different ways, equal amounts and payments that fall short; a test finds each of them.
-- [ ] E13-T04-C4: Every address ends in `example.com`, and the English set has no Turkish word.
+- [x] E13-T04-C1: The script writes the files of 6 branches, invoices, payments, customers, products and targets for both sets; the same seed gives the same contents as the files in git.
+- [x] E13-T04-C2: The sales of the branches together have 5,000 to 10,000 rows.
+- [x] E13-T04-C3: The data has empty cells, names written in different ways, equal amounts and payments that fall short; a test finds each of them.
+- [x] E13-T04-C4: Every address ends in `example.com`, and the English set has no Turkish word.
 Out of scope: The tasks of the company.
 Documents: `samples/README.md`, `samples/`
 
