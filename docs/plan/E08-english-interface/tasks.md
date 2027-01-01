@@ -55,7 +55,7 @@ Out of scope: The library `turkish` of E05.
 Documents: `docs/dil/kutuphaneler.md`, `docs/dil/spec.md` (the library names), `docs/dil/hatalar.md` (one message), `docs/dil/ornekler.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `libs/README.md`
 
 ## T06 english-sample-names
-status: verified | issue: github#42 | branch: feature/E08-T06-english-sample-names | pr: | depends: T05
+status: completed | issue: github#42 | branch: feature/E08-T06-english-sample-names | pr: #43 (64c5b25) | depends: T05
 Goal: The samples, their data and their kept results have English names and English text.
 - [x] E08-T06-C1: The folders of `samples/` and of `tests/expected/` are `basics`, `email`, `report`, `library`, `privacy`, `region` and `orders`, and every file inside has an English name.
 - [x] E08-T06-C2: Every sample task, its column names in the data files and its comments are English.
