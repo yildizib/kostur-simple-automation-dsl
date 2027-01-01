@@ -85,3 +85,9 @@ What came out:
 - coverage of the changed code: the command passed with a threshold of 80% and 15 changed files
 
 The review of the epic is complete for this code.
+
+## Acceptance
+
+Accepted by the developer on 2027-01-01.
+
+Accepted code: 5f872e8d5c46e5b2cae74d67b0a811d01b0c5661
