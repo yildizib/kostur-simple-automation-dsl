@@ -27,7 +27,7 @@ Out of scope: The settings and the scheduler.
 Documents: `docs/dil/spec.md` (the commands), `docs/skills/writing-kostur-tasks/SKILL.md`, `samples/README.md`
 
 ## T04 english-settings-and-scheduling
-status: verified | issue: github#36 | branch: feature/E08-T04-english-settings-and-scheduling | pr: | depends: T03
+status: completed | issue: github#36 | branch: feature/E08-T04-english-settings-and-scheduling | pr: #37 (4a3800c) | depends: T03
 Goal: The settings, the outbox and the scheduled jobs carry English names and speak English.
 - [x] E08-T04-C1: The settings are read from `email.toml` with the keys `server`, `port`, `security`, `user`, `sender`, and the password from `KOSTUR_SMTP_PASSWORD`; the old file and variable are not read.
 - [x] E08-T04-C2: The outbox is `outbox.csv`; a file `giden.csv` is not used.
