@@ -76,7 +76,7 @@ Out of scope: Keeping the prepared files of more than one `Save`.
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `docs/MEMORY.md`
 
 ## T08 send-without-asking
-status: planned | issue: | branch: | pr: | depends: T07
+status: in_progress | issue: github#110 | branch: feature/E11-T08-send-without-asking | pr: | depends: T07
 Goal: A small daily report goes out by itself, and only because the task says so.
 - [ ] E11-T08-C1: A task that sends has either `Send without asking   email, at most <n>` or `Ask me   before Send email`; neither, both, or a missing limit is refused by `check`.
 - [ ] E11-T08-C2: The first run asks, and so does the first run after the task or one of its libraries changed.
@@ -86,7 +86,7 @@ Goal: A small daily report goes out by itself, and only because the task says so
 - [ ] E11-T08-C6: `check` warns about `every time` together with `Send without asking` and suggests `once per <column> every 1 days`.
 - [ ] E11-T08-C7: After every automatic run the person is told how many were sent, to whom, and what waits; a failure is told too.
 Out of scope: A setting for all tasks; a limit for each day.
-Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/errors.md`, `docs/language/examples.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `docs/language/verbs.md`, `docs/architecture/adr/`, `samples/`
+Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/errors.md`, `docs/language/libraries.md`, `docs/language/verbs.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `docs/MEMORY.md`, `docs/architecture/adr/0005-send-without-asking.md`, `README.md`, `samples/`
 
 ## T09 separate-calculation-and-documents
 status: planned | issue: | branch: | pr: | depends: T08

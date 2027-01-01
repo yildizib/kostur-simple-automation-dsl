@@ -7,6 +7,7 @@ from kostur import approval
 from kostur.compiler import Host, compile_task, compute_task
 from kostur.drivers import Driver
 from kostur.env import MemoryEnvironment
+from kostur.permission import permission_of
 from kostur.runner import EffectRunner
 
 LIBS = {
@@ -93,7 +94,9 @@ class World:
         compiled, ctx, _ = self.compute(text)
         if ctx is None:
             return False, [d.code for d in compiled.report.sorted()], None
-        runner = EffectRunner(compiled.program, ctx, self.env)
+        program = compiled.program
+        permission = permission_of(self.env, "t.task", compiled.data, program.task, compiled.libs, program.fmt)
+        runner = EffectRunner(program, ctx, self.env, permission)
         return runner.apply(ctx.effects), [d.code for d in compiled.report.sorted()], runner
 
     def prepare(self, text, name="t.task"):

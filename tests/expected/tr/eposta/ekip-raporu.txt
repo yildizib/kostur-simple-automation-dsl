@@ -1,0 +1,57 @@
+=== check
+No errors.
+
+=== explain
+Ödenmemiş faturaların ekibe günlük raporu
+
+When: every weekday 08:00 (to set it up: kostur schedule)
+It may read: faturalar.xlsx
+It may send with: Send email
+
+Steps:
+  - faturalar.xlsx is opened.
+  - Only these rows remain: Ödendi is hayır.
+  - For each Ödendi: 'Adet' is the number of rows, 'Toplam' is the total of 'Tutar'; only these columns remain.
+  - The column 'Ekip' is added: "muhasebe@example.com".
+  - One email is sent for every row (to: Ekip; subject: "Bugün ödenmemiş faturalar"; body: "{Adet} fatura henüz ödenmedi, toplamı {Toplam} TL."). For the same 'Ekip', at most once in 1 days. An empty value in it stops the task.
+
+Sent without a question: Send email, at most 1 in one run. You are asked the first time, after every change of the task, and about every new address.
+
+=== try
+line   8  faturalar.xlsx is opened.  → 7 rows
+line   9  Only these rows remain: Ödendi is hayır.  → 6 rows
+line  10  For each Ödendi: 'Adet' is the number of rows, 'Toplam' is the total of 'Tutar'; only these columns remain.  → 1 rows
+line  13  The column 'Ekip' is added: "muhasebe@example.com".  → 1 rows
+line  16  One email is sent for every row (to: Ekip; subject: "Bugün ödenmemiş faturalar"; body: "{Adet} fatura henüz ödenmedi, toplamı {Toplam} TL."). For the same 'Ekip', at most once in 1 days. An empty value in it stops the task.  → 1 rows
+
+If it had run:
+- Send email: 1 records will be sent
+    to: muhasebe@example.com
+    subject: Bugün ödenmemiş faturalar
+    body: 6 fatura henüz ödenmedi, toplamı 24.700,50 TL.
+
+This was a rehearsal; nothing changed.
+
+=== run
+Send email: 1 records will be sent.
+
+Look at this first:
+- Nobody has approved this step since the task was written or changed. After your yes these addresses get it without a question
+- The only address never got anything from this task before: muhasebe@example.com
+
+Who is included:
+- Only these rows remain: Ödendi is hayır.
+
+The only one:
+    to: muhasebe@example.com
+    subject: Bugün ödenmemiş faturalar
+    body: 6 fatura henüz ödenmedi, toplamı 24.700,50 TL.
+
+
+Done:
+- Send email: 1 records sent
+
+=== sent
+    to: muhasebe@example.com
+    subject: Bugün ödenmemiş faturalar
+    body: 6 fatura henüz ödenmedi, toplamı 24.700,50 TL.

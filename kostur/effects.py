@@ -64,6 +64,7 @@ class SendEffect:
     unclear: Any = None  # the day of an attempt after which nobody knows whether these records arrived (spec 13.3)
     filters: tuple = ()
     warnings: tuple = ()
+    free: bool = False  # goes out without a question (spec 12.6)
 
     def count(self):
         return len(self.messages)

@@ -64,13 +64,22 @@ Ask me   before Send email
 This template really sends. If the person did not clearly ask for real sending, write `Draft email  as taslaklar.xlsx` instead, without `once per` or `every time`, add `taslaklar.xlsx as output` to `Use`,
 leave `Send email` out of `Use`, and leave out the `Ask me` line.
 
-The order of sections is fixed: `Import`, `When`, `Use`, `Do`, `Ask me`. `Ask me` is written **after** all steps, at the end of the file.
+The order of sections is fixed: `Import`, `When`, `Use`, `Do`, `Ask me`, `Send without asking`. The last two are written **after** all steps, at the end of the file.
 `Use` contains every file named in the task (including the one that `Save` will write) and, if needed, `Send email`. `Draft email` is never written in `Use` or `Ask me`; only its file is in `Use`.
 Give every file its role, so that the reader sees what it is for: `faturalar.xlsx as input` is only read, `tahsilat.xlsx as output` is only written. A file with the wrong role is K316.
 `as output` also means that the file is written without a question and that an older one moves to `old/tahsilat 2027.01.04.xlsx`. Write `as output replacing old` only if the user says that no copy is needed,
 and `Ask me before Save` if they want to be asked. A result without a role is written over after a question, without a copy; a scheduled task then waits for approval every time.
 When the `Use` line gets long, end it with a comma and go on in the next line, indented; no other section can do this.
-`When` is optional. An e-mail sent from inside a library must also be written on the `Use` and `Ask me` lines. If there is a `Send email`, `Ask me before Send email` is required.
+`When` is optional. An e-mail sent from inside a library must also be written on the `Use` and `Ask me` lines. If there is a `Send email`, `Ask me before Send email` is required, or in its place a line that lets it go out without a question:
+
+```
+Send without asking   email, at most 20
+```
+
+**Write this line only if the person asked for sending without approval**, for a small message to known addresses, such as a daily report to the own team; never for letters to customers, and never to get rid of an error.
+The limit is required; take the real number of addresses, not a large one. Write `once per <column> every 1 days` with it, not `every time` (U02). Never write both lines for the same step (K319).
+Tell the person: the first run asks, every change of the task makes it ask again, a new address waits, above the limit everything waits, and `kostur pending` shows who got it.
+
 The `When` patterns are only these: `every day at 09:00`, `every weekday at 09:00`, `every Monday at 09:00`, `every month on day 1 at 09:00` (day 1-28).
 
 ## Verbs

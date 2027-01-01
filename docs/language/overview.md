@@ -13,7 +13,7 @@ Three basic ideas:
 
 1. **Every step begins with a verb** and works on the current table.
 2. **Data does not change in place.** Every step produces a new table, the source file is not touched.
-3. **Everything with an effect outside is visible.** Permissions are written on the `Use` line, approvals on the `Ask me` line.
+3. **Everything with an effect outside is visible.** Permissions are written on the `Use` line, approvals on the `Ask me` line, and sending without approval on a line of its own.
 
 There are no variables, loops or functions.
 
@@ -48,7 +48,8 @@ Ask me   before Send email
 | `When` | When will it run? | no; `kostur schedule` sets up the schedule (section 9) |
 | `Use` | What may it touch? | if a file or e-mail is used |
 | `Do` | What will it do? | yes |
-| `Ask me` | Where will it ask me? | if there is a `Send email` |
+| `Ask me` | Where will it ask me? | if there is a `Send email`, unless the next line is there |
+| `Send without asking` | What may go out without a question, and how much? | no; it takes the place of `Ask me before Send email` |
 
 - The sections are written in the order above, each at most once.
 - `Use` contains all files that are read and written and, if needed, `Send email`. `Draft email` sends nothing and is not written there.
@@ -65,6 +66,7 @@ Use      faturalar.xlsx as input, customers.xlsx as input,
          collection.xlsx as output, Send email
 ```
 - `Ask me before` is followed by `Send email`, `Save` or both, separated by a comma.
+- A task that sends has either `Ask me before Send email` or `Send without asking`, never both ([below](#sending-without-a-question)).
 - What happens when a value is empty while sending is not a section: it is the line `if empty` below `Send email` or `Draft email`. `if empty  skip and tell me` leaves the row out
   and names it; `if empty  stop`, or no such line, stops the task before anything is written or sent ([verbs.md](verbs.md#send)).
 - `When` is written in four forms: `every day at 09:00`, `every weekday at 09:00` (Monday to Friday), `every Monday at 09:00`,
@@ -237,7 +239,7 @@ A task can be prepared while you are not at the computer, and you approve it lat
 | `kostur schedule gorev.task` | has the preparation done by itself at the time on the `When` line (macOS and Linux) |
 | `kostur schedule --list`, `kostur schedule --remove gorev.task` | lists the schedules, removes one |
 
-- **A scheduled task never sends by itself.** It only prepares and shows a notification. The notification contains no customer data.
+- **A scheduled task sends nothing by itself**, unless it has the line `Send without asking`. It only prepares and shows a notification. The notification contains no customer data.
 - What you approve is what was prepared; even if the Excel file changes later, the stored content is sent. That is why `approve` shows the date of the preparation.
 - If the task or a `lib/` file it uses changed afterwards, `approve` does not apply it and asks you to prepare again.
 - **A new preparation loses nothing that still waits.** With `once per` the new record takes the place of the old one for the same customer; whoever is not in the new preparation keeps waiting. With `every time`
@@ -250,6 +252,24 @@ A task can be prepared while you are not at the computer, and you approve it lat
   missed on macOS; on Linux it is done once at the next login.
 - If the task is in Desktop, Documents, Downloads or iCloud Drive, macOS may not allow access in the background; `schedule` tells you so.
 - Linux needs `systemd`; most desktop distributions have it. For notifications `notify-send` must be installed.
+
+### Sending without a question
+
+A small report that goes to your own team every day does not need your approval every day. For this a task may end with a line of its own, in the place of `Ask me before Send email`:
+
+```
+Send without asking   email, at most 20
+```
+
+It is for messages whose text and addresses hardly change, not for letters to customers. Four rules keep it safe:
+
+- **The limit is required.** If a run has more e-mails than that, nothing goes out without a question, and all of them wait for your approval.
+- **The first time you are asked**, and again after every change of the task or of a `lib/` file it uses.
+- **A new address waits.** Only addresses that you said yes to get the e-mail without a question, so a typing error in the data does not send your figures to a stranger.
+- **You are told.** The notification says how many were sent and how many wait; `kostur pending` names the addresses, and says why something waits or why the sending stopped.
+
+The line also holds when you start the task yourself with `kostur run`. With it, write `once per <column> every 1 days` and not `every time`: otherwise a second run on the same day sends everything again, and `check`
+warns about that.
 
 ## 10. Grammar
 

@@ -315,6 +315,14 @@ class When:
 
 
 @dataclass(frozen=True)
+class Unasked:
+    """The line `Send without asking`: the send steps it names and the most records for one run (spec 12.6)."""
+    names: tuple
+    limit: int
+    line: int
+
+
+@dataclass(frozen=True)
 class Task:
     title: str
     imports: tuple
@@ -323,6 +331,7 @@ class Task:
     steps: tuple
     approvals: tuple
     file: str = ""
+    unasked: Unasked | None = None
 
 
 @dataclass(frozen=True)
