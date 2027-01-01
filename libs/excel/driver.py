@@ -6,8 +6,11 @@ from decimal import Decimal
 
 import openpyxl
 from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
+from openpyxl.styles import Alignment
 
 from kostur.drivers import Driver, DriverFault
+
+CELL_LIMIT = 32767  # characters in one Excel cell
 
 
 def _first_sheet(data, values):
@@ -41,21 +44,27 @@ def write(target, columns, rows):
     for number, values in enumerate([columns] + rows, 1):
         for position, value in enumerate(values, 1):
             if value is not None:
-                _fill(sheet.cell(number, position), value, target)
+                _fill(sheet.cell(number, position), value, target, columns[position - 1])
     out = io.BytesIO()
     book.save(out)
     target.write_bytes(out.getvalue())
 
 
-def _fill(cell, value, target):
+def _fill(cell, value, target, column):
     if isinstance(value, Decimal):
         cell.value = value
     elif isinstance(value, date):
         cell.value = value
         cell.number_format = "DD.MM.YYYY"
     else:
-        cell.value = ILLEGAL_CHARACTERS_RE.sub("", target.text(value))
+        text = ILLEGAL_CHARACTERS_RE.sub("", target.text(value))
+        if len(text) > CELL_LIMIT:
+            raise DriverFault("K503", f"'{column}' sütunu, {cell.row}. satır: metin {len(text)} karakter; "
+                                      f"bir Excel hücresine en çok {CELL_LIMIT} karakter sığar.")
+        cell.value = text
         cell.data_type = "s"  # never a formula, even if it starts with "="
+        if "\n" in text:
+            cell.alignment = Alignment(wrap_text=True, vertical="top")
 
 
 DRIVER = Driver("xlsx", read=read, write=write)
