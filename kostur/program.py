@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 from typing import Any
 
-from .ast import OwnName, Step
+from .ast import OwnName, Save, Step
 
 
 @dataclass(frozen=True)
@@ -37,6 +37,22 @@ class Send(Step):
     values: dict
     once_per: str | None
     every_days: int | None
+
+
+@dataclass(frozen=True)
+class Draft(Step):
+    """What `Send` would send, shown on the screen or written to a file (spec 13.4)."""
+    word: str
+    driver: Any
+    types: dict
+    values: dict
+    file: str | None
+    once_per: None = None
+
+
+def file_written(step):
+    """The data file that a step writes, or None."""
+    return step.file if isinstance(step, (Save, Draft)) else None
 
 
 @dataclass(frozen=True)

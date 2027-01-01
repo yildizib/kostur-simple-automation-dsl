@@ -64,7 +64,8 @@ def _hidden_use(program):
 
 def compute_task(compiled, host, observe=None, show=None):
     """The context with the queued effects, or None after a run-time error."""
-    ctx = RunContext(compiled.program, compiled.sources, compiled.report, host.env, host.env.today(), show or (lambda table: None))
+    ctx = RunContext(compiled.program, compiled.sources, compiled.report, host.env, host.env.today(),
+                     show or (lambda table: None), host.env.show)
     try:
         compute(compiled.program.steps, EMPTY_TABLE, ctx, observe)
     except Stopped:

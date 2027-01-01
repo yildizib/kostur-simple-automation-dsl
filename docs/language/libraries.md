@@ -12,12 +12,11 @@ what is wanted    how the part works  the lowest-level work the language cannot 
 
 | Import | What it brings | What does it do? |
 |---|---|---|
-| `email` | `Email` | prepares an e-mail for every row (writes a draft to the file `outbox.csv`) |
 | `masking` | `Mask` | hides the middle of a value with `*` |
 | `regex` | `Rewrite`, `Extract` | replaces by a pattern, takes a part by a pattern |
 | `tr`, `en-us` | `Format` | how numbers, dates and yes/no are written in the data; `tr` if not written |
 
-`Send email` **really sends** an e-mail for every row and needs no `Import` ([below](#real-sending-send-email)).
+`Draft email` shows an e-mail for every row, `Send email` **really sends** it; neither needs an `Import` ([below](#e-mail-draft-email-and-send-email)).
 
 Excel and CSV files need no `Import` either; the extension says it all:
 
@@ -26,20 +25,22 @@ Excel and CSV files need no `Import` either; the extension says it all:
 
 A file type of your own is a library in `lib/` with a `File` definition, and is imported.
 
-### Email
+### E-mail: `Draft email` and `Send email`
+
+Both prepare one e-mail for **every row** of the table, with the same three fields, and neither is imported. `Draft email` shows what would be sent; `Send email` sends it.
 
 ```
-Email  once per Fatura No every 7 days
+Draft email  as taslaklar.xlsx
   to       E-posta
   subject  "Ödeme hatırlatması"
   body     "Sayın {Müşteri}, {Tutar} TL ödemeniz gecikti."
 ```
 
-- One e-mail for **every row** of the table. It needs `Email` in `Use` and `Ask me before Email` at the end.
-- `once per` does not send to the same value a second time; with `every 7 days` it sends again after 7 days. In a scheduled task,
-  without this the same person gets an e-mail at every run.
-- If the same value is in two rows, the task stops; first combine them with `Total ... as ...`.
+- `Draft email` sends nothing and asks nothing. Without a file the e-mails are shown on the screen; with `as <file>` they are written to that file, which is in `Use` like
+  the file of every `Save`. With `When` the file is required, because nobody looks at the screen then.
+- A draft keeps no history and counts as sent to nobody: it shows the same result every time, and a later `Send email` sends to everyone.
 - If a field stays empty, the task stops. To skip instead: `Problem E-posta is empty: skip and tell me`.
+- A row with a wrong address is skipped and reported.
 
 #### Real sending: `Send email`
 
@@ -48,7 +49,7 @@ Use      faturalar.xlsx, Send email
 
 Do
   Open   faturalar.xlsx
-  Send email  once per Fatura No
+  Send email  once per Fatura No every 7 days
     to       E-posta
     subject  "Ödeme hatırlatması"
     body     "Sayın {Müşteri}, {Tutar} TL ödemeniz gecikti."
@@ -56,7 +57,11 @@ Do
 Ask me   before Send email
 ```
 
-`Send email` has the fields and the rules of `Email` above, and it really sends. It is not imported; `Use` and `Ask me before` name it as `Send email`.
+- It needs `Send email` in `Use` and `Ask me before Send email` at the end.
+- `once per` does not send to the same value a second time; with `every 7 days` it sends again after 7 days. In a scheduled task,
+  without this the same person gets an e-mail at every run.
+- If the same value is in two rows, the task stops; first combine them with `Total ... as ...`.
+
 Put `email.toml` in the task folder:
 
 ```toml
@@ -75,7 +80,6 @@ sender   = "Accounting <report@example.com>"
 - If the settings or the password are missing, the task stops without asking and writes no file.
 - If the server does not accept an address, that record is skipped and reported; it is tried again at the next run.
 - If the connection breaks in the middle, the task stops and says to whom the last message went. That message may have arrived; check before running again.
-- Drafts written with `email` do not count as sent; switching to `Send email` does not prevent the real sending.
 
 ### Mask
 

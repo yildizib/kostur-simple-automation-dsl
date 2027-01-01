@@ -12,7 +12,7 @@ Every folder comes with its own data and runs by itself. From the project root:
 .venv/bin/kostur try   samples/en/basics/debt-report.task
 ```
 
-`try` changes nothing. `run` writes files. Tasks that use `Import email` do not send e-mail; they take your approval and add a draft to the file `outbox.csv`. `real-sending.task`, which uses `Send email`, really sends.
+`try` changes nothing. `run` writes files. Tasks with `Draft email` send nothing; they show the e-mails or write them to a file. `real-sending.task` and `weekly-collection.task`, which use `Send email`, really send, after your approval.
 
 | Folder | Task | What it shows |
 |---|---|---|
@@ -34,10 +34,10 @@ Every folder comes with its own data and runs by itself. From the project root:
 | | `record-sales.task` | `Keep highest`, `Keep earliest`, `Keep lowest`; `last year`, `until`, `is not`, a division |
 | | `branch-totals.task` | `Open` with two files as one table, a csv and an Excel file whose columns are in another order; `file name as` |
 | | `monthly-sales.task` | `Open every .xlsx in` a folder with one file for each month; `Use` with `every` |
-| `email` | `reminder.task` | one e-mail for every invoice, once |
-| | `item-list.task` | one e-mail per customer listing all their unpaid invoices, with `Join` |
-| | `weekly-collection.task` | report and e-mail together; at most once a week; the report of last week moves to the folder `old` |
-| | `real-sending.task` | the same reminder, really sent with `Send email` (needs settings) |
+| `email` | `reminder.task` | one e-mail for every invoice, as drafts in the file `drafts.xlsx` |
+| | `item-list.task` | one e-mail per customer listing all their unpaid invoices, with `Join`; the drafts are shown on the screen |
+| | `weekly-collection.task` | report and real e-mail together (needs settings); at most once a week; the report of last week moves to the folder `old` |
+| | `real-sending.task` | the reminder, really sent with `Send email` (needs settings) |
 | `library` | `very-late.task` | writing and using your own `Step` (`lib/collection.lib`) |
 | | `summary-list.task` | a library that uses another library (`lib/report.lib`) |
 | | `sales-shares.task` | the same `Step` twice; the columns and tables that it makes for itself stay inside it (`lib/share.lib`) |
@@ -69,7 +69,7 @@ git diff tests/expected
 .venv/bin/kostur approve      samples/en/email/weekly-collection.task
 ```
 
-`kostur schedule` has the same preparation done at the time on the `When` line. The preparation sends no e-mail; details in [overview.md](../docs/language/overview.md), section 9.
+`kostur schedule` has the same preparation done at the time on the `When` line. The preparation sends no e-mail; `approve` really sends and needs the settings below; details in [overview.md](../docs/language/overview.md), section 9.
 
 ## Real sending
 

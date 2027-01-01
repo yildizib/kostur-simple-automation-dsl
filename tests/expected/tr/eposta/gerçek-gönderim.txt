@@ -44,5 +44,14 @@ This was a rehearsal; nothing changed.
 Line 10: No match in müşteriler.xlsx: M5 [B02]
 Line 11: 'E-posta' is empty, skipped (faturalar.xlsx row 9) [B01]
 
-No file was written and nothing was sent.
-Line 11: Send email cannot be sent: settings file is missing. Create email.toml in the task folder; it must name the server and the sender [K503]
+Done:
+- Send email: 2 records sent
+
+=== sent
+    to: demir@example.com
+    subject: Ödeme hatırlatması: F-201
+    body: Sayın Demir Ltd, F-201 numaralı 12.500,50 TL tutarındaki faturanızın vadesi geçti.
+
+    to: ayse@example.com
+    subject: Ödeme hatırlatması: F-203
+    body: Sayın Ayşe Yılmaz, F-203 numaralı 4.800 TL tutarındaki faturanızın vadesi geçti.

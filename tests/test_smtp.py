@@ -1,4 +1,4 @@
-"""The `smtp` library (spec 18.7). Nothing here leaves this machine."""
+"""The `smtp` library (spec 18.3). Nothing here leaves this machine."""
 import json
 import shutil
 import ssl
@@ -70,7 +70,7 @@ def folder(text=None, people=PEOPLE):
 def run(env, library="", steps=STEPS, use="a.csv, Send email"):
     word = use.rpartition(", ")[2]
     where = Host(env, DRIVERS, LIBRARIES)
-    compiled = compile_task(task(steps, library, use, f"Ask me before {word}").encode(), where)
+    compiled = compile_task(task(steps, library, use, f"Ask me before {word}" if word.startswith("Send ") else "").encode(), where)
     assert compiled.ok, compiled.report.errors
     ctx = compute_task(compiled, where)
     runner = EffectRunner(compiled.program, ctx, env)
@@ -129,7 +129,8 @@ def test_unreachable_server(server):
 
 def test_drafts_do_not_count_as_sent(server):
     env = folder(settings(server().port))
-    assert run(env, "email", STEPS.replace("Send email", "Email"), "a.csv, Email")[2] == ["Email: 2 drafts written"]
+    draft = STEPS.replace("Send email once per ad", "Draft email as d.csv")
+    assert run(env, "", draft, "a.csv, d.csv")[2] == ["d.csv written (2 drafts)"] and HISTORY not in env.files
     assert run(env)[2] == ["Send email: 2 records sent"]
 
 

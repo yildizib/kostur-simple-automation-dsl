@@ -10,7 +10,7 @@ PATH = ".kostur/sent.json"
 
 def identity_of(title, step):
     first = next(iter(step.values.values()), "")
-    return " | ".join([title, step.word, describe(first), str(step.once_per or ""), "draft" if step.driver.drafts else "real"])
+    return " | ".join([title, step.word, describe(first), str(step.once_per or "")])
 
 
 def sent_notice(keys):

@@ -46,7 +46,7 @@ def _hold(runner, effects):
                 runner.save(effect)
                 runner.env.show(runner.done[-1])
                 continue
-            effect = StoredSave(effect.file, None, effect.place, effect.old, effect.count(), runner.bytes_of(effect))
+            effect = StoredSave(effect.file, None, effect.place, effect.old, effect.count(), runner.bytes_of(effect), what=effect.what)
         elif not effect.messages:
             continue
         held.append(effect)

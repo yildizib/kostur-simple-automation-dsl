@@ -8,7 +8,7 @@ from . import ast
 from .check import LibraryContext, check_schemas
 from .errors import Fault, Report
 from .expr import parse_plain, parse_template
-from .program import Calculate, Group, Send
+from .program import Calculate, Draft, Group, Send
 from .schema import TYPE_NAMES, UNKNOWN, Schema
 from .values import RelativeDay, kind_of, parse_literal
 from .verbs.sort import text_key
@@ -114,15 +114,20 @@ class Binder:
     # Library words
 
     def _word(self, step, scope, bindings):
-        found = self.libraries.find_step(step.name, scope, step.line)
+        drafting = step.name.startswith("Draft ")
+        channel = step.name.replace("Draft ", "Send ", 1)  # both are bound to the one definition of the channel
+        found = self.libraries.find_step(channel, scope, step.line)
         if found is None:
             if self.libraries.unresolved:
                 return ast.Invalid(line=step.line)
             raise Fault("K201", f"'{step.name}' is not a known step.{self._instead(step.name, scope)}")
         definition, own = found
-        self._use(scope, scope.owners.get(step.name))
+        self._use(scope, scope.owners.get(channel))
         if step.fault:
             raise Fault(step.fault.code, step.fault.message)
+        if step.file and bindings.owner:
+            raise Fault("K612", f"A library writes no file. Write here only '{step.name}', "
+                                "or draft in the task, after the step of the library.")
         native = definition.body if isinstance(definition.body, ast.Native) else None
         if step.once_per is not None and not (native and native.job == "send"):
             raise Fault("K203", f"'once per' is used only in sending steps; '{step.name}' sends nothing.")
@@ -137,6 +142,11 @@ class Binder:
         if driver is None:
             return ast.Invalid(line=step.line)
         types = {p.name: p.type for p in definition.params}
+        if drafting:
+            draft = Draft(step.name, driver, types, values, step.file, line=step.line)
+            if step.file:
+                self._known_type(step.file, "write", step, scope)
+            return draft
         if native.job == "send":
             once_per = _name(step.once_per, bindings) if step.once_per else None
             return Send(step.name, driver, types, values, once_per, step.every_days, line=step.line)
@@ -148,11 +158,13 @@ class Binder:
 
     def _instead(self, word, scope):
         """What to write for a word that is not known."""
-        sending = self.libraries.sending_words(scope)
-        if f"Send {word.lower()}" in sending:
-            return f" Write: Send {word.lower()}"
-        if word.startswith("Send "):
-            return f" The known ones: {', '.join(sending)}" if sending else " Import a library that defines this channel."
+        channels = self.libraries.channels(scope)
+        if word.lower() in channels:
+            return f" To see what would be sent, write: Draft {word.lower()}; to really send: Send {word.lower()}"
+        verb, _, channel = word.partition(" ")
+        if channel:
+            known = ", ".join(f"{verb} {name}" for name in channels)
+            return f" The known ones: {known}" if known else " Import a library that defines this channel."
         library = self.libraries.suggestion(word)
         return f" Write 'Import {library}'." if library else ""
 

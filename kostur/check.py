@@ -1,16 +1,16 @@
 """Permission rules and the schema walk (spec 10)."""
 from . import ast
-from .calls import CalculateStep, SendStep
+from .calls import CalculateStep, DraftStep, SendStep
 from .errors import Fault
 from .evaluate import comparisons
 from .history import identity_of
 from .lines import parameter_name
-from .program import Calculate, Group, Send, walk
+from .program import Calculate, Draft, Group, Send, file_written, walk
 from .schema import Schema
 from .values import Period, RelativeDay
 from .verbs import VERB_OF
 
-STEP_OF = {**VERB_OF, Calculate: CalculateStep(), Send: SendStep()}
+STEP_OF = {**VERB_OF, Calculate: CalculateStep(), Send: SendStep(), Draft: DraftStep()}
 
 
 # Permission rules (spec 10.2)
@@ -52,15 +52,16 @@ class _Rules:
         self._starts_with_open(top)
         sends = [(s, f) for s, f in self.steps if isinstance(s, Send)]
         self._sends(sends)
-        self._files(sends)
+        self._drafts()
+        self._files()
         self._missed_days()
         self._unused(sends)
-        if self.task.problems and not sends and not any(isinstance(s, ast.Invalid) for s, _ in self.steps):
-            self.report.add(self.task.problems[0].line, "K203", "'Problem' is used only when there is a sending step.")
+        if self.task.problems and not any(isinstance(s, (Send, Draft, ast.Invalid)) for s, _ in self.steps):
+            self.report.add(self.task.problems[0].line, "K203", "'Problem' is used only when there is a step with Send or Draft.")
 
     def _starts_with_open(self, steps):
         first = steps[0] if steps else None
-        if isinstance(first, (Group, Calculate, Send)):
+        if isinstance(first, (Group, Calculate, Send, Draft)):
             self.report.add(first.line, "K204", f"'{first.word}' works on a table that is open already. Write first: Open <file>")
         elif first is not None and not isinstance(first, (ast.Open, ast.Invalid)):
             self.report.add(first.line, "K204", "The first step must open a table: Open <file>")
@@ -79,21 +80,27 @@ class _Rules:
                 self.add(step, frames, "K309", f"The same {step.word} step is there twice; their histories would mix.")
             seen.add(identity)
 
+    def _drafts(self):
+        for step, frames in self.steps:
+            if self.task.when and isinstance(step, Draft) and not step.file:
+                self.add(step, frames, "K318", f"Nobody looks at the screen when a scheduled task runs. "
+                         f"Write in the task: {step.word} as <file>, and add the file to the Use line.")
+
     def _missed_days(self):
         for step, frames in self.steps:
             if self.task.when and isinstance(step, ast.Keep):
                 for message in filter(None, (_missed(part, self.task.when.days) for part in comparisons(step.condition))):
                     self.add(step, frames, "U04", message)
 
-    def _files(self, sends):
+    def _files(self):
         reads = [(file, s, f) for s, f in self.steps for file in ast.files_read(s)]
-        saves = [(s.file, s, f) for s, f in self.steps if isinstance(s, ast.Save)]
+        saves = [(file_written(s), s, f) for s, f in self.steps if file_written(s)]
         opened = {self._place(s.source.every): s.source.name for s, _ in self.steps if isinstance(s, ast.Open) and s.source.every}
         for step, frames in self.steps:
             if isinstance(step, ast.Open) and step.source.every and self._place(step.source.every) not in self.folders:
                 self.add(step, frames, "K310", f"{step.source.name} is not allowed; add {step.source.name} to the Use line.")
         for file, step, frames in reads + saves:
-            by_folder = not isinstance(step, ast.Save) and (step.source.every or self._place_of(file) in self.folders)
+            by_folder = not file_written(step) and (step.source.every or self._place_of(file) in self.folders)
             if not by_folder and self.identity(file) not in self.allowed:
                 self.add(step, frames, "K310", f"{file} is not allowed; add {file} to the Use line.")
         for step, frames in self.steps:
@@ -104,7 +111,6 @@ class _Rules:
                 seen.add(self.identity(file))
         self._roles(reads, saves)
         sources = {self.identity(file) for file, _, _ in reads}
-        reserved = {self.identity(file): s.word for s, _ in sends for file in s.driver.reserved}
         targets = set()
         for file, step, frames in saves:
             identity = self.identity(file)
@@ -115,8 +121,6 @@ class _Rules:
                          "Save it in another folder.")
             if identity in targets:
                 self.add(step, frames, "K313", f"{file} is saved twice.")
-            if identity in reserved:
-                self.add(step, frames, "K313", f"{file} is already used by {reserved[identity]}. Give it another name.")
             targets.add(identity)
 
     def _roles(self, reads, saves):
@@ -136,7 +140,7 @@ class _Rules:
         if any(isinstance(s, ast.Invalid) for s, _ in self.steps):
             return
         files = {self.identity(file) for s, _ in self.steps
-                 for file in ([s.file] if isinstance(s, ast.Save) else ast.files_read(s))}
+                 for file in ([file_written(s)] if file_written(s) else ast.files_read(s))}
         folders = {self._place_of(file) for s, _ in self.steps for file in ast.files_read(s)}
         for use in self.task.uses:
             if use.kind == "step":
@@ -145,7 +149,7 @@ class _Rules:
                 used = self._place(use.every) in folders if use.every else self.identity(use.name) in files
             if not used:
                 self.report.add(use.line, "U01", f"{use.name} on the Use line is never used.")
-        effects = {s.word for s, _ in sends} | ({"Save"} if any(isinstance(s, ast.Save) for s, _ in self.steps) else set())
+        effects = {s.word for s, _ in sends} | ({"Save"} if any(file_written(s) for s, _ in self.steps) else set())
         for approval in self.task.approvals:
             if approval.name not in effects:
                 self.report.add(approval.line, "U01", f"{approval.name} on the Ask me line is never used.")

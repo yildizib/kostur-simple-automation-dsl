@@ -6,8 +6,7 @@ Every library is in its own folder: the definition `<name>/<name>.lib` and, if t
 |---|---|---|
 | `csv` | `.csv` files; never imported | `csv` |
 | `excel` | `.xlsx` files; never imported | `xlsx` |
-| `email` | the `Email` step; writes a draft to the file `outbox.csv` | `outbox` |
-| `smtp` | `Send email`; really sends; never imported | `smtp` |
+| `smtp` | `Draft email` and `Send email`; never imported | `smtp` |
 | `regex` | `Rewrite`, `Extract` | `regex-replace`, `regex-extract` |
 | `masking` | `Mask` | `mask` |
 | `tr`, `en-us` | regional format | none |

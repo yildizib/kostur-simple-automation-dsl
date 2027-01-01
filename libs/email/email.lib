@@ -1,7 +1,0 @@
-Library email
-
-Step     Email
-  to       text
-  subject  text
-  body     text
-Native   send with outbox

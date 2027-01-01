@@ -4,7 +4,7 @@ import re
 from . import ast
 from .errors import SyntaxFault
 from .library_parser import parse_library
-from .lines import LIBRARY_ONLY, LOWER_NAME, SECTIONS, SENDING, STEP_WORD, LineReport, content, head_of, names, read_lines
+from .lines import LIBRARY_ONLY, LOWER_NAME, SECTIONS, SENDING, STEP_WORD, LineReport, content, head_of, names, read_lines, refuse_draft
 from .steps import StepReader
 from .text import Src, is_file_name, parse_every, parse_file, parse_name
 from .values import fold
@@ -115,7 +115,7 @@ class _TaskParser:
             m = re.match(r"before[ \t]+", rest)
             if not m:
                 raise SyntaxFault("K104", "It is written like this: Ask me before <effect>, ...")
-            self.approvals += names(rest[m.end():], rf"{SENDING}|{STEP_WORD}", number, "effect name")
+            self.approvals += names(rest[m.end():], rf"{SENDING}|{STEP_WORD}", number, "effect name", "Ask me")
         else:
             self.problems.append(self._problem(Src.of(rest), number))
 
@@ -123,7 +123,14 @@ class _TaskParser:
         """One line of `Use`; after a comma at its end the next indented line goes on."""
         self.comma = number if text.endswith(",") else None
         parts = Src.of(text).split(",")
-        self.uses += [self._resource(part, number) for part in (parts[:-1] if self.comma else parts)]
+        fault = None
+        for part in parts[:-1] if self.comma else parts:
+            try:
+                self.uses.append(self._resource(part, number))
+            except SyntaxFault as found:  # the other names of the line still count
+                fault = fault or found
+        if fault:
+            raise fault
 
     def _end_use(self):
         if self.comma:
@@ -140,6 +147,7 @@ class _TaskParser:
                 raise SyntaxFault("K203", f"'{whole}' is not understood. It is written like this: <file> as input, <file> as output "
                                   "or <file> as output replacing old. "
                                   "If 'as' belongs to the name of the file, write the name in square brackets.")
+        refuse_draft(src.text, "Use")
         if re.fullmatch(rf"{SENDING}|{STEP_WORD}", src.text):
             if role:
                 raise SyntaxFault("K203", f"Only a file is input or output; write only {src.text}.")

@@ -84,7 +84,7 @@ def _encode(waiting):
 def _encode_effect(effect):
     common = {"place": list(effect.place)}
     if isinstance(effect, StoredSave):
-        return {"kind": "save", "file": effect.file, "count": effect.row_count, "old": effect.old, **common,
+        return {"kind": "save", "file": effect.file, "count": effect.row_count, "old": effect.old, "what": effect.what, **common,
                 "data": base64.b64encode(effect.data).decode("ascii")}
     messages = [{"fields": {name: _encode_value(value) for name, value in m.fields.items()}, "key": m.key, "origin": m.origin}
                 for m in effect.messages]
@@ -134,7 +134,8 @@ def _decode_effect(data, fmt, drivers):
     if data["kind"] == "save":
         if data["old"] not in (ASK, KEEP, REPLACE):
             raise ValueError(data["old"])
-        return StoredSave(_text(data["file"]), None, place, data["old"], int(data["count"]), base64.b64decode(data["data"], validate=True))
+        return StoredSave(_text(data["file"]), None, place, data["old"], int(data["count"]), base64.b64decode(data["data"], validate=True),
+                          what=_text(data["what"]))
     name = _text(data["driver"])
     if name not in drivers:
         raise Fault("K605", f"The driver '{name}' is not installed.")

@@ -71,7 +71,7 @@ def test_e11_t01_c2_import_smtp_is_refused_and_shows_what_to_write():
     found = shipped(task(old, "smtp", "a.csv, Email", "Ask me before Email"))
     assert found[0][:2] == (2, "K610")
     assert "Delete the Import line; where 'Email' stood" in found[0][2] and "write: Send email" in found[0][2]
-    assert (6, "K201", "'Email' is not a known step. Write: Send email") in found
+    assert (6, "K201", "'Email' is not a known step. To see what would be sent, write: Draft email; to really send: Send email") in found
     both = shipped(task(old, "smtp, tr", "a.csv, Email", "Ask me before Email"))
     assert "Write: Import tr; where 'Email' stood" in both[0][2] and "write: Send email" in both[0][2]
 

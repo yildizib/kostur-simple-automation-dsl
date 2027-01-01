@@ -10,8 +10,10 @@ from datetime import date
 import pytest
 
 from kostur import cli, env
+from kostur.effects import listing
 from kostur.verbs import CORE_VERBS
 from kostur_libs import LIBRARIES
+from tests.mailbox import open_mailbox
 from tests.spec_tables import ROOT
 from tests.written import readable
 
@@ -38,8 +40,9 @@ def today(monkeypatch):
 
 def copy_sample(source, folder):
     """Without what an earlier run by hand left there, and without a real email.toml: a test must never send e-mail."""
-    written = {name for task in source.glob("*.task") for name in re.findall(r"^ *Save +as +(\S+)", task.read_text("utf-8"), re.M)}
-    shutil.copytree(source, folder, ignore=shutil.ignore_patterns("email.toml", ".kostur", "outbox.csv", *written))
+    steps = "\n".join(task.read_text("utf-8") for task in source.glob("*.task"))
+    written = re.findall(r"^ *(?:Save|Draft email) +as +(\S+)", steps, re.M)
+    shutil.copytree(source, folder, ignore=shutil.ignore_patterns("email.toml", ".kostur", *written))
 
 
 def contents(folder):
@@ -58,12 +61,15 @@ def test_sample(path, tmp_path, capsys, monkeypatch):
         result.append(f"=== {command}\n{found.out}")
     assert contents(folder) == before
     monkeypatch.setattr(env.LocalEnvironment, "ask", lambda self, question: "y")
-    really_sends = "Send email" in path.read_text("utf-8")  # without settings it must stop before doing anything
-    assert cli.main(["run", str(folder / path.name)]) == (1 if really_sends else 0)
+    if "Send email" in path.read_text("utf-8"):  # without settings it must stop before doing anything
+        assert cli.main(["run", str(folder / path.name)]) == 1
+        assert "email.toml" in capsys.readouterr().err and contents(folder) == before
+    letters = open_mailbox(monkeypatch)
+    assert cli.main(["run", str(folder / path.name)]) == 0
     ran = capsys.readouterr()
-    if really_sends:
-        assert "email.toml" in ran.err and contents(folder) == before
     result.append(f"=== run\n{ran.out}{ran.err}")
+    if letters:
+        result.append("=== sent\n" + "\n".join(listing(letters)))
     for name, data in sorted(contents(folder).items()):
         if ".kostur" not in name.parts and before.get(name) != data:
             result.append(f"=== {name.as_posix()}\n{readable(folder / name)}")

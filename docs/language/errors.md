@@ -15,16 +15,21 @@ The most common ones follow.
 | Message | Cause | Fix |
 |---|---|---|
 | `'Delete' is not a known step.` | a word that is neither in the core nor in an imported library | pick a verb from the list |
-| `'Email' is not a known step. Write: Send email` | the old word for sending | write `Send email` in `Use`, in `Do` and after `Ask me before` |
+| `'Email' is not a known step. To see what would be sent, write: Draft email; to really send: Send email` | the old word for an e-mail | `Draft email` in `Do` only; `Send email` in `Use`, in `Do` and after `Ask me before` |
 | `'Mask' is not a known step. Write 'Import masking'.` | the library is not imported | add it to the `Import` line |
 | `The file type .xls is not known. The known ones: .csv, .xlsx` | no library for the file type | save the file as `.xlsx` or `.csv` in Excel |
-| `.xlsx files are known without an import. Write: Import email` | `excel` or `csv` is on the `Import` line | use the line in the message |
+| `.xlsx files are known without an import. Write: Import tr` | `excel` or `csv` is on the `Import` line | use the line in the message |
 | `'Send email' is known without an import. Delete the Import line; ...` | `smtp` is on the `Import` line | do what the message says: no `Import smtp`, and `Send email` where `Email` stood |
+| `'Draft email' is known without an import. Delete the Import line; ...` | `email` is on the `Import` line | do what the message says: `Draft email` in `Do`, and no `Email` in `Use` and `Ask me` |
+| `'Draft email' sends nothing, so it needs no permission. Delete it from the Use line.` | `Draft email` is in `Use` or after `Ask me before` | delete it there |
+| `A draft counts as sent to nobody, so it has no 'once per'. Write only: Draft email` | `once per` after `Draft email` | delete it |
+| `Nobody looks at the screen when a scheduled task runs. Write in the task: Draft email as <file>, ...` (K318) | a task with `When` shows its drafts only on the screen | name a file, and add it to `Use` |
+| `A library writes no file. Write here only 'Draft email', or draft in the task, ...` (K612) | a step of a library names the file of its drafts | delete `as <file>` there, or write the step in the task |
 | `Files opened together must have the same columns as the first one, izmir.xlsx. ankara.xlsx: missing 'Tutar'; extra 'Tutar TL'.` | a header is written differently in one of the files | give the columns the same name in the files |
 | `There is no .xlsx file in the folder branches.` | `Open every` found nothing to read | put the files there, or correct the folder and the extension |
 | `branches/summary.xlsx would be read by 'Open every .xlsx in branches' in the next run.` | the result is saved into the folder that is read | save it in another folder |
 | `The When line is not understood: ...` | the time does not fit one of the four patterns | write one of the patterns in the message, for example `every Monday at 09:00` |
-| `The step 'Email' is missing fields: subject.` | a field is not written | add the missing field below the step |
+| `The step 'Draft email' is missing fields: subject.` | a field is not written | add the missing field below the step |
 | `It is written like this: Total <column> by <column>, ... as <new-column> ...` | a line that does not fit the pattern | use the pattern shown |
 | `There is no column 'X'.` | the name is wrong, or the column was dropped after `Total` | get the name with `kostur columns`; add it to the `by` list |
 | `The column 'X' is date; 'over' is used only on a number column.` | wrong operator or value | `before`/`after` for dates, `over`/`under` for numbers |
@@ -44,8 +49,8 @@ The most common ones follow.
 | `The Use line ends with a comma, but nothing follows. ...` (K104) | the last comma is too much, or the next line does not start with spaces | remove the comma or indent the next line |
 | `X could not be written; if the file is open, close it and try again. ... The old result is still there: X.` (K503) | the file is open in Excel, or the folder cannot be written to | close it and run the task again; nothing is lost |
 | `The old X could not be moved to the folder 'old', so nothing was written. ...` (K503) | the folder `old` cannot be made or written to | correct the folder, or write `as output replacing old` if no copy is needed |
-| `X is not allowed; add X to the Use line.` | the file or `Email` is not permitted | add it to `Use` if the person approves |
-| `Sending needs approval; add: Ask me before Email` | `Ask me` is missing | `Ask me before Email` |
+| `X is not allowed; add X to the Use line.` | the file or `Send email` is not permitted | add it to `Use` if the person approves |
+| `Sending needs approval; add: Ask me before Send email` | `Ask me` is missing | `Ask me before Send email` |
 | `X is a file this task reads and cannot be written over. Give it another name.` | `Save` writes to the source | give another file name |
 | `The column 'X' already exists; give it another name.` | `Add` or `Choose` uses an existing name | give a new name |
 | `The last line of a Choose step must be "<template>" otherwise.` | there is no default value | add `"..." otherwise` |

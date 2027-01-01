@@ -24,36 +24,35 @@ The extension is `.task`, the encoding UTF-8. One file is one task.
 ```task
 Late invoice reminders
 
-Import   email
 When     every weekday at 09:00
-Use      faturalar.xlsx, customers.xlsx, Email
+Use      faturalar.xlsx, customers.xlsx, Send email
 
 Do
   Open   faturalar.xlsx
   Keep   Ödendi is no
   Keep   Son Ödeme before today
   Match  with customers.xlsx by Müşteri Kodu
-  Email  once per Fatura No
+  Send email  once per Fatura No
     to       E-posta
     subject  "Ödeme hatırlatması"
     body     "Sayın {Müşteri}, {Tutar} TL ödemeniz gecikti."
 
-Ask me   before Email
+Ask me   before Send email
 Problem  E-posta is empty: skip and tell me
 ```
 
 | Section | The question of the person | Required? |
 |---|---|---|
 | first line | What is this task called? | yes |
-| `Import` | Which ready parts does it use? | if there is an e-mail, a region or another part; files need none |
+| `Import` | Which ready parts does it use? | if there is a region or another part; files and e-mail need none |
 | `When` | When will it run? | no; `kostur schedule` sets up the schedule (section 9) |
 | `Use` | What may it touch? | if a file or e-mail is used |
 | `Do` | What will it do? | yes |
-| `Ask me` | Where will it ask me? | if there is an `Email` |
+| `Ask me` | Where will it ask me? | if there is a `Send email` |
 | `Problem` | What if a value is empty when sending? | no |
 
 - The sections are written in the order above. `Problem` may appear more than once, the others at most once.
-- `Use` contains all files that are read and written and, if needed, the word `Email`.
+- `Use` contains all files that are read and written and, if needed, `Send email`. `Draft email` sends nothing and is not written there.
 - A file in `Use` can say what it is for: `faturalar.xlsx as input` is only read, `collection.xlsx as output` is only written. The role is optional; with it
   the reader sees the results of the task at once, and `check` refuses a step that does something else with the file.
 - A result `as output` is written without a question, also when the file is there from the last run. The old file is not lost: it moves to the folder `old` and
@@ -64,9 +63,9 @@ Problem  E-posta is empty: skip and tell me
 
 ```
 Use      faturalar.xlsx as input, customers.xlsx as input,
-         collection.xlsx as output, Email
+         collection.xlsx as output, Send email
 ```
-- `Ask me before` is followed by `Email`, `Save` or both, separated by a comma.
+- `Ask me before` is followed by `Send email`, `Save` or both, separated by a comma.
 - `Problem` has a single pattern: `<column> is empty: skip and tell me`.
 - `When` is written in four forms: `every day at 09:00`, `every weekday at 09:00` (Monday to Friday), `every Monday at 09:00`,
   `every month on day 1 at 09:00`. The day of the month can be at most 28, because not every month has 29-31.
@@ -173,13 +172,14 @@ Written in `Add`.
 2. **First compute, then take effect.** `Save` and sending are applied in order after all steps have been computed
    successfully. If there is an error while computing, no file is written.
 3. **Permission:** a file or e-mail that is not on the `Use` line cannot be reached. A library cannot give itself permission, and it names no file: every file stands in the task.
-4. **Approval:** `Send email` and `Email` do not run without approval. `Save` asks if it would write over an existing file that is not `as output`; the old file of an `as output` moves to the folder `old`.
+4. **Approval:** `Send email` does not run without approval. `Draft email` asks nothing, because it sends nothing. `Save` asks if it would write over an existing file that is not `as output`; the old file of an `as output` moves to the folder `old`.
    If the question cannot be asked, the answer counts as "no".
 5. **The source is protected:** `Save` cannot write to a file that the task opens or matches with.
 6. **Everything skipped is told:** an empty address, a record without a match, an e-mail that was sent before.
 
-`Send email` really sends ([libraries.md](libraries.md)); it is written the same way in `Use` and after `Ask me before`. The step `Email` with `Import email` does not
-send, it writes a draft to the file `outbox.csv`. The approval question says which of the two it is.
+`Send email` really sends ([libraries.md](libraries.md#e-mail-draft-email-and-send-email)); it is written the same way in `Use` and after `Ask me before`.
+`Draft email` has the same fields and sends nothing: it shows the e-mails on the screen, or writes them to a file with `Draft email  as taslaklar.xlsx`. To go from drafts to real
+sending, change the word and add `Send email` to `Use` and to `Ask me`.
 
 ## 8. Reading a table
 

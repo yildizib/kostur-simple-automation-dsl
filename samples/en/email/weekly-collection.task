@@ -1,8 +1,8 @@
 Weekly collection follow-up
 
-Import   email, en-us
+Import   en-us
 When     every Monday at 09:00
-Use      invoices.xlsx as input, customers.xlsx as input, collection.xlsx as output, Email
+Use      invoices.xlsx as input, customers.xlsx as input, collection.xlsx as output, Send email
 
 Do
   Open   invoices.xlsx
@@ -23,10 +23,10 @@ Do
   Open   late invoices
   Keep   status is any of urgent, warning
   Total  Amount by Customer, E-mail as Amount
-  Email  once per E-mail every 7 days
+  Send email  once per E-mail every 7 days
     to       E-mail
     subject  "Payment reminder"
     body     "Dear {Customer}, you have {Amount} USD that is more than 30 days overdue."
 
-Ask me   before Email
+Ask me   before Send email
 Problem  E-mail is empty: skip and tell me

@@ -41,7 +41,7 @@ class World:
         self.sent, self.reads, self.fail_after = [], [], None
         self.drivers = {
             "mem": Driver("mem", read=self._read, write=self._write),
-            "post": Driver("post", params={"to": "text", "body": "text"}, reserved=("out.mem",), send=self._send,
+            "post": Driver("post", params={"to": "text", "body": "text"}, send=self._send,
                            validate=lambda f: None if "@" in f["to"] else "geçersiz adres"),
             "double": Driver("double", params={"from": "column"}, calculate=lambda f: f["from"] * 2),
         }

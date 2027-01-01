@@ -1,5 +1,5 @@
 """What a task does to the outside world; built by the engine, applied by runner.py (spec 12, 13)."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 
@@ -9,12 +9,13 @@ class SaveEffect:
     table: Any
     place: tuple  # (line, where)
     old: str  # what becomes of an old file: "ask", "keep" or "replace" (outputs.py)
+    what: str = field(default="rows", kw_only=True)  # or "drafts"
 
     def count(self):
         return len(self.table.rows)
 
     def title(self):
-        return f"{self.count()} rows will be written to {self.file}"
+        return f"{self.count()} {self.what} will be written to {self.file}"
 
 
 @dataclass(frozen=True)
@@ -44,6 +45,12 @@ class SendEffect:
     every_days: int | None = None
 
     def title(self):
-        if self.driver.drafts:
-            return f"{self.word}: {len(self.messages)} drafts will be written"
         return f"{self.word}: {len(self.messages)} records will be sent"
+
+
+def listing(records):
+    """Every record with all its fields, one field per line."""
+    lines = []
+    for fields in records:
+        lines += [f"    {name}: {value}" for name, value in fields.items()] + [""]
+    return lines

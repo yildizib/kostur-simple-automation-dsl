@@ -1,7 +1,7 @@
 """Describes a task in English sentences, without reading data (`explain`)."""
 from . import ast
 from .check import STEP_OF
-from .program import Group, walk
+from .program import Group, file_written, walk
 
 
 DAYS = {"day": "day", "weekday": "weekday", "monday": "Monday", "tuesday": "Tuesday", "wednesday": "Wednesday",
@@ -26,7 +26,7 @@ def _uses(program):
     """What the `Use` line permits, and what the steps do with each file."""
     steps = [step for step, _ in walk(program.steps)]
     read = {file for s in steps for file in ast.files_read(s)}
-    written = {s.file for s in steps if isinstance(s, ast.Save)}
+    written = {file_written(s) for s in steps} - {None}
     kinds = {"It may read": [], "It may write": [], "An old file moves to the folder 'old'": [],
              "An old file is replaced, no copy is kept": [], "It may send with": [], "Not used by any step": []}
     for use in program.task.uses:

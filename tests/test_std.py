@@ -8,14 +8,13 @@ import openpyxl
 import pytest
 
 from kostur.compiler import Host, check_library, compile_task, compute_task, describe_file
-from kostur.drivers import Fields, SendContext, Source, Target
+from kostur.drivers import Fields, Source, Target
 from kostur.env import MemoryEnvironment
 from kostur.errors import Fault
 from kostur.runner import EffectRunner
 from kostur.values import canonical
 from kostur_libs import LIBRARIES
 from kostur_libs.csv import driver as delimited
-from kostur_libs.email import driver as outbox
 from kostur_libs.excel import driver as workbook
 from kostur_libs.masking import driver as mask
 from kostur_libs.regex import driver as patterns
@@ -24,7 +23,7 @@ from tests.memory import task
 from tests.spec_tables import SPEC
 
 DRIVERS = {d.name: d for d in (
-    delimited.DRIVER, workbook.DRIVER, outbox.DRIVER, patterns.REPLACE, patterns.EXTRACT, mask.DRIVER, smtp.DRIVER,
+    delimited.DRIVER, workbook.DRIVER, patterns.REPLACE, patterns.EXTRACT, mask.DRIVER, smtp.DRIVER,
 )}
 LISTINGS = {re.match(r"Library (\S+)", b).group(1): b for b in re.findall(r"```lib\n(.*?)```", SPEC.split("\n## 18.")[1], re.S)}
 
@@ -141,19 +140,11 @@ def test_xlsx_reads_only_the_first_sheet():
 @pytest.mark.parametrize("address, good", [("a@b", True), ("a.b@c.com", True), ("a@@b", False), ("@b", False), ("a@", False),
                                            ("a b@c", False), ("a@b;c@d", False), ("a@b,c", False), ("a@b\n", False), ("ab", False)])
 def test_addresses(address, good):
-    assert (outbox.validate({"to": address, "subject": "x", "body": ""}) is None) == good
+    assert (smtp.validate({"to": address, "subject": "x", "body": ""}) is None) == good
 
 
 def test_subject_must_be_one_line():
-    assert outbox.validate({"to": "a@b", "subject": "x\ny", "body": ""})
-
-
-def test_outbox_appends():
-    env = MemoryEnvironment()
-    for n in "12":
-        outbox.send({"to": "a@b", "subject": n, "body": "m;m"}, SendContext(env, "T", date(2026, 12, 31)))
-    lines = env.files["outbox.csv"].decode("utf-8-sig").splitlines()
-    assert lines == ["date;to;subject;body", '31.12.2026;a@b;1;"m;m"', '31.12.2026;a@b;2;"m;m"']
+    assert smtp.validate({"to": "a@b", "subject": "x\ny", "body": ""})
 
 
 # regex and masking

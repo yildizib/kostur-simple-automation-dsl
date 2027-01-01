@@ -24,13 +24,11 @@ class Driver:
     """
     name: str
     params: dict = field(default_factory=dict)  # name -> type, without the result column
-    reserved: tuple = ()  # files the driver writes itself
     read: Callable | None = None
     write: Callable | None = None
     validate: Callable | None = None
     prepare: Callable | None = None
     send: Callable | None = None
-    drafts: bool = False  # `send` only writes drafts
     check: Callable | None = None
     calculate: Callable | None = None
 

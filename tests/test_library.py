@@ -125,7 +125,6 @@ ASK = "Ask me before Post"
     (task("Open a.mem", use=""), ["K310"]),
     (task("Open a.mem\nSave as a.mem", use="a.mem"), ["K312"]),
     (task("Open a.mem\nSave as b.mem\nSave as b.mem", use="a.mem, b.mem"), ["K313"]),
-    (task(SEND + "\nSave as out.mem", "mem, post", "a.mem, Post, out.mem", ASK), ["K313"]),
     (task("Keep ad is x", use="a.mem"), ["U01", "U01", "K204"]),
     (task("Open a.mem", "mem, calc", "a.mem, b.mem, Post", ASK), ["U01", "U01", "U01", "U01"]),
     (task("Open a.mem", use="a.mem", extra="Problem ad is empty: skip and tell me"), ["K203"]),

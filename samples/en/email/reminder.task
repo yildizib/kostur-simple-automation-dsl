@@ -1,18 +1,17 @@
 Late invoice reminders
 
-Import   email, en-us
+Import   en-us
 When     every weekday at 09:00
-Use      invoices.xlsx, customers.xlsx, Email
+Use      invoices.xlsx, customers.xlsx, drafts.xlsx as output
 
 Do
   Open   invoices.xlsx
   Keep   Paid is no
   Keep   Due Date before today
   Match  with customers.xlsx by Customer Code
-  Email  once per Invoice No
+  Draft email  as drafts.xlsx
     to       E-mail
     subject  "Payment reminder: {Invoice No}"
     body     "Dear {Customer}, your invoice {Invoice No} of {Amount} USD is overdue."
 
-Ask me   before Email
 Problem  E-mail is empty: skip and tell me

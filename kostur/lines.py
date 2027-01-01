@@ -12,6 +12,7 @@ LIBRARY_ONLY = ("Library", "Step", "File", "Channel", "Format", "Native")
 STEP_WORD = r"[A-Z][A-Za-z]*"
 LOWER_NAME = r"[a-z][a-z0-9-]*"
 SENDING = rf"Send {LOWER_NAME}"  # the word of a step that sends through a channel
+DRAFTING = rf"Draft {LOWER_NAME}"  # the same for a step that only shows what would be sent
 
 
 @dataclass(frozen=True)
@@ -83,9 +84,15 @@ def parameter_name(column):
     return f"{name}-column" if name in RESERVED | {"yes", "no", "evet", "today"} else name
 
 
-def names(rest, pattern, line, what):
+def refuse_draft(text, word):
+    if re.fullmatch(DRAFTING, text):
+        raise SyntaxFault("K203", f"'{text}' sends nothing, so it needs no permission. Delete it from the {word} line.")
+
+
+def names(rest, pattern, line, what, word=""):
     found = []
     for part in Src.of(rest).split(","):
+        refuse_draft(part.text, word)
         if not re.fullmatch(pattern, part.text):
             raise SyntaxFault("K107", f"'{part.text}' is not a valid {what}.")
         found.append(ast.Reference(part.text, line))

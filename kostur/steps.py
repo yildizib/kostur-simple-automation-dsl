@@ -5,8 +5,8 @@ from dataclasses import dataclass, field, replace
 from . import ast
 from .errors import SyntaxFault
 from .expr import parse_condition, parse_expression, parse_result
-from .lines import LIBRARY_ONLY, LOWER_NAME, SECTIONS, SENDING, STEP_WORD, head_of
-from .text import Src, after, parse_name, usage_fault
+from .lines import LIBRARY_ONLY, LOWER_NAME, SECTIONS, STEP_WORD, head_of
+from .text import Src, after, parse_file, parse_name, usage_fault
 from .verbs import CORE_VERBS
 from .verbs.summarize import no_lines, parse_summary
 
@@ -27,13 +27,22 @@ def _once_per(src, name):
     return parse_name(column), int(m[1])
 
 
-def _channel(src):
-    """`Send <channel>` is the word of the step; the rest of the line follows it."""
+def _channel(verb, src):
+    """`Send <channel>` or `Draft <channel>` is the word of the step; the rest of the line follows it."""
     m = re.match(r"\S*", src.mask)
-    word = f"Send {m[0]}"
-    if not re.fullmatch(SENDING, word):
-        raise SyntaxFault("K203", "It is written like this: Send <channel> once per <column>; the channel is one word in lowercase letters")
-    return word, src[m.end():].strip()
+    if not re.fullmatch(LOWER_NAME, m[0]):
+        rest = "once per <column>" if verb == "Send" else "as <file>"
+        raise SyntaxFault("K203", f"It is written like this: {verb} <channel> {rest}; the channel is one word in lowercase letters")
+    return f"{verb} {m[0]}", src[m.end():].strip()
+
+
+def _draft_file(src, word):
+    """The file of `Draft <channel> as <file>`, or None."""
+    if not src:
+        return None
+    if src.mask.startswith("once per"):
+        raise SyntaxFault("K203", f"A draft counts as sent to nobody, so it has no 'once per'. Write only: {word}")
+    return parse_file(after(src, "as", f"{word}  or  {word} as <file>; the fields are written indented on the lines below"))
 
 
 _RESULT = '"<template>"'
@@ -132,14 +141,18 @@ class StepReader:
                 node = ast.Invalid(line=number)
             self.steps.append(node)
         else:
-            if word == "Send":
-                word, src = _channel(src)
-            once_per = every_days = fault = None
+            drafting = word == "Draft"
+            if word in ("Send", "Draft"):
+                word, src = _channel(word, src)
+            once_per = every_days = file = fault = None
             try:
-                once_per, every_days = _once_per(src, word)
+                if drafting:
+                    file = _draft_file(src, word)
+                else:
+                    once_per, every_days = _once_per(src, word)
             except SyntaxFault as found:
                 fault = self.report.diagnostic(number, found.code, found.message)
-            node = ast.Word(word, (), once_per, every_days, fault, line=number)
+            node = ast.Word(word, (), once_per, every_days, fault, file=file, line=number)
             self.block = _Block("word", len(self.steps), number, node)
             self.steps.append(node)
 
