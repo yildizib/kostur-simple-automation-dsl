@@ -1,0 +1,22 @@
+Largest invoices, last payments and customers
+
+Import   csv, en-us
+Use      payments.csv, largest.csv, last-payments.csv, customer-list.csv
+
+Do
+  Open   payments.csv
+  Keep   3 highest Amount
+  Save   as largest.csv
+
+  Open   payments.csv
+  # an invoice without a payment date is not paid yet
+  Keep   Payment Date is not empty
+  Keep   latest Payment Date per Customer
+  Only   Customer, Payment Date, Paid Amount, Invoice No
+  Save   as last-payments.csv
+
+  Open   payments.csv
+  Sort   by Customer
+  Keep   first per Customer
+  Only   Customer, Invoice City
+  Save   as customer-list.csv

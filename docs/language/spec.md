@@ -154,13 +154,15 @@ ask-me        = "Ask me" , "before" , effect , { "," , effect } ;
 effect        = step-word | "Save" ;
 problem       = "Problem" , column , "is empty: skip and tell me" ;
 
-step          = open | call | match | keep | remove | fill | add | choose
+step          = open | call | match | keep | pick | remove | fill | add | choose
               | sort | total | count | show | save | only | word ;
 
 open          = "Open" , table ;
 call          = "Call" , "it" , given-name ;
 match         = "Match" , "with" , table , "by" , column ;
 keep          = "Keep" , condition ;
+pick          = "Keep" , ( [ positive-integer ] , ( "highest" | "lowest" | "latest" | "earliest" ) , column , [ "per" , columns ]
+                         | "first" , "per" , columns ) ;
 remove        = "Remove" , condition ;
 fill          = "Fill" , column , "with" , ( string | literal ) ;
 add           = "Add" , column , ":" , ( string | expression ) ;
@@ -221,7 +223,10 @@ columns       = column , { "," , column } ;
    `[2026]` is always a column.
    A quoted string inside an expression is K203. On a field line the first word is the field name and the rest is the value; a
    field name may be a reserved word (`to`).
-7. There is no unary minus; `-5` is a literal, and `-Tutar` is written `0 - Tutar`.
+7. A `Keep` line without an operator of rule 3 that begins with `highest`, `lowest`, `latest`, `earliest` or `first`, or with a whole number and one of
+   them, is `pick`. So `Keep highest is yes` is a condition on a column `highest`. `by` instead of `per`, the number after the word, and the words
+   `newest`, `oldest`, `largest`, `biggest`, `smallest` and `top` are K203, and the message shows the right line. After `Remove` a `pick` is K203.
+8. There is no unary minus; `-5` is a literal, and `-Tutar` is written `0 - Tutar`.
 
 ## 5. AST
 
@@ -236,6 +241,7 @@ Problem(column)
 
 Open(source: TableRef)          Call(name)
 Match(source: TableRef, key)    Keep(condition)        Remove(condition)
+Pick(count: int, which: highest | lowest | latest | earliest | first, column: column?, groups)
 Fill(column, value: Literal)    Add(name, value: Expr)
 Choose(name, cases: [(Template | Literal, Condition)], default: Template | Literal)
 Sort(column, descending: bool)  Total(column, groups)  Count(groups)
@@ -407,6 +413,7 @@ An empty cell *decided* about a row if the condition gives one result with every
   columns, the rows and, outside a library, the line with the other answer: `Keep Ödendi is no or Ödendi is empty`. The result does not change.
 - `Choose` gives B08 if an empty cell decided about a condition that was looked at for the row, up to and including the one that was true. There is no
   notice about a column for which the true condition itself says `is empty`.
+- `Keep highest ...` and its relatives (11.16) give B08 for the rows without a value or a group.
 - `Add` and `Choose` give B09 for the rows where a calculation, `month of`, `year of` or a text with `{ }` is Empty because a column in it is Empty.
 - A notice names the first 5 rows with file and row number, and how many more there are.
 
@@ -578,6 +585,17 @@ A `Word` node is bound to the `Step` definition with its name.
 - **Check:** the column exists and is not mixed (K301, K304). The value is a literal or a string without `{Name}` (K203) and with at least one character
   (K203). Its type must be the type of the column (K303); an unquoted number for a Text column is K303 too, and the quotes are shown.
 - **Schema:** `S`; an `empty` column gets the type of the value. **Result:** Empty cells of the column get the value, the others stay. The row identity stays.
+
+### 11.16 Keep highest, lowest, latest, earliest, first
+
+- **Check:** the groups exist and do not repeat, and the compared column is not among them (K301, K308). `highest` and `lowest` need a Number column,
+  `latest` and `earliest` a Date column (K303, with the right word); a mixed column is K304. **Schema:** `S`.
+- **Result:** whole rows, in the order of the table. Without `per` the whole table is one group; group equality as in 11.8.
+  - `highest` and `latest` take the rows with the largest values of each group, `lowest` and `earliest` those with the smallest: `n` rows, or one without
+    a number. A group with fewer rows keeps them all.
+  - `first` takes the row that is on top of the group at that moment, so a `Sort` before it counts.
+- A row whose compared cell or a group cell is Empty is not taken: B08, with the line that leaves such rows out without a notice.
+- If a row that is not taken has the same value as the last one taken, the rows higher in the table were taken: B10 names both.
 
 ## 12. Execution and effects
 
@@ -794,6 +812,7 @@ contain the line, the offending text and, where there is one, the fix.
 | B07 | column without a header not read |
 | B08 | an empty cell decided whether a row stays, or which text it gets |
 | B09 | a value could not be calculated because of an empty cell |
+| B10 | rows with the same value, the one higher in the table was taken |
 
 ## 16. Libraries
 
@@ -991,6 +1010,10 @@ With the `tr` format; 17.6 has the same for `en-us`.
 | `Add Ay: month of Vade`, `Vade` is 05.03.2027 | `2027-03` |
 | `Add Hatırlatma: Vade - 3 days`, `Vade` is 01.03.2027 | 26.02.2027 |
 | `Add Hatırlatma: Vade - 3` | K305, `Vade - 3 days` is shown |
+| `Tutar` 10, 30, 30 for one customer, `Keep highest Tutar per Müşteri` | the second row, B10 |
+| the same with `Keep 2 highest Tutar per Müşteri` | the second and the third row, no notice |
+| `Keep highest Vade per Müşteri`, `Vade` is a Date | K303, `latest` is shown |
+| `Keep first per E-posta`, one row without `E-posta` | the top row of each address; that row is left out, B08 |
 | `Keep Tarih in last month` on 1 January 2027 | 1-31 December 2026 |
 | `Keep Tarih in last week` on Friday 1 January 2027 | 21-27 December 2026 |
 | `Keep Tarih in next 7 days` on 1 January 2027 | 1-7 January 2027 |

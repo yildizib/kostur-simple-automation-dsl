@@ -1,0 +1,71 @@
+=== check
+No errors.
+
+=== explain
+En büyük faturalar, son ödemeler ve müşteriler
+
+It may use: ödemeler.csv, en-büyükler.csv, son-ödemeler.csv, müşteri-listesi.csv
+
+Steps:
+  - ödemeler.csv is opened.
+  - Only the 3 rows with the highest 'Tutar' remain.
+  - The table is saved to the file en-büyükler.csv.
+  - ödemeler.csv is opened.
+  - Only these rows remain: Ödeme Tarihi is not empty.
+  - Only the row with the latest 'Ödeme Tarihi' of each Müşteri remains.
+  - Only these columns remain: Müşteri, Ödeme Tarihi, Ödenen, Fatura No.
+  - The table is saved to the file son-ödemeler.csv.
+  - ödemeler.csv is opened.
+  - Sorted by the column 'Müşteri', smallest first.
+  - Only the first row of each Müşteri remains.
+  - Only these columns remain: Müşteri, Fatura Şehri.
+  - The table is saved to the file müşteri-listesi.csv.
+
+=== try
+line   7  ödemeler.csv is opened.  → 10 rows
+line   8  Only the 3 rows with the highest 'Tutar' remain.  → 3 rows
+line   9  The table is saved to the file en-büyükler.csv.  → 3 rows
+line  11  ödemeler.csv is opened.  → 10 rows
+line  13  Only these rows remain: Ödeme Tarihi is not empty.  → 7 rows
+line  14  Only the row with the latest 'Ödeme Tarihi' of each Müşteri remains.  → 4 rows
+line  15  Only these columns remain: Müşteri, Ödeme Tarihi, Ödenen, Fatura No.  → 4 rows
+line  16  The table is saved to the file son-ödemeler.csv.  → 4 rows
+line  18  ödemeler.csv is opened.  → 10 rows
+line  19  Sorted by the column 'Müşteri', smallest first.  → 10 rows
+line  20  Only the first row of each Müşteri remains.  → 4 rows
+line  21  Only these columns remain: Müşteri, Fatura Şehri.  → 4 rows
+line  22  The table is saved to the file müşteri-listesi.csv.  → 4 rows
+
+If it had run:
+- 3 rows will be written to en-büyükler.csv
+- 4 rows will be written to son-ödemeler.csv
+- 4 rows will be written to müşteri-listesi.csv
+
+This was a rehearsal; nothing changed.
+
+=== run
+
+Done:
+- en-büyükler.csv written (3 rows)
+- son-ödemeler.csv written (4 rows)
+- müşteri-listesi.csv written (4 rows)
+
+=== en-büyükler.csv
+Fatura No;Müşteri;Fatura Şehri;Teslim Şehri;Fatura Tarihi;Vade Tarihi;Tutar;Ödenen;Ödeme Tarihi
+F-02;Meşe Market;İzmir;Ankara;12.11.2026;12.12.2026;3400;2000;20.12.2026
+F-07;Tepe Otel;Bursa;Ankara;15.12.2026;14.01.2027;5200;5000;28.12.2026
+F-09;Aydın Gıda;Ankara;Ankara;31.12.2026;30.01.2027;3100,25;;
+
+=== müşteri-listesi.csv
+Müşteri;Fatura Şehri
+Aydın Gıda;Ankara
+Göl Kafe;İzmir
+Meşe Market;İzmir
+Tepe Otel;Bursa
+
+=== son-ödemeler.csv
+Müşteri;Ödeme Tarihi;Ödenen;Fatura No
+Meşe Market;20.12.2026;2000;F-02
+Aydın Gıda;30.12.2026;2100;F-04
+Tepe Otel;28.12.2026;5000;F-07
+Göl Kafe;29.12.2026;640;F-08

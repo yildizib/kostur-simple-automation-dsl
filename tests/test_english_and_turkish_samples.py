@@ -47,6 +47,7 @@ TR_NAMES = {
     "report/call-first.task": "rapor/önce-aranacaklar.task",
     "report/customers.xlsx": "rapor/müşteriler.xlsx",
     "report/invoices.xlsx": "rapor/faturalar.xlsx",
+    "report/largest-and-last.task": "rapor/en-büyük-ve-son.task",
     "report/last-month.task": "rapor/geçen-ay.task",
     "report/payments.csv": "rapor/ödemeler.csv",
     "report/reminder-dates.task": "rapor/hatırlatma-günleri.task",
@@ -95,7 +96,7 @@ def test_e08_t11_c1_samples_hold_only_a_readme_and_the_two_sets():
 def test_e08_t11_c2_nothing_in_the_english_set_is_turkish():
     assert relative(EN) == set(TR_NAMES)
     kept = [p for p in (EXPECTED / "en").rglob("*.txt")]
-    assert len(kept) == 19
+    assert len(kept) == 20
     for path in files(EN) + kept:
         assert not TURKISH_LETTERS.search(path.relative_to(ROOT).as_posix()), path
         for text in texts(path):
@@ -105,7 +106,7 @@ def test_e08_t11_c2_nothing_in_the_english_set_is_turkish():
 def test_e08_t11_c3_the_turkish_set_mirrors_the_english_set_in_turkish():
     assert relative(TR) == set(TR_NAMES.values())
     names = [p.name for p in files(TR) if p.suffix == ".task"]
-    assert len(names) == 19
+    assert len(names) == 20
     assert any(TURKISH_LETTERS.search(name) for name in names) and any(not TURKISH_LETTERS.search(name) for name in names)
     data = [p for p in files(TR) if p.suffix in (".xlsx", ".csv")]
     for path in data:
@@ -129,7 +130,7 @@ def test_e08_t11_c3_the_two_sets_show_the_same_things():
 def test_e08_t11_c4_every_task_of_both_sets_keeps_its_result():
     tasks = sorted(test_samples.TASKS)
     assert set(tasks) == {p for p in files(EN) + files(TR) if p.suffix == ".task"}
-    assert len(tasks) == 38
+    assert len(tasks) == 40
     for path in tasks:
         kept = test_samples.expected_file(path)
         assert kept.exists() and kept.is_relative_to(EXPECTED / path.relative_to(SAMPLES).parts[0]), path

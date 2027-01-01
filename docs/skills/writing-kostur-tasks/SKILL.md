@@ -72,6 +72,8 @@ The only pattern for `Problem` is the one in the template. The `When` patterns a
 | `Call it <given-name>` | later return with `Open <given-name>` |
 | `Match with <file \| given-name> by <column>` | the column must have the same name in both tables; a key cannot repeat in the other table. If the names differ, copy first: `Add No: [Tedarikçi No]`, then `by No`. A row without a counterpart stays, its incoming columns are empty |
 | `Keep <condition>` / `Remove <condition>` | filters rows |
+| `Keep [<n>] highest <column> [per <column>, ...]` | whole rows with the highest value, of the table or of each group; `lowest`; for dates `latest` and `earliest`. No condition on the same line. Not `by`, not `top 3`: `Keep 3 highest Tutar per Şehir` |
+| `Keep first per <column>, ...` | one row for each value: the one on top at that moment; `Sort` first if it matters which one |
 | `Fill <column> with <value>` | only the empty cells; a fixed value of the type of the column. Write it only if the person says that empty means that value |
 | `Add <new-column>: <expression \| "template">` | the name of an existing column cannot be used. Row amount: `Add tutar: Adet * Birim Fiyat` |
 | `Choose <new-column>` + option lines | the first match wins; `otherwise` is last and required. Every line gives a text in quotes, or every line gives a number without quotes for calculating: `0.05 when Tutar over 10000`, `0 otherwise`; a rate of 5% is `0.05` |
@@ -128,7 +130,8 @@ A pattern is always in quotes. Fields written by hand, such as a telephone numbe
   Add    ortalama: Tutar / count
 ```
 
-**Dropping duplicate rows:** there is no ready verb; write all columns with `Count by` (`Count by Ad, Telefon, Şehir`), then drop `count` with `Only`.
+**Dropping duplicate rows:** `Keep first per E-posta`, or with several columns `Keep first per Ad, Telefon`. A row with an empty cell in one of these columns is left out
+(B08); ask the person about such rows. **The newest payment of each customer:** `Keep latest Ödeme Tarihi per Müşteri`.
 
 There may be other libraries in `lib/` in the task folder; look before you write. If the same steps appear in several tasks, suggest a new
 `.lib`:
