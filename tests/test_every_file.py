@@ -133,7 +133,10 @@ def test_e10_t05_c4_saving_where_the_next_run_would_read_is_refused():
 
 def strict(monkeypatch):
     """A disk such as that of Linux, where the two forms of a letter are two names."""
-    monkeypatch.setattr(env.os.path, "lexists", lambda path: os.path.basename(path) in os.listdir(os.path.dirname(path) or "."))
+    def lexists(path):
+        folder = os.path.dirname(path) or "."
+        return os.path.isdir(folder) and os.path.basename(path) in os.listdir(folder)
+    monkeypatch.setattr(env.os.path, "lexists", lexists)
 
 
 @pytest.mark.parametrize("disk", ["NFC", "NFD"])
