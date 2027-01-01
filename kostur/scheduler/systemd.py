@@ -10,10 +10,10 @@ from . import common
 
 DAYS = {"monday": "Mon", "tuesday": "Tue", "wednesday": "Wed", "thursday": "Thu", "friday": "Fri", "saturday": "Sat", "sunday": "Sun"}
 INFO_KEY = "X-Kostur"  # systemd ignores keys that start with X-
-DESCRIPTION = "Koştur zamanlanmış görev hazırlığı"
-MISSED = "Bilgisayar o saatte kapalıysa ya da oturum açık değilse kaçırılan çalışma, bir sonraki oturum açılışında bir kez yapılır."
-NO_SESSION = ("Bu Linux'ta systemd kullanıcı oturumu yok, bu yüzden `zamanla` çalışamaz. "
-              "`kostur hazirla` komutunu elle ya da başka bir zamanlayıcıyla başlatabilirsiniz.")
+DESCRIPTION = "Koştur scheduled task preparation"
+MISSED = "If the computer is off or nobody is logged in at that time, the missed run is made once at the next login."
+NO_SESSION = ("This Linux has no systemd user session, so `zamanla` cannot work. "
+              "You can start `kostur hazirla` by hand or with another scheduler.")
 ESCAPES = {"\\": "\\\\", '"': '\\"', "\n": "\\n", "\t": "\\t", "%": "%%", "$": "$$"}
 
 
@@ -109,14 +109,14 @@ def schedule(task, title, when):
         _write_temporaries(task, title, when)
     except OSError as error:
         _forget_temporaries(task)
-        raise Fault("K503", f"Zamanlama dosyası yazılamadı: {error}") from error
+        raise Fault("K503", f"The schedule file could not be written: {error}") from error
     _systemctl("stop", unit)
     try:
         _temporary(_service_path(task)).replace(_service_path(task))
         _temporary(_timer_path(task)).replace(_timer_path(task))
     except OSError as error:
         _forget_temporaries(task)
-        raise Fault("K503", f"Zamanlama dosyası yazılamadı: {error}") from error
+        raise Fault("K503", f"The schedule file could not be written: {error}") from error
     code, reason = _systemctl("daemon-reload")
     if code == 0:
         # Persistent= keeps the stamp of an earlier schedule, and a new one would run at once; failing is fine, there may be no stamp
@@ -126,7 +126,7 @@ def schedule(task, title, when):
         _systemctl("disable", "--now", unit)
         _remove(task)
         _systemctl("daemon-reload")
-        raise Fault("K503", f"Görev zamanlanamadı, sistem şunu söyledi: {reason}")
+        raise Fault("K503", f"The task could not be scheduled, the system said: {reason}")
 
 
 def unschedule(task):
@@ -162,7 +162,8 @@ def scheduled():
 
 def warning(task):
     if shutil.which("notify-send") is None:
-        return "Uyarı: notify-send bulunamadı, bildirim gösterilemez. Hazırlığın sonucunu `kostur bekleyenler` ile görebilirsiniz."
+        return ("Warning: notify-send was not found, so no notice can be shown. "
+                "You can see the result of the preparation with `kostur bekleyenler`.")
     return None
 
 

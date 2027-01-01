@@ -24,7 +24,7 @@ class Src:
         def plain(part):
             part = re.sub(r"[ \t]+", " ", part)
             if '"' in part or re.search(r"(?:^|(?<=[ ,:({]))\[", part):
-                raise SyntaxFault("K106", "Tırnak ya da köşeli parantez kapanmamış.")
+                raise SyntaxFault("K106", "A quote or a square bracket is not closed.")
             text.append(part)
             mask.append(part)
         for region in _REGION.finditer(raw):
@@ -70,17 +70,18 @@ def parse_name(src):
     text = src.text
     if m := re.fullmatch(r"\[([^\]]*)\]", text):
         if not (name := m[1].strip()):
-            raise SyntaxFault("K107", "Köşeli parantezin içi boş.")
+            raise SyntaxFault("K107", "The square brackets are empty.")
         return Name.of(name, bracketed=True)
     if not text:
-        raise SyntaxFault("K107", "Burada bir ad bekleniyordu.")
+        raise SyntaxFault("K107", "A name was expected here.")
     if '"' in text:
-        raise SyntaxFault("K107", f"{text} bir ad olamaz; adlar tırnaksız yazılır.")
+        raise SyntaxFault("K107", f"{text} cannot be a name; names are written without quotes.")
     word = next((w for w in text.split(" ") if w in RESERVED), None)
     if word or re.search(r"[,:\[\]{}]", text):
-        what = f"'{word}' kelimesi" if word else "özel bir işaret"
-        hint = " Metin ya da desense tırnak içine yazın." if "]" in text or "[" in text else f" Sütunun adı buysa [{text}] yazın."
-        raise SyntaxFault("K107", f"'{text}' adının içinde {what} var.{hint}")
+        what = f"the word '{word}'" if word else "a special sign"
+        hint = (" If it is text or a pattern, write it in quotes." if "]" in text or "[" in text
+                else f" If it is the name of a column, write [{text}].")
+        raise SyntaxFault("K107", f"The name '{text}' contains {what}.{hint}")
     return Name.of(text)
 
 
@@ -94,21 +95,21 @@ def is_file_name(name):
 
 def _checked_path(name):
     if re.match(r"/|[A-Za-z]:", name) or "\\" in name or ".." in name.split("/"):
-        raise SyntaxFault("K402", f"'{name}' kullanılamaz; dosya görev klasöründe ya da alt klasöründe olmalı.")
+        raise SyntaxFault("K402", f"'{name}' cannot be used; the file must be in the task folder or a folder below it.")
     return name
 
 
 def parse_file(src):
     name = parse_name(src)
     if not is_file_name(name):
-        raise SyntaxFault("K107", f"'{name}' bir dosya adı değil; uzantısıyla yazın.")
+        raise SyntaxFault("K107", f"'{name}' is not a file name; write it with its extension.")
     return _checked_path(name)
 
 
 def parse_given_name(src):
     name = parse_name(src)
     if "." in name:
-        raise SyntaxFault("K107", f"'{name}' verilen ad olamaz; içinde nokta var.")
+        raise SyntaxFault("K107", f"'{name}' cannot be the given name; it has a dot.")
     return name
 
 
@@ -119,7 +120,7 @@ def parse_table(src):
 
 
 def usage_fault(pattern):
-    return SyntaxFault("K203", f"Şöyle yazılır: {pattern}")
+    return SyntaxFault("K203", f"It is written like this: {pattern}")
 
 
 def after(src, word, usage):

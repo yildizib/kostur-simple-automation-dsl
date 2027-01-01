@@ -44,14 +44,14 @@ def compile_task(data, host, with_data=True):
     libraries = Libraries(host.env, host.standard, host.drivers, report)
     scope, formats = libraries.task_scope(task.imports)
     if len(formats) > 1:
-        report.add(task.imports[0].line, "K604", f"Yalnızca bir bölge biçimi import edilir: {', '.join(formats)}.")
+        report.add(task.imports[0].line, "K604", f"Only one regional format can be imported: {', '.join(formats)}.")
     fmt = next(iter(formats.values()), TR)
     binder = Binder(libraries, report)
     program = Program(task, binder.steps(task.steps, scope), libraries.file_types, fmt)
     if not libraries.broken:
         for reference in task.imports:
             if reference.name not in binder.used and reference.name not in formats and not _hidden_use(program):
-                report.add(reference.line, "U01", f"Import satırındaki {reference.name} hiç kullanılmıyor.")
+                report.add(reference.line, "U01", f"{reference.name} in the Import line is never used.")
     check_rules(program, host.env, report)
     sources = Sources(host.env, libraries.file_types, fmt)
     check_schemas(program.steps, CheckContext(report, sources if with_data else None, task.problems))
@@ -80,11 +80,11 @@ def describe_file(file, host, format_name=None):
     if format_name and format_name not in formats:
         _, formats = libraries.task_scope([ast.Reference(format_name, 0)])
         if format_name not in formats:
-            raise Fault("K601", f"'{format_name}' adında bölge biçimi tanımlayan bir kütüphane yok.")
+            raise Fault("K601", f"There is no library that defines a regional format named '{format_name}'.")
     fmt = formats[format_name] if format_name else TR
     _, reader, _ = libraries.file_types.get(file.rsplit(".", 1)[-1].lower(), (None, None, None))
     if reader is None:
-        raise Fault("K401", f"{file}: bu dosya türü tanınmıyor. Tanınanlar: {', '.join('.' + e for e in libraries.file_types)}")
+        raise Fault("K401", f"{file}: this file type is not known. The known ones: {', '.join('.' + e for e in libraries.file_types)}")
     return *read_table(file, host.env, reader, fmt), fmt
 
 
@@ -96,7 +96,7 @@ def check_library(data, name, host):
         report.add(diagnostic.line, diagnostic.code, diagnostic.message)
     libraries = Libraries(host.env, host.standard, host.drivers, report)
     if host.env.exists(f"lib/{name}.lib") and host.standard.read(name) is not None:
-        report.add(1, "K607", f"'{name}' standart bir kütüphanenin adı; kendi dosyanıza başka ad verin.")
+        report.add(1, "K607", f"'{name}' is the name of a standard library; give your own file another name.")
     libraries.loading.append(name)
     _, scope = libraries.define(library, f"{name}.lib")
     for step in library.steps:

@@ -15,7 +15,7 @@ def send(steps=STEPS, extra=ASK, imports="mem, post"):
     return task(steps, imports, "a.mem, Post", extra)
 
 
-def world(rows=PEOPLE, answers=("e",) * 9, **more):
+def world(rows=PEOPLE, answers=("y",) * 9, **more):
     return World({"a.mem": rows}, answers=list(answers), **more)
 
 
@@ -53,8 +53,8 @@ def test_changing_the_field_order_sends_nothing_again():
     assert len(w.sent) == 2
 
 
-@pytest.mark.parametrize("answer", ["h", "", None, "yes"])
-def test_only_e_or_evet_approves(answer):
+@pytest.mark.parametrize("answer", ["n", "", None, "e", "evet"])
+def test_only_y_or_yes_approves(answer):
     w = world(answers=[answer])
     assert w.run(send())[:2] == (True, ["B06"])
     assert not w.sent and HISTORY not in w.env.files
@@ -100,7 +100,7 @@ def test_failure_halfway_remembers_what_was_sent():
     w = world()
     w.fail_after = 1
     good, codes, runner = w.run(send())
-    assert not good and codes == ["K503"] and runner.done == ["Post: 1 kayıt gönderildi"]
+    assert not good and codes == ["K503"] and runner.done == ["Post: 1 records sent"]
     w.fail_after = None
     w.run(send())
     assert [to for to, _ in w.sent] == ["ali@x", "can@x"]
@@ -120,7 +120,7 @@ def test_refused_effect_does_not_stop_the_rest():
 
 
 def test_save_asks_only_when_needed():
-    w = world(answers=["h", "e"])
+    w = world(answers=["h", "y"])
     text = task("Open a.mem\nOnly ad\nSave as b.mem", use="a.mem, b.mem")
     w.run(text)
     assert not w.env.asked and w.rows("b.mem") == [["ad"], ["Ali"], ["Can"]]

@@ -50,7 +50,7 @@ def write(env, name, waiting):
     try:
         env.write_bytes(path_of(name), data)
     except OSError as error:
-        raise Fault("K503", f"{path_of(name)} yazılamadı: {error}") from error
+        raise Fault("K503", f"{path_of(name)} could not be written: {error}") from error
 
 
 def read(env, name, drivers):
@@ -61,15 +61,16 @@ def read(env, name, drivers):
     try:
         return _decode(json.loads(env.read_bytes(path).decode("utf-8")), drivers)
     except (OSError, ValueError, KeyError, TypeError, AttributeError, ArithmeticError):
-        raise Fault("K511", f"Bekleyen dosya okunamıyor: {path}. Görevi yeniden hazırlayın (hazirla); eskisinin yerine geçer.") from None
+        raise Fault("K511", f"The waiting file cannot be read: {path}. "
+                                "Prepare the task again (hazirla); it replaces the old one.") from None
 
 
 def summary(waiting):
     """Lines for `bekleyenler`; no table data."""
     if waiting.failure:
-        return ["Hazırlık başarısız oldu:"] + [f"  {text}" for text in waiting.failure]
+        return ["The preparation failed:"] + [f"  {text}" for text in waiting.failure]
     if not waiting.effects:
-        return ["Onay bekleyen bir şey yok."]
+        return ["Nothing is waiting for approval."]
     return [f"- {effect.title()}" for effect in waiting.effects]
 
 
@@ -133,7 +134,7 @@ def _decode_effect(data, fmt, drivers):
         return StoredSave(_text(data["file"]), None, place, int(data["count"]), base64.b64decode(data["data"], validate=True))
     name = _text(data["driver"])
     if name not in drivers:
-        raise Fault("K605", f"'{name}' sürücüsü kurulu değil.")
+        raise Fault("K605", f"The driver '{name}' is not installed.")
     messages = tuple(Message(Fields({field: _decode_value(*value) for field, value in m["fields"].items()},
                                     lambda value: canonical(value, fmt)),
                              None if m["key"] is None else _text(m["key"]), _text(m["origin"]))

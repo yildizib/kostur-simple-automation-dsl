@@ -8,13 +8,13 @@ from .values import TR
 
 def read_table(file, folder, reader, fmt=TR):
     if not folder.exists(file):
-        raise Fault("K403", f"{file} bulunamadı; görev dosyasıyla aynı klasörde olmalı.")
+        raise Fault("K403", f"{file} was not found; it must be in the same folder as the task file.")
     try:
         grid = reader.read(Source(file, folder))
     except Fault:
         raise
     except Exception as error:
-        raise Fault("K404", f"{file} açılamıyor: {error}") from error
+        raise Fault("K404", f"{file} cannot be opened: {error}") from error
     return build_table(file, grid, fmt)
 
 

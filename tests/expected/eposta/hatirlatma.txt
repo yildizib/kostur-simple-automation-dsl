@@ -4,28 +4,28 @@ Hata yok.
 === acikla
 Late invoice reminders
 
-Ne zaman: her hafta içi 09:00 (kurmak için: kostur zamanla)
-Kullanabildikleri: faturalar.xlsx, musteriler.xlsx, Email
+When: every weekday 09:00 (to set it up: kostur zamanla)
+It may use: faturalar.xlsx, musteriler.xlsx, Email
 
-Adımlar:
+Steps:
   - faturalar.xlsx is opened.
   - Only these rows remain: Ödendi is hayır.
   - Only these rows remain: Son Ödeme is before today.
   - The information of the row with the same 'Müşteri Kodu' is added from musteriler.xlsx.
   - One Email is sent for every row (to: E-posta; subject: "Ödeme hatırlatması: {Fatura No}"; body: "Sayın {Müşteri}, {Fatura No} numaralı {Tutar} TL faturanızın vadesi geçti."). For the same 'Fatura No', only once.
 
-Önce size sorulur: Email
-'E-posta' boş olan satır gönderimde atlanır ve bildirilir.
+You are asked first: Email
+A row where 'E-posta' is empty is skipped when sending, and you are told.
 
 === dene
-  8. satır  faturalar.xlsx is opened.  → 7 satır
-  9. satır  Only these rows remain: Ödendi is hayır.  → 6 satır
- 10. satır  Only these rows remain: Son Ödeme is before today.  → 5 satır
- 11. satır  The information of the row with the same 'Müşteri Kodu' is added from musteriler.xlsx.  → 5 satır
- 12. satır  One Email is sent for every row (to: E-posta; subject: "Ödeme hatırlatması: {Fatura No}"; body: "Sayın {Müşteri}, {Fatura No} numaralı {Tutar} TL faturanızın vadesi geçti."). For the same 'Fatura No', only once.  → 3 satır
+line   8  faturalar.xlsx is opened.  → 7 rows
+line   9  Only these rows remain: Ödendi is hayır.  → 6 rows
+line  10  Only these rows remain: Son Ödeme is before today.  → 5 rows
+line  11  The information of the row with the same 'Müşteri Kodu' is added from musteriler.xlsx.  → 5 rows
+line  12  One Email is sent for every row (to: E-posta; subject: "Ödeme hatırlatması: {Fatura No}"; body: "Sayın {Müşteri}, {Fatura No} numaralı {Tutar} TL faturanızın vadesi geçti."). For the same 'Fatura No', only once.  → 3 rows
 
 Çalıştırılsaydı:
-- Email: 3 taslak yazılacak
+- Email: 3 drafts will be written
     to: demir@example.com
     subject: Ödeme hatırlatması: F-201
     body: Sayın Demir Ltd, F-201 numaralı 12.500,50 TL faturanızın vadesi geçti.
@@ -51,7 +51,7 @@ Line 12: 'E-posta' is empty, skipped (faturalar.xlsx row 8) [B01]
 Line 12: 'E-posta' is empty, skipped (faturalar.xlsx row 9) [B01]
 
 Yapılanlar:
-- Email: 3 taslak yazıldı
+- Email: 3 drafts written
 
 === giden.csv
 tarih;adres;konu;metin

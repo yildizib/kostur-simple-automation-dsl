@@ -4,13 +4,13 @@ Hata yok.
 === acikla
 Collection list from two libraries
 
-Kullanabildikleri: faturalar.xlsx, liste.xlsx
+It may use: faturalar.xlsx, liste.xlsx
 
-Adımlar:
+Steps:
   - faturalar.xlsx is opened.
-  - Collect adımı (rapor.lib):
+  - The step Collect (rapor.lib):
       - Only these rows remain: Ödendi is hayır.
-      - Overdue adımı (tahsilat.lib):
+      - The step Overdue (tahsilat.lib):
           - Only these rows remain: Son Ödeme is before today.
           - The column 'gecikme' is added: today - Son Ödeme.
           - Only these rows remain: gecikme is over 30.
@@ -18,25 +18,25 @@ Adımlar:
   - The table is saved to the file liste.xlsx.
 
 === dene
-  7. satır  faturalar.xlsx is opened.  → 7 satır
-  8. satır  Collect adımı (rapor.lib):
-     10. satır  Only these rows remain: Ödendi is hayır.  → 6 satır
-     11. satır  Overdue adımı (tahsilat.lib):
-          8. satır  Only these rows remain: Son Ödeme is before today.  → 5 satır
-          9. satır  The column 'gecikme' is added: today - Son Ödeme.  → 5 satır
-         10. satır  Only these rows remain: gecikme is over 30.  → 3 satır
-     15. satır  Sorted by the column 'gecikme', largest first.  → 3 satır
- 12. satır  The table is saved to the file liste.xlsx.  → 3 satır
+line   7  faturalar.xlsx is opened.  → 7 rows
+line   8  The step Collect (rapor.lib):
+    line  10  Only these rows remain: Ödendi is hayır.  → 6 rows
+    line  11  The step Overdue (tahsilat.lib):
+        line   8  Only these rows remain: Son Ödeme is before today.  → 5 rows
+        line   9  The column 'gecikme' is added: today - Son Ödeme.  → 5 rows
+        line  10  Only these rows remain: gecikme is over 30.  → 3 rows
+    line  15  Sorted by the column 'gecikme', largest first.  → 3 rows
+line  12  The table is saved to the file liste.xlsx.  → 3 rows
 
 Çalıştırılsaydı:
-- liste.xlsx dosyasına 3 satır yazılacak
+- 3 rows will be written to liste.xlsx
 
 Bu bir denemeydi; hiçbir şey değişmedi.
 
 === calistir
 
 Yapılanlar:
-- liste.xlsx yazıldı (3 satır)
+- liste.xlsx written (3 rows)
 
 === liste.xlsx
 [Sheet]

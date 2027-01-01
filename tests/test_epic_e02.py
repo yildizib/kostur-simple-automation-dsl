@@ -14,26 +14,26 @@ from tests.spec_tables import ROOT
 # sha256 (first 16 characters) of the results kept for the samples; they must never change unintended.
 # E08 translated the messages of the program, so the hashes were renewed after reading the diff of tests/expected.
 RESULTS_OF_0_1_0 = {
-    "bolge/abd-siparisleri.txt": "9e97b575ba60a2cc",
-    "eposta/gercek-gonderim.txt": "9e13a8608d7b88d9",
-    "eposta/haftalik-tahsilat.txt": "ef57e2c3beef7775",
-    "eposta/hatirlatma.txt": "108649ab079b22f6",
-    "gizlilik/maskeli-liste.txt": "cee04286fb8fb90a",
-    "gizlilik/telefon-gizle.txt": "cd749673b2525854",
-    "kutuphane/cok-gecikenler.txt": "9e8ee1c7e58e94a7",
-    "kutuphane/ozet-liste.txt": "7a8c08c2811e76d5",
-    "rapor/aciliyet.txt": "bb1d45a5deae3fbf",
-    "rapor/temsilci-raporu.txt": "27de6b38a5a67279",
-    "temel/azalan-stok.txt": "e2573235e20c8fd4",
-    "temel/borc-raporu.txt": "a2d25d9e466ffec7",
-    "temel/odeme-durumu.txt": "cb4a02bb1d36c611",
-    "temel/stok-degeri.txt": "59973892237b6b9c",
+    "bolge/abd-siparisleri.txt": "5a5221579afa3adb",
+    "eposta/gercek-gonderim.txt": "f2246c68a91d19cc",
+    "eposta/haftalik-tahsilat.txt": "dbdf0f315e4b65eb",
+    "eposta/hatirlatma.txt": "c515a595b1d905ea",
+    "gizlilik/maskeli-liste.txt": "4a96cda539f0fc00",
+    "gizlilik/telefon-gizle.txt": "c25557d26f1ece37",
+    "kutuphane/cok-gecikenler.txt": "d775e097042406b7",
+    "kutuphane/ozet-liste.txt": "c1849f52a089bebb",
+    "rapor/aciliyet.txt": "706ef608f5bf9d97",
+    "rapor/temsilci-raporu.txt": "d00d0f3ffdce4064",
+    "temel/azalan-stok.txt": "1916d95194a65780",
+    "temel/borc-raporu.txt": "c2c1c3779a41f494",
+    "temel/odeme-durumu.txt": "45b1f01543137cb8",
+    "temel/stok-degeri.txt": "c22c76bf11f7096a",
 }
 
 
 def test_e02_c1_join_of_500_items_reaches_the_draft_in_file_order():
     rows = ["k|e|n"] + [f"M1|a@x|item {i}" for i in range(500)]
-    world = World({"a.mem": rows}, answers=["e"])
+    world = World({"a.mem": rows}, answers=["y"])
     text = task('Open a.mem\nJoin n by k, e\nPost once per e\n  to e\n  body "{n}"', "mem, post", "a.mem, Post", "Ask me before Post")
     assert world.run(text)[:2] == (True, [])
     (to, body), = world.sent

@@ -4,27 +4,27 @@ Hata yok.
 === acikla
 Late invoice reminders, really sent
 
-Kullanabildikleri: faturalar.xlsx, musteriler.xlsx, Email
+It may use: faturalar.xlsx, musteriler.xlsx, Email
 
-Adımlar:
+Steps:
   - faturalar.xlsx is opened.
   - Only these rows remain: Ödendi is hayır.
   - Only these rows remain: Son Ödeme is before 30 days ago.
   - The information of the row with the same 'Müşteri Kodu' is added from musteriler.xlsx.
   - One Email is sent for every row (to: E-posta; subject: "Ödeme hatırlatması: {Fatura No}"; body: "Sayın {Müşteri}, {Fatura No} numaralı {Tutar} TL faturanızın vadesi geçti."). For the same 'Fatura No', only once.
 
-Önce size sorulur: Email
-'E-posta' boş olan satır gönderimde atlanır ve bildirilir.
+You are asked first: Email
+A row where 'E-posta' is empty is skipped when sending, and you are told.
 
 === dene
-  7. satır  faturalar.xlsx is opened.  → 7 satır
-  8. satır  Only these rows remain: Ödendi is hayır.  → 6 satır
-  9. satır  Only these rows remain: Son Ödeme is before 30 days ago.  → 3 satır
- 10. satır  The information of the row with the same 'Müşteri Kodu' is added from musteriler.xlsx.  → 3 satır
- 11. satır  One Email is sent for every row (to: E-posta; subject: "Ödeme hatırlatması: {Fatura No}"; body: "Sayın {Müşteri}, {Fatura No} numaralı {Tutar} TL faturanızın vadesi geçti."). For the same 'Fatura No', only once.  → 2 satır
+line   7  faturalar.xlsx is opened.  → 7 rows
+line   8  Only these rows remain: Ödendi is hayır.  → 6 rows
+line   9  Only these rows remain: Son Ödeme is before 30 days ago.  → 3 rows
+line  10  The information of the row with the same 'Müşteri Kodu' is added from musteriler.xlsx.  → 3 rows
+line  11  One Email is sent for every row (to: E-posta; subject: "Ödeme hatırlatması: {Fatura No}"; body: "Sayın {Müşteri}, {Fatura No} numaralı {Tutar} TL faturanızın vadesi geçti."). For the same 'Fatura No', only once.  → 2 rows
 
 Çalıştırılsaydı:
-- Email: 2 kayıt gönderilecek
+- Email: 2 records will be sent
     to: demir@example.com
     subject: Ödeme hatırlatması: F-201
     body: Sayın Demir Ltd, F-201 numaralı 12.500,50 TL faturanızın vadesi geçti.
@@ -44,4 +44,4 @@ Line 10: No match in musteriler.xlsx: M5 [B02]
 Line 11: 'E-posta' is empty, skipped (faturalar.xlsx row 9) [B01]
 
 Hiçbir dosya yazılmadı, hiçbir şey gönderilmedi.
-Line 11: Email gönderilemez: ayar dosyası yok. Görev klasöründe eposta.toml oluşturun; sunucu ve gonderen yazılmalı [K503]
+Line 11: Email cannot be sent: ayar dosyası yok. Görev klasöründe eposta.toml oluşturun; sunucu ve gonderen yazılmalı [K503]

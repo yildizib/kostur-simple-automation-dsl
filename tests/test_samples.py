@@ -57,7 +57,7 @@ def test_sample(path, tmp_path, capsys, monkeypatch):
         assert not found.err and "[U0" not in found.out
         result.append(f"=== {command}\n{found.out}")
     assert contents(folder) == before
-    monkeypatch.setattr(env.LocalEnvironment, "ask", lambda self, question: "e")
+    monkeypatch.setattr(env.LocalEnvironment, "ask", lambda self, question: "y")
     really_sends = "smtp" in path.read_text("utf-8")  # without settings it must stop before doing anything
     assert cli.main(["calistir", str(folder / path.name)]) == (1 if really_sends else 0)
     ran = capsys.readouterr()

@@ -505,7 +505,7 @@ A `Word` node is bound to the `Step` definition with its name.
 
 ### 12.2 Approval
 
-- Asked immediately before each effect, naming its kind and number of records. Only `e` or `evet` approves.
+- Asked immediately before each effect, naming its kind and number of records. Only `y` or `yes` approves.
 - Sending always asks. `Save` asks if it is named in `Ask me` or the target file already exists.
 - Without a terminal the answer is no. A refused effect is skipped with notice B06; later effects continue.
 - A send step with no remaining records does not ask.
@@ -542,7 +542,7 @@ A task can be prepared while nobody is there and approved later.
   file, the row count and whether it exists), and approval is asked.
 - After each record the waiting file is rewritten without it, also after B04; a sent record enters the history first. After K503 the remaining records
   still wait.
-- If the answer is not yes, a second question asks whether to delete the effect. Only `e` or `evet` deletes it; otherwise it keeps waiting.
+- If the answer is not yes, a second question asks whether to delete the effect. Only `y` or `yes` deletes it; otherwise it keeps waiting.
 - When the command ends, records dropped as B05 have left the waiting file.
 - Without an answer to a question (no terminal) nothing is applied or deleted and the file stays as it is.
 

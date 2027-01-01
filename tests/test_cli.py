@@ -53,7 +53,7 @@ def test_weekly_collection_dry_run(folder, capsys):
 
 
 def test_weekly_collection_run_twice_and_a_week_later(folder, capsys, monkeypatch):
-    answer(monkeypatch, "evet")
+    answer(monkeypatch, "yes")
     job = str(folder / "haftalik-tahsilat.task")
 
     def sent():
@@ -62,7 +62,7 @@ def test_weekly_collection_run_twice_and_a_week_later(folder, capsys, monkeypatc
     assert (folder / "tahsilat.xlsx").exists()
     capsys.readouterr()
     assert cli.main(["calistir", job]) == 0 and sent() == 2
-    assert "2 kayıt" in capsys.readouterr().out
+    assert "2 records" in capsys.readouterr().out
     monkeypatch.setattr(Day, "now", date(2027, 1, 7))
     assert cli.main(["calistir", job]) == 0 and sent() == 4
     assert not list(folder.glob(".kostur-*"))
@@ -95,17 +95,17 @@ def test_explain_needs_no_data(folder, capsys):
     for file in folder.glob("*.xlsx"):
         file.unlink()
     assert cli.main(["acikla", str(folder / "haftalik-tahsilat.task")]) == 0
-    assert "Önce size sorulur: Email" in capsys.readouterr().out
+    assert "You are asked first: Email" in capsys.readouterr().out
 
 
 def test_debug_follows_a_row(folder, capsys):
     assert cli.main(["debug", str(folder / "haftalik-tahsilat.task"), "--izle", "f-204"]) == 0
     out = capsys.readouterr().out
-    assert "7. satır: duruyor" in out and "7. satır: elendi" in out
+    assert "Followed faturalar.xlsx row 7: still there" in out and "row 7: dropped" in out
     cli.main(["debug", str(folder / "haftalik-tahsilat.task"), "--izle", "F-201"])
-    assert "duruyor" in capsys.readouterr().out
+    assert "still there" in capsys.readouterr().out
     cli.main(["debug", str(folder / "haftalik-tahsilat.task"), "--izle", "F-999"])
-    assert "hiçbir satırda bulunamadı" in capsys.readouterr().out
+    assert "was found in no row" in capsys.readouterr().out
 
 
 def test_columns(capsys):
@@ -154,11 +154,11 @@ def test_e02_t01_c1_prepare_then_approve_equals_a_normal_run(folder, tmp_path, m
     other = tmp_path / "other"
     shutil.copytree(folder, other)
     job = "haftalik-tahsilat.task"
-    answer(monkeypatch, "e")
+    answer(monkeypatch, "y")
     assert cli.main(["calistir", str(other / job)]) == 0
     write_excel_files_later(monkeypatch)
     assert cli.main(["hazirla", str(folder / job)]) == 0
-    assert not (folder / "giden.csv").exists() and "2 taslak" in capsys.readouterr().out.split("Hazırlandı:")[1]
+    assert not (folder / "giden.csv").exists() and "2 drafts" in capsys.readouterr().out.split("Hazırlandı:")[1]
     assert cli.main(["bekleyenler", str(folder)]) == 0
     assert job in capsys.readouterr().out
     assert cli.main(["onayla", str(folder / job)]) == 0
@@ -167,7 +167,7 @@ def test_e02_t01_c1_prepare_then_approve_equals_a_normal_run(folder, tmp_path, m
     assert ours.read_bytes() != theirs.read_bytes()  # the time in the file
     assert readable(ours) == readable(theirs)
     assert cli.main(["bekleyenler", str(folder)]) == 0
-    assert "Onay bekleyen bir şey yok." in capsys.readouterr().out
+    assert "Nothing is waiting for approval." in capsys.readouterr().out
 
 
 def test_e02_t01_c2_one_different_cell_is_found(folder, tmp_path):
@@ -183,7 +183,7 @@ def test_e02_t01_c2_one_different_cell_is_found(folder, tmp_path):
 
 def test_approving_without_preparation_or_after_a_change(folder, capsys):
     job = folder / "haftalik-tahsilat.task"
-    assert cli.main(["onayla", str(job)]) == 1 and "hazırlanmış bir şey yok" in capsys.readouterr().err
+    assert cli.main(["onayla", str(job)]) == 1 and "Nothing is prepared for this task" in capsys.readouterr().err
     assert cli.main(["hazirla", str(job)]) == 0
     job.write_text(job.read_text("utf-8") + "\n", "utf-8")
     kept = contents(folder)
@@ -196,13 +196,13 @@ def test_prepare_notifies_only_when_asked(folder, monkeypatch, capsys):
     monkeypatch.setattr(scheduler, "current", lambda: SimpleNamespace(notify=lambda title, text: shown.append((title, text))))
     job = folder / "haftalik-tahsilat.task"
     assert cli.main(["hazirla", str(job)]) == 0 and not shown
-    assert "tahsilat.xlsx yazıldı" in capsys.readouterr().out
+    assert "tahsilat.xlsx written" in capsys.readouterr().out
     assert cli.main(["hazirla", str(job), "--bildir"]) == 0
     assert len(shown) == 1 and "işlem onayınızı bekliyor" in shown[0][1] and "Ayşe" not in shown[0][1]
     (folder / "faturalar.xlsx").unlink()
     assert cli.main(["hazirla", str(job), "--bildir"]) == 1
     assert shown[-1][1] == "Hazırlık başarısız oldu." and "Hazırlık başarısız" in capsys.readouterr().err
-    assert cli.main(["bekleyenler", str(folder)]) == 0 and "Hazırlık başarısız oldu:" in capsys.readouterr().out
+    assert cli.main(["bekleyenler", str(folder)]) == 0 and "The preparation failed:" in capsys.readouterr().out
 
 
 def test_a_scheduled_preparation_that_cannot_start_is_notified(folder, monkeypatch):
@@ -326,7 +326,7 @@ def test_zamanla_schedules_a_task(folder, launch, capsys):
     assert (kind, path, title) == ("schedule", job, "Weekly collection follow-up")
     assert when.days == "monday" and when.hour == 9 and when.minute == 0
     out = capsys.readouterr().out
-    assert "her pazartesi 09:00" in out and "hiçbir şey gönderilmez" in out
+    assert "every Monday 09:00" in out and "hiçbir şey gönderilmez" in out
     assert f"kostur onayla {job}" in out and FakeScheduler.MISSED in out
     assert "Uyarı" not in out
 

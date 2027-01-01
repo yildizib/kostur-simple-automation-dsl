@@ -4,33 +4,33 @@ Hata yok.
 === acikla
 Call list without phone numbers
 
-Kullanabildikleri: arama-listesi.csv, paylasim.csv
+It may use: arama-listesi.csv, paylasim.csv
 
-Adımlar:
+Steps:
   - arama-listesi.csv is opened.
-  - HidePhone adımı (gizle.lib):
+  - The step HidePhone (gizle.lib):
       - The column 'gizli telefon' is calculated with Rewrite (from: Telefon, pattern: \d{3}(?=\d{4}$), with: "***").
   - The column 'sipariş' is calculated with Extract (from: Not, pattern: SP-\d+).
   - Only these columns remain: Ad, gizli telefon, sipariş.
   - The table is saved to the file paylasim.csv.
 
 === dene
-  7. satır  arama-listesi.csv is opened.  → 2 satır
-  8. satır  HidePhone adımı (gizle.lib):
-      9. satır  The column 'gizli telefon' is calculated with Rewrite (from: Telefon, pattern: \d{3}(?=\d{4}$), with: "***").  → 2 satır
- 11. satır  The column 'sipariş' is calculated with Extract (from: Not, pattern: SP-\d+).  → 2 satır
- 15. satır  Only these columns remain: Ad, gizli telefon, sipariş.  → 2 satır
- 16. satır  The table is saved to the file paylasim.csv.  → 2 satır
+line   7  arama-listesi.csv is opened.  → 2 rows
+line   8  The step HidePhone (gizle.lib):
+    line   9  The column 'gizli telefon' is calculated with Rewrite (from: Telefon, pattern: \d{3}(?=\d{4}$), with: "***").  → 2 rows
+line  11  The column 'sipariş' is calculated with Extract (from: Not, pattern: SP-\d+).  → 2 rows
+line  15  Only these columns remain: Ad, gizli telefon, sipariş.  → 2 rows
+line  16  The table is saved to the file paylasim.csv.  → 2 rows
 
 Çalıştırılsaydı:
-- paylasim.csv dosyasına 2 satır yazılacak
+- 2 rows will be written to paylasim.csv
 
 Bu bir denemeydi; hiçbir şey değişmedi.
 
 === calistir
 
 Yapılanlar:
-- paylasim.csv yazıldı (2 satır)
+- paylasim.csv written (2 rows)
 
 === paylasim.csv
 Ad;gizli telefon;sipariş

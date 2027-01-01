@@ -4,12 +4,12 @@ Hata yok.
 === acikla
 Invoices over 60 days late
 
-Kullanabildikleri: faturalar.xlsx, cok-gecikenler.xlsx
+It may use: faturalar.xlsx, cok-gecikenler.xlsx
 
-Adımlar:
+Steps:
   - faturalar.xlsx is opened.
   - Only these rows remain: Ödendi is hayır.
-  - Overdue adımı (tahsilat.lib):
+  - The step Overdue (tahsilat.lib):
       - Only these rows remain: Son Ödeme is before today.
       - The column 'gecikme' is added: today - Son Ödeme.
       - Only these rows remain: gecikme is over 60.
@@ -17,24 +17,24 @@ Adımlar:
   - The table is saved to the file cok-gecikenler.xlsx.
 
 === dene
-  7. satır  faturalar.xlsx is opened.  → 7 satır
-  8. satır  Only these rows remain: Ödendi is hayır.  → 6 satır
-  9. satır  Overdue adımı (tahsilat.lib):
-      8. satır  Only these rows remain: Son Ödeme is before today.  → 5 satır
-      9. satır  The column 'gecikme' is added: today - Son Ödeme.  → 5 satır
-     10. satır  Only these rows remain: gecikme is over 60.  → 1 satır
- 13. satır  Sorted by the column 'gecikme', largest first.  → 1 satır
- 14. satır  The table is saved to the file cok-gecikenler.xlsx.  → 1 satır
+line   7  faturalar.xlsx is opened.  → 7 rows
+line   8  Only these rows remain: Ödendi is hayır.  → 6 rows
+line   9  The step Overdue (tahsilat.lib):
+    line   8  Only these rows remain: Son Ödeme is before today.  → 5 rows
+    line   9  The column 'gecikme' is added: today - Son Ödeme.  → 5 rows
+    line  10  Only these rows remain: gecikme is over 60.  → 1 rows
+line  13  Sorted by the column 'gecikme', largest first.  → 1 rows
+line  14  The table is saved to the file cok-gecikenler.xlsx.  → 1 rows
 
 Çalıştırılsaydı:
-- cok-gecikenler.xlsx dosyasına 1 satır yazılacak
+- 1 rows will be written to cok-gecikenler.xlsx
 
 Bu bir denemeydi; hiçbir şey değişmedi.
 
 === calistir
 
 Yapılanlar:
-- cok-gecikenler.xlsx yazıldı (1 satır)
+- cok-gecikenler.xlsx written (1 rows)
 
 === cok-gecikenler.xlsx
 [Sheet]
