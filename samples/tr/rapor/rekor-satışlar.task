@@ -1,0 +1,22 @@
+En büyük, ilk ve en ucuz satış
+
+Import   csv, tr
+Use      satışlar.csv
+
+Do
+  Open   satışlar.csv
+  Keep   Satış Tarihi in last year
+  Keep   highest Tutar
+  Show
+
+  # 2026'nın ilk yarısında Aydın Gıda dışındaki bir müşteriye yapılan ilk satış
+  Open   satışlar.csv
+  Keep   Satış Tarihi from 2026-01-01 and Satış Tarihi until 2026-06-30
+  Keep   Müşteri is not Aydın Gıda
+  Keep   earliest Satış Tarihi
+  Show
+
+  Open   satışlar.csv
+  Add    Birim Fiyat: Tutar / Adet
+  Keep   lowest Birim Fiyat
+  Show

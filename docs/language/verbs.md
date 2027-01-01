@@ -67,14 +67,17 @@ Remove <condition>
 Keep   Son Ödeme before today
 Keep   Ödendi is no and (Tutar at least 3000 or gecikme over 60)
 Keep   durum is any of acil, uyarı
+Keep   Şehir is none of Aydın, İzmir
+Keep   Ürün contains koltuk
 Keep   Fatura Tarihi in last month
 Keep   Ödenen under Tutar
 Keep   Teslim Şehri is [Fatura Şehri]
+Keep   Teslim Şehri is not [Fatura Şehri]
 Remove Tutar under 100
 ```
 
 - For "100 and above" write `Keep Tutar at least 100`, because `over 100` does not include 100. This line also leaves out rows with an
-  empty amount; `Remove Tutar under 100` keeps them.
+  empty amount; `Remove Tutar under 100` keeps them. "100 and below" is `at most 100`.
 - For a month, a week or a year write a period, not two dates that change every time: `in last month`, `in last week`, `in last year`, `in this month`,
   `in last 30 days`, `in next 7 days`. `from` and `until` include the day, `after` and `before` do not.
 - To compare with another column of the same row, write its name; after `is` and `is not` write it in brackets.
@@ -89,7 +92,9 @@ Remove Tutar under 100
 
 ```
 Keep [<n>] highest <number-column> [per <column>, ...]
+Keep [<n>] lowest <number-column> [per <column>, ...]
 Keep [<n>] latest <date-column> [per <column>, ...]
+Keep [<n>] earliest <date-column> [per <column>, ...]
 Keep first per <column>, ...
 ```
 
@@ -98,6 +103,8 @@ Keep highest Tutar per Müşteri
 Keep latest Ödeme Tarihi per Müşteri
 Keep 3 highest Tutar per Şehir
 Keep 10 highest Tutar
+Keep lowest Birim Fiyat
+Keep earliest Fatura Tarihi per Müşteri
 Keep first per E-posta
 ```
 
@@ -132,6 +139,8 @@ Add <new-column>: "<template>"
 ```
 Add gecikme: today - Son Ödeme
 Add net: (Tutar - İndirim) * 1.20
+Add fatura tutarı: Tutar + Kargo
+Add birim fiyat: Tutar / Adet
 Add hatırlatma: Vade - 3 days
 Add ay: month of Vade
 Add mesaj: "Sayın {Müşteri}, {Tutar} TL ödemeniz gecikti."
@@ -273,4 +282,5 @@ Only <column>, <column>, ...
 
 ## Email, Mask and others
 
-These are not core verbs but steps that come from a library: [libraries.md](libraries.md)
+These are not core verbs but steps that come from a library: [libraries.md](libraries.md). A step that sends can be limited:
+`Email once per E-posta every 7 days`.

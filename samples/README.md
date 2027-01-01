@@ -29,6 +29,9 @@ Every folder comes with its own data and runs by itself. From the project root:
 | | `customer-summary.task` | `Summarize` with five results for each customer, `Fill` before it |
 | | `reminder-dates.task` | `Fill`, numbers in `Choose`, `month of`, a date minus `3 days` |
 | | `underpaid.task` | comparing two columns of the same row: `under`, `after`, `is [column]` |
+| | `sales-by-year.task` | `year of`, adding two columns, `average`, `lowest` and `earliest` in `Summarize` |
+| | `recent-sales.task` | the periods `last week`, `this month` and `last 90 days`, `is not [column]`, `contains`, every Monday |
+| | `record-sales.task` | `Keep highest`, `Keep earliest`, `Keep lowest`; `last year`, `until`, `is not`, a division |
 | `email` | `reminder.task` | one e-mail for every invoice, once |
 | | `item-list.task` | one e-mail per customer listing all their unpaid invoices, with `Join` |
 | | `weekly-collection.task` | report and e-mail together; at most once a week |
@@ -97,6 +100,9 @@ Step and field names of a library stay ASCII (K107), so the library steps there 
 | | `müşteri-özeti.task` | `customer-summary.task` |
 | | `hatırlatma-günleri.task` | `reminder-dates.task` |
 | | `eksik-ödenenler.task` | `underpaid.task` |
+| | `yıllara-göre-satışlar.task` | `sales-by-year.task` |
+| | `son-satışlar.task` | `recent-sales.task` |
+| | `rekor-satışlar.task` | `record-sales.task` |
 | `eposta` | `hatırlatma.task` | `reminder.task` |
 | | `kalem-listesi.task` | `item-list.task` |
 | | `haftalik-tahsilat.task` | `weekly-collection.task` |

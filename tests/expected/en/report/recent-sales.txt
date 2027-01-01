@@ -1,0 +1,60 @@
+=== check
+No errors.
+
+=== explain
+Recent sales for the Monday meeting
+
+When: every Monday 08:30 (to set it up: kostur schedule)
+It may use: sales.csv, last-week.csv, to-another-city.csv, chairs.csv
+
+Steps:
+  - sales.csv is opened.
+  - Only these rows remain: Sale Date is in last week (today that is 21.12.2026 to 27.12.2026).
+  - The table is saved to the file last-week.csv.
+  - sales.csv is opened.
+  - Only these rows remain: Sale Date is in this month (today that is 01.12.2026 to 31.12.2026) and City is not the same as the column 'Delivery City'.
+  - The table is saved to the file to-another-city.csv.
+  - sales.csv is opened.
+  - Only these rows remain: Sale Date is in last 90 days (today that is 03.10.2026 to 31.12.2026) and Product contains "chair".
+  - The table is saved to the file chairs.csv.
+
+=== try
+line   8  sales.csv is opened.  → 12 rows
+line   9  Only these rows remain: Sale Date is in last week (today that is 21.12.2026 to 27.12.2026).  → 2 rows
+line  10  The table is saved to the file last-week.csv.  → 2 rows
+line  13  sales.csv is opened.  → 12 rows
+line  14  Only these rows remain: Sale Date is in this month (today that is 01.12.2026 to 31.12.2026) and City is not the same as the column 'Delivery City'.  → 2 rows
+line  15  The table is saved to the file to-another-city.csv.  → 2 rows
+line  17  sales.csv is opened.  → 12 rows
+line  18  Only these rows remain: Sale Date is in last 90 days (today that is 03.10.2026 to 31.12.2026) and Product contains "chair".  → 3 rows
+line  19  The table is saved to the file chairs.csv.  → 3 rows
+
+If it had run:
+- 2 rows will be written to last-week.csv
+- 2 rows will be written to to-another-city.csv
+- 3 rows will be written to chairs.csv
+
+This was a rehearsal; nothing changed.
+
+=== run
+
+Done:
+- last-week.csv written (2 rows)
+- to-another-city.csv written (2 rows)
+- chairs.csv written (3 rows)
+
+=== chairs.csv
+Sale No,Customer,Product,City,Delivery City,Quantity,Amount,Shipping,Sale Date
+S-08,Lake Cafe,Garden chair,Denver,Austin,8,1960,90,10/20/2026
+S-10,Oak Market,Office chair,Denver,Boston,5,1250.5,60,12/21/2026
+S-12,Lake Cafe,Garden chair,Denver,Denver,2,487.5,25,12/28/2026
+
+=== last-week.csv
+Sale No,Customer,Product,City,Delivery City,Quantity,Amount,Shipping,Sale Date
+S-10,Oak Market,Office chair,Denver,Boston,5,1250.5,60,12/21/2026
+S-11,Hill Hotel,Desk,Austin,Boston,3,2250,80,12/27/2026
+
+=== to-another-city.csv
+Sale No,Customer,Product,City,Delivery City,Quantity,Amount,Shipping,Sale Date
+S-10,Oak Market,Office chair,Denver,Boston,5,1250.5,60,12/21/2026
+S-11,Hill Hotel,Desk,Austin,Boston,3,2250,80,12/27/2026

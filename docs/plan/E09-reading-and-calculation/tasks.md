@@ -87,10 +87,10 @@ Out of scope: The median; a text joined inside `Summarize`, for which there is `
 Documents: `docs/language/spec.md`, `docs/language/verbs.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `samples/`
 
 ## T09 comparison-and-epic-criteria
-status: planned | issue: | branch: | pr: | depends: T08
+status: verified | issue: github#73 | branch: feature/E09-T09-comparison-and-epic-criteria | pr: | depends: T08
 Goal: The new language is compared with a separate calculation, and every criterion of the epic has a test that carries its ID.
-- [ ] E09-T09-C1: The comparison generates its tasks from a fixed seed, in small, medium and large sizes, with empty cells, ties and Turkish names; a wrong result prints the task and its data.
-- [ ] E09-T09-C2: A test named for each of E09-C1 to E09-C4 exists and passes.
-- [ ] E09-T09-C3: A test takes the list of verbs and patterns from `spec.md` and fails when one is missing in `verbs.md`, the AI guide or one of the two sets of samples.
+- [x] E09-T09-C1: The comparison generates its tasks from a fixed seed, in small, medium and large sizes, with empty cells, ties and Turkish names; a wrong result prints the task and its data.
+- [x] E09-T09-C2: A test named for each of E09-C1 to E09-C4 exists and passes.
+- [x] E09-T09-C3: A test takes the list of verbs and patterns from `spec.md` and fails when one is missing in `verbs.md`, the AI guide or one of the two sets of samples.
 Out of scope: New syntax; the trial of the AI guide with an AI (E12).
-Documents: none, unless the comparison finds a mistake in them
+Documents: docs/language/verbs.md, docs/skills/writing-kostur-tasks/SKILL.md, samples/README.md

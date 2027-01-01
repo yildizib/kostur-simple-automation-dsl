@@ -11,8 +11,8 @@ cannot understand when reading it has failed. A step that is not on this page or
 ## Order of work
 
 1. **Learn the columns:** `kostur columns dosya.xlsx`. If the command is missing, ask the person for the header row.
-   Names and types are enough; do not ask for customer data. The count of `boş hücre` (empty cells) in the output shows that you must decide what happens to those rows.
-   For a foreign file try `kostur columns dosya.csv --format en-us`; if dates show as `metin` (text) and numbers as `karışık` (mixed), the format is wrong.
+   Names and types are enough; do not ask for customer data. The count of `empty cells` in the output shows that you must decide what happens to those rows.
+   For a foreign file try `kostur columns dosya.csv --format en-us`; if dates show as `text` and numbers as `mixed`, the format is wrong.
 2. **Write the task.** Use the column names exactly as they are in the header, letter by letter.
 3. **Check:** `kostur check gorev.task`, then `kostur try gorev.task`. Neither writes a file or sends an e-mail.
    The error message names the line and often the fix. `try` shows row counts; to look at the produced values add a temporary `Show`, then remove it.
@@ -72,7 +72,7 @@ The only pattern for `Problem` is the one in the template. The `When` patterns a
 | `Call it <given-name>` | later return with `Open <given-name>` |
 | `Match with <file \| given-name> by <column>` | the column must have the same name in both tables; a key cannot repeat in the other table. If the names differ, copy first: `Add No: [Tedarikçi No]`, then `by No`. A row without a counterpart stays, its incoming columns are empty |
 | `Keep <condition>` / `Remove <condition>` | filters rows |
-| `Keep [<n>] highest <column> [per <column>, ...]` | whole rows with the highest value, of the table or of each group; `lowest`; for dates `latest` and `earliest`. No condition on the same line. Not `by`, not `top 3`: `Keep 3 highest Tutar per Şehir` |
+| `Keep [<n>] highest <column> [per <column>, ...]` | whole rows with the highest value, of the table or of each group; also `Keep lowest Tutar`, and for dates `Keep latest Vade`, `Keep earliest Vade`. No condition on the same line. Not `by`, not `top 3`: `Keep 3 highest Tutar per Şehir` |
 | `Keep first per <column>, ...` | one row for each value: the one on top at that moment; `Sort` first if it matters which one |
 | `Fill <column> with <value>` | only the empty cells; a fixed value of the type of the column. Write it only if the person says that empty means that value |
 | `Add <new-column>: <expression \| "template">` | the name of an existing column cannot be used. Row amount: `Add tutar: Adet * Birim Fiyat` |
@@ -80,7 +80,7 @@ The only pattern for `Problem` is the one in the template. The `When` patterns a
 | `Sort by <column>[, highest first]` | if not written, small to large, old to new; empty ones last |
 | `Total <column> [by <column>, ...] as <new-column>` | only the `by` columns and the total remain; rows with an empty `by` value also form a group. `as` is required and comes last; the name may be that of the totalled column, `Total Tutar by Müşteri as Tutar`, but not one of the `by` columns. Without `by` one row for the whole table |
 | `Average <column> [by <column>, ...] as <new-column>` | the same for the average. Empty cells are left out, they are not 0 (B11); if the person says they mean 0, `Fill` first |
-| `Count [by <column>, ...] as <new-column>` | the number of rows, empty cells or not |
+| `Count [by <column>, ...] as <new-column>` | the number of rows, empty cells or not; `Count as Fatura Sayısı` counts the whole table |
 | `Summarize [by <column>, ...]` + one line for each result | `total`, `average`, `highest`, `lowest` (numbers), `latest`, `earliest` (dates) with `<column> as <new-column>`, and `count as <new-column>`; lowercase and indented. Only the `by` columns and the new ones remain. `highest` gives the value, not the row: for the row use `Keep highest ... per` |
 | `Join <column> by <column>, ...` | only the `by` columns and the joined text remain; all items of a customer in one e-mail (one per line) |
 | `Show` | writes to the screen |
@@ -96,7 +96,7 @@ Without `Import` not even a file can be opened. The library of **every** extensi
 | `excel` | `.xlsx` |
 | `csv` | `.csv` |
 | `email` | `Email [once per <column> [every <n> days]]` fields: `to`, `subject`, `body`; one e-mail for every row of the table; does not send, writes a draft to the file `outbox.csv` |
-| `smtp` | the same `Email` step, **really sends**; write it only if the person asked for real sending, and do not import it together with `email`. Do not ask for the password, do not write it to any file. The person puts `email.toml` in the task folder: `sunucu`, `port`, `guvenlik` (`starttls`/`ssl`), `kullanici`, `gonderen`; and adds the password with `security add-generic-password -s kostur-<sunucu> -a <kullanici> -w` |
+| `smtp` | the same `Email` step, **really sends**; write it only if the person asked for real sending, and do not import it together with `email`. Do not ask for the password, do not write it to any file. The person puts `email.toml` in the task folder: `server`, `port`, `security` (`starttls`/`ssl`), `user`, `sender`; and adds the password with `security add-generic-password -s kostur-<server> -a <user> -w` |
 | `masking` | `Mask` fields: `from`, `first`, `last`, `into`; all characters are `*` except the first `first` and the last `last`; also works on a number column |
 | `regex` | `Rewrite` (`from`, `pattern`, `with`, `into`): replaces the matches, `with ""` deletes them, if there is no match the text stays as it is. `Extract` (`from`, `pattern`, `into`): the first match, empty if none |
 | `tr`, `en-us` | the format of numbers, dates, yes/no in the data; `tr` if not written. Does not change the constants in the task; at most one is imported |
@@ -125,7 +125,10 @@ A pattern is always in quotes. Fields written by hand, such as a telephone numbe
   Open   odemeler.xlsx
   Summarize by Öğrenci No
     count               as ödeme sayısı
+    total Tutar         as toplam
     average Tutar       as ortalama ödeme
+    highest Tutar       as en büyük ödeme
+    lowest Tutar        as en küçük ödeme
     latest Ödeme Tarihi as son ödeme
 ```
 
@@ -162,7 +165,7 @@ driver; do not invent the name of a driver that does not exist, tell the person 
   In `Choose`, for "500 and above is large, 100 and above is medium": first `"büyük"  when Tutar at least 500`, then `"orta"  when Tutar at least 100`, last `"küçük"  otherwise`.
   `otherwise` also takes the empty value; if the column has empty cells, let the first option be `"bilinmiyor"  when Tutar is empty`.
 - Two columns of the same row: `Ödenen under Tutar`, `Ödeme Tarihi after Vade Tarihi`; after `is` and `is not` the other column takes brackets,
-  `Teslim Şehri is [Fatura Şehri]`, because without them it is a value. Same type only (K303). No calculation in a condition: first `Add fark: Tutar - Ödenen`.
+  `Teslim Şehri is [Fatura Şehri]`, `Teslim Şehri is not [Fatura Şehri]`, because without them it is a value. Same type only (K303). No calculation in a condition: first `Add fark: Tutar - Ödenen`.
   If one of the two cells is empty the row is left out (except with `is not`): for "not fully paid" write `Ödenen under Tutar or Ödenen is empty`.
 - A bare word that is a value and also the name of a column is refused (K315): `[Van]` is the column, `"Van"` the value.
 - Date: `31.12.2026`, `today`, `30 days ago` (5 years: `before 1825 days ago`, say that it is approximate; 3 years is 1095 days).

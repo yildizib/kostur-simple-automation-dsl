@@ -1,0 +1,60 @@
+=== check
+No errors.
+
+=== explain
+Pazartesi toplantısı için son satışlar
+
+When: every Monday 08:30 (to set it up: kostur schedule)
+It may use: satışlar.csv, geçen-hafta.csv, başka-şehre.csv, koltuklar.csv
+
+Steps:
+  - satışlar.csv is opened.
+  - Only these rows remain: Satış Tarihi is in last week (today that is 21.12.2026 to 27.12.2026).
+  - The table is saved to the file geçen-hafta.csv.
+  - satışlar.csv is opened.
+  - Only these rows remain: Satış Tarihi is in this month (today that is 01.12.2026 to 31.12.2026) and Şehir is not the same as the column 'Teslim Şehri'.
+  - The table is saved to the file başka-şehre.csv.
+  - satışlar.csv is opened.
+  - Only these rows remain: Satış Tarihi is in last 90 days (today that is 03.10.2026 to 31.12.2026) and Ürün contains "koltuğu".
+  - The table is saved to the file koltuklar.csv.
+
+=== try
+line   8  satışlar.csv is opened.  → 12 rows
+line   9  Only these rows remain: Satış Tarihi is in last week (today that is 21.12.2026 to 27.12.2026).  → 2 rows
+line  10  The table is saved to the file geçen-hafta.csv.  → 2 rows
+line  13  satışlar.csv is opened.  → 12 rows
+line  14  Only these rows remain: Satış Tarihi is in this month (today that is 01.12.2026 to 31.12.2026) and Şehir is not the same as the column 'Teslim Şehri'.  → 2 rows
+line  15  The table is saved to the file başka-şehre.csv.  → 2 rows
+line  17  satışlar.csv is opened.  → 12 rows
+line  18  Only these rows remain: Satış Tarihi is in last 90 days (today that is 03.10.2026 to 31.12.2026) and Ürün contains "koltuğu".  → 3 rows
+line  19  The table is saved to the file koltuklar.csv.  → 3 rows
+
+If it had run:
+- 2 rows will be written to geçen-hafta.csv
+- 2 rows will be written to başka-şehre.csv
+- 3 rows will be written to koltuklar.csv
+
+This was a rehearsal; nothing changed.
+
+=== run
+
+Done:
+- geçen-hafta.csv written (2 rows)
+- başka-şehre.csv written (2 rows)
+- koltuklar.csv written (3 rows)
+
+=== başka-şehre.csv
+Satış No;Müşteri;Ürün;Şehir;Teslim Şehri;Adet;Tutar;Kargo;Satış Tarihi
+S-10;Meşe Market;Ofis koltuğu;İzmir;Ankara;5;1250,5;60;21.12.2026
+S-11;Tepe Otel;Masa;Bursa;Ankara;3;2250;80;27.12.2026
+
+=== geçen-hafta.csv
+Satış No;Müşteri;Ürün;Şehir;Teslim Şehri;Adet;Tutar;Kargo;Satış Tarihi
+S-10;Meşe Market;Ofis koltuğu;İzmir;Ankara;5;1250,5;60;21.12.2026
+S-11;Tepe Otel;Masa;Bursa;Ankara;3;2250;80;27.12.2026
+
+=== koltuklar.csv
+Satış No;Müşteri;Ürün;Şehir;Teslim Şehri;Adet;Tutar;Kargo;Satış Tarihi
+S-08;Göl Kafe;Bahçe koltuğu;İzmir;Bursa;8;1960;90;20.10.2026
+S-10;Meşe Market;Ofis koltuğu;İzmir;Ankara;5;1250,5;60;21.12.2026
+S-12;Göl Kafe;Bahçe koltuğu;İzmir;İzmir;2;487,5;25;28.12.2026
