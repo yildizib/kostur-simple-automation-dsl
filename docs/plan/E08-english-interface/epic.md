@@ -42,3 +42,5 @@ Out of scope: The project page on `gh-pages`, which follows with the release tha
 - 2027-01-01: T09, T12, C7: T09 is cancelled and E08-C7 removed: the page belongs to the published release 0.1.0, whose commands are still Turkish, and the new grammar would change it again; it is planned with the language change. New task T12 for the leftovers of T03 and the session notes (developer, 2027-01-01)
 - 2027-01-01: E08, T09, T12: The page belongs to the published 0.1.0 and the new grammar would change it again; E08-C7 removed, T12 added for the leftovers
 - 2027-01-01: T12: E08-T12-C1 is proven by the installed package test, which runs in the epic verify
+- 2027-01-01: T13: T13 added for what the review and the verification of the epic found: old messages in two documents, leftover cache folders in the tests of the names, uv.lock removed
+- 2027-01-01: T13: T13: criterion C4 added for six messages that still hold Turkish words, C3 also names uv.lock in .gitignore
