@@ -23,13 +23,13 @@ Out of scope: Calculations inside a condition; the meaning of `[name]` in a libr
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/verbs.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `samples/`
 
 ## T03 periods
-status: in_progress | issue: github#61 | branch: feature/E09-T03-periods | pr: | depends: T02
+status: verified | issue: github#61 | branch: feature/E09-T03-periods | pr: | depends: T02
 Goal: A person writes "last month" once, and the task is right every month without a change.
-- [ ] E09-T03-C1: `in last week`, `in last month`, `in last year`, `in this month`, `in last <n> days` and `in next <n> days` choose the days that the spec names, also at the change of a month, a year and in a leap year.
-- [ ] E09-T03-C2: `from <date>` and `until <date>` include the day; `before` and `after` do not.
-- [ ] E09-T03-C3: `explain` and `try` show the real first and last day of every period.
-- [ ] E09-T03-C4: `check` warns about `in last 30 days` in a monthly task and about `is today` with `every weekday`, and suggests the line to write.
-- [ ] E09-T03-C5: A period on a column that is not a date is K303.
+- [x] E09-T03-C1: `in last week`, `in last month`, `in last year`, `in this month`, `in last <n> days` and `in next <n> days` choose the days that the spec names, also at the change of a month, a year and in a leap year.
+- [x] E09-T03-C2: `from <date>` and `until <date>` include the day; `before` and `after` do not.
+- [x] E09-T03-C3: `explain` and `try` show the real first and last day of every period.
+- [x] E09-T03-C4: `check` warns about `in last 30 days` in a monthly task and about `is today` with `every weekday`, and suggests the line to write.
+- [x] E09-T03-C5: A period on a column that is not a date is K303.
 Out of scope: The days of `once per ... every <n> days` (E11); hours.
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/verbs.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `samples/`
 
