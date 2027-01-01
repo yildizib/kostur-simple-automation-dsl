@@ -93,4 +93,4 @@ Goal: The new language is compared with a separate calculation, and every criter
 - [x] E09-T09-C2: A test named for each of E09-C1 to E09-C4 exists and passes.
 - [x] E09-T09-C3: A test takes the list of verbs and patterns from `spec.md` and fails when one is missing in `verbs.md`, the AI guide or one of the two sets of samples.
 Out of scope: New syntax; the trial of the AI guide with an AI (E12).
-Documents: none, unless the comparison finds a mistake in them
+Documents: docs/language/verbs.md, docs/skills/writing-kostur-tasks/SKILL.md, samples/README.md
