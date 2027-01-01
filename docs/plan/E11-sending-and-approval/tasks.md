@@ -44,7 +44,7 @@ Out of scope: Taking over an old history under a new name.
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/libraries.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `docs/MEMORY.md`
 
 ## T05 if-empty
-status: verified | issue: github#104 | branch: feature/E11-T05-if-empty | pr: | depends: T02
+status: completed | issue: github#104 | branch: feature/E11-T05-if-empty | pr: #105 (a07e6fd) | depends: T02
 Goal: A person reads at the e-mail itself what happens when a value is missing.
 - [x] E11-T05-C1: `if empty   skip and tell me` leaves out every row with an empty value used in `to`, `subject`, `body` or `once per`, and names the row and the column in a notice.
 - [x] E11-T05-C2: `if empty   stop`, and no `if empty` at all, stop the task before anything is written or sent; the message names the row and the column.
