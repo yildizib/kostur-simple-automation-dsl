@@ -6,16 +6,16 @@ Geciken fatura hatırlatmaları
 
 When: every weekday 09:00 (to set it up: kostur schedule)
 It may read: faturalar.xlsx, müşteriler.xlsx
-It may send with: Email
+It may write: taslaklar.xlsx
+An old file moves to the folder 'old': taslaklar.xlsx
 
 Steps:
   - faturalar.xlsx is opened.
   - Only these rows remain: Ödendi is hayır.
   - Only these rows remain: Vade Tarihi is before today.
   - The information of the row with the same 'Müşteri Kodu' is added from müşteriler.xlsx.
-  - One Email is sent for every row (to: E-posta; subject: "Ödeme hatırlatması: {Fatura No}"; body: "Sayın {Müşteri}, {Fatura No} numaralı {Tutar} TL tutarındaki faturanızın vadesi geçti."). For the same 'Fatura No', only once.
+  - One draft email is written to the file taslaklar.xlsx for every row (to: E-posta; subject: "Ödeme hatırlatması: {Fatura No}"; body: "Sayın {Müşteri}, {Fatura No} numaralı {Tutar} TL tutarındaki faturanızın vadesi geçti."). Nothing is sent.
 
-You are asked first: Email
 A row where 'E-posta' is empty is skipped when sending, and you are told.
 
 === try
@@ -23,10 +23,10 @@ line   8  faturalar.xlsx is opened.  → 7 rows
 line   9  Only these rows remain: Ödendi is hayır.  → 6 rows
 line  10  Only these rows remain: Vade Tarihi is before today.  → 5 rows
 line  11  The information of the row with the same 'Müşteri Kodu' is added from müşteriler.xlsx.  → 5 rows
-line  12  One Email is sent for every row (to: E-posta; subject: "Ödeme hatırlatması: {Fatura No}"; body: "Sayın {Müşteri}, {Fatura No} numaralı {Tutar} TL tutarındaki faturanızın vadesi geçti."). For the same 'Fatura No', only once.  → 3 rows
+line  12  One draft email is written to the file taslaklar.xlsx for every row (to: E-posta; subject: "Ödeme hatırlatması: {Fatura No}"; body: "Sayın {Müşteri}, {Fatura No} numaralı {Tutar} TL tutarındaki faturanızın vadesi geçti."). Nothing is sent.  → 3 rows
 
 If it had run:
-- Email: 3 drafts will be written
+- 3 drafts will be written to taslaklar.xlsx
     to: demir@example.com
     subject: Ödeme hatırlatması: F-201
     body: Sayın Demir Ltd, F-201 numaralı 12.500,50 TL tutarındaki faturanızın vadesi geçti.
@@ -52,10 +52,11 @@ Line 12: 'E-posta' is empty, skipped (faturalar.xlsx row 8) [B01]
 Line 12: 'E-posta' is empty, skipped (faturalar.xlsx row 9) [B01]
 
 Done:
-- Email: 3 drafts written
+- taslaklar.xlsx written (3 drafts)
 
-=== outbox.csv
-date;to;subject;body
-31.12.2026;demir@example.com;Ödeme hatırlatması: F-201;Sayın Demir Ltd, F-201 numaralı 12.500,50 TL tutarındaki faturanızın vadesi geçti.
-31.12.2026;demir@example.com;Ödeme hatırlatması: F-202;Sayın Demir Ltd, F-202 numaralı 3.000 TL tutarındaki faturanızın vadesi geçti.
-31.12.2026;ayse@example.com;Ödeme hatırlatması: F-203;Sayın Ayşe Yılmaz, F-203 numaralı 4.800 TL tutarındaki faturanızın vadesi geçti.
+=== taslaklar.xlsx
+[Sheet]
+'to' (General) | 'subject' (General) | 'body' (General)
+'demir@example.com' (General) | 'Ödeme hatırlatması: F-201' (General) | 'Sayın Demir Ltd, F-201 numaralı 12.500,50 TL tutarındaki faturanızın vadesi geçti.' (General)
+'demir@example.com' (General) | 'Ödeme hatırlatması: F-202' (General) | 'Sayın Demir Ltd, F-202 numaralı 3.000 TL tutarındaki faturanızın vadesi geçti.' (General)
+'ayse@example.com' (General) | 'Ödeme hatırlatması: F-203' (General) | 'Sayın Ayşe Yılmaz, F-203 numaralı 4.800 TL tutarındaki faturanızın vadesi geçti.' (General)

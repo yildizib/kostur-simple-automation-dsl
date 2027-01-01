@@ -44,5 +44,14 @@ This was a rehearsal; nothing changed.
 Line 10: No match in customers.xlsx: M5 [B02]
 Line 11: 'E-mail' is empty, skipped (invoices.xlsx row 9) [B01]
 
-No file was written and nothing was sent.
-Line 11: Send email cannot be sent: settings file is missing. Create email.toml in the task folder; it must name the server and the sender [K503]
+Done:
+- Send email: 2 records sent
+
+=== sent
+    to: harper@example.com
+    subject: Payment reminder: F-201
+    body: Dear Harper Ltd, your invoice F-201 of 12,500.50 USD is overdue.
+
+    to: alice@example.com
+    subject: Payment reminder: F-203
+    body: Dear Alice Young, your invoice F-203 of 4,800 USD is overdue.

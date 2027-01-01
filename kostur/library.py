@@ -61,18 +61,24 @@ class Libraries:
 
     def _importable(self, imports):
         """Reports the imports of file types and channels (K610) and returns the others."""
-        needless = list(dict.fromkeys(r.name for r in imports if self.needs_no_import(r.name)))
+        needless = list(dict.fromkeys(r.name for r in imports if self.needs_no_import(r.name) or self._is_channel(r.name)))
         if not needless:
             return imports
         others = [r for r in imports if r.name not in needless]
-        types = ", ".join(f".{f.extension}" for name in needless for f in self._shipped[name].files)
+        channels = [name for name in needless if name not in self._shipped]
+        shipped = [self._shipped[name] for name in needless if name in self._shipped]
+        types = ", ".join(f".{f.extension}" for library in shipped for f in library.files)
         fix = f"Write: Import {', '.join(r.name for r in others)}" if others else "Delete the Import line."
         known = [f"{types} files"] if types else []
-        words = [step for name in needless for step in self._shipped[name].steps]
-        known += [f"'{step.name}'" for step in words]
+        words = [step for library in shipped for step in library.steps]
+        known += [f"'{step.name}'" for step in words] + [f"'Draft {channel}'" for channel in channels]
         for step in words:
             old = step.channel.capitalize()
             fix = f"{fix.rstrip('.')}; where '{old}' stood, in Use, in Do and after 'Ask me before', write: {step.name}"
+        for channel in channels:
+            old, draft = channel.capitalize(), f"Draft {channel}"
+            fix = (f"{fix.rstrip('.')}; where '{old}' stood in Do, write: {draft}, or {draft} as <file>. It sends nothing, "
+                   f"so delete '{old}' from Use and Ask me. To really send, write Send {channel} in all three places")
         verb = "are" if types or len(known) > 1 else "is"
         self._fail(imports[0].line, "K610", f"{' and '.join(known)} {verb} known without an import. {fix}")
         return others
@@ -106,10 +112,14 @@ class Libraries:
             scope.owners[word] = name
         return scope.steps[word]
 
-    def sending_words(self, scope):
-        """The `Send <channel>` words that `scope` can use."""
-        shipped = {s.name for name, library in self._shipped.items() if self.needs_no_import(name) for s in library.steps}
-        return sorted(shipped | {word for word, (step, _) in scope.steps.items() if step.channel})
+    def channels(self, scope=None):
+        """The channels that `scope` can use; without one, those known without an import."""
+        shipped = {s.channel for name, library in self._shipped.items() if self.needs_no_import(name) for s in library.steps}
+        return sorted(shipped | {step.channel for step, _ in (scope.steps.values() if scope else ()) if step.channel})
+
+    def _is_channel(self, name):
+        """Whether an import names a channel instead of a library."""
+        return name in self.channels() and name not in self._shipped and not self.folder.exists(f"lib/{name}.lib")
 
     def known_file_types(self, scope):
         """The extensions that `scope` can use, for a message."""
@@ -173,7 +183,7 @@ class Libraries:
             if found := self._load(reference.name, reference.line):
                 self._show(scope, reference.name, found)
         for step in library.steps:
-            if step.name in CORE_VERBS or step.name == "Send":
+            if step.name in CORE_VERBS or step.name in ("Send", "Draft"):
                 self._fail(step.line, "K604", f"'{step.name}' is a verb of the core and cannot be defined again.")
             elif step.name in self.words:
                 self._fail(step.line, "K604", f"'{step.name}' is also defined in {self.words[step.name]}.")

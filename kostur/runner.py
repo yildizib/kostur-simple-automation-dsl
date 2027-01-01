@@ -98,7 +98,7 @@ class Applier:
     def save(self, effect):
         """Writes the file, keeps the old one if `Use` says so, and tells it in `done`."""
         copy = store(self.env, effect, self.bytes_of(effect))
-        self.done.append(f"{effect.file} written ({effect.count()} rows)" + (f"; the old file is now {copy}" if copy else ""))
+        self.done.append(f"{effect.file} written ({effect.count()} {effect.what})" + (f"; the old file is now {copy}" if copy else ""))
 
     def _prepare(self, effect):
         context = SendContext(self.env, self.ctx.title, self.ctx.today)
@@ -116,7 +116,6 @@ class Applier:
         session = f" ({context.session.note})" if context.session else ""
         if not self._approved(effect, f"{effect.title()}{session}. Do you approve? [y/n] "):
             return
-        done = "drafts written" if effect.driver.drafts else "records sent"
         sent = 0
         try:
             for message in effect.messages:
@@ -137,7 +136,7 @@ class Applier:
                                 f"{sent} of {len(effect.messages)} records are done.") from error
         finally:
             if sent:
-                self.done.append(f"{effect.word}: {sent} {done}")
+                self.done.append(f"{effect.word}: {sent} records sent")
 
 
 class EffectRunner(Applier):

@@ -23,3 +23,7 @@ In the `.lib` language, a field can be written as `optional`. The step `Email` g
 ## Consequences
 
 `spec.md` 16.4 and 16.8 change. The behaviour and the history of tasks without an attachment stay the same.
+
+## Note of 2027-01-01
+
+Since 0.2.0 `Send email` and `Draft email` stand for `Import smtp` and `Import email`, and there is no `outbox.csv`. Where a draft keeps its document is decided with the plan of E04.

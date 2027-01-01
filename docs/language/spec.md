@@ -160,7 +160,7 @@ effect        = step-word | "Send" , channel | "Save" ;
 problem       = "Problem" , column , "is empty: skip and tell me" ;
 
 step          = open | call | match | keep | pick | remove | fill | add | choose
-              | sort | total | average | count | summarize | join | show | save | only | send | word ;
+              | sort | total | average | count | summarize | join | show | save | only | send | draft | word ;
 
 open          = "Open" , ( ( file , { "," , file } | every-file ) , [ "," , "file name as" , new-column ] | given-name ) ;
 call          = "Call" , "it" , given-name ;
@@ -185,6 +185,7 @@ show          = "Show" ;
 save          = "Save" , "as" , file ;
 only          = "Only" , columns ;
 send          = "Send" , channel , [ "once per" , column , [ interval ] ] , { field } ;
+draft         = "Draft" , channel , [ "as" , file ] , { field } ;
 word          = step-word , [ "once per" , column , [ interval ] ] , { field } ;
 field         = field-name , ( string | expression ) ;
 interval      = "every" , positive-integer , "days" ;
@@ -212,8 +213,9 @@ columns       = column , { "," , column } ;
 1. If the first word of a step is not a core verb, the line is parsed as `word`; the checker decides whether it is defined.
    A line that does not fit its core verb's pattern is K203, and the message shows the correct pattern. An undefined word gets
    only K201, never a pattern error. If a standard library defines the word, the `Import` line is suggested; if the word
-   is the name of a channel (`Email`), `Send email` is.
-   `Send` is always followed by a channel, in lowercase ASCII letters (K203); `Send` and the channel together are the word of the step.
+   is the name of a channel (`Email`), `Draft email` and `Send email` are.
+   `Send` and `Draft` are always followed by a channel, in lowercase ASCII letters (K203); `Send` or `Draft` and the channel together are the word of the step.
+   After `Draft <channel>` only `as <file>` may follow: `once per` there is K203, because a draft counts as sent to nobody.
 2. Separator words are searched for outside opaque regions, as whole words, at their **leftmost** occurrence.
 3. In a condition `(` and `)` are symbols everywhere, and the whole words `and` and `or` separate its parts. In each part the leftmost operator
    (`is`, `over`, `under`, `at least`, `at most`, `before`, `after`, `contains`, `in`, `from`, `until`) separates the column from the value.
@@ -260,7 +262,7 @@ Total(column, groups, name)     Average(column, groups, name)     Count(groups, 
 Summarize(groups, lines: [Summary(what, column: column?, name)])
 Join(column, groups)
 Show()                          Save(file)             Only(columns)
-Word(name, args: [Arg], once_per: column?, every_days: int?)
+Word(name, args: [Arg], once_per: column?, every_days: int?, file: file?)     file: only of `Draft ... as`
 Invalid()
 
 Library(name, imports, steps: [StepDef], files: [FileDef], format: FormatDef?)
@@ -508,15 +510,19 @@ All stages run, and everything found is listed in line order, then code order. W
 | Every file used must be in `Use` | K310 |
 | Every send step used (`Native send`) must be in `Use`, a channel as `Send <channel>` | K310 |
 | Every send step used needs `Ask me before <step>` | K311 |
+| `Draft <channel>` in `Use` or `Ask me`: a draft sends nothing, so it needs neither; only the file of `Draft ... as` is in `Use` (K310) | K203 |
+| `When` and a `Draft` without a file: nobody would see the drafts | K318 |
 | A file `as input` cannot be a `Save` target, a file `as output` cannot be read with `Open` or `Match`, and a file has one role | K316 |
 | A `Save` target cannot be a file the task reads with `Open` or `Match` (regardless of order), nor one that its `Open every` would read next time | K312 |
-| Two `Save` steps cannot share a target; a file that a driver in use declares as reserved (`outbox.csv` for `outbox`) cannot be a target | K313 |
+| Two `Save` steps cannot share a target | K313 |
 | Two send steps cannot have the same identity (13.3) | K309 |
-| `Problem` present but no send step | K203 |
+| `Problem` present but neither a send step nor a `Draft` | K203 |
 | A name in `Use` or `Ask me` is never used; an imported library is never used | U01 |
 | `When` and a send step present, no `once per` | U02 |
 | `When every month`, and a `Keep` with `in last <n> days`, n from 28 to 31; `in last month` is suggested | U04 |
 | `When every weekday`, and a `Keep` with `is today`; `When every day` and `in last 3 days` are suggested | U04 |
+
+The file of `Draft ... as` is a `Save` target in these rules.
 
 These rules apply **after** `Step` bodies are expanded: a step that a library sends with must be named in the task's own `Use` and `Ask me`
 lines. A library cannot grant permission, and it names no file at all (16.5).
@@ -623,6 +629,7 @@ A `Word` node is bound to the `Step` definition with its name.
 - **With a `Do` body:** 16.5. **`Native calculate`:** 16.6. **`Native send`:** section 13.
 
 - **`Send <channel>`** is bound to the `Channel` definition with that name (16.1) and is a send step: section 13.
+- **`Draft <channel>`** is bound to the same definition and sends nothing: 13.4.
 
 ### 11.13 Only
 
@@ -688,7 +695,7 @@ A `Word` node is bound to the `Step` definition with its name.
 - Sending always asks. `Save` asks if it is named in `Ask me`, or if the target file already exists and is not `as output`.
 - Without a terminal the answer is no. A refused effect is skipped with notice B06; later effects continue.
 - A send step with no remaining records does not ask.
-- The question says whether the step writes drafts or really sends and, for real sending, the note of the driver's session (16.6), such as server and sender.
+- The question of a send step holds the note of the driver's session (16.6), such as server and sender.
 - Before the first question, `prepare` is called for every send step that has records. If one fails: K503, and **no** effect is applied.
 
 ### 12.3 Save
@@ -743,7 +750,7 @@ nothing is done.
 
 ## 13. Send steps
 
-Steps defined with `Native send`, such as `Send email`. The rules below belong to the core; a library cannot change them.
+Steps defined with `Native send`, such as `Send email`. 13.4 is about `Draft`. The rules below belong to the core; a library cannot change them.
 
 ### 13.1 Checking
 
@@ -765,11 +772,22 @@ The output schema is `S`, the result the remaining rows. One send per remaining 
 ### 13.3 History
 
 - `.kostur/sent.json` in the task folder. The **identity** of a send step is: task title, step word, the written form of the first
-  field, the `once per` column, and whether the driver writes drafts or really sends. A draft therefore never counts as sent. A record maps the identity plus the key to the date of the last send. The key is
+  field and the `once per` column. A draft (13.4) is not recorded, so it never counts as sent. A record maps the identity plus the key to the date of the last send. The key is
   written independently of the `Format`: Number with a decimal dot, Date as `YYYY-MM-DD`, Bool as `yes`/`no`. Changing the `Format` therefore sends nothing again.
 - It is written immediately after each send. Without `once per` no history is kept.
 - A corrupt file stops with K506; it is not treated as empty, because everyone would be sent to again.
 - If the task title changes, the history starts over.
+
+### 13.4 Draft
+
+`Draft <channel>` prepares the same records as `Send <channel>` and shows them instead of sending.
+
+- Checking is that of 13.1. Rows are eliminated by steps 1-3 of 13.2, so what a draft shows is what would be sent. The output schema is `S`, the result the remaining rows.
+- **Without a file** the records are shown on the screen, each with all its fields. This is not an effect: like `Show` it needs no approval.
+- **With `as <file>`** the records are written as a table: one column for each field of the channel, one row for each record. This is the effect of `Save` (12.3) with all its
+  rules: the file is in `Use`, its extension needs a `write` driver (K401), and for an existing file the role in `Use` decides.
+- A `Draft` calls no `prepare` and no `send`, reads no settings, and neither reads nor changes the history. A second run therefore gives the same drafts.
+- A step of a library may draft, but names no file (K612).
 
 ## 14. Commands
 
@@ -852,11 +870,12 @@ contain the line, the offending text and, where there is one, the fix.
 | K310 | no permission in `Use` |
 | K311 | `Ask me before` missing for a send step |
 | K312 | `Save` writes to a source file |
-| K313 | `Save` target repeated or reserved |
+| K313 | `Save` target repeated |
 | K314 | condition that every row meets |
 | K315 | bare word that is a value and the name of a column; brackets or quotes are asked for |
 | K316 | file used against its role in `Use`, or with two roles |
 | K317 | the same file twice in one `Open` |
+| K318 | `Draft` without a file in a task with `When` |
 | **4xx** | **Files** |
 | K401 | no library knows this file type, or writing is not supported |
 | K402 | path not allowed |
@@ -890,7 +909,7 @@ contain the line, the offending text and, where there is one, the fix.
 | K609 | invalid `Format` definition |
 | K610 | `Import` of a library that brings only file types or channels; the message shows what to write instead |
 | K611 | a library uses a column that it was not given and did not make |
-| K612 | a library opens, matches or saves a file |
+| K612 | a library opens, matches or saves a file, or drafts into one |
 | **Warnings** | |
 | U01 | unused name in `Use` or `Ask me`, or unused library |
 | U02 | scheduled sending without `once per` |
@@ -914,7 +933,7 @@ contain the line, the offending text and, where there is one, the fix.
 ## 16. Libraries
 
 A library is a reusable piece of automation. It defines four things: **`Step`** (a new step word), **`File`** (a new file type),
-**`Channel`** (a way to send, used with `Send`) and **`Format`** (how a region writes numbers, dates and yes/no).
+**`Channel`** (a way to send, used with `Send` and `Draft`) and **`Format`** (how a region writes numbers, dates and yes/no).
 
 ### 16.1 File and grammar
 
@@ -946,11 +965,11 @@ written `no`, and a text such as `"İzmir"` stands in quotes. The names of the d
 
 - `Import x` looks for `lib/x.lib` in the task folder, then in the standard library folder. Found in both: K607;
   neither silently hides the other. Found in neither: K601.
-- A standard library that defines **only** file types or channels is never imported: it is loaded when a file with its extension, or `Send` with its
-  channel, is used. Naming it on an `Import` line is K610, and the message shows what to write instead. A file type or a channel of your own, in `lib/`,
+- A standard library that defines **only** file types or channels is never imported: it is loaded when a file with its extension, or `Send` or `Draft` with its
+  channel, is used. Naming it on an `Import` line is K610, and the message shows what to write instead. So is the name of such a channel (`Import email`), unless `lib/` has a library of that name. A file type or a channel of your own, in `lib/`,
   is imported like every library; for the files that import it, it comes before the standard one of the same name.
 - Libraries may import each other. A cycle is K603. A library is loaded once per run.
-- Across **all** loaded libraries, step words, channels and extensions must be unique, and a core verb or `Send` cannot be redefined (K604).
+- Across **all** loaded libraries, step words, channels and extensions must be unique, and a core verb, `Send` or `Draft` cannot be redefined (K604).
 
 ### 16.3 Visibility
 
@@ -978,7 +997,7 @@ Indirect imports are not visible. `Use` and `Ask me` are the exception: they may
 - **A body knows only the columns it is given or makes itself.** Any other column, also one in a `{name}`, is K611, even if the data of the task has
   it; the message suggests a parameter. A column that was given or made and is no longer there, for example after `Total`, is K301.
 - **A body names no file.** `Open` and `Match` with a file, `Open every` and `Save` are K612; the message says to write them in the task, where the
-  reader sees every file. A table that the body itself named with `Call it` can be opened and matched. A library step cannot be the first step of a task (K204).
+  reader sees every file. `Draft ... as <file>` is K612 too. A table that the body itself named with `Call it` can be opened and matched. A library step cannot be the first step of a task (K204).
 - A name given with `Call it` is visible only inside that call, and outside names are not visible inside.
 - **Only the columns named by the task leave the step.** A column that the body makes under a name of its own ends with the step, so the same step can
   be called twice. Such a column never meets a column of the task with the same name: that one stays as it is, and it is no error. To give a column to the
@@ -997,7 +1016,6 @@ Indirect imports are not visible. `Use` and `Ask me` are the exception: they may
 
 - A driver is a Python object registered by name; it declares its jobs and the names and types of its parameters. They are compared with
   the `.lib` file at load time (K605, K606).
-- A `send` driver that only writes drafts declares it (`drafts`).
 - Registration is through the `kostur.drivers` entry point of an installed Python package. **A `.lib` file cannot contain Python code, a module path or a URL.**
   An installed driver is trusted code; the language does not restrict it.
 - `read`, `calculate`, `check` and `validate` change nothing, because they are also called during `try`. `write` and `send` are only called in the effects phase.
@@ -1099,6 +1117,8 @@ With the `tr` format; 17.6 has the same for `en-us`.
 | same task, `try` | no file in the folder is created or changed |
 | same task, `run` twice, approved | nothing sent the second time, B05 with 2 records |
 | again 7 days later | two sends |
+| the same task with `Draft email as drafts.xlsx`, `run` twice | the same two drafts both times; nothing asked the first time, the second time the file is asked about |
+| the same with `Draft email` and a `When` line | K318 |
 | `Save as faturalar.xlsx` | K312, file unchanged |
 | syntax, column and type errors on three different lines | all three listed together |
 | typo on the last line | no step is executed |
@@ -1149,21 +1169,23 @@ With the `tr` format; 17.6 has the same for `en-us`.
 | Situation | Expected |
 |---|---|
 | `Open a.xlsx` without an `Import` line | opens the file |
-| `Import excel, email` | K610, `Import email` shown |
+| `Import excel, tr` | K610, `Import tr` shown |
 | `Import excel` | K610, "Delete the Import line." |
 | `Open a.pdf`, a type that no library defines | K401, the known types in the message |
-| `Email` without `Import email` | K201, `Send email` suggested |
+| `Import email` | K610, `Draft email` and `Send email` shown |
+| `Email` | K201, `Draft email` and `Send email` suggested |
 | `Import smtp` | K610, `Send email` shown |
-| `Send pigeon`, a channel that no library defines | K201, the known channels in the message |
+| `Send pigeon` or `Draft pigeon`, a channel that no library defines | K201, the known channels in the message |
 | the core package on its own | contains no `xlsx`, `csv` or `email`; its tests run with in-memory test drivers |
 | calling `Overdue` vs. writing its body by hand | the same table |
-| `Email` inside a library, missing from the task's `Use` | K310 |
+| `Draft email` inside a library | nothing is missing from `Use`; with `as <file>` K612 |
+| `Send email` inside a library, missing from the task's `Use` | K310 |
 | imports `a` → `b` → `a` | K603 |
-| `Step Email` in two libraries | K604 |
-| `Step Keep`, `Step Send` | K604 |
+| `Step Notify` in two libraries | K604 |
+| `Step Keep`, `Step Send`, `Step Draft` | K604 |
 | `Import tr, en-us` | K604 |
 | `Format` changed between two runs with `once per` | nothing sent again |
-| `lib/email.lib` in the task folder | K607 |
+| `lib/smtp.lib` in the task folder | K607 |
 | driver not installed | K605 |
 | field missing; field name wrong | K208; K207 |
 | type error in a body | the message has both the task line and the `.lib` line |
@@ -1240,21 +1262,39 @@ Native   read with xlsx, write with xlsx
   A text with a line break is shown line by line (the cell wraps). A text of more than 32,767 characters does not fit one cell:
   K503, the message names the column and the row, and the file is not written (an existing file stays as it was). The text is never cut.
 
-### 18.3 email
+### 18.3 smtp
 
 ```lib
-Library email
+Library smtp
 
-Step     Email
+Channel  email
   to       text
   subject  text
   body     text
-Native   send with outbox
+Native   send with smtp
 ```
 
-- In 0.1 the `outbox` driver does not really send: it appends `date;to;subject;body` to `outbox.csv` in the task folder, writing a header if the file is new.
-  To really send, write `Send email` (18.7).
-- `validate`: the address has exactly one `@` with text on both sides, and no whitespace, comma, semicolon or control character. The subject has no line break.
+`Send email` **really sends**; `Draft email` shows the same e-mails and sends nothing (13.4). Neither needs an `Import` line; the step itself says what it does.
+Only `Send email` needs the settings below.
+
+- Settings are in `email.toml` in the task folder:
+
+```toml
+server   = "smtp.example.com"
+port     = 587
+security = "starttls"
+user     = "report@example.com"
+sender   = "Accounting <report@example.com>"
+```
+
+- `security` is `starttls` (default, port 587) or `ssl` (port 465). There is no unencrypted option; the server certificate is verified.
+  Without `user` there is no login. An unknown field, a missing `server` or `sender`, or a `password` field is an error.
+- **The password is never in a file.** It is read from the environment variable `KOSTUR_SMTP_PASSWORD`, otherwise on macOS from the Keychain item with
+  service `kostur-<server>` and account `<user>`. The item is bound to the server name, so changing `server` in the settings does not send the password elsewhere.
+- One message per row, one recipient per message, plain text, UTF-8. `validate`: the address is ASCII and has exactly one `@` with text on both sides, and no whitespace, comma,
+  semicolon or control character. The subject has no line break.
+- A recipient refused by the server is B04. Any other failure is K503. If the connection drops while a message is being handed over, it may or
+  may not have arrived; it is not recorded, and the message names its recipient.
 
 ### 18.4 regex
 
@@ -1323,35 +1363,3 @@ Format
 ```
 
 Other regions are added the same way, as a new `.lib` file.
-
-### 18.7 smtp
-
-```lib
-Library smtp
-
-Channel  email
-  to       text
-  subject  text
-  body     text
-Native   send with smtp
-```
-
-`Send email`, with the fields of 18.3, **really sends**. It needs no `Import` line; the step itself says that it sends.
-
-- Settings are in `email.toml` in the task folder:
-
-```toml
-server   = "smtp.example.com"
-port     = 587
-security = "starttls"
-user     = "report@example.com"
-sender   = "Accounting <report@example.com>"
-```
-
-- `security` is `starttls` (default, port 587) or `ssl` (port 465). There is no unencrypted option; the server certificate is verified.
-  Without `user` there is no login. An unknown field, a missing `server` or `sender`, or a `password` field is an error.
-- **The password is never in a file.** It is read from the environment variable `KOSTUR_SMTP_PASSWORD`, otherwise on macOS from the Keychain item with
-  service `kostur-<server>` and account `<user>`. The item is bound to the server name, so changing `server` in the settings does not send the password elsewhere.
-- One message per row, one recipient per message, plain text, UTF-8. `validate` is that of 18.3, and the address must be ASCII.
-- A recipient refused by the server is B04. Any other failure is K503. If the connection drops while a message is being handed over, it may or
-  may not have arrived; it is not recorded, and the message names its recipient.

@@ -27,38 +27,37 @@ Do
 
 ## 2. Reminder: one e-mail for every invoice
 
-> "Write to the customer once for every invoice that is past due."
+> "Prepare a reminder for every invoice that is past due. I want to look at them before anything is sent."
 
 ```task
 Late invoice reminders
 
-Import   email, en-us
+Import   en-us
 When     every weekday at 09:00
-Use      invoices.xlsx, customers.xlsx, Email
+Use      invoices.xlsx, customers.xlsx, drafts.xlsx as output
 
 Do
   Open   invoices.xlsx
   Keep   Paid is no
   Keep   Due Date before today
   Match  with customers.xlsx by Customer Code
-  Email  once per Invoice No
+  Draft email  as drafts.xlsx
     to       E-mail
     subject  "Payment reminder: {Invoice No}"
     body     "Dear {Customer}, your invoice {Invoice No} of {Amount} USD is overdue."
 
-Ask me   before Email
 Problem  E-mail is empty: skip and tell me
 ```
 
 ## 2b. One e-mail per customer with every invoice
 
-> "Write to each customer once and list all their unpaid invoices in the same e-mail."
+> "One e-mail for each customer, with all their unpaid invoices in it. Show me what it would look like."
 
 ```task
 One reminder per customer, listing every unpaid invoice
 
-Import   email, en-us
-Use      invoices.xlsx, customers.xlsx, Email
+Import   en-us
+Use      invoices.xlsx, customers.xlsx
 
 Do
   Open   invoices.xlsx
@@ -66,12 +65,11 @@ Do
   Match  with customers.xlsx by Customer Code
   Add    Item: "{Invoice No} - {Amount} USD - due {Due Date}"
   Join   Item by Customer, E-mail
-  Email  once per E-mail
+  Draft email
     to       E-mail
     subject  "Your unpaid invoices"
     body     "Dear {Customer}, your unpaid invoices:\n{Item}"
 
-Ask me   before Email
 Problem  E-mail is empty: skip and tell me
 ```
 
@@ -84,9 +82,9 @@ Problem  E-mail is empty: skip and tell me
 ```task
 Weekly collection follow-up
 
-Import   email, en-us
+Import   en-us
 When     every Monday at 09:00
-Use      invoices.xlsx as input, customers.xlsx as input, collection.xlsx as output, Email
+Use      invoices.xlsx as input, customers.xlsx as input, collection.xlsx as output, Send email
 
 Do
   Open   invoices.xlsx
@@ -107,18 +105,18 @@ Do
   Open   late invoices
   Keep   status is any of urgent, warning
   Total  Amount by Customer, E-mail as Amount
-  Email  once per E-mail every 7 days
+  Send email  once per E-mail every 7 days
     to       E-mail
     subject  "Payment reminder"
     body     "Dear {Customer}, you have {Amount} USD that is more than 30 days overdue."
 
-Ask me   before Email
+Ask me   before Send email
 Problem  E-mail is empty: skip and tell me
 ```
 
 Three places to notice:
 
-- The `Total` line also has `E-mail`; without it the `Email` step could not find the address.
+- The `Total` line also has `E-mail`; without it the `Send email` step could not find the address.
 - The message says "more than 30 days late" because `Keep` removed the newer delays. If it said "your total overdue
   debt", the task would run without an error but the customer would get wrong information.
 - An invoice without a customer record enters the report, its e-mail is skipped and reported.

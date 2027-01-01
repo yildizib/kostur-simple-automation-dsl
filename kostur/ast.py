@@ -275,6 +275,7 @@ class Word(Step):
     every_days: int | None = None
     fault: Any = None
     broken: bool = False
+    file: str | None = None  # of `Draft <channel> as <file>`
 
 
 @dataclass(frozen=True)
@@ -350,7 +351,7 @@ class StepDef:
     params: tuple
     body: Any  # tuple of steps | Native
     line: int
-    channel: str | None = None  # the name after `Send`, which is then part of `name`
+    channel: str | None = None  # the name after `Send` and `Draft`; `name` is then `Send <channel>`
 
 
 @dataclass(frozen=True)

@@ -28,9 +28,8 @@ The person gives the commands `kostur run`, `approve` and `schedule`. If `kostur
 ```task
 Weekly collection follow-up
 
-Import   email
 When     every Monday at 09:00
-Use      faturalar.xlsx as input, customers.xlsx as input, tahsilat.xlsx as output, Email
+Use      faturalar.xlsx as input, customers.xlsx as input, tahsilat.xlsx as output, Send email
 
 Do
   Open   faturalar.xlsx
@@ -50,22 +49,25 @@ Do
   Open   geciken faturalar
   Keep   durum is any of acil, uyarı
   Total  Tutar by Müşteri, E-posta as Tutar
-  Email  once per E-posta every 7 days
+  Send email  once per E-posta every 7 days
     to       E-posta
     subject  "Ödeme hatırlatması"
     body     "Sayın {Müşteri}, 30 günden fazla gecikmiş {Tutar} TL ödemeniz var."
 
-Ask me   before Email
+Ask me   before Send email
 Problem  E-posta is empty: skip and tell me
 ```
 
+This template really sends. If the person did not clearly ask for real sending, write `Draft email  as taslaklar.xlsx` instead, without `once per`, add `taslaklar.xlsx as output` to `Use`,
+leave `Send email` out of `Use`, and leave out the `Ask me` line.
+
 The order of sections is fixed: `Import`, `When`, `Use`, `Do`, `Ask me`, `Problem`. `Ask me` and `Problem` are written **after** all steps, at the end of the file.
-`Use` contains every file named in the task (including the one that `Save` will write) and, if needed, `Send email` or the word `Email`; `outbox.csv` is not written there, the library creates it.
+`Use` contains every file named in the task (including the one that `Save` will write) and, if needed, `Send email`. `Draft email` is never written in `Use` or `Ask me`; only its file is in `Use`.
 Give every file its role, so that the reader sees what it is for: `faturalar.xlsx as input` is only read, `tahsilat.xlsx as output` is only written. A file with the wrong role is K316.
 `as output` also means that the file is written without a question and that an older one moves to `old/tahsilat 2027.01.04.xlsx`. Write `as output replacing old` only if the user says that no copy is needed,
 and `Ask me before Save` if they want to be asked. A result without a role is written over after a question, without a copy; a scheduled task then waits for approval every time.
 When the `Use` line gets long, end it with a comma and go on in the next line, indented; no other section can do this.
-`When` and `Problem` are optional. An e-mail sent from inside a library must also be written on the `Use` and `Ask me` lines. If there is a `Send email`, `Ask me before Send email` is required; for `Email` it is `Ask me before Email`.
+`When` and `Problem` are optional. An e-mail sent from inside a library must also be written on the `Use` and `Ask me` lines. If there is a `Send email`, `Ask me before Send email` is required.
 The only pattern for `Problem` is the one in the template. The `When` patterns are only these: `every day at 09:00`, `every weekday at 09:00`, `every Monday at 09:00`, `every month on day 1 at 09:00` (day 1-28).
 
 ## Verbs
@@ -95,12 +97,12 @@ The only pattern for `Problem` is the one in the template. The `When` patterns a
 
 ## Libraries
 
-`.xlsx` and `.csv` files are known by their extension and are **never** imported; and neither is `Send email`; writing `excel`, `csv` or `smtp` on the `Import` line is an error. A task that needs nothing from the table below has no `Import` line. A library step is written with `field  value` lines below it; all fields are required.
+`.xlsx` and `.csv` files are known by their extension and are **never** imported; and neither are `Draft email` and `Send email`; writing `excel`, `csv`, `email` or `smtp` on the `Import` line is an error. The others are named on the first line of the sections, for example `Import masking, en-us`; a task that needs none of them has no `Import` line. A library step is written with `field  value` lines below it; all fields are required.
 
 | Import | What it brings |
 |---|---|
-| `email` | `Email [once per <column> [every <n> days]]` fields: `to`, `subject`, `body`; one e-mail for every row of the table; does not send, writes a draft to the file `outbox.csv` |
-| nothing (no import) | `Send email [once per <column> [every <n> days]]` with the same fields `to`, `subject`, `body`; it **really sends**, so write it only if the person asked for real sending. `Use` has `Send email`, and the end has `Ask me   before Send email`. Do not ask for the password, do not write it to any file. The person puts `email.toml` in the task folder: `server`, `port`, `security` (`starttls`/`ssl`), `user`, `sender`; and adds the password with `security add-generic-password -s kostur-<server> -a <user> -w` |
+| nothing (no import) | `Draft email` shows the e-mail of every row on the screen, `Draft email as <file>` writes them to a file; fields: `to`, `subject`, `body`. It sends nothing and asks nothing. **The default for every request about e-mail.** With `When` the file is required (K318). No `once per` here. In a library step only without a file |
+| nothing (no import) | `Send email [once per <column> [every <n> days]]` with the same fields `to`, `subject`, `body`; it **really sends**, so write it only if the person clearly asked for real sending; otherwise write `Draft email` and say how to switch. `Use` has `Send email`, and the end has `Ask me   before Send email`. Do not ask for the password, do not write it to any file. The person puts `email.toml` in the task folder: `server`, `port`, `security` (`starttls`/`ssl`), `user`, `sender`; and adds the password with `security add-generic-password -s kostur-<server> -a <user> -w` |
 | `masking` | `Mask` fields: `from`, `first`, `last`, `into`; all characters are `*` except the first `first` and the last `last`; also works on a number column |
 | `regex` | `Rewrite` (`from`, `pattern`, `with`, `into`): replaces the matches, `with ""` deletes them, if there is no match the text stays as it is. `Extract` (`from`, `pattern`, `into`): the first match, empty if none |
 | `tr`, `en-us` | the format of numbers, dates, yes/no in the data; `tr` if not written. Does not change the constants in the task; at most one is imported |

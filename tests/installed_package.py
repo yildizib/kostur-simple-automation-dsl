@@ -6,7 +6,6 @@ import os
 import shutil
 import subprocess
 import sys
-from datetime import date
 
 import pytest
 
@@ -14,20 +13,19 @@ from tests.spec_tables import ROOT
 
 TASK = """Open invoices per customer
 
-Import   email, en-us
-Use      invoices.xlsx, customers.xlsx, Email
+Import   en-us
+Use      invoices.xlsx, customers.xlsx, drafts.csv
 
 Do
   Open   invoices.xlsx
   Keep   Paid is no
   Match  with customers.xlsx by Customer Code
   Total  Amount by Customer, E-mail as Amount
-  Email  once per E-mail
+  Draft email  as drafts.csv
     to       E-mail
     subject  "Your open invoices"
     body     "Dear {Customer}, your open invoices total {Amount} USD."
 
-Ask me   before Email
 Problem  E-mail is empty: skip and tell me
 """
 
@@ -61,18 +59,9 @@ def test_e01_c1_e01_t03_c2_e01_t04_c2_e08_t12_c1_from_excel_to_the_draft_of_an_e
     for name in ("invoices.xlsx", "customers.xlsx"):
         shutil.copy(ROOT / "samples" / "en" / "email" / name, tmp_path)
     (tmp_path / "acik.task").write_text(TASK, encoding="utf-8")
-    days = {date.today()}
-    keyboard, terminal = os.openpty()  # the approval is asked only at a terminal
-    try:
-        os.write(keyboard, b"y\n")
-        run(clean / "kostur", "run", "acik.task", folder=tmp_path, stdin=terminal, timeout=60)
-    finally:
-        os.close(keyboard)
-        os.close(terminal)
-    days.add(date.today())
-    assert (tmp_path / "outbox.csv").read_bytes().decode("utf-8-sig") in {
-        "date;to;subject;body\r\n"
-        f"{day:%d.%m.%Y};harper@example.com;Your open invoices;Dear Harper Ltd, your open invoices total 15,500.50 USD.\r\n"
-        f"{day:%d.%m.%Y};alice@example.com;Your open invoices;Dear Alice Young, your open invoices total 6,300 USD.\r\n"
-        for day in days
-    }
+    run(clean / "kostur", "run", "acik.task", folder=tmp_path, timeout=60)
+    assert (tmp_path / "drafts.csv").read_bytes().decode("utf-8-sig") == (
+        "to,subject,body\r\n"
+        'harper@example.com,Your open invoices,"Dear Harper Ltd, your open invoices total 15,500.50 USD."\r\n'
+        'alice@example.com,Your open invoices,"Dear Alice Young, your open invoices total 6,300 USD."\r\n'
+    )

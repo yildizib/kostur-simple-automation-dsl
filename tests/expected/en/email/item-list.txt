@@ -5,7 +5,6 @@ No errors.
 One reminder per customer, listing every unpaid invoice
 
 It may read: invoices.xlsx, customers.xlsx
-It may send with: Email
 
 Steps:
   - invoices.xlsx is opened.
@@ -13,10 +12,9 @@ Steps:
   - The information of the row with the same 'Customer Code' is added from customers.xlsx.
   - The column 'Item' is added: "{Invoice No} - {Amount} USD - due {Due Date}".
   - For each Customer, E-mail, the values of 'Item' are joined into one text, one per line; only these columns remain.
-  - One Email is sent for every row (to: E-mail; subject: "Your unpaid invoices"; body: "Dear {Customer}, your unpaid invoices:
-{Item}"). For the same 'E-mail', only once.
+  - One draft email is shown on the screen for every row (to: E-mail; subject: "Your unpaid invoices"; body: "Dear {Customer}, your unpaid invoices:
+{Item}"). Nothing is sent.
 
-You are asked first: Email
 A row where 'E-mail' is empty is skipped when sending, and you are told.
 
 === try
@@ -25,11 +23,7 @@ line   8  Only these rows remain: Paid is no.  → 6 rows
 line   9  The information of the row with the same 'Customer Code' is added from customers.xlsx.  → 6 rows
 line  10  The column 'Item' is added: "{Invoice No} - {Amount} USD - due {Due Date}".  → 6 rows
 line  11  For each Customer, E-mail, the values of 'Item' are joined into one text, one per line; only these columns remain.  → 4 rows
-line  12  One Email is sent for every row (to: E-mail; subject: "Your unpaid invoices"; body: "Dear {Customer}, your unpaid invoices:
-{Item}"). For the same 'E-mail', only once.  → 2 rows
-
-If it had run:
-- Email: 2 drafts will be written
+Draft email: 2 drafts, nothing is sent
     to: harper@example.com
     subject: Your unpaid invoices
     body: Dear Harper Ltd, your unpaid invoices:
@@ -42,6 +36,12 @@ F-202 - 3,000 USD - due 12/11/2026
 F-203 - 4,800 USD - due 11/21/2026
 F-207 - 1,500 USD - due 01/20/2027
 
+line  12  One draft email is shown on the screen for every row (to: E-mail; subject: "Your unpaid invoices"; body: "Dear {Customer}, your unpaid invoices:
+{Item}"). Nothing is sent.  → 2 rows
+
+If it had run:
+(no file will be written, nothing will be sent)
+
 Notices:
 Line 9: No match in customers.xlsx: M5 [B02]
 Line 12: 'E-mail' is empty, skipped (invoices.xlsx row 8) [B01]
@@ -50,18 +50,21 @@ Line 12: 'E-mail' is empty, skipped (invoices.xlsx row 9) [B01]
 This was a rehearsal; nothing changed.
 
 === run
+Draft email: 2 drafts, nothing is sent
+    to: harper@example.com
+    subject: Your unpaid invoices
+    body: Dear Harper Ltd, your unpaid invoices:
+F-201 - 12,500.50 USD - due 10/17/2026
+F-202 - 3,000 USD - due 12/11/2026
+
+    to: alice@example.com
+    subject: Your unpaid invoices
+    body: Dear Alice Young, your unpaid invoices:
+F-203 - 4,800 USD - due 11/21/2026
+F-207 - 1,500 USD - due 01/20/2027
+
 Line 9: No match in customers.xlsx: M5 [B02]
 Line 12: 'E-mail' is empty, skipped (invoices.xlsx row 8) [B01]
 Line 12: 'E-mail' is empty, skipped (invoices.xlsx row 9) [B01]
 
-Done:
-- Email: 2 drafts written
-
-=== outbox.csv
-date;to;subject;body
-31.12.2026;harper@example.com;Your unpaid invoices;"Dear Harper Ltd, your unpaid invoices:
-F-201 - 12,500.50 USD - due 10/17/2026
-F-202 - 3,000 USD - due 12/11/2026"
-31.12.2026;alice@example.com;Your unpaid invoices;"Dear Alice Young, your unpaid invoices:
-F-203 - 4,800 USD - due 11/21/2026
-F-207 - 1,500 USD - due 01/20/2027"
+No file was written and nothing was sent.

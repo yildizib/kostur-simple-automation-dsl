@@ -1,12 +1,13 @@
 """Bound library steps, with the same check/run/explain contract as a core verb (spec 11.12, 13)."""
 from .ast import Template
 from .drivers import Fields
-from .effects import Message, SendEffect
+from .effects import Message, SaveEffect, SendEffect, listing
 from .errors import Fault
 from .evaluate import check_expression, describe, evaluate
 from .history import identity_of, sent_notice
-from .program import Calculate, Send
+from .program import Calculate, Draft, Send
 from .schema import EMPTY, MIXED, TYPE_NAMES, UNKNOWN
+from .table import Row, Table
 from .values import canonical, key_text, kind_of
 from .verbs.add import add_column
 
@@ -90,7 +91,8 @@ class SendStep:
             schema.type(problem.column)
         return schema
 
-    def run(self, step, table, ctx):
+    def _ready(self, step, table, ctx):
+        """[(row, fields)] of the rows that could be sent (spec 13.2, steps 1-3)."""
         rows = self._without_empty(table.rows, [p.column for p in ctx.problems], ctx)
         ready = []
         for row in rows:
@@ -101,6 +103,10 @@ class SendStep:
                 ctx.add("B04", f"Skipped, {problem} ({row.place()})")
                 continue
             ready.append((row, fields))
+        return ready
+
+    def run(self, step, table, ctx):
+        ready = self._ready(step, table, ctx)
         messages = self._once_per(step, ready, ctx) if step.once_per else [(r, f, None) for r, f in ready]
         ctx.effects.append(SendEffect(step.word, step.driver, tuple(Message(f, k, r.place()) for r, f, k in messages),
                                       identity_of(ctx.title, step), ctx.place(step.line), step.every_days))
@@ -157,5 +163,27 @@ class SendStep:
         if step.once_per:
             often = f"at most once in {step.every_days} days" if step.every_days else "only once"
             limit = f" For the same '{step.once_per}', {often}."
-        fields = "; ".join(f"{n}: {describe(v)}" for n, v in step.values.items())
-        return f"One {step.word.removeprefix('Send ')} is sent for every row ({fields}).{limit}"
+        return f"One {step.word.removeprefix('Send ')} is sent for every row ({self._fields_of(step)}).{limit}"
+
+    @staticmethod
+    def _fields_of(step):
+        return "; ".join(f"{n}: {describe(v)}" for n, v in step.values.items())
+
+
+class DraftStep(SendStep):
+    """The records of a send step, shown or written and never sent (spec 13.4)."""
+    node = Draft
+
+    def run(self, step, table, ctx):
+        ready = self._ready(step, table, ctx)
+        if step.file:
+            drafts = Table(tuple(step.types), tuple(Row(dict(fields), row.origin) for row, fields in ready))
+            ctx.effects.append(SaveEffect(step.file, drafts, ctx.place(step.line), ctx.old_file(step.file), what="drafts"))
+        else:
+            title = f"{step.word}: {len(ready)} drafts, nothing is sent"
+            ctx.tell("\n".join([title, *listing(fields for _, fields in ready)]).rstrip() + "\n")
+        return table.with_rows(row for row, _ in ready)
+
+    def explain(self, step, today):
+        place = f"written to the file {step.file}" if step.file else "shown on the screen"
+        return f"One draft {step.word.removeprefix('Draft ')} is {place} for every row ({self._fields_of(step)}). Nothing is sent."
