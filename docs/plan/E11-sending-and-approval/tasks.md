@@ -65,13 +65,13 @@ Out of scope: Leaving one person out on the screen.
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/verbs.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `docs/MEMORY.md`
 
 ## T07 waiting-side-by-side
-status: in_progress | issue: github#108 | branch: feature/E11-T07-waiting-side-by-side | pr: | depends: T06
+status: verified | issue: github#108 | branch: feature/E11-T07-waiting-side-by-side | pr: | depends: T06
 Goal: A new preparation loses nothing that still waits for an answer.
-- [ ] E11-T07-C1: With `once per` a new record takes the place of the waiting one with the same key, and the others keep waiting.
-- [ ] E11-T07-C2: A record of an older preparation that is not in the new one is asked about separately, with its date and the warning that the situation may have changed.
-- [ ] E11-T07-C3: With `every time` both preparations wait and are asked about separately, each with its date; of a `Save` only the newest version of a file waits.
-- [ ] E11-T07-C4: When the task changed in between, the older records cannot be approved; the screen says how many there are and asks whether to delete them, and nothing is deleted without a yes.
-- [ ] E11-T07-C5: A failed preparation is told and deletes nothing that waits; an interruption while the waiting file is written loses no record.
+- [x] E11-T07-C1: With `once per` a new record takes the place of the waiting one with the same key, and the others keep waiting.
+- [x] E11-T07-C2: A record of an older preparation that is not in the new one is asked about separately, with its date and the warning that the situation may have changed.
+- [x] E11-T07-C3: With `every time` both preparations wait and are asked about separately, each with its date; of a `Save` only the newest version of a file waits.
+- [x] E11-T07-C4: When the task changed in between, the older records cannot be approved; the screen says how many there are and asks whether to delete them, and nothing is deleted without a yes.
+- [x] E11-T07-C5: A failed preparation is told and deletes nothing that waits; an interruption while the waiting file is written loses no record.
 Out of scope: Keeping the prepared files of more than one `Save`.
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `docs/MEMORY.md`
 
