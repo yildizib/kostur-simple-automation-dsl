@@ -81,7 +81,7 @@ Out of scope: The release itself; the project page.
 Documents: `docs/release-notes/0.2.0.md`, `README.md` (names only)
 
 ## T11 english-and-turkish-samples
-status: verified | issue: github#48 | branch: feature/E08-T11-english-and-turkish-samples | pr: | depends: T08
+status: completed | issue: github#48 | branch: feature/E08-T11-english-and-turkish-samples | pr: #49 (136dc73) | depends: T08
 Goal: The samples are two complete sets, `samples/en/` fully English and `samples/tr/` fully Turkish.
 - [x] E08-T11-C1: `samples/` holds `README.md`, `en/` and `tr/` only; the folders `basics`, `email`, `library`, `privacy`, `region` and `report` are in `samples/en/`, and the kept results are in `tests/expected/en/` and `tests/expected/tr/`.
 - [x] E08-T11-C2: No file of `samples/en/` has a Turkish letter in its name, its text or its data: values such as names, cities and notes are English too.
