@@ -16,7 +16,7 @@ EN, TR = SAMPLES / "en", SAMPLES / "tr"
 EXPECTED = ROOT / "tests" / "expected"
 TURKISH_LETTERS = re.compile("[çğışöüÇĞİŞÖÜ]")
 TURKISH_WORDS = re.compile(r"\b(evet|hayır|hayir|ise)\b", re.I)
-EN_FOLDERS = {"basics", "email", "library", "office", "privacy", "region", "report"}
+EN_FOLDERS = {"basics", "company", "email", "library", "office", "privacy", "region", "report"}
 # What the English set calls each file, and what the Turkish set calls it. Some names carry Turkish letters and some do not, on purpose.
 TR_NAMES = {
     "basics/debt-report.task": "temel/borç-raporu.task",
@@ -25,6 +25,18 @@ TR_NAMES = {
     "basics/stock-value.task": "temel/stok-değeri.task",
     "basics/invoices.xlsx": "temel/faturalar.xlsx",
     "basics/stock.csv": "temel/stok.csv",
+    "company/branches.xlsx": "şirket/şubeler.xlsx",
+    "company/customers.xlsx": "şirket/müşteriler.xlsx",
+    "company/invoices.xlsx": "şirket/faturalar.xlsx",
+    "company/payments.csv": "şirket/ödemeler.csv",
+    "company/products.xlsx": "şirket/ürünler.xlsx",
+    "company/sales/austin.csv": "şirket/satışlar/adana.csv",
+    "company/sales/boston.csv": "şirket/satışlar/ankara.csv",
+    "company/sales/chicago.csv": "şirket/satışlar/antalya.csv",
+    "company/sales/denver.csv": "şirket/satışlar/bursa.csv",
+    "company/sales/portland.csv": "şirket/satışlar/izmir.csv",
+    "company/sales/seattle.csv": "şirket/satışlar/trabzon.csv",
+    "company/targets.xlsx": "şirket/hedefler.xlsx",
     "email/customers.xlsx": "eposta/müşteriler.xlsx",
     "email/invoices.xlsx": "eposta/faturalar.xlsx",
     "email/email.toml.example": "eposta/email.toml.example",
@@ -119,11 +131,11 @@ def headers(path):
 
 
 def test_e08_t11_c1_samples_hold_only_a_readme_and_the_two_sets():
-    assert {p.name for p in SAMPLES.iterdir()} == {"README.md", "en", "tr"}
+    assert {p.name for p in SAMPLES.iterdir()} == {"README.md", "make_company.py", "en", "tr"}
     assert {p.name for p in EN.iterdir()} == EN_FOLDERS
     assert (SAMPLES / "README.md").exists()
     assert {p.name for p in EXPECTED.iterdir() if p.is_dir()} == {"en", "tr"}
-    assert {p.name for p in (EXPECTED / "en").iterdir()} == EN_FOLDERS
+    assert {p.name for p in (EXPECTED / "en").iterdir()} == EN_FOLDERS - {"company"}
     assert {p.name for p in (EXPECTED / "tr").iterdir()} == {name.split("/")[0] for name in TR_NAMES.values() if name.endswith(".task")}
 
 
