@@ -150,14 +150,14 @@ class Calculation:
         return False
 
     def _computed(self, planned):
-        """A step gives the next one only the rows that it sends (13.2)."""
+        """Every step sees all rows with a usable address, also those that the step before has sent already (13.2)."""
         greeting = self.event.version.greeting
-        left = [Record(name, address, f"{greeting} {name} {no}") for name, address, no in self.event.rows if "@" in address]
+        usable = [Record(name, address, f"{greeting} {name} {no}") for name, address, no in self.event.rows if "@" in address]
         result = {}
         for number in range(len(self.course.steps)):
-            left = [record for record in left if self._due(number, record, planned)]
-            if left:
-                result[number] = left
+            due = [record for record in usable if self._due(number, record, planned)]
+            if due:
+                result[number] = due
         return result
 
     def _send(self, number, records, planned):

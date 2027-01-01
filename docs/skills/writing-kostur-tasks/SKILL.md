@@ -141,6 +141,8 @@ such as one report to one address. The section `Problem` of older tasks is K104.
 **`once per` or `every time`:** Every `Send email` says how often the same person may get it. `every time` sends at every run; write it only if the person wants that, such as a report to their own team,
 and say so when you present the task. A unique column decides who the person is, not the name (`E-posta`, customer code); two people can have the same name. Without `every`, nothing is ever sent to the same value
 **again**. It takes a single column; for cases like "once for the same dues" first make a key: `Add aidat: "{Daire} {Son Ödeme}"`.
+Who is left out because it was sent before still goes on to the next step: a second `Send email` reaches them, and a `Save` after a `Send email` also holds the rows sent on earlier days. Never
+present such a file as the list of today's e-mails.
 
 **Changing a task that already sent:** keep its name, its `once per` column and its `to` as they are. If one of them changes, everyone can get the e-mail again, and `check` warns with U05; tell the person
 and ask before you go on. `every 7 days` counts from the day in `When`, so a late approval needs no larger or smaller number.
