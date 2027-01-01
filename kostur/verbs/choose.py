@@ -26,6 +26,6 @@ class Choose(Verb):
             return evaluate(chosen, row, ctx)
         return add_column(table, step.name, value)
 
-    def explain(self, step):
-        cases = "; ".join(f"{explain_condition(c)} then {describe(t)}" for t, c in step.cases)
+    def explain(self, step, today):
+        cases = "; ".join(f"{explain_condition(c, today)} then {describe(t)}" for t, c in step.cases)
         return f"The column '{step.name}' is chosen: {cases + '; ' if cases else ''}if none applies, {describe(step.default)}."

@@ -1,0 +1,17 @@
+Invoices of last month
+
+Import   csv, en-us
+When     every month on day 1 at 09:00
+Use      payments.csv, last-month.csv
+
+Do
+  Open   payments.csv
+  Keep   Invoice Date in last month
+  Choose state
+    "paid"      when Paid Amount at least Amount
+    "late"      when Due Date before today
+    "due soon"  when Due Date in next 14 days
+    "open"      otherwise
+  Only   Invoice No, Customer, Invoice Date, Due Date, Amount, state
+  Sort   by Invoice Date
+  Save   as last-month.csv

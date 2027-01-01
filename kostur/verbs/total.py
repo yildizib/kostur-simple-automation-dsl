@@ -41,5 +41,5 @@ class Total(Verb):
             return reduce(NUMBERS.add, (m.values[step.column] for m in members if m.values[step.column] is not None), Decimal(0))
         return grouped(table, step.groups, step.column, total)
 
-    def explain(self, step):
+    def explain(self, step, today):
         return f"For each {', '.join(step.groups)}, '{step.column}' is totalled; only these columns remain."

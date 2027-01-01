@@ -2,9 +2,11 @@
 from . import ast
 from .calls import CalculateStep, SendStep
 from .errors import Fault
+from .evaluate import comparisons
 from .history import identity_of
 from .program import Calculate, Group, Send, walk
 from .schema import Schema
+from .values import Period, RelativeDay
 from .verbs import VERB_OF
 
 STEP_OF = {**VERB_OF, Calculate: CalculateStep(), Send: SendStep()}
@@ -37,6 +39,7 @@ class _Rules:
         sends = [(s, f) for s, f in self.steps if isinstance(s, Send)]
         self._sends(sends)
         self._files(sends)
+        self._missed_days()
         self._unused(sends)
         if self.task.problems and not sends and not any(isinstance(s, ast.Invalid) for s, _ in self.steps):
             self.report.add(self.task.problems[0].line, "K203", "'Problem' is used only when there is a sending step.")
@@ -61,6 +64,12 @@ class _Rules:
             if identity in seen:
                 self.add(step, frames, "K309", f"The same {step.word} step is there twice; their histories would mix.")
             seen.add(identity)
+
+    def _missed_days(self):
+        for step, frames in self.steps:
+            if self.task.when and isinstance(step, ast.Keep):
+                for message in filter(None, (_missed(part, self.task.when.days) for part in comparisons(step.condition))):
+                    self.add(step, frames, "U04", message)
 
     def _files(self, sends):
         reads = [(s.source.name, s, f) for s, f in self.steps if isinstance(s, (ast.Open, ast.Match)) and s.source.kind == "file"]
@@ -94,6 +103,18 @@ class _Rules:
         for approval in self.task.approvals:
             if approval.name not in effects:
                 self.report.add(approval.line, "U01", f"{approval.name} on the Ask me line is never used.")
+
+
+def _missed(part, days):
+    """Why a comparison in a `Keep` looks at other days than those between two runs, or None (U04)."""
+    value = part.values[0].value if part.values and isinstance(part.values[0], ast.Literal) else None
+    if days == "month" and isinstance(value, Period) and (value.which, value.unit) == ("last", "days") and 28 <= value.count <= 31:
+        return (f"Months are not equally long, so 'in last {value.count} days' every month leaves out a day or takes one twice. "
+                f"For the whole month before, write: {part.column.written} in last month")
+    if days == "weekday" and part.operator == "is" and value == RelativeDay(0):
+        return ("The task does not run on Saturday and Sunday, so the rows of those days are never kept. "
+                f"Write 'every day' in the When line, or to look back on Monday: {part.column.written} in last 3 days")
+    return None
 
 
 # Schema walk (spec 10.3)

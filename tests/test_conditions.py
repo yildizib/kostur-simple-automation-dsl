@@ -1,4 +1,6 @@
 """E09-T01: conditions with several parts, limits that include the number, and lists of values (spec 4.1, 8)."""
+from datetime import date
+
 import pytest
 
 from kostur.errors import SyntaxFault
@@ -28,7 +30,7 @@ def errors(condition, table=ROWS):
 
 
 def explained(condition):
-    return explain_condition(parse_condition(Src.of(condition)))
+    return explain_condition(parse_condition(Src.of(condition)), date(2026, 12, 31))
 
 
 # C1

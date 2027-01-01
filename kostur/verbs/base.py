@@ -7,7 +7,7 @@ class Verb:
     parse(src, line) -> node; src is the rest of the line after the verb
     check(step, schema, ctx) -> Schema; raises Fault
     run(step, table, ctx) -> Table; must not touch the outside world, effects go to ctx.effects
-    explain(step) -> one English sentence
+    explain(step, today) -> one English sentence; only a period needs the day
     """
     name = usage = ""
     node = None
@@ -22,7 +22,7 @@ class Verb:
     def run(self, step, table, ctx):
         raise NotImplementedError
 
-    def explain(self, step):
+    def explain(self, step, today):
         raise NotImplementedError
 
 

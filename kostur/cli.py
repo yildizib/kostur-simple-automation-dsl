@@ -62,8 +62,9 @@ def check(path, options):
 
 
 def explain_task(path, options):
-    compiled = compile_task(path.read_bytes(), installed_host(path.parent), with_data=False)
-    print(explain(compiled.program))
+    host = installed_host(path.parent)
+    compiled = compile_task(path.read_bytes(), host, with_data=False)
+    print(explain(compiled.program, host.env.today()))
     if compiled.ok:
         return 0
     print()
@@ -104,7 +105,7 @@ def _rehearse(path, make_trace):
 
 
 def try_(path, options):
-    return _rehearse(path, lambda env, fmt: Trace(env.show))
+    return _rehearse(path, lambda env, fmt: Trace(env.show, env.today()))
 
 
 def debug(path, options):
@@ -112,7 +113,7 @@ def debug(path, options):
 
     def make(env, fmt):
         pause = (lambda: env.ask("Press Enter to continue ")) if interactive else (lambda: None)
-        return DebugTrace(env.show, fmt, pause, options.watch)
+        return DebugTrace(env.show, env.today(), fmt, pause, options.watch)
     return _rehearse(path, make)
 
 

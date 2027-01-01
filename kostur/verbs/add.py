@@ -29,7 +29,7 @@ class Add(Verb):
     def run(self, step, table, ctx):
         return add_column(table, step.name, lambda row: evaluate(step.value, row, ctx))
 
-    def explain(self, step):
+    def explain(self, step, today):
         return f"The column '{step.name}' is added: {describe(step.value)}."
 
 

@@ -1,0 +1,41 @@
+=== check
+No errors.
+
+=== explain
+Invoices of last month
+
+When: day 1 of every month 09:00 (to set it up: kostur schedule)
+It may use: payments.csv, last-month.csv
+
+Steps:
+  - payments.csv is opened.
+  - Only these rows remain: Invoice Date is in last month (today that is 01.11.2026 to 30.11.2026).
+  - The column 'state' is chosen: Paid Amount is at least the column 'Amount' then "paid"; Due Date is before today then "late"; Due Date is in next 14 days (today that is 31.12.2026 to 13.01.2027) then "due soon"; if none applies, "open".
+  - Only these columns remain: Invoice No, Customer, Invoice Date, Due Date, Amount, state.
+  - Sorted by the column 'Invoice Date', smallest first.
+  - The table is saved to the file last-month.csv.
+
+=== try
+line   8  payments.csv is opened.  → 10 rows
+line   9  Only these rows remain: Invoice Date is in last month (today that is 01.11.2026 to 30.11.2026).  → 4 rows
+line  10  The column 'state' is chosen: Paid Amount is at least the column 'Amount' then "paid"; Due Date is before today then "late"; Due Date is in next 14 days (today that is 31.12.2026 to 13.01.2027) then "due soon"; if none applies, "open".  → 4 rows
+line  15  Only these columns remain: Invoice No, Customer, Invoice Date, Due Date, Amount, state.  → 4 rows
+line  16  Sorted by the column 'Invoice Date', smallest first.  → 4 rows
+line  17  The table is saved to the file last-month.csv.  → 4 rows
+
+If it had run:
+- 4 rows will be written to last-month.csv
+
+This was a rehearsal; nothing changed.
+
+=== run
+
+Done:
+- last-month.csv written (4 rows)
+
+=== last-month.csv
+Invoice No,Customer,Invoice Date,Due Date,Amount,state
+P-01,Vera Foods,11/05/2026,12/05/2026,1250.5,paid
+P-02,Oak Market,11/12/2026,12/12/2026,3400,late
+P-03,Hill Hotel,11/20/2026,12/20/2026,780,late
+P-04,Vera Foods,11/30/2026,12/30/2026,2100,paid

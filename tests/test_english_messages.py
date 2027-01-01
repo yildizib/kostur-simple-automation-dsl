@@ -91,7 +91,7 @@ def test_e08_t02_c2_explain_describes_every_step_in_english():
     world = World({"a.mem": ROWS})
     compiled = world.check(task(STEPS, "mem, post", "a.mem, Post", "Ask me before Post"))
     assert compiled.ok, compiled.report.errors
-    out = explain(compiled.program)
+    out = explain(compiled.program, world.env.today())
     assert "Steps:" in out and "You are asked first: Post" in out
     assert not TURKISH_LETTER.search(out), out
 

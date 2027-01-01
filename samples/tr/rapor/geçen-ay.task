@@ -1,0 +1,17 @@
+Geçen ayın faturaları
+
+Import   csv, tr
+When     every month on day 1 at 09:00
+Use      ödemeler.csv, geçen-ay.csv
+
+Do
+  Open   ödemeler.csv
+  Keep   Fatura Tarihi in last month
+  Choose durum
+    "ödendi"     when Ödenen at least Tutar
+    "gecikti"    when Vade Tarihi before today
+    "yaklaşıyor" when Vade Tarihi in next 14 days
+    "açık"       otherwise
+  Only   Fatura No, Müşteri, Fatura Tarihi, Vade Tarihi, Tutar, durum
+  Sort   by Fatura Tarihi
+  Save   as geçen-ay.csv

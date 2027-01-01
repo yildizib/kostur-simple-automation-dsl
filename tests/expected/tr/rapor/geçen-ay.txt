@@ -1,0 +1,41 @@
+=== check
+No errors.
+
+=== explain
+Geçen ayın faturaları
+
+When: day 1 of every month 09:00 (to set it up: kostur schedule)
+It may use: ödemeler.csv, geçen-ay.csv
+
+Steps:
+  - ödemeler.csv is opened.
+  - Only these rows remain: Fatura Tarihi is in last month (today that is 01.11.2026 to 30.11.2026).
+  - The column 'durum' is chosen: Ödenen is at least the column 'Tutar' then "ödendi"; Vade Tarihi is before today then "gecikti"; Vade Tarihi is in next 14 days (today that is 31.12.2026 to 13.01.2027) then "yaklaşıyor"; if none applies, "açık".
+  - Only these columns remain: Fatura No, Müşteri, Fatura Tarihi, Vade Tarihi, Tutar, durum.
+  - Sorted by the column 'Fatura Tarihi', smallest first.
+  - The table is saved to the file geçen-ay.csv.
+
+=== try
+line   8  ödemeler.csv is opened.  → 10 rows
+line   9  Only these rows remain: Fatura Tarihi is in last month (today that is 01.11.2026 to 30.11.2026).  → 4 rows
+line  10  The column 'durum' is chosen: Ödenen is at least the column 'Tutar' then "ödendi"; Vade Tarihi is before today then "gecikti"; Vade Tarihi is in next 14 days (today that is 31.12.2026 to 13.01.2027) then "yaklaşıyor"; if none applies, "açık".  → 4 rows
+line  15  Only these columns remain: Fatura No, Müşteri, Fatura Tarihi, Vade Tarihi, Tutar, durum.  → 4 rows
+line  16  Sorted by the column 'Fatura Tarihi', smallest first.  → 4 rows
+line  17  The table is saved to the file geçen-ay.csv.  → 4 rows
+
+If it had run:
+- 4 rows will be written to geçen-ay.csv
+
+This was a rehearsal; nothing changed.
+
+=== run
+
+Done:
+- geçen-ay.csv written (4 rows)
+
+=== geçen-ay.csv
+Fatura No;Müşteri;Fatura Tarihi;Vade Tarihi;Tutar;durum
+F-01;Aydın Gıda;05.11.2026;05.12.2026;1250,5;ödendi
+F-02;Meşe Market;12.11.2026;12.12.2026;3400;gecikti
+F-03;Tepe Otel;20.11.2026;20.12.2026;780;gecikti
+F-04;Aydın Gıda;30.11.2026;30.12.2026;2100;ödendi

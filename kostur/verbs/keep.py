@@ -17,12 +17,12 @@ class Keep(Verb):
     def run(self, step, table, ctx):
         return table.with_rows(row for row in table.rows if holds(step.condition, row, ctx) == self.keeps)
 
-    def explain(self, step):
-        return f"Only these rows remain: {explain_condition(step.condition)}."
+    def explain(self, step, today):
+        return f"Only these rows remain: {explain_condition(step.condition, today)}."
 
 
 class Remove(Keep):
     name, usage, node, keeps = "Remove", "Remove <condition>", ast.Remove, False
 
-    def explain(self, step):
-        return f"These rows are removed: {explain_condition(step.condition)}."
+    def explain(self, step, today):
+        return f"These rows are removed: {explain_condition(step.condition, today)}."

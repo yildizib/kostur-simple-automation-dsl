@@ -1,5 +1,6 @@
 import re
 import unicodedata
+from datetime import date
 
 import pytest
 
@@ -124,7 +125,7 @@ def test_when_not_understood(text):
 ])
 def test_when_explained(text, sentence):
     task, _ = parse_task(f"T\nWhen {text}\nDo\n  Show")
-    assert sentence in explain(Program(task, (), {}, None)).splitlines()
+    assert sentence in explain(Program(task, (), {}, None), date(2026, 12, 31)).splitlines()
 
 
 def test_verbs():
