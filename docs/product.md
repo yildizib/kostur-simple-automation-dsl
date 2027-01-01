@@ -4,45 +4,45 @@ Status: accepted (2026-12-31)
 
 ## User
 
-Programlama bilmeyen, işini Excel, Word ve e-postayla yürüten kişi (muhasebe, satış, sipariş takibi).
-Görevi AI yazar; kişi okur, dener ve onaylar. Öncelik gelen belgeyi işleyen değil, tablodan belge ve mesaj üreten kullanıcıdadır.
+A person who does not program and does their work with Excel, Word and e-mail (accounting, sales, order tracking).
+AI writes the task; the person reads it, tries it out and approves it. The priority is the user who produces documents and messages from a table, not the one who processes incoming documents.
 
 ## Problem
 
-Müşteriye özel mektup, hatırlatma ve bilgilendirmeler Excel'den elle kopyalanarak hazırlanıyor. AI'ın yazdığı
-Python betiğini ise bu kişi okuyup denetleyemiyor. Koştur görevi okunabilir; dosya yazma, gönderme ve onay noktaları görevin içinde görünür.
+Letters, reminders and notices for a single customer are prepared by copying from Excel by hand. A Python script written
+by AI cannot be read and checked by this person. A Koştur task can be read; the points where it writes a file, sends and asks for approval are visible in the task.
 
-0.1.0 bu işi yarım yapıyor: satırları tek metinde birleştiremiyor,
-satır başına Word belgesi üretemiyor ve e-postaya dosya ekleyemiyor.
+0.1.0 does this work only halfway: it cannot join rows into one text,
+cannot produce a Word document per row and cannot attach a file to an e-mail.
 
 ## First release
 
-0.2.0: bir Excel'deki sipariş kalemlerinden her müşteriye kendi Word belgesini üretmek ve onaydan sonra e-postaya ekleyip göndermek.
-Bunun için önce satırları birleştiren `Join`, sonra satır başına Word belgesi ve e-posta eki gerekir.
+0.2.0: from the order items in an Excel file, produce a Word document of their own for every customer, and after approval attach it to an e-mail and send it.
+This first needs `Join`, which joins rows, then a Word document per row and the e-mail attachment.
 
-Aynı sürümde, bu sırayla: `turkce` ve `txt`; `pdf` ve `xml` okuma; OCR.
+In the same release, in this order: `turkce` and `txt`; reading `pdf` and `xml`; OCR.
 
 ## Out of scope
 
-- OCR sonucunu kişi kontrol etmeden göndermek.
-- Genel amaçlı programlama: değişken, döngü ve fonksiyon.
-- Onaysız gönderim. Zamanlanan görev yalnızca hazırlar.
-- Windows zamanlayıcısı ve PyPI yayını; ikisi de ayrı karar ister.
+- Sending the result of OCR before the person has checked it.
+- General-purpose programming: variables, loops and functions.
+- Sending without approval. A scheduled task only prepares.
+- The Windows scheduler and publishing on PyPI; both need a separate decision.
 
 ## Success measure
 
-0.2.0 başarılıdır, eğer:
+0.2.0 is a success if:
 
-1. Tek bir görev, yüzlerce satırlık bir Excel'den her müşteriye kendi Word belgesini hazırlar ve onaydan sonra e-postasına ekler.
-   Müşteri başına kalem sayısında sınır yoktur.
-2. Her belgedeki kalemler ve genel toplam Excel'le birebir tutar; hiçbir belge başka müşteriye gitmez. Bunu otomatik testler kanıtlar.
-3. Onay verilmeden hiçbir e-posta gitmez, aynı e-posta iki kez gönderilmez.
-4. Programlama bilmeyen bir kişi görevi okuyup kime ne gideceğini doğru anlatır. Bunu geliştirici elle dener.
-5. Tutar yazıyla yazılır, `.txt` okunup yazılır; metin içeren PDF ve e-fatura XML dosyası tablo olarak açılır; taranmış belgenin sonucu
-   kişinin kontrolüne sunulur.
+1. A single task prepares a Word document of their own for every customer from an Excel file with hundreds of rows, and after approval attaches it to their e-mail.
+   There is no limit to the number of items per customer.
+2. The items and the grand total in every document match the Excel file exactly; no document goes to another customer. Automatic tests prove this.
+3. No e-mail goes out before approval is given, and the same e-mail is not sent twice.
+4. A person who does not program reads the task and correctly tells what will go to whom. The developer tries this by hand.
+5. The amount is written in words, `.txt` is read and written; a PDF that contains text and an e-invoice XML file open as a table; the result of a scanned document
+   is put before the person to check.
 
 ## Critical core
 
-- Gönderim: onay, `once per` ve gönderim geçmişi. Hata, yanlış kişiye ya da iki kez e-posta demektir.
-- Hesap ve eşleme: `Total`, `Match` ve yeni `Join`. Hata, müşteriye yanlış tutar ya da başkasının kalemini gösterir.
-- Belge ile alıcının eşleşmesi: bir müşterinin belgesi başka müşteriye eklenmemelidir.
+- Sending: approval, `once per` and the sending history. A mistake means an e-mail to the wrong person or sent twice.
+- Calculation and matching: `Total`, `Match` and the new `Join`. A mistake shows the customer a wrong amount or the item of someone else.
+- Matching a document with its recipient: the document of one customer must not be attached for another customer.

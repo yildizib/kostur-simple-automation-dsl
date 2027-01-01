@@ -1,15 +1,15 @@
-# Örnek görevler
+# Example tasks
 
-Örneklerde kullanılan sütunlar:
+The columns used in the examples:
 
-| Dosya | Sütunlar |
+| File | Columns |
 |---|---|
-| `faturalar.xlsx` | Fatura No (metin), Müşteri Kodu (metin), Tutar (sayı), Son Ödeme (tarih), Ödendi (evet/hayır) |
-| `musteriler.xlsx` | Müşteri Kodu (metin), Müşteri (metin), E-posta (metin), Temsilci (metin) |
+| `faturalar.xlsx` | `Fatura No` (text), `Müşteri Kodu` (text), `Tutar` (number), `Son Ödeme` (date), `Ödendi` (yes/no) |
+| `musteriler.xlsx` | `Müşteri Kodu` (text), `Müşteri` (text), `E-posta` (text), `Temsilci` (text) |
 
-## 1. Rapor: en çok borcu olanlar
+## 1. Report: who owes the most
 
-> "Ödenmemiş faturaları müşteri koduna göre topla, büyükten küçüğe sırala, Excel'e kaydet."
+> "Add up the unpaid invoices by customer code, sort from large to small, save to Excel."
 
 ```task
 Unpaid total by customer
@@ -25,9 +25,9 @@ Do
   Save   as borclar.xlsx
 ```
 
-## 2. Hatırlatma: her fatura için bir e-posta
+## 2. Reminder: one e-mail for every invoice
 
-> "Vadesi geçen her fatura için müşteriye bir kez yaz."
+> "Write to the customer once for every invoice that is past due."
 
 ```task
 Late invoice reminders
@@ -50,9 +50,36 @@ Ask me   before Email
 Problem  E-posta is empty: skip and tell me
 ```
 
-## 3. Birleşik iş: haftalık tahsilat takibi
+## 2b. One e-mail per customer with every invoice
 
-> "Gecikenleri aciliyetine göre ayır, raporla. 30 günü geçenlere haftada en çok bir kez yaz."
+> "Write to each customer once and list all their unpaid invoices in the same e-mail."
+
+```task
+One reminder per customer, listing every unpaid invoice
+
+Import   excel, email
+Use      faturalar.xlsx, musteriler.xlsx, Email
+
+Do
+  Open   faturalar.xlsx
+  Keep   Ödendi is no
+  Match  with musteriler.xlsx by Müşteri Kodu
+  Add    Kalem: "{Fatura No} - {Tutar} TL - son ödeme {Son Ödeme}"
+  Join   Kalem by Müşteri, E-posta
+  Email  once per E-posta
+    to       E-posta
+    subject  "Ödenmemiş faturalarınız"
+    body     "Sayın {Müşteri}, ödenmemiş faturalarınız:\n{Kalem}"
+
+Ask me   before Email
+Problem  E-posta is empty: skip and tell me
+```
+
+`Join` puts the `Kalem` lines of one customer below each other; `E-posta` is in the `by` list so the e-mail step can still use it.
+
+## 3. Combined job: weekly collection follow-up
+
+> "Split the late ones by urgency and report them. Write to those past 30 days at most once a week."
 
 ```task
 Weekly collection follow-up
@@ -89,16 +116,16 @@ Ask me   before Email
 Problem  E-posta is empty: skip and tell me
 ```
 
-Dikkat edilecek üç yer:
+Three places to notice:
 
-- `Total` satırında `E-posta` da var; olmasaydı `Email` adımı adresi bulamazdı.
-- Mesaj "30 günden fazla gecikmiş" diyor, çünkü `Keep` daha yeni gecikmeleri eledi. "Toplam gecikmiş
-  borcunuz" yazsaydı görev hatasız çalışır ama müşteriye yanlış bilgi giderdi.
-- Müşteri kartı bulunmayan fatura rapora girer, e-postası atlanır ve bildirilir.
+- The `Total` line also has `E-posta`; without it the `Email` step could not find the address.
+- The message says "more than 30 days late" because `Keep` removed the newer delays. If it said "your total overdue
+  debt", the task would run without an error but the customer would get wrong information.
+- An invoice without a customer record enters the report, its e-mail is skipped and reported.
 
-## 4. Kendi parçanı yazıp yeniden kullanmak
+## 4. Writing your own part and reusing it
 
-"Vadesi şu kadar gün geçmiş olanlar" birçok görevde lazım. Bir kez `lib/tahsilat.lib` içine yazılır:
+"Those that are so many days past due" is needed in many tasks. It is written once in `lib/tahsilat.lib`:
 
 ```lib
 Library tahsilat
@@ -113,7 +140,7 @@ Do
   Keep   late over days
 ```
 
-Görev yalnızca kullanır:
+The task only uses it:
 
 ```task
 Invoices over 60 days late
@@ -132,9 +159,9 @@ Do
   Save   as cok-gecikenler.xlsx
 ```
 
-## 5. Maskeleyip paylaşmak
+## 5. Masking and sharing
 
-> "Müşteri listesini dışarıya vereceğim, e-postalar görünmesin."
+> "I will hand the customer list to someone outside; the e-mail addresses must not show."
 
 ```task
 Masked customer list
@@ -153,4 +180,4 @@ Do
   Save   as paylasim.xlsx
 ```
 
-`Only` satırı olmasaydı asıl `E-posta` sütunu da dosyada kalırdı.
+Without the `Only` line the original `E-posta` column would stay in the file too.

@@ -7,13 +7,13 @@ import re
 import shutil
 from datetime import date
 
-import openpyxl
 import pytest
 
 from kostur import cli, env
 from kostur.verbs import CORE_VERBS
 from kostur_libs import LIBRARIES
 from tests.spec_tables import ROOT
+from tests.written import readable
 
 SAMPLES = ROOT / "samples"
 TASKS = sorted(SAMPLES.rglob("*.task"))
@@ -23,17 +23,6 @@ UPDATE = os.environ.get("KOSTUR_UPDATE") == "1"
 
 def expected_file(path):
     return EXPECTED / path.relative_to(SAMPLES).with_suffix(".txt")
-
-
-def readable(path):
-    """A written file as text, so that a difference can be read."""
-    if path.suffix != ".xlsx":
-        return path.read_bytes().decode("utf-8-sig").replace("\r\n", "\n")
-    lines = []
-    for sheet in openpyxl.load_workbook(path):
-        lines.append(f"[{sheet.title}]")
-        lines += [" | ".join(f"{c.value!r} ({c.number_format})" for c in row) for row in sheet.iter_rows()]
-    return "\n".join(lines) + "\n"
 
 
 class Day(date):
@@ -108,7 +97,7 @@ def test_masked_samples_do_not_leak(tmp_path, monkeypatch, capsys):
     assert "0532***4567" in (folder / "paylasim.csv").read_text("utf-8-sig")
 
 
-def test_examples_document_matches_the_samples():
+def test_e02_t03_c2_examples_document_matches_the_samples():
     text = (ROOT / "docs/dil/ornekler.md").read_text("utf-8")
     shipped = {p.read_text("utf-8") for p in SAMPLES.rglob("*.*") if p.suffix in (".task", ".lib")}
     blocks = re.findall(r"```(?:task|lib)\n(.*?)```", text, re.S)

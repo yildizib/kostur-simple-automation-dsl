@@ -1,52 +1,55 @@
-# Proje hafızası
+# Project memory
 
-Geçerli kararlar ve nedenleri. Karar değişince satır güncellenir; eski hâli [SESSIONS.md](SESSIONS.md) içinde kalır.
-Dilin kuralları burada tekrarlanmaz, [dil/spec.md](dil/spec.md) içindedir.
+The decisions in force and their reasons. When a decision changes, its line is updated; the old one stays in [SESSIONS.md](SESSIONS.md).
+The rules of the language are not repeated here, they are in [dil/spec.md](dil/spec.md).
 
-## Çalışma biçimi
+## Way of working
 
-- Sıra: önce karar, sonra belge, sonra kod.
-- `spec.md` İngilizce ve bağlayıcı, `spec_tr.md` Türkçe çevirisi. Bölüm numaraları ve tanı kodları aynı kalır.
-- Gramer, AST, tip adları, sözdizimi kalıpları ve kod tanımlayıcıları her belgede İngilizce, Türkçe belgelerde de. Derleyici, `spec.md` adlarını aynen kullanır.
-- Oturum notları `SESSIONS.md` dosyasına, kararlar bu dosyaya yazılır.
-- Kullanıcıya dönük mesajlar ve komut adları Türkçe (komutlarda Türkçe harf yok), dilin kelimeleri İngilizce.
+- Order: first the decision, then the documents, then the code.
+- `spec.md` is binding and has no translation.
+- We talk in Turkish. Documents, plans, commit messages, issues and pull requests are in English; the only exception is the Turkish part of `README.md`.
+- Grammar, AST, type names, syntax patterns and code identifiers are English everywhere. The compiler uses the names of `spec.md` exactly.
+- Session notes go into `SESSIONS.md`, decisions into this file.
+- The words of the language are English. The messages for the user and the names of the commands are still Turkish (without Turkish letters in the commands); epic E08 makes them English.
 
-## Kararlar
+## Decisions
 
-| Karar | Neden |
+| Decision | Reason |
 |---|---|
-| Dilin adı Koştur | "tarif" kullanıcının istediği ad değildi |
-| Genel amaçlı dil değil, otomasyon dili: AI yazar, programcı olmayan okuyup onaylar | değişken, döngü ve fonksiyon girerse okunurluk kaybolur |
-| Python 3.11+ yorumlayıcı, `.venv`, elle yazılmış parser | dil hâlâ değişiyor; Türkçe ve anlaşılır hata vermek kolay |
-| Çekirdekte Excel, CSV ve e-posta yok; hepsi `Import` edilen kütüphane | çekirdek küçük kalır, yeni iş çekirdeğe dokunmadan eklenir |
-| Kütüphanede iki tanım var: `Step` ve `File` | önceki `Type/Effect/Format/Recipe` modeli gereğinden karmaşıktı |
-| Kütüphane adımı kendi kelimesiyle çağrılır, `Apply` yok | import edilen `Email` doğrudan tanınmalı |
-| En alt iş `Native` ile kurulu Python sürücüsüne bağlanır, `.lib` içinde Python kodu olmaz | kütüphane dosyası okumakla denetlenebilir kalır |
-| İzin, onay, `once per` ve geçmiş çekirdekte; kütüphane izin veremez | görevi onaylayan kişi bütün etkileri görevin kendisinde görür |
-| Kütüphaneleri kullanıcı ve AI yazar, günlük kullanıcı yalnızca import eder | belgeler buna göre ikiye ayrıldı |
-| Önce normal Python; çekirdek dosya, ağ, saat ve uçbirime yalnızca ortam nesnesiyle erişir | sonradan WebAssembly üzerinde de çalışabilsin |
-| Maskeleme (`Mask`) ve regex birer kütüphane; maskeleme desene dayanmaz | desen tutmadığında veri açıkta kalmasın |
-| Bölge biçimi (`Format`) kütüphaneden gelir: `Import tr`, `Import en-us`; yazılmazsa `tr` | verideki sayı ve tarih yazımı bölgeye göre değişiyor; görevdeki sabitler değişmez ki görev her yerde aynı anlama gelsin |
-| `Only` çekirdek fiili eklendi | maskelemeden sonra asıl sütun dosyada kalmasın |
-| Her çekirdek fiil tek dosya (`kostur/verbs/`): parse, check, run, explain bir arada | yeni fiil eklemek bir dosya ve bir satır; başka modül değişmez |
-| Sürücüler ve standart kütüphaneler Python paketlerinin entry point'leriyle bulunur | çekirdek `kostur_libs` paketini hiç tanımaz, başka paketler aynı yoldan eklenir |
-| Standart kütüphaneler `libs/<ad>/` içinde, `.lib` dosyası ve sürücüsü yan yana; yalnızca bir göreve ait olanlar görevin yanındaki `lib/` klasöründe | bir kütüphanenin her şeyi tek yerde; eklemek ve çıkarmak kolay |
-| csv ayırıcısı okurken dosyadan bulunur; yazarken ondalık virgülse `;`, noktaysa `,` | Excel de bölgeye göre böyle yapıyor; görev ayırıcıyla uğraşmaz |
-| Çalıştırılabilir örnekler `samples/<kategori>/` içinde, her biri kendi verisiyle; testler hepsini çalıştırır | örnekler dil değişince sessizce bozulmasın |
-| Örneklerin beklenen sonuçları `tests/expected/` içinde; yenilemek ayrı komut ister (`KOSTUR_UPDATE=1`) | dil ya da spec değişince sonucun sessizce değişmesi testte görünsün |
-| `Import email` taslak yazar, `Import smtp` gerçekten gönderir | gerçek gönderim görevi okuyanın gözü önünde, `Import` satırında olsun |
-| Sunucu ve gönderen `eposta.toml` dosyasında, şifre yalnızca Anahtar Zinciri'nde ya da ortam değişkeninde | şifre görev, kütüphane dosyalarına ve git'e girmesin |
-| Taslak ve gerçek gönderimin geçmişi ayrı | taslağı yazılan kişi "gönderildi" sanılıp gerçek gönderimde atlanmasın |
-| Sürücü hazırlığı (`prepare`) ilk sorudan önce yapılır | ayar eksikse yarım iş kalmasın |
-| Zamanlanan çalışma yalnızca hazırlar (`hazirla`), hiçbir zaman göndermez; onay sonra `onayla` ile verilir | başında kimse yokken e-posta gitmesin |
-| Onaylanan, hazırlıkta saklanan içeriktir; görev ya da `lib/` dosyası değiştiyse onay reddedilir (K510) | kişi gördüğünden başka bir şeyi onaylamasın |
-| Her kayıttan sonra bekleyen dosyası yeniden yazılır, gönderilen kayıt önce geçmişe girer | yarıda kesilen onay aynı e-postayı iki kez göndermesin |
-| `When` dört kalıptır, ayın günü en çok 28 | kişi okuyunca anlasın; bazı aylar sessizce atlanmasın |
-| Her sistem kendi zamanlayıcısını kullanır: macOS `launchd`, Linux `systemd`; ortak arayüzün arkasında birer modül. `cron` ve sürekli açık süreç yok | `cron` uykuda kaçanı telafi etmez, açık süreç kapanınca hiçbir şey çalışmaz; ek program kurulmaz |
-| Windows sonraya bırakıldı | bildirim ve kilit için ayrı kod ve deneyecek bir Windows bilgisayar gerekir; arayüze tek modül olarak eklenir |
-| GitHub CI yalnızca Linux'ta, en eski ve en yeni Python ile bütün testler; hepsi geçerse paket oluşturulur ve temiz ortamda denenir. PyPI'a yayımlamaz | bozuk sürüm paketlenmesin; yayımlamak geri alınamaz, ayrı karar ister |
-| Kurulum betiği yalnızca kullanıcının klasörüne kurar (`~/.local`), başkasının `kostur` dosyasını değiştirmez | yönetici izni gerekmesin, kaldırması iki yolu silmek olsun |
-| Tanıtım sayfası ayrı ve kaynak kodsuz `gh-pages` dalında, dış servis kullanmaz | site kodu dille karışmasın; ziyaretçi verisi üçüncü tarafa gitmesin |
-| Sürüm, `develop` → `main` PR'ı ile çıkar; CI geçmeden birleştirilmez. İlk sürüm 0.1.0 | `main` her zaman denenmiş sürümü göstersin |
-| Sürüm GitHub Releases'ta yayımlanır, PyPI'a yayımlanmaz | PyPI yayını geri alınamaz, ayrı karar ister |
-| GitHub'da varsayılan dal `develop`, yayımlanan sürüm `main`'de | günlük iş `develop`'ta; kurulum adresleri `main`'i gösterir |
+| The language is called Koştur | `tarif` was not the name the user wanted |
+| Not a general-purpose language but an automation language: AI writes, someone who does not program reads and approves | with variables, loops and functions it would no longer be readable |
+| An interpreter in Python 3.11+, `.venv`, a parser written by hand | the language is still changing; clear errors, in Turkish too, are easy to give |
+| No Excel, CSV or e-mail in the core; all of them are libraries brought in with `Import` | the core stays small, new work is added without touching it |
+| A library has two kinds of definition: `Step` and `File` | the earlier model `Type/Effect/Format/Recipe` was more complicated than needed |
+| A library step is called by its own word, there is no `Apply` | an imported `Email` should be recognised directly |
+| The lowest level is bound with `Native` to an installed Python driver; there is no Python code in a `.lib` | a library file can still be checked by reading it |
+| Permission, approval, `once per` and history are in the core; a library cannot give permission | who approves the task sees all effects in the task itself |
+| The user and AI write the libraries, the everyday user only imports them | the documents were split in two accordingly |
+| Plain Python first; the core reaches files, network, clock and terminal only through the environment object | so that it can run on WebAssembly later |
+| Masking (`Mask`) and regex are libraries of their own; masking does not rely on a pattern | data should not stay visible when a pattern does not match |
+| The regional format (`Format`) comes from a library: `Import tr`, `Import en-us`; `tr` when none is written | numbers and dates in the data are written differently by region; the constants in a task do not change, so that a task means the same everywhere |
+| The core verb `Only` was added | the original column should not stay in the file after masking |
+| Every core verb is one file (`kostur/verbs/`): parse, check, run and explain together | a new verb is one file and one line; no other module changes |
+| Drivers and standard libraries are found through the entry points of Python packages | the core does not know the package `kostur_libs` at all, other packages are added the same way |
+| Standard libraries are in `libs/<name>/`, the `.lib` file next to its driver; only those that belong to one task are in the folder `lib/` next to the task | everything of a library is in one place; easy to add and to remove |
+| The csv separator is found from the file when reading; when writing it is `;` if the decimal sign is a comma, `,` if it is a point | Excel does the same by region; the task does not deal with separators |
+| Samples that run are in `samples/<category>/`, each with its own data; the tests run all of them | samples should not break silently when the language changes |
+| The expected results of the samples are in `tests/expected/`; renewing them needs a separate command (`KOSTUR_UPDATE=1`) | when the language or the spec changes, a silent change of a result should show in a test |
+| `Import email` writes drafts, `Import smtp` really sends | real sending should be in plain sight of who reads the task, on the `Import` line |
+| Server and sender are in the file `eposta.toml`, the password only in the Keychain or in an environment variable | the password should not get into tasks, library files or git |
+| Drafts and real sending have separate histories | a person whose draft was written should not count as sent and be skipped in the real sending |
+| The driver prepares (`prepare`) before the first question | no half-done work when a setting is missing |
+| A scheduled run only prepares (`hazirla`) and never sends; approval is given later with `onayla` | no e-mail should go out while nobody is there |
+| What is approved is the content stored while preparing; if the task or a `lib/` file changed, the approval is refused (K510) | nobody should approve anything other than what they saw |
+| The pending file is written again after every record, and a sent record goes into the history first | an interrupted approval should not send the same e-mail twice |
+| `When` has four patterns, the day of the month is at most 28 | a person should understand it by reading; some months should not be skipped silently |
+| Every system uses its own scheduler: `launchd` on macOS, `systemd` on Linux; one module each behind a shared interface. No `cron` and no process that is always on | `cron` does not make up for what was missed during sleep, nothing runs once an always-on process is closed; no extra program is installed |
+| Windows was left for later | it needs separate code for notifications and locking, and a Windows computer to try it on; it is added to the interface as a single module |
+| GitHub CI runs all tests only on Linux, with the oldest and the newest Python; if all pass, the package is built and tried in a clean environment. It does not publish to PyPI | a broken version should not be packaged; publishing cannot be undone and needs a separate decision |
+| The install script installs only into the folder of the user (`~/.local`) and does not change a `kostur` file of someone else | no administrator rights needed, and removing it means deleting two paths |
+| The project page is on the separate branch `gh-pages` without source code and uses no outside service | the code of the site should not mix with the language; no visitor data should go to a third party |
+| A release goes out with a pull request `develop` → `main`; it is not merged before CI passes. The first release is 0.1.0 | `main` should always show a version that was tried |
+| A release is published on GitHub Releases, not on PyPI | publishing on PyPI cannot be undone and needs a separate decision |
+| The default branch on GitHub is `develop`, the published version is on `main` | daily work is on `develop`; the install addresses point to `main` |
+| Everything written is English, except the Turkish part of `README.md`; messages, commands, names and samples follow in E08, before E03 | the developer decided it on 2027-01-01; E03 adds new messages and samples, which should be English from the start |
+| E08 replaces the Turkish names (commands, settings, libraries, files) at once; the old names stop working | the developer decided it on 2027-01-01: no support for old names is needed; the release note tells users of 0.1.0 what to change |

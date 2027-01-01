@@ -1,9 +1,8 @@
 # Koştur Language Specification
 
-Version: **0.1 (draft)** · Date: 2026-12-31 · Turkish translation: [spec_tr.md](spec_tr.md)
+Version: **0.1 (draft)** · Date: 2026-12-31
 
-This document is normative. The parser, checker, engine and tests follow it. If another document, including the
-Turkish translation, disagrees with it, this one wins. If the implementation has to deviate, change this document first.
+This document is normative. The parser, checker, engine and tests follow it. If another document disagrees with it, this one wins. If the implementation has to deviate, change this document first.
 
 **Conventions:** an *error* (`K...`) stops the task. A *warning* (`U...`) or *notice* (`B...`) does not.
 "Implementation-defined" leaves the choice to the implementer. User-facing messages are in Turkish.
@@ -153,6 +152,7 @@ default       = string , "otherwise" ;
 sort          = "Sort" , "by" , column , [ "," , "highest first" ] ;
 total         = "Total" , column , "by" , columns ;
 count         = "Count" , "by" , columns ;
+join          = "Join" , column , "by" , columns ;
 show          = "Show" ;
 save          = "Save" , "as" , file ;
 only          = "Only" , columns ;
@@ -206,6 +206,7 @@ Open(source: TableRef)          Call(name)
 Match(source: TableRef, key)    Keep(condition)        Remove(condition)
 Add(name, value: Expr)          Choose(name, cases: [(Template, Condition)], default: Template)
 Sort(column, descending: bool)  Total(column, groups)  Count(groups)
+Join(column, groups)
 Show()                          Save(file)             Only(columns)
 Word(name, args: [Arg], once_per: column?, every_days: int?)
 Invalid()
@@ -315,8 +316,8 @@ So with `tr`, `1.250` is one thousand two hundred and fifty, while `0.250` and `
 
 ### 7.4 Row identity
 
-Every row carries the file it came from and the set of its real row numbers there. Filtering and sorting keep the identity, `Total` and
-`Count` merge the identities of a group, `Match` keeps the left row's identity. Error messages and `debug --izle` use it. Tasks cannot access it.
+Every row carries the file it came from and the set of its real row numbers there. Filtering and sorting keep the identity, `Total`,
+`Count` and `Join` merge the identities of a group, `Match` keeps the left row's identity. Error messages and `debug --izle` use it. Tasks cannot access it.
 
 ## 8. Conditions
 
@@ -479,6 +480,18 @@ A `Word` node is bound to the `Step` definition with its name.
 
 - **Check:** the columns exist (K301) and do not repeat (K308). **Schema:** just the listed columns, in written order. **Result:** the same rows.
 - Later steps cannot access a dropped column. This is how personal data is removed from a file to be shared.
+
+### 11.14 Join
+
+`Join <column> by <column>, ...` collects the values of a group into one text.
+
+- **Check:** the joined column and the groups exist (K301); groups do not repeat and the joined column is not among them (K308).
+  A line that does not fit the pattern is K203. A mixed column is allowed.
+- **Schema:** the groups in written order + (joined column, Text).
+- **Result:** one row per distinct group value, in order of first appearance, as in `Total`. The text holds the values of the group in row order,
+  one on each line, separated by a line break (`\n`), with no break at the end. An Empty cell is skipped; if all cells of a group are Empty, the result is Empty.
+- Numbers, dates and yes/no are written as in a template: with the `Format` in effect (6.4).
+- There is no limit to the number of values. The separator cannot be chosen, and equal values are not removed.
 
 ## 12. Execution and effects
 
@@ -811,7 +824,7 @@ An implementation includes at least these tables as tests.
 | `2026-12-31` | Date 2026-12-31 |
 | `31.02.2026` | K110 |
 | `HAYIR` | Bool no |
-| `Aydın` | Text Aydın |
+| `Aydın` | `Text Aydın` |
 
 ### 17.2 Cell texts (7.3)
 
@@ -838,10 +851,10 @@ With the `tr` format; 17.6 has the same for `en-us`.
 
 | Condition | Column | Operator | Value |
 |---|---|---|---|
-| `Son Ödeme before today` | Son Ödeme | before | today |
-| `şehir is not empty` | şehir | is not empty | - |
-| `şehir is empty` | şehir | is empty | - |
-| `şehir is not Aydın` | şehir | is not | Aydın |
+| `Son Ödeme before today` | `Son Ödeme` | before | today |
+| `şehir is not empty` | `şehir` | is not empty | - |
+| `şehir is empty` | `şehir` | is empty | - |
+| `şehir is not Aydın` | `şehir` | is not | `Aydın` |
 | `ad is empty shop` | ad | is | empty shop |
 | `[Paid by] is Ali` | Paid by | is | Ali |
 | `E-posta contains @firma` | E-posta | contains | @firma |
@@ -866,6 +879,8 @@ With the `tr` format; 17.6 has the same for `en-us`.
 | column `001, 002, 123`, `Keep Kod is 123` | one row |
 | text `=1+1`, `Save` to xlsx | the cell is text |
 | using a column dropped by `Total` | K301 |
+| `Join` of a column with two lines per customer | one row per customer, the values on separate lines |
+| `Join` of a column whose cells are all Empty | Empty |
 
 ### 17.5 Libraries
 
@@ -936,6 +951,8 @@ Native   read with xlsx, write with xlsx
 - **Read:** the first sheet. Hidden rows and columns are read too. In a merged range the value is in the top-left cell, the others are empty.
   A formula without a stored value is K407, an error cell (`#N/A`, `#REF!` ...) K408, even in an unused column.
 - **Write:** one sheet, header in the first row. Number as number, Date as date (format `DD.MM.YYYY`), Bool as the text `evet`/`hayır`, Empty as an empty cell, Text as a text cell.
+  A text with a line break is shown line by line (the cell wraps). A text of more than 32,767 characters does not fit one cell:
+  K503, the message names the column and the row, and the file is not written (an existing file stays as it was). The text is never cut.
 
 ### 18.3 email
 

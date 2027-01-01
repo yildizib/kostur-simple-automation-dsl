@@ -1,29 +1,29 @@
 ---
 name: writing-kostur-tasks
-description: Use when writing, editing, explaining or fixing a Koştur automation task (.task file), or a Koştur library (.lib file), when a user describes a recurring Excel, CSV, e-mail or data masking job to automate with Koştur, or when `kostur kontrol` reports an error ("sütunu yok", "izin yok", "diye bir adım yok", "tanınmıyor"). Koştur görevi yazma, düzeltme, açıklama.
+description: Use when writing, editing, explaining or fixing a Koştur automation task (.task file), or a Koştur library (.lib file), when a user describes a recurring Excel, CSV, e-mail or data masking job to automate with Koştur, or when `kostur kontrol` reports an error (`sütunu yok`, `izin yok`, `diye bir adım yok`, `tanınmıyor`).
 ---
 
-# Koştur görevi yazma
+# Writing Koştur tasks
 
-Koştur'da görevi AI yazar, programlama bilmeyen biri okuyup onaylar. Doğru çalışan ama kişinin
-okuyunca anlayamadığı görev başarısızdır. Bu sayfada ya da import edilen bir kütüphanede olmayan adım dilde yoktur; uydurma.
+In Koştur, AI writes the task and someone who does not program reads and approves it. A task that runs correctly but that the person
+cannot understand when reading it has failed. A step that is not on this page or in an imported library does not exist in the language; do not invent one.
 
-## Çalışma sırası
+## Order of work
 
-1. **Sütunları öğren:** `kostur sutunlar dosya.xlsx`. Komut yoksa kişiden başlık satırını iste.
-   Ad ve tip yeterlidir, müşteri verisini isteme. Çıktıdaki `boş hücre` sayısı, o satırlara ne olacağını kararlaştırman gerektiğini gösterir.
-   Yabancı dosyada `kostur sutunlar dosya.csv --format en-us` dene; tarih `metin`, sayı `karışık` görünüyorsa biçim yanlıştır.
-2. **Görevi yaz.** Sütun adlarını başlıktaki gibi, harfi harfine kullan.
-3. **Kontrol et:** `kostur kontrol gorev.task`, sonra `kostur dene gorev.task`. İkisi de dosya yazmaz, e-posta göndermez.
-   Hata iletisi satırı ve çoğu zaman çözümü söyler. `dene` satır sayılarını gösterir; üretilen değerlere bakmak için geçici bir `Show` ekle, sonra sil.
-4. **Kişiye sun:** görev metni, dene sonucundaki satır sayıları ve bildirimler, varsayımların.
-   `When` yazdıysan şunları söyle: zamanlamayı kişi `kostur zamanla gorev.task` ile kurar (macOS ve Linux); görev o saatte yalnızca
-   hazırlanır, hiçbir şey göndermez; kişi `kostur onayla gorev.task` ile onaylar; bilgisayar kapalıysa macOS'ta o çalışma
-   kaçırılır, Linux'ta sonraki oturum açılışında yapılır.
+1. **Learn the columns:** `kostur sutunlar dosya.xlsx`. If the command is missing, ask the person for the header row.
+   Names and types are enough; do not ask for customer data. The count of `boş hücre` (empty cells) in the output shows that you must decide what happens to those rows.
+   For a foreign file try `kostur sutunlar dosya.csv --format en-us`; if dates show as `metin` (text) and numbers as `karışık` (mixed), the format is wrong.
+2. **Write the task.** Use the column names exactly as they are in the header, letter by letter.
+3. **Check:** `kostur kontrol gorev.task`, then `kostur dene gorev.task`. Neither writes a file or sends an e-mail.
+   The error message names the line and often the fix. `dene` shows row counts; to look at the produced values add a temporary `Show`, then remove it.
+4. **Present it to the person:** the task text, the row counts and notices of the `dene` result, and your assumptions.
+   If you wrote `When`, say this: the person sets up the schedule with `kostur zamanla gorev.task` (macOS and Linux); at that time the task is only
+   prepared and sends nothing; the person approves it with `kostur onayla gorev.task`; if the computer is off, that run is
+   missed on macOS and done at the next login on Linux.
 
-`kostur calistir`, `onayla` ve `zamanla` komutlarını kişi verir. `kostur` kurulu değilse görevin denenmediğini açıkça söyle.
+The person gives the commands `kostur calistir`, `onayla` and `zamanla`. If `kostur` is not installed, say clearly that the task was not tried.
 
-## Şablon
+## Template
 
 ```task
 Weekly collection follow-up
@@ -59,43 +59,44 @@ Ask me   before Email
 Problem  E-posta is empty: skip and tell me
 ```
 
-Bölüm sırası sabittir: `Import`, `When`, `Use`, `Do`, `Ask me`, `Problem`. `Ask me` ve `Problem` bütün adımlardan **sonra**, dosyanın sonunda yazılır.
-`Use`, görevde adı geçen her dosyayı (`Save` ile yazılacak olan dahil) ve gerekiyorsa `Email` kelimesini içerir; `giden.csv` yazılmaz, onu kütüphane oluşturur.
-`When` ve `Problem` isteğe bağlıdır. Kütüphanenin içinden gönderilen e-posta da `Use` ve `Ask me` satırında yazmalıdır. `Email` varsa `Ask me before Email` zorunludur.
-`Problem` için tek kalıp şablondakidir. `When` kalıpları yalnızca şunlardır: `every day at 09:00`, `every weekday at 09:00`, `every Monday at 09:00`, `every month on day 1 at 09:00` (gün 1-28).
+The order of sections is fixed: `Import`, `When`, `Use`, `Do`, `Ask me`, `Problem`. `Ask me` and `Problem` are written **after** all steps, at the end of the file.
+`Use` contains every file named in the task (including the one that `Save` will write) and, if needed, the word `Email`; `giden.csv` is not written there, the library creates it.
+`When` and `Problem` are optional. An e-mail sent from inside a library must also be written on the `Use` and `Ask me` lines. If there is an `Email`, `Ask me before Email` is required.
+The only pattern for `Problem` is the one in the template. The `When` patterns are only these: `every day at 09:00`, `every weekday at 09:00`, `every Monday at 09:00`, `every month on day 1 at 09:00` (day 1-28).
 
-## Fiiller
+## Verbs
 
-| Kalıp | Not |
+| Pattern | Note |
 |---|---|
-| `Open <file \| given-name>` | ilk adım; o anki tablonun yerine geçer |
-| `Call it <given-name>` | sonra `Open <given-name>` ile dönülür |
-| `Match with <file \| given-name> by <column>` | sütun iki tabloda aynı adda olmalı; diğer tabloda anahtar tekrar edemez. Adlar farklıysa önce kopyala: `Add No: [Tedarikçi No]`, sonra `by No`. Karşılığı olmayan satır kalır, gelen sütunları boş olur |
-| `Keep <condition>` / `Remove <condition>` | satır süzer |
-| `Add <new-column>: <expression \| "template">` | var olan sütun adı kullanılamaz. Satır tutarı: `Add tutar: Adet * Birim Fiyat` |
-| `Choose <new-column>` + seçenek satırları | ilk uyan kazanır; `otherwise` sonda ve zorunlu |
-| `Sort by <column>[, highest first]` | yazılmazsa küçükten büyüğe, eskiden yeniye; boşlar sonda |
-| `Total <column> by <column>, ...` | yalnızca `by` sütunları ve toplam kalır; `by` değeri boş satırlar da bir grup olur |
-| `Count by <column>, ...` | yalnızca `by` sütunları ve `count` kalır |
-| `Show` | ekrana yazar |
-| `Save as <file>` | `.xlsx` / `.csv`; okunan dosyaya yazamaz |
-| `Only <column>, ...` | yalnızca bu sütunlar kalır |
+| `Open <file \| given-name>` | the first step; replaces the current table |
+| `Call it <given-name>` | later return with `Open <given-name>` |
+| `Match with <file \| given-name> by <column>` | the column must have the same name in both tables; a key cannot repeat in the other table. If the names differ, copy first: `Add No: [Tedarikçi No]`, then `by No`. A row without a counterpart stays, its incoming columns are empty |
+| `Keep <condition>` / `Remove <condition>` | filters rows |
+| `Add <new-column>: <expression \| "template">` | the name of an existing column cannot be used. Row amount: `Add tutar: Adet * Birim Fiyat` |
+| `Choose <new-column>` + option lines | the first match wins; `otherwise` is last and required |
+| `Sort by <column>[, highest first]` | if not written, small to large, old to new; empty ones last |
+| `Total <column> by <column>, ...` | only the `by` columns and the total remain; rows with an empty `by` value also form a group |
+| `Count by <column>, ...` | only the `by` columns and `count` remain |
+| `Join <column> by <column>, ...` | only the `by` columns and the joined text remain; all items of a customer in one e-mail (one per line) |
+| `Show` | writes to the screen |
+| `Save as <file>` | `.xlsx` / `.csv`; cannot write to a file that is read |
+| `Only <column>, ...` | only these columns remain |
 
-## Kütüphaneler
+## Libraries
 
-`Import` olmadan dosya bile açılamaz. Geçen **her** uzantının kütüphanesi yazılır: `.csv` okuyup `.xlsx` kaydeden görev `Import csv, excel` ister. Kütüphane adımı, altındaki `alan  değer` satırlarıyla yazılır; bütün alanlar zorunludur.
+Without `Import` not even a file can be opened. The library of **every** extension that appears is written: a task that reads `.csv` and saves `.xlsx` needs `Import csv, excel`. A library step is written with `field  value` lines below it; all fields are required.
 
-| Import | Getirdiği |
+| Import | What it brings |
 |---|---|
 | `excel` | `.xlsx` |
 | `csv` | `.csv` |
-| `email` | `Email [once per <column> [every <n> days]]` alanlar: `to`, `subject`, `body`; tablodaki her satıra bir e-posta; göndermez, `giden.csv` dosyasına taslak yazar |
-| `smtp` | aynı `Email` adımı, **gerçekten gönderir**; yalnızca kişi gerçek gönderim istediyse yaz, `email` ile birlikte import etme. Şifreyi isteme, hiçbir dosyaya yazma. Kişi görev klasörüne `eposta.toml` koyar: `sunucu`, `port`, `guvenlik` (`starttls`/`ssl`), `kullanici`, `gonderen`; şifreyi `security add-generic-password -s kostur-<sunucu> -a <kullanici> -w` ile ekler |
-| `maskeleme` | `Mask` alanlar: `from`, `first`, `last`, `into`; baştaki `first`, sondaki `last` karakter dışında hepsi `*`; sayı sütununda da çalışır |
-| `regex` | `Rewrite` (`from`, `pattern`, `with`, `into`): eşleşmeleri değiştirir, `with ""` siler, eşleşme yoksa metin aynen kalır. `Extract` (`from`, `pattern`, `into`): ilk eşleşme, yoksa boş |
-| `tr`, `en-us` | verideki sayı, tarih, evet/hayır biçimi; yazılmazsa `tr`. Görevdeki sabitleri değiştirmez; en çok biri import edilir |
+| `email` | `Email [once per <column> [every <n> days]]` fields: `to`, `subject`, `body`; one e-mail for every row of the table; does not send, writes a draft to the file `giden.csv` |
+| `smtp` | the same `Email` step, **really sends**; write it only if the person asked for real sending, and do not import it together with `email`. Do not ask for the password, do not write it to any file. The person puts `eposta.toml` in the task folder: `sunucu`, `port`, `guvenlik` (`starttls`/`ssl`), `kullanici`, `gonderen`; and adds the password with `security add-generic-password -s kostur-<sunucu> -a <kullanici> -w` |
+| `maskeleme` | `Mask` fields: `from`, `first`, `last`, `into`; all characters are `*` except the first `first` and the last `last`; also works on a number column |
+| `regex` | `Rewrite` (`from`, `pattern`, `with`, `into`): replaces the matches, `with ""` deletes them, if there is no match the text stays as it is. `Extract` (`from`, `pattern`, `into`): the first match, empty if none |
+| `tr`, `en-us` | the format of numbers, dates, yes/no in the data; `tr` if not written. Does not change the constants in the task; at most one is imported |
 
-Desen hep tırnak içindedir. Telefon gibi elle yazılmış alanların biçimi değişir (`0533 222 33 44`); maskelemeden önce ayırıcıları sil:
+A pattern is always in quotes. Fields written by hand, such as a telephone number, vary in format (`0533 222 33 44`); delete the separators before masking:
 
 ```
   Rewrite
@@ -110,10 +111,10 @@ Desen hep tırnak içindedir. Telefon gibi elle yazılmış alanların biçimi d
     into     gizli telefon
 ```
 
-**`once per`:** Kişiyi ad değil, tekil bir sütun belirler (`E-posta`, müşteri kodu); aynı adda iki kişi olabilir. `every` yoksa aynı değere bir daha
-**hiç** gönderilmez. Tek sütun alır; "aynı aidat için bir kez" gibi durumlarda önce anahtar yap: `Add aidat: "{Daire} {Son Ödeme}"`.
+**`once per`:** A unique column decides who the person is, not the name (`E-posta`, customer code); two people can have the same name. Without `every`, nothing is ever sent to the same value
+**again**. It takes a single column; for cases like "once for the same dues" first make a key: `Add aidat: "{Daire} {Son Ödeme}"`.
 
-**Ortalama:** hazır fiil yoktur, toplam ile sayıdan hesaplanır:
+**Average:** there is no ready verb; it is calculated from the total and the count:
 
 ```
   Open   odemeler.xlsx
@@ -126,10 +127,10 @@ Desen hep tırnak içindedir. Telefon gibi elle yazılmış alanların biçimi d
   Add    ortalama: Tutar / count
 ```
 
-**Yinelenen satırları atma:** hazır fiil yoktur; `Count by` ile bütün sütunlar yazılır (`Count by Ad, Telefon, Şehir`), sonra `Only` ile `count` atılır.
+**Dropping duplicate rows:** there is no ready verb; write all columns with `Count by` (`Count by Ad, Telefon, Şehir`), then drop `count` with `Only`.
 
-Görev klasöründeki `lib/` içinde başka kütüphaneler olabilir; yazmadan önce bak. Aynı adımlar birkaç görevde geçiyorsa yeni bir
-`.lib` öner:
+There may be other libraries in `lib/` in the task folder; look before you write. If the same steps appear in several tasks, suggest a new
+`.lib`:
 
 ```lib
 Library tahsilat
@@ -144,46 +145,46 @@ Do
   Keep   late over days
 ```
 
-Parametre tipleri: `text`, `number`, `date`, `yes/no`, `column`, `new column`, `pattern`. `Do` yerine `Native` yalnızca kurulu bir Python
-sürücüsüne bağlanır; olmayan bir sürücü adı uydurma, gerekiyorsa kişiye söyle.
+Parameter types: `text`, `number`, `date`, `yes/no`, `column`, `new column`, `pattern`. `Native` instead of `Do` only connects to an installed Python
+driver; do not invent the name of a driver that does not exist, tell the person if one is needed.
 
-## Koşul ve değerler
+## Conditions and values
 
-- İşleçler: `is`, `is not`, `over`, `under`, `before`, `after`, `contains`, `is empty`, `is not empty`.
-- Veya: `şehir is Aydın or şehir is İzmir` (iki yanı da tam koşul). Ve: alt alta iki `Keep`.
-- `over`, `under`, `before`, `after` sınırı içermez. "100 ve üzeri": `Remove Tutar under 100`. `Choose` içinde "500 ve üstü büyük, 100 ve üstü orta" için
-  küçükten başla: önce `"küçük"  when Tutar under 100`, sonra `"orta"  when Tutar under 500`, en sonda `"büyük"  otherwise`. `499.99` gibi yaklaşık sınır yazma.
-  `otherwise` boş değeri de alır; sütunda boş hücre varsa ilk seçenek `"bilinmiyor"  when Tutar is empty` olsun.
-- Koşulun sağı sabit değerdir. İki sütunu karşılaştırmak için önce farkı `Add` ile hesapla.
-- Tarih: `31.12.2026`, `today`, `30 days ago`; ay ve yıl birimi yok (5 yıl: `before 1825 days ago`, yaklaşık olduğunu söyle; 3 yıl 1095 gün).
-  Aralık ayı: `Keep Tarih after 30.11.2026` ve `Keep Tarih before 01.01.2027`; yılı varsaydığını söyle. `before today` bugünü içermez.
-- Evet/hayır: `yes`, `no`.
-- Sayı: `1250.50`. Ondalık nokta, binlik ayırıcı yok.
-- Hesap: `+ - * /` ve parantez, iki yanı boşluklu. `tarih - tarih` gün sayısı verir; tarihe sayı eklenmez.
-- Metin: `"Sayın {Müşteri}"`; tırnak için `""`, yeni satır için `\n`.
-- Adında `by`, `to`, `is`, `or`, virgül ya da iki nokta geçen sütun: `[Paid by]`. Hesapta parantezli adlar da: `[Tutar (TL)]`.
-- Dosyalar görevle aynı klasörde ya da alt klasöründe olur; mutlak yol ve `..` yazılamaz.
-- Boş hücre yalnızca `is empty` ve `is not <literal>` koşullarına uyar. Boş değerle yapılan hesap ve metin boş olur.
-- `#` ile başlayan satır yorumdur.
+- Operators: `is`, `is not`, `over`, `under`, `before`, `after`, `contains`, `is empty`, `is not empty`.
+- Or: `şehir is Aydın or şehir is İzmir` (both sides are a complete condition). And: two `Keep` lines, one below the other.
+- `over`, `under`, `before`, `after` do not include the limit. "100 and above": `Remove Tutar under 100`. In `Choose`, for "500 and above is large, 100 and above is medium"
+  start from the small one: first `"küçük"  when Tutar under 100`, then `"orta"  when Tutar under 500`, last `"büyük"  otherwise`. Do not write an approximate limit such as `499.99`.
+  `otherwise` also takes the empty value; if the column has empty cells, let the first option be `"bilinmiyor"  when Tutar is empty`.
+- The right side of a condition is a constant. To compare two columns, first calculate the difference with `Add`.
+- Date: `31.12.2026`, `today`, `30 days ago`; there is no month or year unit (5 years: `before 1825 days ago`, say that it is approximate; 3 years is 1095 days).
+  The month of December: `Keep Tarih after 30.11.2026` and `Keep Tarih before 01.01.2027`; say that you assumed the year. `before today` does not include today.
+- Yes/no: `yes`, `no`.
+- Number: `1250.50`. A decimal point, no thousands separator.
+- Calculation: `+ - * /` and parentheses, with a space on both sides. `date - date` gives the number of days; a number is not added to a date.
+- Text: `"Sayın {Müşteri}"`; `""` for a quote, `\n` for a new line.
+- A column whose name contains `by`, `to`, `is`, `or`, a comma or a colon: `[Paid by]`. Names with parentheses in a calculation too: `[Tutar (TL)]`.
+- Files are in the same folder as the task or in a subfolder; an absolute path and `..` cannot be written.
+- An empty cell satisfies only the conditions `is empty` and `is not <literal>`. A calculation or text made with an empty value is empty.
+- A line that begins with `#` is a comment.
 
-## Kişiye sunmadan önce bak
+## Look before presenting to the person
 
-Kontrol komutu bunları yakalayamaz, çünkü görev hatasız çalışır:
+The check command cannot catch these, because the task runs without an error:
 
-| Soru | Örnek |
+| Question | Example |
 |---|---|
-| Mesajdaki cümle, süzülen veriyle hâlâ doğru mu? | `Keep` 30 günden yeni gecikmeleri elediyse "toplam borcunuz" yanlıştır |
-| Tekrar çalışınca aynı kişiye yeniden yazar mı? | `once per` ekle |
-| Bir kişi birden çok satırda mı? | önce `Total` ile birleştir; aynı adlı iki kişi için ada değil `E-posta` gibi tekil sütuna bak |
-| `Total` sonrasında gereken sütun kaldı mı? | `E-posta` sütununu `by` listesine yaz |
-| Dosya gereğinden fazla kişisel veri taşıyor mu (TC, maaş, telefon)? Paylaşılan dosyada kaldı mı? | `Mask` asıl sütunu silmez; `Only` ile at. Gizlemeyi `Mask` yapar; `Rewrite` yalnızca ondan önce ayırıcı silmek içindir, çünkü desen tutmazsa veri açık kalır |
-| Boş ya da eşleşmeyen satır ne olacak? | varsayımını kişiye söyle. `dene` bildirimlerinde `B01` boş olduğu için atlanan, `B02` diğer tabloda karşılığı bulunmayan satırdır |
-| İstek iki türlü okunabiliyor mu? | "toplam borç" yalnızca gecikenler mi, bütün ödenmeyenler mi? Hangisini seçtiğini söyle |
+| Is the sentence in the message still true with the filtered data? | if `Keep` removed delays newer than 30 days, "your total debt" is wrong |
+| When it runs again, does it write to the same person again? | add `once per` |
+| Is a person in more than one row? | first combine with `Total`; for two people with the same name look at a unique column such as `E-posta`, not the name |
+| Is the needed column still there after `Total`? | write the `E-posta` column in the `by` list |
+| Does the file carry more personal data than needed (ID number, salary, telephone)? Did it stay in the shared file? | `Mask` does not delete the original column; drop it with `Only`. `Mask` does the hiding; `Rewrite` is only for deleting separators before it, because if the pattern does not match the data stays visible |
+| What happens to an empty or unmatched row? | tell the person your assumption. In the notices of `dene`, `B01` is a row skipped because it is empty, `B02` one with no counterpart in the other table |
+| Can the request be read in two ways? | is "total debt" only the late ones or all unpaid ones? Say which one you chose |
 
-## Dilde karşılığı yoksa
+## When the language has no equivalent
 
-Döngü, değişken, `If`, `and`, en büyük/en küçük, "geçen ay", ek dosya, dosya taşıma, PDF okuma ve web isteği
-0.1'de yoktur. Böyle bir istek gelirse eksik kısmı kişiye söyle ve kalan
-kısmı yaz. Geriye bir şey kalmıyorsa istenen dosyanın adıyla başka bir sonuç üretme; önce kişiye sor. "Geçen ay" için iki sabit tarih kullanılabilir; her ay değiştirilmesi gerektiğini belirt.
+Loops, variables, `If`, `and`, largest/smallest, "last month", attachments, moving files, reading PDF and web requests
+do not exist in 0.1. If such a request comes, tell the person the missing part and write the remaining
+part. If nothing remains, do not produce another result under the name of the requested file; ask the person first. For "last month" two fixed dates can be used; say that they must be changed every month.
 
-Uzun bir işi tek dosyada büyütmek yerine küçük görevlere böl.
+Instead of growing a long job in one file, split it into small tasks.

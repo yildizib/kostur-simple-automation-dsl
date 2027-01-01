@@ -1,23 +1,24 @@
-# Fiil referansı
+# Verb reference
 
-Çekirdekte 13 fiil vardır. Her biri o anki tabloyu alır, yeni bir tablo bırakır.
-Genel kurallar: [tanim.md](tanim.md) · Kesin davranış: [spec_tr.md](spec_tr.md), bölüm 11
+The core has 14 verbs. Each one takes the current table and leaves a new table.
+General rules: [tanim.md](tanim.md) · Exact behaviour: [spec.md](spec.md), section 11
 
-| Fiil | İşi | Excel'deki benzeri |
+| Verb | What it does | Similar in Excel |
 |---|---|---|
-| [Open](#open) | dosyayı ya da adlandırılmış sonucu açar | dosya aç |
-| [Call](#call) | sonuca ad verir | ayrı sayfa |
-| [Match](#match) | başka tablodan sütun getirir | DÜŞEYARA |
-| [Keep](#keep-ve-remove) | koşula uyan satırları tutar | filtre |
-| [Remove](#keep-ve-remove) | koşula uyan satırları çıkarır | ters filtre |
-| [Add](#add) | her satıra yeni sütun ekler | formülü aşağı çekmek |
-| [Choose](#choose) | duruma göre değer yazar | iç içe EĞER |
-| [Sort](#sort) | sıralar | sırala |
-| [Total](#total) | gruplayıp toplar | özet tablo |
-| [Count](#count) | gruplayıp sayar | özet tablo |
-| [Show](#show) | tabloyu ekranda gösterir | - |
-| [Save](#save) | yeni dosyaya kaydeder | farklı kaydet |
-| [Only](#only) | yalnızca sayılan sütunları bırakır | sütun silmek |
+| [Open](#open) | opens a file or a named result | open a file |
+| [Call](#call) | gives the result a name | a separate sheet |
+| [Match](#match) | brings columns from another table | VLOOKUP |
+| [Keep](#keep-and-remove) | keeps the rows that satisfy the condition | filter |
+| [Remove](#keep-and-remove) | removes the rows that satisfy the condition | reverse filter |
+| [Add](#add) | adds a new column to every row | dragging a formula down |
+| [Choose](#choose) | writes a value depending on the case | nested IF |
+| [Sort](#sort) | sorts | sort |
+| [Total](#total) | groups and adds up | pivot table |
+| [Count](#count) | groups and counts | pivot table |
+| [Join](#join) | joins the values of a group into one text | TEXTJOIN |
+| [Show](#show) | shows the table on the screen | - |
+| [Save](#save) | saves to a new file | save as |
+| [Only](#only) | leaves only the listed columns | deleting columns |
 
 ## Open
 
@@ -26,9 +27,9 @@ Open <file>
 Open <given-name>
 ```
 
-- O anki tablonun yerine geçer. `Do` içindeki ilk adım `Open` olmalıdır.
-- Dosya türünü kütüphane tanıtır: `.xlsx` için `Import excel`, `.csv` için `Import csv`. Dosya `Use` satırında yazmalıdır.
-- `Call it` ile verilen adlar `Use` içine yazılmaz.
+- Replaces the current table. The first step in `Do` must be `Open`.
+- A library introduces the file type: `Import excel` for `.xlsx`, `Import csv` for `.csv`. The file must be written on the `Use` line.
+- Names given with `Call it` are not written in `Use`.
 
 ## Call
 
@@ -36,8 +37,8 @@ Open <given-name>
 Call it <given-name>
 ```
 
-- O anki tabloya ad verir, tablo değişmez. Sonra `Open <given-name>` ile oradan devam edilir.
-- Aynı ad iki kez verilemez.
+- Gives the current table a name; the table does not change. Later `Open <given-name>` goes on from there.
+- The same name cannot be given twice.
 
 ## Match
 
@@ -45,13 +46,13 @@ Call it <given-name>
 Match with <file | given-name> by <column>
 ```
 
-- `<column>` iki tabloda da aynı adla bulunmalıdır. Diğer tablonun geri kalan sütunları eklenir.
-- Satır sayısı değişmez. Karşılığı olmayan satırın yeni sütunları boş kalır ve bildirilir.
-- Diğer tabloda anahtar iki kez geçiyorsa hatadır, çünkü hangisinin alınacağı belli değildir.
-- İki tabloda da bulunan başka bir sütun varsa ilk tablodaki korunur ve bu bildirilir.
-- Anahtarlar birebir karşılaştırılır; büyük/küçük harf önemlidir. Boş anahtar hiçbir şeyle eşleşmez.
+- `<column>` must exist in both tables under the same name. The remaining columns of the other table are added.
+- The number of rows does not change. For a row without a counterpart the new columns stay empty, and this is reported.
+- If a key appears twice in the other table, it is an error, because it is not clear which one to take.
+- If another column exists in both tables, the one of the first table is kept, and this is reported.
+- Keys are compared exactly; upper and lower case matter. An empty key matches nothing.
 
-## Keep ve Remove
+## Keep and Remove
 
 ```
 Keep <condition>
@@ -64,9 +65,9 @@ Keep   durum is acil or durum is uyarı
 Remove Tutar under 100
 ```
 
-- "100 ve üzeri" için `Remove Tutar under 100` yazılır, çünkü `over 100` 100'ü almaz.
-  Bu satır tutarı boş olanları çıkarmaz; gerekiyorsa `Remove Tutar is empty` ekleyin.
-- "Ve" için alt alta iki `Keep` yazılır.
+- For "100 and above" write `Remove Tutar under 100`, because `over 100` does not include 100.
+  This line does not remove rows with an empty amount; if needed, add `Remove Tutar is empty`.
+- For "and" write two `Keep` lines, one below the other.
 
 ## Add
 
@@ -81,7 +82,7 @@ Add net: (Tutar - İndirim) * 1.20
 Add mesaj: "Sayın {Müşteri}, {Tutar} TL ödemeniz gecikti."
 ```
 
-- Var olan bir sütunun adı kullanılamaz; değerler değişmez, yeni sütun eklenir.
+- The name of an existing column cannot be used; values do not change, a new column is added.
 
 ## Choose
 
@@ -91,8 +92,8 @@ Choose <new-column>
   "<template>" otherwise
 ```
 
-- Seçenekler yukarıdan aşağıya denenir, ilk uyan kazanır. En dar koşul en üste yazılır.
-- `otherwise` zorunludur ve sonda durur.
+- The options are tried from top to bottom, the first match wins. The narrowest condition is written at the top.
+- `otherwise` is required and comes last.
 
 ## Sort
 
@@ -101,8 +102,8 @@ Sort by <column>
 Sort by <column>, highest first
 ```
 
-- Varsayılan küçükten büyüğedir; tarihlerde `highest first` en yeniyi başa alır.
-- Boş hücreler her iki yönde de sona gider.
+- The default is from small to large; for dates, `highest first` puts the newest at the top.
+- Empty cells go to the end in both directions.
 
 ## Total
 
@@ -110,10 +111,10 @@ Sort by <column>, highest first
 Total <number-column> by <column>, <column>
 ```
 
-- Her grup için bir satır kalır. Sonuçta **yalnızca `by` sütunları ve toplam** bulunur.
-  Sonraki adımda gereken her sütun (örneğin e-posta gönderecekseniz `E-posta`) `by` listesine yazılır.
-- Toplam, toplanan sütunla aynı adı taşır. Boş hücreler toplama katılmaz.
-- Anahtarı boş olan satırlar kendi grubunu oluşturur.
+- One row remains for every group. The result has **only the `by` columns and the total**.
+  Every column needed in a later step (for example `E-posta` if you will send e-mail) is written in the `by` list.
+- The total has the same name as the column that is added up. Empty cells are not part of the total.
+- Rows with an empty key form a group of their own.
 
 ## Count
 
@@ -121,7 +122,18 @@ Total <number-column> by <column>, <column>
 Count by <column>, <column>
 ```
 
-- Her grup için bir satır kalır. Sonuç sütununun adı `count` olur.
+- One row remains for every group. The result column is called `count`.
+
+## Join
+
+```
+Join <column> by <column>, <column>
+```
+
+- One row remains for every group. The result has **only the `by` columns and the joined column**, which becomes text.
+- The values are written one below the other, in the order of the rows, separated by a line break. Empty cells are skipped; if all are empty, the result is empty.
+- Numbers, dates and yes/no are written in the format in effect. Equal values are not merged.
+- Use it to put every item of a customer into one e-mail: `Join Kalem by Müşteri, E-posta`, then `Email once per E-posta`.
 
 ## Show
 
@@ -129,7 +141,7 @@ Count by <column>, <column>
 Show
 ```
 
-- O anki tabloyu ekrana yazar. Tablo değişmez, onay istemez.
+- Writes the current table to the screen. The table does not change, and no approval is needed.
 
 ## Save
 
@@ -137,9 +149,9 @@ Show
 Save as <file>
 ```
 
-- Dosya türü import edilmiş, dosya `Use` satırında yazılmış olmalıdır.
-- Görevin okuduğu bir dosyaya yazamaz. Var olan başka bir dosyanın üzerine yazacaksa sorar.
-- Kaydedilen dosya aynı görevde yeniden açılamaz; bunun için `Call it` kullanın.
+- The file type must be imported and the file must be written on the `Use` line.
+- It cannot write to a file that the task reads. If it would write over another existing file, it asks.
+- The saved file cannot be opened again in the same task; use `Call it` for that.
 
 ## Only
 
@@ -147,9 +159,9 @@ Save as <file>
 Only <column>, <column>, ...
 ```
 
-- Yalnızca yazılan sütunlar kalır, yazıldıkları sırayla. Diğerleri atılır.
-- Paylaşılacak dosyadan kişisel bilgileri çıkarmak için `Save`'den önce kullanın.
+- Only the listed columns remain, in the order they are written. The others are dropped.
+- Use it before `Save` to take personal data out of a file that will be shared.
 
-## Email, Mask ve diğerleri
+## Email, Mask and others
 
-Bunlar çekirdek fiil değil, kütüphaneden gelen adımlardır: [kutuphaneler.md](kutuphaneler.md)
+These are not core verbs but steps that come from a library: [kutuphaneler.md](kutuphaneler.md)

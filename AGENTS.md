@@ -24,9 +24,9 @@ Commands: `devflow status` shows where the project stands, `devflow setup check`
 Koştur is a readable automation language: AI writes the task, a person who does not program reads and approves it. Python 3.11+.
 
 - Core in `kostur/`, standard libraries in `libs/` (package `kostur_libs`), samples in `samples/`, tests in `tests/`.
-- Order of work: decision, then documents, then code. `docs/dil/spec.md` is binding, `docs/dil/spec_tr.md` is its translation; change both together.
+- Order of work: decision, then documents, then code. `docs/dil/spec.md` is binding and has no translation.
 - Decisions with their reasons: `docs/MEMORY.md` and `docs/architecture/adr/`. Code style: `docs/coding-standards.md`.
-- Talk to the developer in Turkish. Grammar, AST and code names stay English, in Turkish documents too.
+- Talk to the developer in Turkish. Everything written is English: documents, plans, commit messages, issues, pull requests; the only exception is the Turkish part of `README.md`. Messages and samples follow in E08.
 - Tests: `.venv/bin/pytest`; devflow runs `.venv/bin/python checks/run_tests.py`, which writes one `passed`, `failed` or `skipped` line per test. A test never sends e-mail.
 - The scripts behind the checks of `.devflow/config.yml` are in `checks/`; `sh checks/setup.sh` prepares `.venv`.
 - Steps that `devflow rights show` names as granted need no question: commit, push, the pull request of a task, the next task of an approved epic. Ask before the plan and the acceptance of an epic, a release, a changed check command, and a decision about the language that no document answers.

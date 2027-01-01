@@ -18,4 +18,4 @@ Based on the existing code and the decision records 0001, 0002, 0003 and 0004.
 | Coverage | the tests run at least 80 percent of the lines of the changed files in `kostur/`, `libs/` and `checks/`, taken together | `checks/run_coverage.py` |
 | Dependencies | no runtime dependency with a known vulnerability; a tool for development goes into the `dev` extra | `.devflow/config.yml` |
 | Samples | every core verb and library has a sample with its expected result in `tests/expected/` | `tests/test_samples.py` |
-| Order of work | decision, then documents (`spec.md` binding, `spec_tr.md` its translation), then code | `docs/MEMORY.md` |
+| Order of work | decision, then documents (`spec.md` binding), then code | `docs/MEMORY.md` |

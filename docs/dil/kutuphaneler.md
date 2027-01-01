@@ -1,24 +1,24 @@
-# Kütüphaneler
+# Libraries
 
-Kütüphane, `Import` ile yeniden kullanılan otomasyon parçasıdır. Kütüphaneleri geliştirici ve AI yazar;
-günlük kullanıcı yalnızca import eder. Kesin kurallar: [spec_tr.md](spec_tr.md), bölüm 16 ve 18.
+A library is a reusable piece of automation that is brought in with `Import`. Developers and AI write the libraries;
+the everyday user only imports them. The exact rules: [spec.md](spec.md), sections 16 and 18.
 
 ```
-görev (.task)  ─▶  kütüphane (.lib)  ─▶  sürücü (Python)
-ne isteniyor       parça nasıl işliyor    dilde yapılamayan en alt iş
+task (.task)  ─▶  library (.lib)  ─▶  driver (Python)
+what is wanted    how the part works  the lowest-level work the language cannot do
 ```
 
-## Hazır kütüphaneler
+## Ready libraries
 
-| Import | Getirdiği | Ne yapar? |
+| Import | What it brings | What does it do? |
 |---|---|---|
-| `excel` | `.xlsx` | Excel dosyası açar ve kaydeder |
-| `csv` | `.csv` | CSV dosyası açar ve kaydeder |
-| `email` | `Email` | her satır için e-posta hazırlar (`giden.csv` dosyasına taslak yazar) |
-| `smtp` | `Email` | aynı adım, e-postayı **gerçekten gönderir** |
-| `maskeleme` | `Mask` | değerin ortasını `*` ile gizler |
-| `regex` | `Rewrite`, `Extract` | desenle değiştirir, desenle parça alır |
-| `tr`, `en-us` | `Format` | verideki sayı, tarih ve evet/hayır yazımı; yazılmazsa `tr` |
+| `excel` | `.xlsx` | opens and saves an Excel file; a text with line breaks is shown line by line; a text over 32,767 characters stops the task (K503) |
+| `csv` | `.csv` | opens and saves a CSV file |
+| `email` | `Email` | prepares an e-mail for every row (writes a draft to the file `giden.csv`) |
+| `smtp` | `Email` | the same step, but **really sends** the e-mail |
+| `maskeleme` | `Mask` | hides the middle of a value with `*` |
+| `regex` | `Rewrite`, `Extract` | replaces by a pattern, takes a part by a pattern |
+| `tr`, `en-us` | `Format` | how numbers, dates and yes/no are written in the data; `tr` if not written |
 
 ### Email
 
@@ -29,16 +29,16 @@ Email  once per Fatura No every 7 days
   body     "Sayın {Müşteri}, {Tutar} TL ödemeniz gecikti."
 ```
 
-- Tablodaki **her satır** için bir e-posta. `Use` içinde `Email`, sonda `Ask me before Email` gerekir.
-- `once per` aynı değere ikinci kez göndermez; `every 7 days` ile 7 gün sonra yeniden gönderir. Zamanlanmış görevde
-  bu olmazsa aynı kişi her çalışmada e-posta alır.
-- Aynı değer iki satırda varsa görev durur; önce `Total` ile birleştirin.
-- Bir alan boş kalıyorsa görev durur. Atlamak için: `Problem E-posta is empty: skip and tell me`.
+- One e-mail for **every row** of the table. It needs `Email` in `Use` and `Ask me before Email` at the end.
+- `once per` does not send to the same value a second time; with `every 7 days` it sends again after 7 days. In a scheduled task,
+  without this the same person gets an e-mail at every run.
+- If the same value is in two rows, the task stops; first combine them with `Total`.
+- If a field stays empty, the task stops. To skip instead: `Problem E-posta is empty: skip and tell me`.
 
-#### Gerçek gönderim: `smtp`
+#### Real sending: `smtp`
 
-`Import email` yerine `Import smtp` yazılır; `Email` adımı aynı kalır. İkisi birlikte import edilmez.
-Görev klasörüne `eposta.toml` konur:
+Write `Import smtp` instead of `Import email`; the `Email` step stays the same. The two are not imported together.
+Put `eposta.toml` in the task folder:
 
 ```toml
 sunucu    = "smtp.example.com"
@@ -48,15 +48,15 @@ kullanici = "rapor@example.com"
 gonderen  = "Muhasebe <rapor@example.com>"
 ```
 
-- **Şifre hiçbir dosyaya yazılmaz.** macOS Anahtar Zinciri'ne eklenir (komut şifreyi sorar):
+- **The password is never written to a file.** It is added to the macOS Keychain (the command asks for the password):
   `security add-generic-password -s kostur-smtp.example.com -a rapor@example.com -w`.
-  Başka sistemlerde `KOSTUR_SMTP_SIFRE` ortam değişkeni kullanılır; varsa önce ona bakılır.
-- Şifrede yalnızca ASCII karakterler olmalı. İki adımlı doğrulamalı hesaplarda genellikle uygulama şifresi gerekir.
-- Bağlantı her zaman şifrelidir. `guvenlik`: `starttls` (587) ya da `ssl` (465).
-- Ayar ya da şifre eksikse görev soru sormadan durur, dosya da yazmaz.
-- Sunucu bir adresi kabul etmezse o kayıt atlanır ve söylenir; sonraki çalışmada yeniden denenir.
-- Bağlantı yarıda koparsa görev durur ve son iletinin kime gittiğini söyler. O ileti ulaşmış olabilir, yeniden çalıştırmadan önce bakın.
-- `email` ile yazılan taslaklar gönderilmiş sayılmaz; `smtp`'ye geçince gerçek gönderimi engellemez.
+  On other systems the environment variable `KOSTUR_SMTP_SIFRE` is used; if it exists it is looked at first.
+- The password may contain only ASCII characters. Accounts with two-step verification usually need an app password.
+- The connection is always encrypted. `guvenlik`: `starttls` (587) or `ssl` (465).
+- If the settings or the password are missing, the task stops without asking and writes no file.
+- If the server does not accept an address, that record is skipped and reported; it is tried again at the next run.
+- If the connection breaks in the middle, the task stops and says to whom the last message went. That message may have arrived; check before running again.
+- Drafts written with `email` do not count as sent; switching to `smtp` does not prevent the real sending.
 
 ### Mask
 
@@ -68,12 +68,12 @@ Mask
   into   maskeli telefon
 ```
 
-`05321234567` → `*********67`. Değer çok kısaysa tamamı gizlenir. Asıl sütun tabloda kalır, kaydetmeden önce `Only` ile atın.
+`05321234567` → `*********67`. If the value is very short, all of it is hidden. The original column stays in the table; drop it with `Only` before saving.
 
-Maskelenmiş veri anonim veri demek değildir: baştaki ve sondaki karakterler ya da diğer sütunlar kişiyi yine de ele verebilir.
-`dene` ve `debug` ekranı da asıl değerleri gösterir.
+Masked data is not the same as anonymous data: the first and last characters or the other columns can still give a person away.
+The screen of `dene` and `debug` also shows the original values.
 
-### Rewrite ve Extract
+### Rewrite and Extract
 
 ```
 Extract
@@ -82,20 +82,20 @@ Extract
   into     fatura no
 ```
 
-Desen tutmazsa `Rewrite` metni **olduğu gibi** bırakır, `Extract` boş bırakır. Bu yüzden maskeleme için `Mask` kullanın.
-`Rewrite` yalnızca serbest metnin içindeki bilinen bir kalıbı değiştirmek içindir.
+If the pattern does not match, `Rewrite` leaves the text **as it is** and `Extract` leaves it empty. That is why you use `Mask` for masking.
+`Rewrite` is only for replacing a known pattern inside free text.
 
-### Bölge biçimi
+### Regional format
 
-Veri dosyasındaki `1.250` Türkiye'de bin iki yüz elli, ABD'de bir virgül yirmi beştir. Hangisi olduğunu görevin import satırı söyler:
+`1.250` in the data file is one thousand two hundred and fifty in Turkey and one point two five in the USA. The import line of the task says which one it is:
 
 ```
 Import   csv, en-us
 ```
 
-- Metin hücrelerinin okunmasını ve sayının, tarihin ekranda ve mesajlarda görünüşünü değiştirir.
-- Görevdeki sabitleri değiştirmez: `1250.50` ve `31.12.2026` her yerde aynı yazılır.
-- Bir görevde tek biçim olur. Yeni bölge için Python gerekmez:
+- It changes how text cells are read and how numbers and dates look on the screen and in messages.
+- It does not change the constants in the task: `1250.50` and `31.12.2026` are written the same everywhere.
+- A task has a single format. No Python is needed for a new region:
 
 ```lib
 Library de
@@ -108,9 +108,9 @@ Format
   no         "nein"
 ```
 
-## Kendi kütüphaneniz
+## Your own library
 
-Dosyayı görev klasöründe `lib/` altına koyun: `lib/tahsilat.lib`.
+Put the file in the task folder under `lib/`: `lib/tahsilat.lib`.
 
 ```lib
 Library tahsilat
@@ -125,20 +125,20 @@ Do
   Keep   late over days
 ```
 
-- **Tek kural:** Her `Step` o anki tabloyu alır, yeni bir tablo bırakır.
-- **Parametreler** gövdede adıyla kullanılır. Hepsi zorunludur.
-- **Yeni sütun ekliyorsanız** adını `new column` ile çağırandan alın; yoksa adım iki kez kullanıldığında adlar çakışır.
-- **İzin veremezsiniz:** Kütüphane dosya açıyor ya da e-posta gönderiyorsa bu, görevin `Use` ve `Ask me` satırında da yazmalıdır.
-- **Kontrol:** `kostur kontrol lib/tahsilat.lib`
+- **The only rule:** every `Step` takes the current table and leaves a new table.
+- **Parameters** are used in the body by their names. All are required.
+- **If you add a new column,** take its name from the caller with `new column`; otherwise the names clash when the step is used twice.
+- **You cannot give permission:** if the library opens a file or sends e-mail, this must also be written on the `Use` and `Ask me` lines of the task.
+- **Check:** `kostur kontrol lib/tahsilat.lib`
 
-| Parametre tipi | Çağıran ne yazar? |
+| Parameter type | What does the caller write? |
 |---|---|
-| `column` | var olan bir sütunun adı |
-| `new column` | eklenecek sütunun adı |
-| `text`, `number`, `date`, `yes/no` | sabit; `Native` adımda ifade de olur |
-| `pattern` | tırnak içinde ham desen; `\` ve `{}` olduğu gibi kalır |
+| `column` | the name of an existing column |
+| `new column` | the name of the column to be added |
+| `text`, `number`, `date`, `yes/no` | a constant; in a `Native` step an expression is also possible |
+| `pattern` | the raw pattern in quotes; `\` and `{}` stay as they are |
 
-Kütüphane başka kütüphaneyi import edebilir. Örneğin regex'i anlamlı bir adın arkasına saklamak için:
+A library can import another library. For example, to hide regex behind a meaningful name:
 
 ```lib
 Library fatura
@@ -155,15 +155,15 @@ Do
     into     number
 ```
 
-## Native: Python'a bağlanmak
+## Native: connecting to Python
 
-Dilde yapılamayan iş, kurulu bir Python sürücüsüne bağlanır:
+Work that the language cannot do is connected to an installed Python driver:
 
-| Yazılışı | Sürücü ne yapar? | Örnek |
+| Written | What does the driver do? | Example |
 |---|---|---|
-| `Native read with x, write with x` (`File` altında) | dosyayı ham satırlara çevirir, tabloyu yazar | excel, csv |
-| `Native send with x` | her satırı dışarı gönderir | e-posta, SMS |
-| `Native calculate with x, gives text` | her satır için bir değer hesaplar | maske, regex |
+| `Native read with x, write with x` (under `File`) | turns the file into raw rows, writes the table | excel, csv |
+| `Native send with x` | sends every row outside | e-mail, SMS |
+| `Native calculate with x, gives text` | calculates one value for every row | mask, regex |
 
-`.lib` dosyası Python kodu içeremez, yalnızca kurulu sürücünün adını yazar. Sürücü bilgisayara tam erişebilir; yalnızca
-güvendiğiniz sürücüleri kurun. İzin, onay, `once per` ve geçmiş çekirdektedir; yeni bir `send` adımı bunları hazır alır.
+A `.lib` file cannot contain Python code; it only writes the name of the installed driver. A driver has full access to the computer; install only
+drivers you trust. Permission, approval, `once per` and the history are in the core; a new `send` step gets them ready-made.

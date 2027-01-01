@@ -1,21 +1,21 @@
-# Standart kütüphaneler
+# Standard libraries
 
-Her kütüphane kendi klasöründe: `<ad>/<ad>.lib` tanımı, varsa `driver.py` Python sürücüsü. Python paketinin adı `kostur_libs`.
+Every library is in its own folder: the definition `<name>/<name>.lib` and, if there is one, the Python driver `driver.py`. The name of the Python package is `kostur_libs`.
 
-| Klasör | Ne ekler | Sürücü |
+| Folder | What it adds | Driver |
 |---|---|---|
-| `csv` | `.csv` dosyaları | `csv` |
-| `excel` | `.xlsx` dosyaları | `xlsx` |
-| `email` | `Email` adımı; `giden.csv` dosyasına taslak yazar | `outbox` |
-| `smtp` | `Email` adımı; gerçekten gönderir | `smtp` |
+| `csv` | `.csv` files | `csv` |
+| `excel` | `.xlsx` files | `xlsx` |
+| `email` | the `Email` step; writes a draft to the file `giden.csv` | `outbox` |
+| `smtp` | the `Email` step; really sends | `smtp` |
 | `regex` | `Rewrite`, `Extract` | `regex-replace`, `regex-extract` |
 | `maskeleme` | `Mask` | `mask` |
-| `tr`, `en-us` | bölge biçimi | yok |
+| `tr`, `en-us` | regional format | none |
 
-**Yeni kütüphane eklemek**
+**Adding a new library**
 
-1. `libs/<ad>/<ad>.lib` dosyasını yazın. Yalnızca var olan adımları kullanıyorsa ya da bir `Format` ise bu kadarı yeter.
-2. Python gerekiyorsa aynı klasöre `__init__.py` ve `driver.py` koyun; `pyproject.toml` içinde `packages` listesine ve `kostur.drivers` bölümüne ekleyin, sonra `.venv/bin/pip install -e .` çalıştırın.
-3. Tanımı `docs/dil/spec.md` bölüm 18'e ekleyin; testler ikisinin aynı olduğunu denetler.
+1. Write the file `libs/<name>/<name>.lib`. If it only uses steps that already exist, or if it is a `Format`, this is enough.
+2. If Python is needed, put `__init__.py` and `driver.py` in the same folder; add them to the `packages` list and the `kostur.drivers` section in `pyproject.toml`, then run `.venv/bin/pip install -e .`.
+3. Add the definition to `docs/dil/spec.md`, section 18; the tests check that the two are the same.
 
-Yalnızca bir göreve ait kütüphaneler buraya değil, görevin yanındaki `lib/` klasörüne konur (`samples/kutuphane/lib/` gibi).
+Libraries that belong to a single task do not go here but into the `lib/` folder next to the task (like `samples/kutuphane/lib/`).

@@ -1,119 +1,120 @@
-# Oturum notları
+# Session notes
 
-En yeni oturum üstte. Geçerli kararların listesi: [MEMORY.md](MEMORY.md).
+The newest session is on top. The decisions in force are listed in [MEMORY.md](MEMORY.md).
 
-## 2026-12-31 20:49: kod incelemesi bulguları
+## 2026-12-31 20:49: findings of the code review
 
-**Durum: kullanıcıyla konuşulacak.** Hiçbiri karara bağlanmadı; kod, spec ve diğer belgeler değiştirilmedi.
+**Status: to be discussed with the user.** None of them is decided; the code, the spec and the other documents were not changed.
 
-**Bellekte denenip doğrulanan sorunlar**
+**Problems tried out and confirmed in memory**
 
-1. **Geç onay sonraki haftayı atlatıyor.** `When every Monday` ve `every 7 days` birlikteyken 4 Ocak pazartesi hazırlanan iş 6 Ocak çarşamba
-   onaylandı; 11 Ocak hazırlığında 5 gün geçmiş sayıldı ve kişi B05 ile atlandı. Geçmişe hazırlık günü değil onay günü yazılıyor.
-   `samples/eposta/haftalik-tahsilat.task` aynı kalıpta.
-2. **Görev adı değişince gönderim geçmişi sıfırlanıyor.** `Reminder` adı `Reminders` yapılınca aynı kişilere yeniden gönderildi. `spec.md` 13.3
-   bunu kural olarak yazıyor, ama `tanim.md` ve skill dosyasında uyarı bulunamadı.
-3. **`once per` büyük/küçük harfe bakıyor.** `a@x.com` ile `A@X.com` iki ayrı kişi sayıldı, ikisine de gönderildi. Dilde `is` harf farkına bakmıyor.
+1. **A late approval makes the next week skip.** With `When every Monday` together with `every 7 days`, the work prepared on Monday 4 January was
+   approved on Wednesday 6 January; in the preparation of 11 January, 5 days counted as passed and the person was skipped with B05. The history
+   records the day of the approval, not the day of the preparation. `samples/eposta/haftalik-tahsilat.task` has the same pattern.
+2. **When the name of a task changes, its sending history starts from zero.** When the name `Reminder` became `Reminders`, the same people were
+   sent to again. `spec.md` 13.3 states this as a rule, but no warning was found in `tanim.md` or in the skill file.
+3. **`once per` is case-sensitive.** `a@x.com` and `A@X.com` counted as two people, and both were sent to. In the language, `is` ignores case.
 
-**Konuşulacak sorular**
+**Questions to discuss**
 
-- "7 gün" onay gününden mi, hazırlık gününden mi sayılmalı? İncelemenin önerisi: hazırlık günü, çünkü haftalık ritim onayın gecikmesinden etkilenmez.
-- Okuyan kişi Türkçe konuşuyor ve programcı değil, görev ise İngilizce. Kişi neyi onaylıyor: görevi mi, `acikla` çıktısını mı?
-- Hatasız çalışan ama anlamı yanlış görev (yanlış süzgeç, yanlış cümle) yalnızca kişinin dikkatine kalıyor. Araç burada yardım edebilir mi?
-- "Geçen ay" ve e-posta eki yok; aylık raporlarda gerekebilir. Eklenmeli mi?
+- Should "7 days" count from the day of the approval or from the day of the preparation? The review suggests the day of the preparation, because
+  a late approval then does not affect the weekly rhythm.
+- The person who reads speaks Turkish and does not program, but the task is in English. What does the person approve: the task or the output of `acikla`?
+- A task that runs without errors but means the wrong thing (a wrong filter, a wrong sentence) depends only on the attention of the person. Can the tool help here?
+- There is no "last month" and no e-mail attachment; monthly reports may need them. Should they be added?
 
-## 2026-12-31: dilin tasarımı ve belgeleri
+## 2026-12-31: the design of the language and its documents
 
-**Yapılanlar**
+**Done**
 
-- `tarif.py` prototipi incelendi. Bilinen üç sorun: hatalar geç görülüyor, `Save` kaynak dosyanın üzerine yazabiliyor,
-  `once per` aynı çalıştırmadaki tekrarı kaçırıyor.
-- Dil belgeleri yazıldı: tanım, fiiller, kütüphaneler, hatalar, örnekler ve AI skill dosyası.
-- Bağlayıcı spec İngilizce yazıldı (`spec.md`), Türkçesi `spec_tr.md` oldu.
-- Tasarım kütüphaneli yapıya göre yenilendi.
+- The prototype `tarif.py` was examined. Three known problems: errors are seen late, `Save` can write over the source file, and
+  `once per` misses a repetition within the same run.
+- The documents of the language were written: definition, verbs, libraries, errors, examples and the AI skill file.
+- The binding spec was written in English (`spec.md`), a Turkish version was kept for a while and deleted in E02-T03.
+- The design was renewed for the structure with libraries.
 
-**Yolda değişenler**
+**Changed on the way**
 
-- Excel, CSV ve e-posta çekirdekten çıktı, kütüphane oldu. `Email x to y` satırı alanlı biçime döndü.
-- `Type/Effect/Format/Recipe` modeli `Step` ve `File` olarak sadeleşti; `Apply` kaldırıldı.
-- Maskeleme ve regex için `Mask`, `Rewrite`, `Extract` kütüphaneleri, `pattern` parametre tipi ve `Only` fiili eklendi.
+- Excel, CSV and e-mail left the core and became libraries. The line `Email x to y` became a form with fields.
+- The model `Type/Effect/Format/Recipe` was simplified to `Step` and `File`; `Apply` was removed.
+- For masking and regex, the libraries `Mask`, `Rewrite` and `Extract`, the parameter type `pattern` and the verb `Only` were added.
 
-- Bölgeye göre değişen sayı ve tarih yazımı için `Format` tanımı eklendi (`tr`, `en-us`).
-- `Keep a is x and b is y` artık hata (K112); eskiden sessizce metinle karşılaştırılırdı.
-- Gramer, AST ve sözdizimi kalıpları bütün belgelerde İngilizce oldu.
+- For the writing of numbers and dates that changes by region, the definition `Format` was added (`tr`, `en-us`).
+- `Keep a is x and b is y` is now an error (K112); before, it was silently compared with the text.
+- Grammar, AST and syntax patterns became English in all documents.
 
-**Kod: 1. aşama bitti**
+**Code: phase 1 finished**
 
-- `kostur/`: değerler, bölge biçimi, ad ve metin okuma, koşul ve hesap, `.task` ve `.lib` parser'ı.
-- Testler `spec.md` içindeki 17.1, 17.2, 17.3 ve 17.6 tablolarını doğrudan okur; belgelerdeki bütün örnekler ayrıştırılır.
-- Çalıştırma: `.venv/bin/pytest`
+- `kostur/`: values, regional format, reading of names and texts, conditions and calculation, the parser of `.task` and `.lib`.
+- The tests read the tables 17.1, 17.2, 17.3 and 17.6 directly from `spec.md`; all examples in the documents are parsed.
+- To run them: `.venv/bin/pytest`
 
-**Kod: 2-6. aşamalar bitti**
+**Code: phases 2-6 finished**
 
-- Parser modüllere bölündü, her çekirdek fiil kendi dosyasına taşındı (`kostur/verbs/`).
-- Kütüphane yükleme, kontrol, motor, onay, gönderim geçmişi ve komutlar yazıldı; standart kütüphaneler `libs/<ad>/` içinde (Python paketi `kostur_libs`).
-- `samples/`: altı kategoride 14 görev ve 3 kütüphane; testler hepsini çalıştırır.
-- Haftalık tahsilat örneği spec 17.4'teki satır sayılarını ve iki taslağı aynen verdi.
-- 12.000 bozulmuş görevle yapılan denemede çökme çıkmadı. 50.000 satırlık csv görevi yaklaşık 1 saniye sürdü.
-- csv ayırıcısı artık dosyadan bulunuyor (`;`, sekme, `,`); yazarken bölge biçimine uyuyor.
+- The parser was split into modules, every core verb moved into its own file (`kostur/verbs/`).
+- Library loading, checking, the engine, approval, sending history and the commands were written; the standard libraries are in `libs/<name>/` (Python package `kostur_libs`).
+- `samples/`: 14 tasks and 3 libraries in six categories; the tests run all of them.
+- The weekly collection sample gave exactly the row counts and the two drafts of spec 17.4.
+- A trial with 12,000 corrupted tasks showed no crash. A csv task with 50,000 rows took about 1 second.
+- The csv separator is now found from the file (`;`, tab, `,`); when writing, it follows the regional format.
 
-**Gerçek e-posta: `smtp`**
+**Real e-mail: `smtp`**
 
-- `libs/smtp/` yazıldı; ayarlar `eposta.toml` dosyasında, şifre Anahtar Zinciri'nde ya da `KOSTUR_SMTP_SIFRE` içinde.
-- Sürücü sözleşmesine `prepare` ve `drafts` eklendi (spec 16.6); taslak ve gerçek gönderim geçmişi ayrıldı.
-- Testler bu bilgisayarda açılan TLS'li küçük bir sunucuyla yapılır. Gerçek bir posta sunucusuyla ve gerçek Anahtar Zinciri kaydıyla henüz denenmedi.
+- `libs/smtp/` was written; the settings are in the file `eposta.toml`, the password is in the Keychain or in `KOSTUR_SMTP_SIFRE`.
+- `prepare` and `drafts` were added to the driver contract (spec 16.6); the histories of drafts and real sending were separated.
+- The tests use a small server with TLS that is opened on this computer. It has not yet been tried with a real mail server and a real Keychain entry.
 
-**Örneklerin toplu testi**
+**Test of all samples together**
 
-- `tests/test_samples.py` her örneğin çıktısını ve yazdığı dosyaları `tests/expected/` ile karşılaştırır.
-- Her fiilin ve hazır kütüphanenin bir örneği olması zorunlu; bu denetim `Remove` ve `tr` eksiğini buldu, `stok-degeri.task` eklendi.
+- `tests/test_samples.py` compares the output and the written files of every sample with `tests/expected/`.
+- Every verb and every ready library must have a sample; this check found that `Remove` and `tr` were missing, and `stok-degeri.task` was added.
 
-**AI skill dosyası sınandı**
+**The AI skill file was tested**
 
-- Projeyi bilmeyen iki ajan aynı 7 yeni isteği yalnızca skill dosyasına bakarak yazdı; sonuçlar ayrı bir hesapla karşılaştırıldı: sonnet 7/7, haiku 6/7.
-- Haiku'nun tek yanlışı dosyadaki "ortalama yoktur" cümlesinden geldi; ortalama tarifi eklendi.
-- Sınama bir yorumlayıcı hatası da buldu: `Rewrite ... with ""` sütunun tamamını boşaltıyordu.
+- Two agents that did not know the project wrote the same 7 new requests using only the skill file; the results were compared with a separate calculation: sonnet 7/7, haiku 6/7.
+- The only mistake of haiku came from the sentence "there is no average" in the file; a recipe for the average was added.
+- The test also found a bug of the interpreter: `Rewrite ... with ""` emptied the whole column.
 
-**Sonradan onay ve zamanlama**
+**Approval later and scheduling**
 
-- `hazirla`, `onayla`, `bekleyenler` (`kostur/pending.py`, `kostur/approval.py`) ve `zamanla` (`kostur/scheduler/`: `launchd.py`, `systemd.py`) yazıldı; `When` dört kalıba bağlandı.
-- Onay iki kayıt arasında `SIGKILL` ile kesildi; ikinci onay yalnızca kalan kaydı işledi.
-- 664 test macOS'ta geçiyor; Linux'ta 663'ü geçiyor, macOS'a özgü 1 test atlanıyor.
-- Linux gerçek `systemd` ile denendi (Debian kapsayıcısı): saatinde hazırladı; boşluk, `%`, `$`, tırnak ve Türkçe harf içeren klasörde çalıştı; kaçan
-  çalışmayı oturum açılınca bir kez yaptı; yeniden zamanlama geçmiş saati telafi etmedi; kaldırınca dosya kalmadı.
-- macOS'ta kayıt kuruldu, kaldırıldı; `launchctl kickstart` ile başlatılınca hazırlık doğru çalıştı. **Saatinde kendiliğinden başlamadı:** aynı anda kurulan,
-  yalnızca `touch` çalıştıran iki deneme kaydı da başlamadı, yani neden Koştur değil o bilgisayarın `launchd`'si. Oturum 26 gündür açıktı.
+- `hazirla`, `onayla`, `bekleyenler` (`kostur/pending.py`, `kostur/approval.py`) and `zamanla` (`kostur/scheduler/`: `launchd.py`, `systemd.py`) were written; `When` was fixed to four patterns.
+- An approval was cut off with `SIGKILL` between two records; the second approval processed only the remaining record.
+- 664 tests pass on macOS; on Linux 663 pass and 1 test that is specific to macOS is skipped.
+- Linux was tried with a real `systemd` (Debian container): it prepared on time; it worked in a folder with a space, `%`, `$`, a quote and Turkish letters
+  in its name; it did a missed run once when the session was opened; scheduling again did not make up for a past time; removing it left no file.
+- On macOS the entry was installed and removed; started with `launchctl kickstart`, the preparation worked correctly. **It did not start by itself on time:** two trial
+  entries installed at the same moment that only run `touch` did not start either, so the cause is not Koştur but the `launchd` of that computer. The session had been open for 26 days.
 
-**AI skill dosyası ikinci kez sınandı**
+**The AI skill file was tested a second time**
 
-- Haiku, 5 yeni istekte 4/5: `Ask me` satırını `Do`'nun önüne yazdı, `kontrol` bunu K103 ile yakaladı. "500 ve üstü" için de `499.99` yazdı.
-- Kılavuza bölüm sırası, `Choose` ile "ve üstü" tarifi ve yinelenen satırları atma tarifi eklendi. Başka bir haiku ajanı 4 yeni görevde 4/4 doğru yazdı.
+- Haiku got 4/5 on 5 new requests: it wrote the `Ask me` line before `Do`, and `kontrol` caught this with K103. For "500 and above" it also wrote `499.99`.
+- The order of the sections, a recipe for "and above" with `Choose` and a recipe for dropping repeated rows were added to the guide. Another haiku agent wrote 4 of 4 new tasks correctly.
 
-**Yayın hazırlığı ve tanıtım sayfası**
+**Preparing the release and the project page**
 
-- `README.md` (Türkçe, İngilizce), Apache 2.0 lisansı, GitHub CI ve `install.sh` eklendi. `curl` kurulumu, yeniden çalıştırma ve `uv tool install` temiz bir ev dizininde denendi.
-- Tanıtım sayfası `gh-pages` dalında: https://ibrahimyildiz.dev/kostur-simple-automation-dsl/. Elle yazılmış HTML, CSS ve JavaScript; derleme adımı yok, yazı tipleri dalın içinde.
-- Sayfadaki komutlar ve örnek çıktılar `main`'e bağlıdır: `samples/` ya da komut adı değişirse sayfa da güncellenmeli.
+- `README.md` (Turkish, English), the Apache 2.0 license, GitHub CI and `install.sh` were added. Installing with `curl`, running it again and `uv tool install` were tried in a clean home directory.
+- The project page is on the branch `gh-pages`: https://ibrahimyildiz.dev/kostur-simple-automation-dsl/. HTML, CSS and JavaScript written by hand; no build step, the fonts are in the branch.
+- The commands and sample outputs on the page depend on `main`: if `samples/` or the name of a command changes, the page must be updated too.
 
-- Sitenin açılışında beş görev sekmeli olarak kendi kendine ilerler; kişi araya girince durur. Tablolar (`tasks.js`) yorumlayıcının adım çıktılarından alındı.
+- At the top of the site, five tasks advance by themselves in tabs; this stops when the person steps in. The tables (`tasks.js`) were taken from the step outputs of the interpreter.
 
-**`launchd` ikinci deneme**
+**Second trial of `launchd`**
 
-- `kickstart` ile hazırlık ve ardından onay doğru çalıştı. Takvimli çalışma (20:55) yine başlamadı (`runs = 1`, yalnızca elle başlatma). Bilgisayar yeniden başlatılmamıştı; geçici kayıt silindi.
+- With `kickstart`, the preparation and then the approval worked correctly. The run by calendar (20:55) again did not start (`runs = 1`, only the start by hand). The computer had not been restarted; the temporary entry was deleted.
 
-**Sürüm 0.1.0 yayımlandı**
+**Release 0.1.0 was published**
 
-- PR #1 (`develop` → `main`) CI geçince birleştirildi, `v0.1.0` etiketi ve GitHub Release yayımlandı: https://github.com/yildizib/kostur-simple-automation-dsl/releases/tag/v0.1.0
-- Sürümdeki paket, `main`'in CI çalışmasında denenen paketin aynısıdır. `install.sh` ve paketten kurulum temiz ortamda denendi. PyPI'a yayımlanmadı.
-- macOS'ta saatli başlama doğrulanmadan çıkıldı; sürüm notunda yazıyor.
-- Sitedeki ve README'deki adresler `main`'i gösteriyor.
+- PR #1 (`develop` → `main`) was merged after CI passed, the tag `v0.1.0` and the GitHub Release were published: https://github.com/yildizib/kostur-simple-automation-dsl/releases/tag/v0.1.0
+- The package in the release is the same as the one tried in the CI run of `main`. `install.sh` and installing from the package were tried in a clean environment. It was not published on PyPI.
+- It went out without confirming the start on time on macOS; the release note says so.
+- The addresses on the site and in the README point to `main`.
 
-**Sıradaki (karar bekliyor):** oturum yeniden açıldıktan sonra `launchd` denemesini yinelemek, Windows zamanlayıcısı, gerçek bir posta sunucusuyla tek ileti, WebAssembly denemesi.
+**Next (waiting for a decision):** repeating the `launchd` trial after the session is opened anew, the Windows scheduler, a single message with a real mail server, the WebAssembly trial.
 
-**Bilinen sınırlar**
+**Known limits**
 
-- Başlık, ilk 10 satırdaki en dolu metin satırıdır. Bir başlık boşsa ve ilk veri satırı tamamen metinse veri satırı başlık sanılabilir.
+- The header is the fullest text row among the first 10 rows. If a header cell is empty and the first data row is all text, the data row can be taken for the header.
 
-**Denenmeyenler**
+**Not tried**
 
-- macOS'ta takvimle kendiliğinden başlama doğrulanmadı. Bildirimlerin ekranda göründüğü iki sistemde de doğrulanmadı.
+- Starting by itself by calendar was not confirmed on macOS. That the notifications appear on the screen was not confirmed on either system.

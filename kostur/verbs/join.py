@@ -1,0 +1,31 @@
+from .. import ast
+from ..errors import Fault
+from ..schema import TEXT
+from ..text import cut_at_by, parse_columns, parse_name
+from ..values import render
+from .base import Verb, check_columns
+from .total import grouped
+
+
+class Join(Verb):
+    name, usage, node = "Join", "Join <column> by <column>, ...", ast.Join
+
+    def parse(self, src, line):
+        column, groups = cut_at_by(src, self.usage)
+        return ast.Join(parse_name(column), tuple(parse_columns(groups)), line=line)
+
+    def check(self, step, schema, ctx):
+        schema.type(step.column)
+        check_columns(step.groups, schema, "'by'")
+        if step.column in step.groups:
+            raise Fault("K308", f"'{step.column}' hem birleştiriliyor hem gruplanıyor.")
+        return schema.only(step.groups).adding(step.column, TEXT)
+
+    def run(self, step, table, ctx):
+        def lines(members):
+            shown = [render(m.values[step.column], ctx.fmt) for m in members if m.values[step.column] is not None]
+            return "\n".join(shown) if shown else None
+        return grouped(table, step.groups, step.column, lines)
+
+    def explain(self, step):
+        return f"Her {', '.join(step.groups)} için '{step.column}' değerleri alt alta tek metne birleştirilir; yalnızca bu sütunlar kalır."

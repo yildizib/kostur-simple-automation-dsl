@@ -70,4 +70,4 @@ New files must reach the disk complete or not at all (`write_bytes` in `env.py`)
 
 ### Task 5: Documents
 **Files:** `docs/dil/{tanim,hatalar}.md`, `SKILL.md`, `samples/README.md`, `docs/MEMORY.md`, `docs/SESSIONS.md`
-- [x] "Zamanlayıcı yok" sentences are gone; what happens when the computer is off is written
+- [x] `Zamanlayıcı yok` sentences are gone; what happens when the computer is off is written
