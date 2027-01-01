@@ -108,7 +108,7 @@ Out of scope: Any change of the language, its spec or its code.
 Documents: `docs/SESSIONS.md`, `docs/MEMORY.md` (decisions of 2027-01-01, marked as not implemented)
 
 ## T13 findings-of-the-epic-review
-status: verified | issue: github#52 | branch: feature/E08-T13-findings-of-the-epic-review | pr: | depends: T12
+status: completed | issue: github#52 | branch: feature/E08-T13-findings-of-the-epic-review | pr: #53 (2e2e8e3) | depends: T12
 Goal: What the review and the verification of the epic found is corrected.
 - [x] E08-T13-C1: `docs/language/errors.md` and section 15 of `docs/language/spec.md` quote the messages as the program prints them; a test fails when one of the old Turkish messages is in them.
 - [x] E08-T13-C2: A folder that holds nothing but `__pycache__` does not count as a file or directory of the repository in the tests of the names; a folder with any other file still does.
