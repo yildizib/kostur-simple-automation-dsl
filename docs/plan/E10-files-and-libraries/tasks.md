@@ -43,7 +43,7 @@ Out of scope: All files of a folder (T05); several files after `Match with`.
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/verbs.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `samples/`
 
 ## T05 open-every-file
-status: verified | issue: github#85 | branch: feature/E10-T05-open-every-file | pr: | depends: T04
+status: completed | issue: github#85 | branch: feature/E10-T05-open-every-file | pr: #86 (0796b68) | depends: T04
 Goal: A person puts a new file into a folder, and the task reads it without a change.
 - [x] E10-T05-C1: `Open every .xlsx in <folder>` opens all files of that type in the folder, by name, and is written the same way in `Use`.
 - [x] E10-T05-C2: The lock files of Excel (`~$...`), other types and the folders inside, such as `old`, are not read.
