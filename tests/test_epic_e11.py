@@ -153,19 +153,13 @@ def once_per(course, sent):
     return [one for one in sent if course.steps[int(one[1][-1])].key]
 
 
-def forgotten(course, wanted, arrived, before):
-    """Who should have got an e-mail and did not. With `once per` another record of the same person, which waited from before, is enough.
-
-    `before` arrived before the command was given again. Then a step with `once per` leaves those people out, and the step after it does not
-    see their rows (spec 13.2), so what the second step had for them is not counted here.
-    """
+def forgotten(course, wanted, arrived):
+    """Who should have got an e-mail and did not. With `once per` another record of the same person, which waited from before, is enough."""
     def known(one):
         _, name, _, step = one[1].split()
         return (name.lower(), step) if course.steps[int(step)].key else one
     served = {known(one) for one in arrived}
-    left_out = {(known(one)[0], int(one[1][-1])) for one in once_per(course, before)}
-    return {address for address, text in wanted if known((address, text)) not in served
-            and not any((text.split()[1].lower(), step) in left_out for step in range(int(text[-1])))}
+    return {address for address, text in wanted if known((address, text)) not in served}
 
 
 def test_e11_c2_sending_stopped_at_every_point_sends_nothing_twice_without_a_question():
@@ -182,7 +176,6 @@ def test_e11_c2_sending_stopped_at_every_point_sends_nothing_twice_without_a_que
                 if event.action != "run":  # what waits goes out once, with every way of repeating
                     arrived += give(w, course, replace(event, action="approve"))[0]
                     assert len(set(arrived)) == len(arrived), about
-                before = list(arrived) if event.action != "approve" else []
                 if event.action != "approve":  # the command again: a new run, so only `once per` counts
                     arrived += give(w, course, event)[0]
                     if event.action == "prepare":
@@ -190,7 +183,7 @@ def test_e11_c2_sending_stopped_at_every_point_sends_nothing_twice_without_a_que
                     repeated = once_per(course, arrived)
                     assert len(set(repeated)) == len(repeated), about
                 doubt = [question for question in asked if unsure(question)]
-                assert all(any(address in question for question in doubt) for address in forgotten(course, wanted, arrived, before)), about
+                assert all(any(address in question for question in doubt) for address in forgotten(course, wanted, arrived)), about
                 stops, questions, moment = stops + 1, questions + bool(doubt), moment + 1
                 actions[event.action] += 1
     assert stops > 2000 and questions > 300, (stops, questions)

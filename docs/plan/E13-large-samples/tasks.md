@@ -1,7 +1,7 @@
 # E13 large-samples: tasks
 
 ## T01 next-step-after-sent
-status: planned | issue: | branch: | pr: | depends: none
+status: in_progress | issue: github#116 | branch: feature/E13-T01-next-step-after-sent | pr: | depends: none
 Goal: Who already got the e-mail of one step still gets the e-mail of the next step.
 - [ ] E13-T01-C1: A row that a `Send` leaves out only because it was sent before (B05) is still in the table of the next step; it is not sent again by the step that left it out.
 - [ ] E13-T01-C2: A row left out by `if empty` or because its address is not valid does not go on to the next step, as before.

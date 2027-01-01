@@ -186,6 +186,8 @@ After `Send email` the line says how often the same person may get it: `once per
   Without a `When` the day of the preparation counts.
 - **If you rename the task, or change `once per` or `to`, everyone can get it again.** `check`, `try` and the approval then warn you and name the old one.
 - **If sending is interrupted**, for example because the connection dropped, one e-mail may have arrived without anybody knowing. It is never sent again by itself: the next run asks about it.
+- **Who already got one e-mail still gets the next one.** With two `Send email` steps, a person whom the first step leaves out because it was sent before goes on to the second. A `Save` after a `Send email`
+  therefore also writes those who were sent to on an earlier day.
 
 `Draft email` has the same fields and sends nothing: it shows the e-mails on the screen, or writes them to a file with `Draft email  as taslaklar.xlsx`. To go from drafts to real
 sending, change the word, say how often, and add `Send email` to `Use` and to `Ask me`.

@@ -125,7 +125,7 @@ class SendStep:
         used = list(dict.fromkeys(c for value in step.values.values() for c in columns_of(value)))
         records = tuple(Message(f, k, r.place(), numbers_of(r, used)) for r, f, k in messages)
         ctx.effects.append(SendEffect(step.word, step.driver, records, identity_of(ctx.title, step), ctx.place(step.line), step.every_days))
-        return table.with_rows(row for row, _, _ in messages)
+        return table.with_rows(row for row, _ in ready)  # also who got it before: the next step may be another `Send` (spec 13.2)
 
     def _once_per(self, step, ready, ctx):
         found, result, sent_before = {}, [], []
