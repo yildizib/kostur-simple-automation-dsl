@@ -1,6 +1,6 @@
 # Documents of Koştur
 
-> Status: 0.1 works: checking, trying out, debugging, running, approving later, scheduling (macOS and Linux) and the standard libraries are ready. Real e-mail is sent with `Import smtp`.
+> Status: 0.1 works: checking, trying out, debugging, running, approving later, scheduling (macOS and Linux) and the standard libraries are ready. `Draft email` shows or writes e-mails, `Send email` really sends them.
 
 Setup and first try, from the root of the project:
 

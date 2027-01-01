@@ -174,12 +174,12 @@ Written in `Add`.
 2. **First compute, then take effect.** `Save` and sending are applied in order after all steps have been computed
    successfully. If there is an error while computing, no file is written.
 3. **Permission:** a file or e-mail that is not on the `Use` line cannot be reached. A library cannot give itself permission, and it names no file: every file stands in the task.
-4. **Approval:** `Send email` does not run without approval. `Draft email` asks nothing, because it sends nothing. `Save` asks if it would write over an existing file that is not `as output`; the old file of an `as output` moves to the folder `old`.
+4. **Approval:** `Send email` asks before it sends, unless the task has the line `Send without asking` ([below](#sending-without-a-question)). `Draft email` asks nothing, because it sends nothing. `Save` asks if it would write over an existing file that is not `as output`; the old file of an `as output` moves to the folder `old`.
    If the question cannot be asked, the answer counts as "no".
 5. **The source is protected:** `Save` cannot write to a file that the task opens or matches with.
 6. **Everything skipped is told:** an empty address, a record without a match, an e-mail that was sent before.
 
-`Send email` really sends ([libraries.md](libraries.md#e-mail-draft-email-and-send-email)); it is written the same way in `Use` and after `Ask me before`.
+`Send email` really sends ([libraries.md](libraries.md#e-mail-draft-email-and-send-email)); it is written the same way in `Use` and after `Ask me before`; on the line `Send without asking` only the channel is written, `email`.
 After `Send email` the line says how often the same person may get it: `once per Fatura No`, `once per E-posta every 7 days`, or `every time`. Without it the task is refused.
 
 - **The days count from the day in `When`.** With `When every Monday at 09:00` and `every 7 days`, a computer that was off on Monday, or an approval on Thursday, does not make the next Monday skip.
