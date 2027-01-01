@@ -53,6 +53,9 @@ jobs:
           for task in samples/*/*/*.task; do
             echo "== $task"
             clean/bin/kostur check "$task"
+            # The tasks of the company read each other's files, so each one runs before the next is checked.
+            # The sixth sends e-mail and is only checked.
+            case "$(basename "$task")" in [1-5]-*) clean/bin/kostur run "$task" ;; esac
           done
           clean/bin/kostur try samples/en/basics/debt-report.task
       - name: Try the install script
