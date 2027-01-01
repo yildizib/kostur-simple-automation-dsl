@@ -89,7 +89,7 @@ Out of scope: A setting for all tasks; a limit for each day.
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/errors.md`, `docs/language/libraries.md`, `docs/language/verbs.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `docs/MEMORY.md`, `docs/architecture/adr/0005-send-without-asking.md`, `README.md`, `samples/`
 
 ## T09 separate-calculation-and-documents
-status: verified | issue: github#112 | branch: feature/E11-T09-separate-calculation-and-documents | pr: | depends: T08
+status: completed | issue: github#112 | branch: feature/E11-T09-separate-calculation-and-documents | pr: #113 (165743f) | depends: T08
 Goal: It is proved for the whole epic that nobody gets a wrong e-mail, a second one, or one without permission.
 - [x] E11-T09-C1: The generated courses cover both ways of repeating, late preparations and approvals, refusals, changed tasks, new addresses, the limit, and addresses in different case; each is counted, and none is missing.
 - [x] E11-T09-C2: The generated courses equal a separate calculation (E11-C1), and sending stopped at every point sends nothing twice (E11-C2).
