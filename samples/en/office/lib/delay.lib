@@ -1,0 +1,10 @@
+Library delay
+
+# how many days late on a given day: today for a weekly list, the last day of the month for a closing
+Step     Late
+  due   column
+  on    date
+  days  new column
+Do
+  Keep     due before on
+  Add      days: on - due

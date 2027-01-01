@@ -1,0 +1,10 @@
+Library gecikme
+
+# verilen günde kaç gün gecikmiş: haftalık listede bugün, ay kapanışında ayın son günü
+Step     Geciken
+  vade   column
+  gunde  date
+  gun    new column
+Do
+  Keep     vade before gunde
+  Add      gun: gunde - vade
