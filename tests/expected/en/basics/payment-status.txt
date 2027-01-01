@@ -8,12 +8,12 @@ It may use: invoices.xlsx
 
 Steps:
   - invoices.xlsx is opened.
-  - For each Paid, the number of rows is written to the column 'count'.
+  - For each Paid, the number of rows is written to the column 'count'; only these columns remain.
   - The table is shown on the screen.
 
 === try
 line   7  invoices.xlsx is opened.  → 7 rows
-line   8  For each Paid, the number of rows is written to the column 'count'.  → 2 rows
+line   8  For each Paid, the number of rows is written to the column 'count'; only these columns remain.  → 2 rows
 Paid  count
 ----  -----
 no        6

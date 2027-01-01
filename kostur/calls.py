@@ -138,7 +138,7 @@ class SendStep:
             key = key_text(value)
             if key in found:
                 raise Fault("K505", f"The value {key} of '{step.once_per}' is in two rows ({found[key].place()}; {row.place()}). "
-                                    f"Join them into one row first: Total <column> by {step.once_per}, ...")
+                                    f"Join them into one row first: Total <column> by {step.once_per}, ... as <new-column>")
             found[key] = row
         for row, fields in ready:
             if row.values[step.once_per] is None:

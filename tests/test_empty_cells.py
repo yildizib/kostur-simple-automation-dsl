@@ -145,7 +145,7 @@ def test_e09_t04_c5_many_rows_are_shortened():
 
 def test_e09_t04_c5_rows_that_were_put_together_are_shortened_too():
     table = ["city|amount|code"] + [f"{'Van' if n % 2 else ''}|1|{n}" for n in range(8)]
-    compiled, _, _ = world(table).compute(task("Open a.mem\nCount by city\nKeep city is Van"))
+    compiled, _, _ = world(table).compute(task("Open a.mem\nCount by city as n\nKeep city is Van"))
     assert "a.mem row 2, a.mem row 4, a.mem row 6 and 1 more rows" in compiled.report.sorted()[0].message
 
 

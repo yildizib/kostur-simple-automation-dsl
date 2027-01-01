@@ -4,7 +4,7 @@ from ..schema import TEXT
 from ..text import cut_at_by, parse_columns, parse_name
 from ..values import render
 from .base import Verb, check_columns
-from .total import grouped
+from .groups import grouped
 
 
 class Join(Verb):

@@ -2,44 +2,47 @@ from decimal import Decimal
 from functools import reduce
 
 from .. import ast
+from ..empty import are_empty, count_rows, places
 from ..errors import Fault
 from ..schema import EMPTY, NUMBER, TYPE_NAMES, UNKNOWN
-from ..table import Row, Table, group_key
-from ..text import cut_at_by, parse_columns, parse_name
 from ..values import NUMBERS
-from .base import Verb, check_columns
-
-
-def grouped(table, groups, column, value_of):
-    """One row per distinct group, in order of first appearance."""
-    found = {}
-    for row in table.rows:
-        found.setdefault(tuple(group_key(row.values[g]) for g in groups), []).append(row)
-    rows = [Row({**{g: members[0].values[g] for g in groups}, column: value_of(members)},
-                frozenset().union(*(m.origin for m in members))) for members in found.values()]
-    return Table(tuple(groups) + (column,), tuple(rows))
+from .base import Verb
+from .groups import check_grouped, each, grouped, left, parse_grouped
 
 
 class Total(Verb):
-    name, usage, node = "Total", "Total <column> by <column>, ...", ast.Total
+    name, usage, node = "Total", "Total <column> by <column>, ... as <new-column>  or  Total <column> as <new-column>", ast.Total
+    what, done = "total", "totalled"
 
     def parse(self, src, line):
-        column, groups = cut_at_by(src, self.usage)
-        return ast.Total(parse_name(column), tuple(parse_columns(groups)), line=line)
+        return self.node(*parse_grouped(src, self), line=line)
 
     def check(self, step, schema, ctx):
         kind = schema.unmixed(step.column)
         if kind not in (NUMBER, EMPTY, UNKNOWN):
-            raise Fault("K303", f"The column '{step.column}' is {TYPE_NAMES[kind]}; only numbers can be totalled.")
-        check_columns(step.groups, schema, " in 'by'")
+            raise Fault("K303", f"The column '{step.column}' is {TYPE_NAMES[kind]}; only numbers can be {self.done}.")
         if step.column in step.groups:
-            raise Fault("K308", f"'{step.column}' is both totalled and grouped.")
-        return schema.only(step.groups).adding(step.column, NUMBER)
+            raise Fault("K308", f"'{step.column}' is both {self.done} and grouped.")
+        check_grouped(step.groups, step.name, schema)
+        return schema.only(step.groups).adding(step.name, NUMBER)
 
     def run(self, step, table, ctx):
-        def total(members):
-            return reduce(NUMBERS.add, (m.values[step.column] for m in members if m.values[step.column] is not None), Decimal(0))
-        return grouped(table, step.groups, step.column, total)
+        self._notice_empty(step, [row for row in table.rows if row.values[step.column] is None], ctx)
+        return grouped(table, step.groups, step.name,
+                       lambda members: self.of([m.values[step.column] for m in members if m.values[step.column] is not None]))
+
+    @staticmethod
+    def of(numbers):
+        return reduce(NUMBERS.add, numbers, Decimal(0))
+
+    def _notice_empty(self, step, rows, ctx):
+        if not rows:
+            return
+        message = (f"{count_rows(rows, was=True)} left out of the {self.what} '{step.name}' "
+                   f"because {are_empty([step.column])}: {places(rows)}.")
+        if not ctx.report.frames:
+            message += f" If an empty cell means 0, write this line first: Fill {step.column.written} with 0"
+        ctx.add("B11", message)
 
     def explain(self, step, today):
-        return f"For each {', '.join(step.groups)}, '{step.column}' is totalled; only these columns remain."
+        return f"{each(step.groups)}, the {self.what} of '{step.column}' is written to the column '{step.name}'; {left(step.groups)}."

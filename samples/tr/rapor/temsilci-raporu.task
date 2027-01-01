@@ -8,7 +8,7 @@ Do
   Keep   Ödendi is hayır
   Keep   Vade Tarihi before today
   Match  with müşteriler.xlsx by Müşteri Kodu
-  Total  Tutar by Temsilci
+  Total  Tutar by Temsilci as Tutar
   Sort   by Tutar, highest first
   Show
   Save   as temsilci-raporu.xlsx

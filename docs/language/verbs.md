@@ -1,6 +1,6 @@
 # Verb reference
 
-The core has 15 verbs. Each one takes the current table and leaves a new table.
+The core has 16 verbs. Each one takes the current table and leaves a new table.
 General rules: [overview.md](overview.md) · Exact behaviour: [spec.md](spec.md), section 11
 
 | Verb | What it does | Similar in Excel |
@@ -16,7 +16,8 @@ General rules: [overview.md](overview.md) · Exact behaviour: [spec.md](spec.md)
 | [Choose](#choose) | writes a value depending on the case | nested IF |
 | [Sort](#sort) | sorts | sort |
 | [Total](#total) | groups and adds up | pivot table |
-| [Count](#count) | groups and counts | pivot table |
+| [Average](#average) | groups and takes the average | pivot table |
+| [Count](#count) | groups and counts the rows | pivot table |
 | [Join](#join) | joins the values of a group into one text | TEXTJOIN |
 | [Show](#show) | shows the table on the screen | - |
 | [Save](#save) | saves to a new file | save as |
@@ -138,7 +139,7 @@ Add mesaj: "Sayın {Müşteri}, {Tutar} TL ödemeniz gecikti."
 - The name of an existing column cannot be used; values do not change, a new column is added.
 - A date plus or minus `<n> days` is a date. The word `days` is required, and `n` is a fixed whole number. There are no weeks or months: two weeks are `14 days`.
 - `month of <date column>` gives `2027-03` and `year of <date column>` gives `2027`. Both are text, so sorting follows the calendar and two years do not mix:
-  `Total Tutar by ay`.
+  `Total Tutar by ay as Tutar`.
 
 ## Choose
 
@@ -173,21 +174,37 @@ Sort by <column>, highest first
 ## Total
 
 ```
-Total <number-column> by <column>, <column>
+Total <number-column> by <column>, <column> as <new-column>
+Total <number-column> as <new-column>
 ```
 
 - One row remains for every group. The result has **only the `by` columns and the total**.
   Every column needed in a later step (for example `E-posta` if you will send e-mail) is written in the `by` list.
-- The total has the same name as the column that is added up. Empty cells are not part of the total.
+- You give the total its name after `as`. It may be the name of the column that is added up: `Total Tutar by Müşteri as Tutar`. It cannot be one of the `by` columns.
+- Without `by` the whole table is added up into one row: `Total Tutar as Genel Toplam`.
+- Empty cells are not part of the total; the run names their rows. If all cells of a group are empty, its total is 0.
 - Rows with an empty key form a group of their own.
+
+## Average
+
+```
+Average <number-column> by <column>, <column> as <new-column>
+Average <number-column> as <new-column>
+```
+
+- Written like `Total`: `Average Tutar by Müşteri as Ortalama Tutar`.
+- Empty cells are left out and do not count as 0; the run names their rows. If an empty cell means 0, write `Fill Tutar with 0` first.
+- If all cells of a group are empty, its average is empty.
 
 ## Count
 
 ```
-Count by <column>, <column>
+Count by <column>, <column> as <new-column>
+Count as <new-column>
 ```
 
-- One row remains for every group. The result column is called `count`.
+- One row remains for every group, with the number of its rows. Rows with empty cells are counted too.
+- Without `by` the result is one row with the number of all rows: `Count as Fatura Sayısı`.
 
 ## Join
 

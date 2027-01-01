@@ -11,7 +11,7 @@ Steps:
   - Only these rows remain: Paid is no.
   - Only these rows remain: Due Date is before today.
   - The information of the row with the same 'Customer Code' is added from customers.xlsx.
-  - For each Representative, 'Amount' is totalled; only these columns remain.
+  - For each Representative, the total of 'Amount' is written to the column 'Amount'; only these columns remain.
   - Sorted by the column 'Amount', largest first.
   - The table is shown on the screen.
   - The table is saved to the file representative-report.xlsx.
@@ -21,7 +21,7 @@ line   7  invoices.xlsx is opened.  → 7 rows
 line   8  Only these rows remain: Paid is no.  → 6 rows
 line   9  Only these rows remain: Due Date is before today.  → 5 rows
 line  10  The information of the row with the same 'Customer Code' is added from customers.xlsx.  → 5 rows
-line  11  For each Representative, 'Amount' is totalled; only these columns remain.  → 3 rows
+line  11  For each Representative, the total of 'Amount' is written to the column 'Amount'; only these columns remain.  → 3 rows
 line  12  Sorted by the column 'Amount', largest first.  → 3 rows
 Representative     Amount
 --------------  ---------

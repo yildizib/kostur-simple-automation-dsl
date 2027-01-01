@@ -6,6 +6,6 @@ Use      faturalar.xlsx, borçlar.xlsx
 Do
   Open   faturalar.xlsx
   Keep   Ödendi is hayır
-  Total  Tutar by Müşteri Kodu
+  Total  Tutar by Müşteri Kodu as Tutar
   Sort   by Tutar, highest first
   Save   as borçlar.xlsx

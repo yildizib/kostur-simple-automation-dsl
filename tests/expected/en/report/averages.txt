@@ -1,0 +1,64 @@
+=== check
+No errors.
+
+=== explain
+Average invoice of each customer, and two totals
+
+It may use: payments.csv, averages.csv
+
+Steps:
+  - payments.csv is opened.
+  - For each Customer, the average of 'Amount' is written to the column 'Average Invoice'; only these columns remain.
+  - Sorted by the column 'Average Invoice', largest first.
+  - The table is saved to the file averages.csv.
+  - payments.csv is opened.
+  - For the whole table, the total of 'Paid Amount' is written to the column 'Total Paid'; only this one row remains.
+  - The table is shown on the screen.
+  - payments.csv is opened.
+  - For the whole table, the number of rows is written to the column 'Number of Invoices'; only this one row remains.
+  - The table is shown on the screen.
+
+=== try
+line   7  payments.csv is opened.  → 10 rows
+line   8  For each Customer, the average of 'Amount' is written to the column 'Average Invoice'; only these columns remain.  → 4 rows
+line   9  Sorted by the column 'Average Invoice', largest first.  → 4 rows
+line  10  The table is saved to the file averages.csv.  → 4 rows
+line  13  payments.csv is opened.  → 10 rows
+line  14  For the whole table, the total of 'Paid Amount' is written to the column 'Total Paid'; only this one row remains.  → 1 rows
+Total Paid
+----------
+ 12,290.50
+line  15  The table is shown on the screen.  → 1 rows
+line  17  payments.csv is opened.  → 10 rows
+line  18  For the whole table, the number of rows is written to the column 'Number of Invoices'; only this one row remains.  → 1 rows
+Number of Invoices
+------------------
+                10
+line  19  The table is shown on the screen.  → 1 rows
+
+If it had run:
+- 4 rows will be written to averages.csv
+
+Notices:
+Line 14: 3 rows were left out of the total 'Total Paid' because 'Paid Amount' is empty: payments.csv rows 4, 7, 10. If an empty cell means 0, write this line first: Fill Paid Amount with 0 [B11]
+
+This was a rehearsal; nothing changed.
+
+=== run
+Total Paid
+----------
+ 12,290.50
+Number of Invoices
+------------------
+                10
+Line 14: 3 rows were left out of the total 'Total Paid' because 'Paid Amount' is empty: payments.csv rows 4, 7, 10. If an empty cell means 0, write this line first: Fill Paid Amount with 0 [B11]
+
+Done:
+- averages.csv written (4 rows)
+
+=== averages.csv
+Customer,Average Invoice
+Oak Market,2650
+Hill Hotel,2493.333333333333333333333333
+Vera Foods,2150.25
+Lake Cafe,550.375

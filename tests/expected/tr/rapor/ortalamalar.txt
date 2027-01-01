@@ -1,0 +1,64 @@
+=== check
+No errors.
+
+=== explain
+Her müşterinin ortalama faturası ve iki toplam
+
+It may use: ödemeler.csv, ortalamalar.csv
+
+Steps:
+  - ödemeler.csv is opened.
+  - For each Müşteri, the average of 'Tutar' is written to the column 'Ortalama Fatura'; only these columns remain.
+  - Sorted by the column 'Ortalama Fatura', largest first.
+  - The table is saved to the file ortalamalar.csv.
+  - ödemeler.csv is opened.
+  - For the whole table, the total of 'Ödenen' is written to the column 'Toplam Ödenen'; only this one row remains.
+  - The table is shown on the screen.
+  - ödemeler.csv is opened.
+  - For the whole table, the number of rows is written to the column 'Fatura Sayısı'; only this one row remains.
+  - The table is shown on the screen.
+
+=== try
+line   7  ödemeler.csv is opened.  → 10 rows
+line   8  For each Müşteri, the average of 'Tutar' is written to the column 'Ortalama Fatura'; only these columns remain.  → 4 rows
+line   9  Sorted by the column 'Ortalama Fatura', largest first.  → 4 rows
+line  10  The table is saved to the file ortalamalar.csv.  → 4 rows
+line  13  ödemeler.csv is opened.  → 10 rows
+line  14  For the whole table, the total of 'Ödenen' is written to the column 'Toplam Ödenen'; only this one row remains.  → 1 rows
+Toplam Ödenen
+-------------
+    12.290,50
+line  15  The table is shown on the screen.  → 1 rows
+line  17  ödemeler.csv is opened.  → 10 rows
+line  18  For the whole table, the number of rows is written to the column 'Fatura Sayısı'; only this one row remains.  → 1 rows
+Fatura Sayısı
+-------------
+           10
+line  19  The table is shown on the screen.  → 1 rows
+
+If it had run:
+- 4 rows will be written to ortalamalar.csv
+
+Notices:
+Line 14: 3 rows were left out of the total 'Toplam Ödenen' because 'Ödenen' is empty: ödemeler.csv rows 4, 7, 10. If an empty cell means 0, write this line first: Fill Ödenen with 0 [B11]
+
+This was a rehearsal; nothing changed.
+
+=== run
+Toplam Ödenen
+-------------
+    12.290,50
+Fatura Sayısı
+-------------
+           10
+Line 14: 3 rows were left out of the total 'Toplam Ödenen' because 'Ödenen' is empty: ödemeler.csv rows 4, 7, 10. If an empty cell means 0, write this line first: Fill Ödenen with 0 [B11]
+
+Done:
+- ortalamalar.csv written (4 rows)
+
+=== ortalamalar.csv
+Müşteri;Ortalama Fatura
+Meşe Market;2650
+Tepe Otel;2493,333333333333333333333333
+Aydın Gıda;2150,25
+Göl Kafe;550,375

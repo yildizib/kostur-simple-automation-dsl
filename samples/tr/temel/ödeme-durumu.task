@@ -5,5 +5,5 @@ Use      faturalar.xlsx
 
 Do
   Open   faturalar.xlsx
-  Count  by Ödendi
+  Count  by Ödendi as adet
   Show
