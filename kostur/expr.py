@@ -1,10 +1,11 @@
 """Strings, templates, conditions and expressions (spec 3.3, 4.1, 9)."""
 import re
+from decimal import Decimal
 
-from .ast import BinOp, Comparison, Field, Joined, Literal, Template
+from .ast import BinOp, Comparison, DatePart, Days, Field, Joined, Literal, Template
 from .errors import SyntaxFault
 from .text import OPERATORS, Src, parse_name
-from .values import PERIODS, looks_like_thousands, parse_literal, parse_period
+from .values import MAX_DAYS, PERIODS, looks_like_thousands, parse_literal, parse_period
 
 _ESCAPES = {'""': '"', r"\n": "\n", r"\\": "\\"}
 _MAX_DEPTH = 100
@@ -52,6 +53,37 @@ def _literal(raw, notes):
         whole = raw.replace(".", "")
         notes.append(("U03", f"'{raw}' here means {raw.replace('.', ',')}; if you meant {whole}, write '{whole}'."))
     return Literal(value, raw)
+
+
+def parse_result(src):
+    """What a line of `Choose` gives: a text in quotes or a number."""
+    if src.quoted is not None:
+        return parse_template(src.quoted)
+    literal = _literal(src.text, src.notes)
+    if isinstance(literal.value, Decimal):
+        return Literal(literal.value, literal.raw, given=True)
+    text = f'"{src.text}"' if src and '"' not in src.text else '"<text>"'
+    raise SyntaxFault("K203", f"A line of Choose begins with a text in quotes, such as {text}, or with a number.")
+
+
+def parse_filling(src):
+    """The fixed value of `Fill`."""
+    if src.quoted is not None:
+        parts = parse_template(src.quoted).parts
+        if any(isinstance(p, Field) for p in parts):
+            raise SyntaxFault("K203", f"Fill takes a fixed value, not a text with a column in it: {src.text}")
+        text = "".join(parts).strip()
+        if not text:
+            raise SyntaxFault("K203", "An empty cell cannot be filled with an empty text.")
+        return Literal(text, text, quoted=True)
+    if '"' in src.text:
+        raise SyntaxFault("K203", f"There is extra text next to the quoted value: {src.text}")
+    if src.text.startswith("["):
+        raise SyntaxFault("K203", f"Fill takes a fixed value, not the column {src.text}.")
+    literal = _literal(src.text, src.notes)
+    if isinstance(literal.value, str) and re.search(r"[,:(){}]", src.text):
+        raise SyntaxFault("K112", f'Write this value in quotes: "{src.text}"')
+    return literal
 
 
 # Conditions
@@ -303,6 +335,14 @@ class _Tokens:
 
 
 def _operand(src):
+    if m := re.match(r"(month|year) of(?: |$)", src.mask):
+        if not (column := src[m.end():].strip()):
+            raise SyntaxFault("K203", f"After '{m[1]} of' the name of a date column is written.")
+        return DatePart(m[1], parse_name(column))
+    if m := re.fullmatch(r"([0-9]+) days", src.mask):
+        if len(m[1]) > 9 or int(m[1]) > MAX_DAYS:
+            raise SyntaxFault("K110", f"'{src.text}' goes beyond the calendar.")
+        return Days(int(m[1]), src.text)
     if not src.text.startswith("["):
         literal = _literal(src.text, src.notes)
         if not isinstance(literal.value, str):

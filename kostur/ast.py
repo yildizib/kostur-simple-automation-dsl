@@ -37,7 +37,7 @@ class Literal:
     value: Any
     raw: str
     quoted: bool = False
-    given: bool = False  # the value of a library parameter; it cannot be meant as a column
+    given: bool = False  # a library parameter or a number of `Choose`; it cannot be meant as a column
 
     @property
     def written(self):
@@ -51,6 +51,20 @@ class BinOp:
     op: str
     left: Any
     right: Any
+
+
+@dataclass(frozen=True)
+class DatePart:
+    """`month of <column>` or `year of <column>`."""
+    unit: str  # "month" | "year"
+    column: Name
+
+
+@dataclass(frozen=True)
+class Days:
+    """`<n> days`, added to a date or taken from it."""
+    count: int
+    raw: str
 
 
 @dataclass(frozen=True)
@@ -130,6 +144,12 @@ class Remove(Step):
 
 
 @dataclass(frozen=True)
+class Fill(Step):
+    column: Name
+    value: Literal
+
+
+@dataclass(frozen=True)
 class Add(Step):
     name: Name
     value: Any
@@ -139,7 +159,7 @@ class Add(Step):
 class Choose(Step):
     name: Name
     cases: tuple
-    default: Template
+    default: Template | Literal
 
 
 @dataclass(frozen=True)

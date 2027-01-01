@@ -1,0 +1,53 @@
+=== check
+No errors.
+
+=== explain
+Reminder dates and late fees
+
+It may use: payments.csv, reminder-dates.csv
+
+Steps:
+  - payments.csv is opened.
+  - Empty cells in the column 'Paid Amount' become 0.
+  - The column 'rest' is added: Amount - Paid Amount.
+  - Only these rows remain: rest is over 0.
+  - The column 'rate' is chosen: Due Date is before 30 days ago then 0.05; Due Date is before today then 0.02; if none applies, 0.
+  - The column 'late fee' is added: rest * rate.
+  - The column 'remind on' is added: Due Date - 3 days.
+  - The column 'month' is added: month of Due Date.
+  - Only these columns remain: Invoice No, Customer, rest, late fee, Due Date, remind on, month.
+  - Sorted by the column 'month', smallest first.
+  - The table is saved to the file reminder-dates.csv.
+
+=== try
+line   7  payments.csv is opened.  → 10 rows
+line   9  Empty cells in the column 'Paid Amount' become 0.  → 10 rows
+line  10  The column 'rest' is added: Amount - Paid Amount.  → 10 rows
+line  11  Only these rows remain: rest is over 0.  → 7 rows
+line  12  The column 'rate' is chosen: Due Date is before 30 days ago then 0.05; Due Date is before today then 0.02; if none applies, 0.  → 7 rows
+line  16  The column 'late fee' is added: rest * rate.  → 7 rows
+line  17  The column 'remind on' is added: Due Date - 3 days.  → 7 rows
+line  18  The column 'month' is added: month of Due Date.  → 7 rows
+line  19  Only these columns remain: Invoice No, Customer, rest, late fee, Due Date, remind on, month.  → 7 rows
+line  20  Sorted by the column 'month', smallest first.  → 7 rows
+line  21  The table is saved to the file reminder-dates.csv.  → 7 rows
+
+If it had run:
+- 7 rows will be written to reminder-dates.csv
+
+This was a rehearsal; nothing changed.
+
+=== run
+
+Done:
+- reminder-dates.csv written (7 rows)
+
+=== reminder-dates.csv
+Invoice No,Customer,rest,late fee,Due Date,remind on,month
+P-10,Hill Hotel,600,30,11/18/2026,11/15/2026,2026-11
+P-02,Oak Market,1400,28,12/12/2026,12/09/2026,2026-12
+P-03,Hill Hotel,780,15.6,12/20/2026,12/17/2026,2026-12
+P-05,Lake Cafe,60.75,0,12/31/2026,12/28/2026,2026-12
+P-06,Oak Market,1900,0,01/07/2027,01/04/2027,2027-01
+P-07,Hill Hotel,200,0,01/14/2027,01/11/2027,2027-01
+P-09,Vera Foods,3100.25,0,01/30/2027,01/27/2027,2027-01

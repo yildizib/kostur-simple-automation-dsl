@@ -1,0 +1,21 @@
+Hatırlatma günleri ve gecikme bedeli
+
+Import   csv, tr
+Use      ödemeler.csv, hatırlatma-günleri.csv
+
+Do
+  Open   ödemeler.csv
+  # boş ödenen tutar, henüz hiç ödeme yapılmadığını gösterir
+  Fill   Ödenen with 0
+  Add    kalan: Tutar - Ödenen
+  Keep   kalan over 0
+  Choose oran
+    0.05  when Vade Tarihi before 30 days ago
+    0.02  when Vade Tarihi before today
+    0     otherwise
+  Add    gecikme bedeli: kalan * oran
+  Add    hatırlatma: Vade Tarihi - 3 days
+  Add    ay: month of Vade Tarihi
+  Only   Fatura No, Müşteri, kalan, gecikme bedeli, Vade Tarihi, hatırlatma, ay
+  Sort   by ay
+  Save   as hatırlatma-günleri.csv

@@ -11,7 +11,7 @@ from enum import Enum
 from .errors import SyntaxFault
 
 NUMBERS = Context(prec=28, rounding=ROUND_HALF_EVEN)
-_MAX_DAYS_AGO = 100_000
+MAX_DAYS = 100_000
 
 
 class Kind(Enum):
@@ -122,7 +122,7 @@ def parse_literal(raw):
     if raw == "today":
         return RelativeDay(0)
     if m := re.fullmatch(r"([0-9]+) days ago", raw):
-        if len(m[1]) > 9 or int(m[1]) > _MAX_DAYS_AGO:
+        if len(m[1]) > 9 or int(m[1]) > MAX_DAYS:
             raise SyntaxFault("K110", f"'{raw}' is not a date on the calendar.")
         return RelativeDay(int(m[1]))
     try:
@@ -145,7 +145,7 @@ def parse_period(raw):
         return Period(*raw.split())
     if not (m := re.fullmatch(r"(last|next) ([0-9]+) days", raw)) or not int(m[2][:20]):
         return None
-    if len(m[2]) > 9 or int(m[2]) > _MAX_DAYS_AGO:
+    if len(m[2]) > 9 or int(m[2]) > MAX_DAYS:
         raise SyntaxFault("K110", f"'{raw}' goes beyond the calendar.")
     return Period(m[1], "days", int(m[2]))
 

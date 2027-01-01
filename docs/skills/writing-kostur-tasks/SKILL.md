@@ -72,8 +72,9 @@ The only pattern for `Problem` is the one in the template. The `When` patterns a
 | `Call it <given-name>` | later return with `Open <given-name>` |
 | `Match with <file \| given-name> by <column>` | the column must have the same name in both tables; a key cannot repeat in the other table. If the names differ, copy first: `Add No: [Tedarikçi No]`, then `by No`. A row without a counterpart stays, its incoming columns are empty |
 | `Keep <condition>` / `Remove <condition>` | filters rows |
+| `Fill <column> with <value>` | only the empty cells; a fixed value of the type of the column. Write it only if the person says that empty means that value |
 | `Add <new-column>: <expression \| "template">` | the name of an existing column cannot be used. Row amount: `Add tutar: Adet * Birim Fiyat` |
-| `Choose <new-column>` + option lines | the first match wins; `otherwise` is last and required |
+| `Choose <new-column>` + option lines | the first match wins; `otherwise` is last and required. Every line gives a text in quotes, or every line gives a number without quotes for calculating: `0.05 when Tutar over 10000`, `0 otherwise`; a rate of 5% is `0.05` |
 | `Sort by <column>[, highest first]` | if not written, small to large, old to new; empty ones last |
 | `Total <column> by <column>, ...` | only the `by` columns and the total remain; rows with an empty `by` value also form a group |
 | `Count by <column>, ...` | only the `by` columns and `count` remain |
@@ -169,7 +170,9 @@ driver; do not invent the name of a driver that does not exist, tell the person 
   `in last 30 days` (U04 in a monthly task). For "not in it" use `Remove`. In a task with `every weekday`, `is today` misses the weekend (U04).
 - Yes/no: `yes`, `no`.
 - Number: `1250.50`. A decimal point, no thousands separator.
-- Calculation: `+ - * /` and parentheses, with a space on both sides. `date - date` gives the number of days; a number is not added to a date.
+- Calculation: `+ - * /` and parentheses, with a space on both sides. `date - date` gives the number of days; `Vade - 3 days` gives a date (the word `days`, a fixed whole number;
+  two weeks are `14 days`, there are no months).
+- Per month or year: first `Add ay: month of Tarih` (`2027-03`) or `Add yıl: year of Tarih` (`2027`), then `Total Tutar by ay`. Both are text. Only in `Add`, not in a condition or after `by`.
 - Text: `"Sayın {Müşteri}"`; `""` for a quote, `\n` for a new line.
 - A column whose name contains `by`, `to`, `is`, `and`, `or`, `in`, `at`, `as`, `per`, `from`, `until`, a comma or a colon: `[Paid by]`, `[Check in]`. Names with parentheses in a condition or calculation too: `[Tutar (TL)]`.
 - A value with a comma, a parenthesis, `and`, `or` or an operator goes in quotes: `Ünvan is "Ak ve Oğlu (Van)"`.

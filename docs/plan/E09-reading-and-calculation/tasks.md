@@ -45,7 +45,7 @@ Out of scope: The place of the notices on the approval screen (E11); the notices
 Documents: `docs/language/spec.md`, `docs/language/verbs.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `tests/expected/`, `samples/`
 
 ## T05 fill-and-calculate
-status: planned | issue: | branch: | pr: | depends: T04
+status: in_progress | issue: github#65 | branch: feature/E09-T05-fill-and-calculate | pr: | depends: T04
 Goal: A person fills empty cells, gives a rate by a condition and calculates with dates, each in one line.
 - [ ] E09-T05-C1: `Fill <column> with <value>` fills only the empty cells; a value of another type than the column is K303.
 - [ ] E09-T05-C2: `Choose` with unquoted numbers gives a number column that can be calculated with; numbers and texts in one `Choose` are an error.
