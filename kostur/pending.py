@@ -23,6 +23,7 @@ def path_of(name):
 @dataclass(frozen=True)
 class Waiting:
     day: date
+    planned: date  # spec 13.3
     title: str
     digest: str
     libs: tuple  # the lib/ files the task loaded
@@ -77,7 +78,8 @@ def summary(waiting):
 
 
 def _encode(waiting):
-    return {"day": waiting.day.isoformat(), "title": waiting.title, "digest": waiting.digest, "libs": list(waiting.libs),
+    return {"day": waiting.day.isoformat(), "planned": waiting.planned.isoformat(),
+            "title": waiting.title, "digest": waiting.digest, "libs": list(waiting.libs),
             "format": asdict(waiting.fmt), "notices": list(waiting.notices), "failure": list(waiting.failure),
             "effects": [_encode_effect(effect) for effect in waiting.effects]}
 
@@ -118,7 +120,8 @@ def _decode_value(kind, value):
 
 def _decode(data, drivers):
     fmt = Format(**data["format"])
-    return Waiting(date.fromisoformat(data["day"]), _text(data["title"]), _text(data["digest"]), tuple(map(_text, data["libs"])), fmt,
+    return Waiting(date.fromisoformat(data["day"]), date.fromisoformat(data["planned"]),
+                   _text(data["title"]), _text(data["digest"]), tuple(map(_text, data["libs"])), fmt,
                    tuple(map(_text, data["notices"])), tuple(map(_text, data["failure"])),
                    tuple(_decode_effect(effect, fmt, drivers) for effect in data["effects"]))
 

@@ -150,7 +150,7 @@ class SendStep:
             if row.values[step.once_per] is None:
                 continue
             key = key_text(row.values[step.once_per])
-            if ctx.history.already_sent(identity_of(ctx.title, step), key, ctx.today, step.every_days):
+            if ctx.history.already_sent(identity_of(ctx.title, step), key, ctx.planned, step.every_days):
                 sent_before.append(key)
             else:
                 result.append((row, fields, key))

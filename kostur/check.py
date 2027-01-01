@@ -3,8 +3,9 @@ from . import ast
 from .calls import CalculateStep, DraftStep, SendStep
 from .errors import Fault
 from .evaluate import comparisons
-from .history import identity_of
+from .history import History, identity_of
 from .lines import parameter_name
+from .parser import parse_task
 from .program import Calculate, Draft, Group, Send, file_written, walk
 from .schema import Schema
 from .values import Period, RelativeDay
@@ -23,7 +24,7 @@ def check_rules(program, folder, report):
 class _Rules:
     def __init__(self, task, steps, folder, report):
         self.task, self.steps, self.report = task, steps, report
-        self.identity = folder.identity
+        self.folder, self.identity = folder, folder.identity
         self.allowed = {self.identity(u.name) for u in task.uses if u.kind == "file"}
         self.folders = {self._place(u.every) for u in task.uses if u.every}  # what `every` lets the task read
         self.roles = {}  # identity -> the first `Use` entry that gives the file a role
@@ -52,6 +53,7 @@ class _Rules:
         self._starts_with_open(top)
         sends = [(s, f) for s, f in self.steps if isinstance(s, Send)]
         self._sends(sends)
+        self._lost_history(sends)
         self._drafts()
         self._files()
         self._missed_days()
@@ -77,6 +79,26 @@ class _Rules:
             if identity in seen:
                 self.add(step, frames, "K309", f"The same {step.word} step is there twice; their histories would mix.")
             seen.add(identity)
+
+    def _lost_history(self, sends):
+        """U05: a step that sends to everyone again, because its identity changed (spec 13.3)."""
+        history, own = History(self.folder), {identity_of(self.task.title, step) for step, _ in sends}
+        try:
+            if not sends or not history.load():
+                return
+        except Fault:
+            return  # K506 is reported when the task runs
+        titles = _titles(self.folder)
+        for step, frames in sends:
+            new = identity_of(self.task.title, step)
+            if found := history.lost(new, own, titles):
+                old, day = found
+                changed = [f"the task was called '{old.task}'"] if old.task != new.task else []
+                changed += [f"the step said {_rule(old)}"] if old.once_per != new.once_per else []
+                changed += [f"its first field was {old.to}"] if old.to != new.to else []
+                self.add(step, frames, "U05", f"'{step.word}' starts from zero: whoever got it before can get it again. "
+                         f"At the last sending, on {day.isoformat()}, {' and '.join(changed)}. "
+                         "To keep the old history, write it that way again.")
 
     def _drafts(self):
         for step, frames in self.steps:
@@ -151,6 +173,15 @@ class _Rules:
         for approval in self.task.approvals:
             if approval.name not in effects:
                 self.report.add(approval.line, "U01", f"{approval.name} on the Ask me line is never used.")
+
+
+def _titles(folder):
+    """The names of all tasks in the folder."""
+    return {parse_task(folder.read_bytes(name))[0].title for name in folder.files_in("") or [] if name.endswith(".task")}
+
+
+def _rule(identity):
+    return f"once per {identity.once_per}" if identity.once_per else "every time"
 
 
 def _missed(part, days):

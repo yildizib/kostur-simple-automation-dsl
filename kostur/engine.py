@@ -1,7 +1,7 @@
 """Computes every step in memory and queues effects (spec 12.1). Touches nothing outside."""
 from .check import STEP_OF
 from .errors import Fault
-from .history import History
+from .history import History, planned_day
 from .outputs import ASK, KEEP, REPLACE
 from .program import Group
 from .table import Table
@@ -15,6 +15,7 @@ class RunContext:
         self.sources, self.report, self.today = sources, report, today
         self.show, self.tell = show, tell  # a table; a text
         self.history = History(folder)
+        self.planned = planned_day(program.task.when, today)
         self.identity = folder.identity
         self.outputs = {folder.identity(u.name): REPLACE if u.replacing else KEEP for u in program.task.uses if u.role == "output"}
         self.names, self.effects, self.line = {}, [], 0

@@ -6,7 +6,11 @@ from .errors import Fault
 
 
 class DriverFault(Fault):
-    """Raised by a driver to report a specific diagnostic, such as K404."""
+    """Raised by a driver to report a specific diagnostic, such as K404. From `send` it says that the record did not arrive."""
+
+
+class Unclear(DriverFault):
+    """Raised by `send`: nobody knows whether the record arrived (spec 13.3)."""
 
 
 @dataclass(frozen=True)
@@ -18,7 +22,8 @@ class Driver:
     validate(fields) -> error text or None
     prepare(context) -> session with `note` and close(); called before any effect, must not connect
     send(fields, context)                          context: folder, title, today, session
-                                                   DriverFault("B04", ...) skips just this record
+                                                   DriverFault("B04", ...) skips just this record;
+                                                   Unclear("K503", ...) if it may have arrived
     check(constants) -> error text or None
     calculate(fields) -> value                     fields: dict, plus fields.text(name)
     """

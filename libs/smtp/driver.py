@@ -10,7 +10,7 @@ from email.headerregistry import Address
 from email.message import EmailMessage
 from email.utils import localtime, make_msgid, parseaddr
 
-from kostur.drivers import Driver, DriverFault
+from kostur.drivers import Driver, DriverFault, Unclear
 
 SETTINGS = "email.toml"
 PASSWORD = "KOSTUR_SMTP_PASSWORD"
@@ -164,9 +164,12 @@ def send(fields, context):
         raise DriverFault("B04", f"the server did not accept the address {to}: {code} {text.decode('utf-8', 'replace')}") from None
     except smtplib.SMTPResponseException as error:
         text = error.smtp_error.decode("utf-8", "replace") if isinstance(error.smtp_error, bytes) else error.smtp_error
+        if error.smtp_code < 400:  # not a refusal, so the message may have been taken
+            raise Unclear("K503", f"the answer of the server for {to} is not understood; it is not known whether it arrived: "
+                                  f"{error.smtp_code} {text}") from None
         raise _fault(f"the server refused the message to {to}: {error.smtp_code} {text}") from None
     except (OSError, smtplib.SMTPException) as error:
-        raise _fault(f"the connection dropped while sending to {to}; it is not known whether it arrived: {error}") from None
+        raise Unclear("K503", f"the connection dropped while sending to {to}; it is not known whether it arrived: {error}") from None
 
 
 DRIVER = Driver("smtp", params={"to": "text", "subject": "text", "body": "text"}, validate=validate, prepare=prepare, send=send)

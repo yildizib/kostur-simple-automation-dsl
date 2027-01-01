@@ -6,10 +6,11 @@ import threading
 
 
 class SmtpServer:
-    def __init__(self, cert, key, implicit=False, password="gizli", refuse=(), drop_at=None):
+    def __init__(self, cert, key, implicit=False, password="gizli", refuse=(), drop_at=None, answer="250 ok"):
         self.context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         self.context.load_cert_chain(cert, key)
         self.implicit, self.password, self.refuse, self.drop_at = implicit, password, refuse, drop_at
+        self.answer = answer  # to the text of a message
         self.messages, self.connections, self.plain_logins = [], 0, 0
         self.socket = socket.create_server(("127.0.0.1", 0))
         self.port = self.socket.getsockname()[1]
@@ -71,7 +72,7 @@ class SmtpServer:
                     client.close()
                     return
                 self.messages.append((to, body))
-                say("250 ok")
+                say(self.answer)
             elif verb == "QUIT":
                 say("221 bye")
                 return

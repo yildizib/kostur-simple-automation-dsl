@@ -34,14 +34,14 @@ Out of scope: Which day counts and a changed name (T04).
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/verbs.md`, `docs/language/libraries.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `docs/MEMORY.md`, `samples/`
 
 ## T04 history-corrections
-status: planned | issue: | branch: | pr: | depends: T03
+status: in_progress | issue: github#102 | branch: feature/E11-T04-history-corrections | pr: | depends: T03
 Goal: A late approval, a changed name or an interruption makes nobody skipped or sent to twice unnoticed.
 - [ ] E11-T04-C1: `every <n> days` counts from the day planned in `When`, also when the computer prepared later or the approval came later; without a `When` the day of the preparation counts.
 - [ ] E11-T04-C2: When the name of the task, the `once per` column or `to` changed so that the history starts from zero, `check`, `try` and the approval say so and name the old one.
 - [ ] E11-T04-C3: A message is noted before it is handed over; after an interruption at any point it is asked about with the remark that it may have arrived, and is not sent by itself.
 - [ ] E11-T04-C4: A message the server refused clearly is not noted as sent and can be sent again.
 Out of scope: Taking over an old history under a new name.
-Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/errors.md`, `docs/language/examples.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`
+Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/libraries.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `docs/MEMORY.md`
 
 ## T05 if-empty
 status: planned | issue: | branch: | pr: | depends: T02

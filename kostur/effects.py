@@ -44,8 +44,11 @@ class SendEffect:
     identity: Any  # history.Identity
     place: tuple
     every_days: int | None = None
+    unclear: Any = None  # the day of an attempt after which nobody knows whether these records arrived (spec 13.3)
 
     def title(self):
+        if self.unclear:
+            return f"{self.word}: {len(self.messages)} records may have arrived already"
         return f"{self.word}: {len(self.messages)} records will be sent"
 
 

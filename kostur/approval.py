@@ -6,10 +6,10 @@ from . import pending
 from .compiler import compile_task, compute_task
 from .effects import SaveEffect, SendEffect, StoredSave
 from .errors import Fault, Report
-from .history import History, sent_notice
+from .history import History, planned_day, sent_notice
 from .runner import Applier, EffectRunner, yes
 from .trace import describe_effects
-from .values import TR, canonical
+from .values import TR, Format, canonical
 
 
 class NotReady(Exception):
@@ -20,10 +20,11 @@ def prepare(name, task, host):
     """Computes the task, writes what needs no approval and stores the rest. The waiting file of `name` is replaced."""
     env = host.env
     env.lock()
-    report, title, libs, fmt, effects, extra = Report(), name, (), TR, (), []
+    report, title, libs, fmt, effects, extra, planned = Report(), name, (), TR, (), [], env.today()
     try:
         compiled = compile_task(task, host)
         report, libs, fmt, title = compiled.report, compiled.libs, compiled.program.fmt, compiled.program.task.title or name
+        planned = planned_day(compiled.program.task.when, env.today())
         if compiled.ok and (ctx := compute_task(compiled, host)):
             effects = _hold(EffectRunner(compiled.program, ctx, env), ctx.effects)
     except Fault as fault:
@@ -32,7 +33,7 @@ def prepare(name, task, host):
         extra.append(f"Unexpected error: {type(error).__name__}: {error}")
     failure = [str(d) for d in report.errors] + extra
     notices = [str(d) for d in report.sorted() if not d.is_error]
-    waiting = pending.Waiting(env.today(), title, pending.digest(env, task, libs), libs, fmt, tuple(notices), tuple(failure),
+    waiting = pending.Waiting(env.today(), planned, title, pending.digest(env, task, libs), libs, fmt, tuple(notices), tuple(failure),
                               () if failure else tuple(effects))
     pending.write(env, name, waiting)
     return waiting
@@ -59,6 +60,8 @@ class Run:
     title: str
     report: Report
     today: date
+    planned: date
+    fmt: Format
     history: History
 
 
@@ -75,7 +78,7 @@ def approve(name, task, host):
     if waiting.failure:
         raise NotReady("The last preparation failed, there is nothing to approve:\n" + "\n".join(f"  {text}" for text in waiting.failure)
                        + "\nFix the task and prepare it again: kostur prepare")
-    ctx = Run(waiting.title, Report(), env.today(), History(env))
+    ctx = Run(waiting.title, Report(), env.today(), waiting.planned, waiting.fmt, History(env))
     runner = HeldRunner(name, waiting, ctx, env)
     return runner, runner.start()
 
@@ -88,15 +91,14 @@ class HeldRunner(Applier):
         self.name, self.waiting = name, waiting
         self.effects = list(waiting.effects)
         self.unanswered = False  # a question got no answer: there is no terminal
-        self.left = {id(e): [e] if isinstance(e, StoredSave) else list(e.messages) for e in self.effects}
+        self.left = {}  # id of an effect -> what still waits of it
 
     def start(self):
         """Drops what the history already has (B05), shows the notices and applies the rest. True if nothing failed."""
         if not self.effects:
             self.env.show("Nothing is waiting for approval.")
-        for index, effect in enumerate(self.effects):
-            if isinstance(effect, SendEffect):
-                self.effects[index] = self._without_sent(effect)
+        self.effects = self.unclear_apart([self._without_sent(e) if isinstance(e, SendEffect) else e for e in self.effects])
+        self.left = {id(e): [e] if isinstance(e, StoredSave) else list(e.messages) for e in self.effects}
         if self.waiting.notices:
             self.env.show("Notices from the preparation:\n" + "\n".join(self.waiting.notices))
         good = self.apply(self.effects)
@@ -106,13 +108,11 @@ class HeldRunner(Applier):
 
     def _without_sent(self, effect):
         sent = [m.key for m in effect.messages
-                if m.key is not None and self.ctx.history.already_sent(effect.identity, m.key, self.ctx.today, effect.every_days)]
+                if m.key is not None and self.ctx.history.already_sent(effect.identity, m.key, self.ctx.planned, effect.every_days)]
         if not sent:
             return effect
         self.report(effect, "B05", sent_notice(sent))
-        kept = replace(effect, messages=tuple(m for m in effect.messages if m.key not in sent))
-        self.left[id(kept)] = list(kept.messages)
-        return kept
+        return replace(effect, messages=tuple(m for m in effect.messages if m.key not in sent))
 
     def asks(self, effect):
         return True
@@ -125,6 +125,8 @@ class HeldRunner(Applier):
         self.env.show(f"Prepared on {day}:\n{describe_effects([effect], self.env)}\n")
 
     def _refused(self, effect):
+        if super()._refused(effect):
+            return
         answer = self.env.ask(f"{effect.title()}. Delete this? [y/n] ")
         self.unanswered = self.unanswered or answer is None
         if yes(answer):
@@ -138,6 +140,6 @@ class HeldRunner(Applier):
         self._rewrite()
 
     def _rewrite(self):
-        kept = [replace(e, messages=tuple(self.left[id(e)])) if isinstance(e, SendEffect) else e
+        kept = [replace(e, messages=tuple(self.left[id(e)]), unclear=None) if isinstance(e, SendEffect) else e
                 for e in self.effects if self.left[id(e)]]
         pending.write(self.env, self.name, replace(self.waiting, effects=tuple(kept)))

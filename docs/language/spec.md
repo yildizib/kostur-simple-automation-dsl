@@ -521,6 +521,7 @@ All stages run, and everything found is listed in line order, then code order. W
 | A name in `Use` or `Ask me` is never used; an imported library is never used | U01 |
 | `When every month`, and a `Keep` with `in last <n> days`, n from 28 to 31; `in last month` is suggested | U04 |
 | `When every weekday`, and a `Keep` with `is today`; `When every day` and `in last 3 days` are suggested | U04 |
+| A send step starts without a history, and the history holds the same step under an older name (13.3) | U05 |
 
 The file of `Draft ... as` is a `Save` target in these rules.
 
@@ -729,7 +730,7 @@ A task can be prepared while nobody is there and approved later.
   nothing is sent, `prepare` (16.6) is not called and the send history does not change. A send step without records does not wait.
 - What waits is stored complete: for a send step the word, driver name, identity, `every n days`, and for each record its fields, key and origin; for a `Save`
   the file name, row count, what becomes of an old file (12.3) and the bytes to write. Approval therefore applies what was computed, even if the data files have changed since.
-- The file is `.kostur/pending/<task file name>.json`. It also holds the date, the notices and the **digest**: SHA-256 over the task file and the `lib/`
+- The file is `.kostur/pending/<task file name>.json`. It also holds the date, the **planned day** (13.3), the notices and the **digest**: SHA-256 over the task file and the `lib/`
   files it loaded. It is written on every preparation and **replaces** the previous one, even if nothing waits or the preparation failed; a failure is stored
   with its messages.
 
@@ -737,11 +738,11 @@ A task can be prepared while nobody is there and approved later.
 
 - An unreadable waiting file is K511. If the digest differs from the present files, K510: the user would approve something that no longer matches the task.
   In both cases nothing is applied and the file stays.
-- Records found in the send history are dropped first and reported as B05, by the rule of 13.2 and today's date.
+- Records found in the send history are dropped first and reported as B05, by the rule of 13.2 and the planned day of the preparation, not the day of the approval.
 - `prepare` is called as in 12.2. Then for each effect the date of preparation and the **whole** content are shown (every record with all fields; for a `Save` the
   file, the row count and whether it exists), and approval is asked.
-- After each record the waiting file is rewritten without it, also after B04; a sent record enters the history first. After K503 the remaining records
-  still wait.
+- After each record the waiting file is rewritten without it, also after B04. The record is noted in the history before it is handed over (13.3), so an
+  interruption between two writes loses nothing. After K503 the remaining records still wait, with the one that failed.
 - If the answer is not yes, a second question asks whether to delete the effect. Only `y` or `yes` deletes it; otherwise it keeps waiting.
 - When the command ends, records dropped as B05 have left the waiting file.
 - Without an answer to a question (no terminal) nothing is applied or deleted and the file stays as it is.
@@ -767,7 +768,7 @@ Steps defined with `Native send`, such as `Send email`. 13.4 is about `Draft`. T
 4. With `once per`: rows with an Empty key are skipped (B01). If a key occurs twice among the rest, compared as in 13.3: K505. If the two are written differently, the message
    asks for one spelling, because `Total` would keep them apart.
 5. With `once per`: rows found in the history are skipped and reported together as B05. With `every n days` only if fewer than `n` days
-   have passed since the last send. With `every time` steps 4 and 5 do not apply: every run sends again.
+   lie between the planned day of the last send and the planned day of this run (13.3). With `every time` steps 4 and 5 do not apply: every run sends again.
 
 The output schema is `S`, the result the remaining rows. One send per remaining row enters the queue.
 
@@ -775,13 +776,29 @@ The output schema is `S`, the result the remaining rows. One send per remaining 
 
 - `.kostur/sent.json` in the task folder. The **identity** of a send step is: task title, step word, the written form of the first
   field and the `once per` column. A draft (13.4) is not recorded, so it never counts as sent.
-- For each identity the file holds two lists: the **key** of `once per` with the date of its last send (none with `every time`), and the **address**, the value of the first field, with
-  the date of its last send. Both are written independently of the `Format`, Number with a decimal dot, Date as `YYYY-MM-DD`, Bool as `yes`/`no`, and folded (6.3). Changing the
+- For each identity the file holds two lists: the **key** of `once per` with the planned day of its last send (none with `every time`), and the **address**, the value of the first field, with
+  the real date of its last send. Both are written independently of the `Format`, Number with a decimal dot, Date as `YYYY-MM-DD`, Bool as `yes`/`no`, and folded (6.3). Changing the
   `Format` or writing an address in capital letters therefore sends nothing again.
-- It is written immediately after each send.
+- **The planned day** is the day on which the `When` line last asked for a run: today, if the line names today, otherwise the latest day before it. The time of day does not count. A computer that
+  slept on Monday and prepared on Tuesday, or an approval on Thursday, therefore does not move the next Monday. The same holds for a `run` by hand. Without a `When` line it is the day of the
+  preparation, or of the `run`.
+- **A record is noted before it is handed over** to the driver, as *unclear*: its key, or with `every time` its address, with the date and the planned day. Afterwards:
+  - it was sent: the note goes, and the record enters the two lists;
+  - the driver says that it was refused (16.6): the note goes, and the record does not count as sent, so the next run tries it again;
+  - anything else, such as a dropped connection or a program that was ended: the note stays. Nobody knows whether the record arrived.
+- **An unclear record is never sent by itself.** When a later `run` or `approve` has a record with such a note, it is asked about separately, after the others of its step: the question names the
+  addresses and the date, and says that they may have arrived. After a yes they are sent again. After any other answer a second question asks whether they arrived: after a yes they enter the
+  history as sent at the first attempt, otherwise the note stays and the next run asks again.
+- With `every time` a record that was sent is no reason to ask: every run sends again, as the task says.
 - A corrupt file stops with K506; it is not treated as empty, because everyone would be sent to again. The same holds for the history file of 0.1.0, which had another name: the
   message names it and says to look in it who was sent to, and to delete it then. A step that sends or drafts reads the history before anything is sent, also with `every time`.
-- If the task title changes, the history starts over.
+- If a part of the identity changes, the history starts over, and the old one is not taken over. U05 says so and names the old form, for a step without any history of its own, if the history holds
+  the same step word
+  - with the same title, but another first field or `once per` column, and no step of the task has that identity; or
+  - with the same first field or the same `once per` column, and a title that no `.task` file in the folder has.
+
+  With `every time` only unclear records count as an old history, because nothing else is asked of it. U05 is a warning of the check, so `check`, `try` and `run` show it, and `approve` shows it with
+  the notices of the preparation, before the question.
 
 ### 13.4 Draft
 
@@ -921,6 +938,7 @@ contain the line, the offending text and, where there is one, the fix.
 | U01 | unused name in `Use` or `Ask me`, or unused library |
 | U03 | a number with three decimals may have been meant as thousands |
 | U04 | with this `When` line a condition leaves out days that no run ever looks at |
+| U05 | the send history starts from zero, because the name of the task, `once per` or the first field changed |
 | **Notices** | |
 | B01 | row skipped because of an empty value |
 | B02 | no counterpart found in `Match` |
@@ -1024,6 +1042,8 @@ Indirect imports are not visible. `Use` and `Ask me` are the exception: they may
   the `.lib` file at load time (K605, K606).
 - Registration is through the `kostur.drivers` entry point of an installed Python package. **A `.lib` file cannot contain Python code, a module path or a URL.**
   An installed driver is trusted code; the language does not restrict it.
+- **How `send` fails:** a `DriverFault` says that the record was certainly not delivered; with the code B04 only this record is skipped, with another one the step stops (K503). `Unclear`, or any
+  other exception, says that it may have arrived (13.3).
 - `read`, `calculate`, `check` and `validate` change nothing, because they are also called during `try`. `write` and `send` are only called in the effects phase.
 - A `calculate` step has exactly one `new column` parameter; the result is written there with the `gives` type. If any other parameter is Empty
   the driver is not called and the result is Empty. A text without `{...}` written in the task is given to the driver exactly as written, so `""` is an empty text here, not Empty. For a `column` parameter the driver receives that row's value. An error or a wrong type is K507.
@@ -1134,6 +1154,12 @@ With the `tr` format; 17.6 has the same for `en-us`.
 | `Send email` without `once per` and without `every time` | K203, the three forms are shown |
 | `Send email every time`, `run` twice | sent both times; the history holds the addresses |
 | a history file of 0.1.0 in the folder | K506, nothing sent or written |
+| `When every Monday`, `every 7 days`: prepared on Tuesday 5 January 2027, approved on Thursday 7 January; prepared on Monday 11 January | sent both times |
+| the same without `When`, prepared on 5 January, approved on 7 January; prepared on 11 and on 12 January | the record is B05 on the 11th and is sent on the 12th |
+| the title `Reminder` becomes `Reminders` after a sending | U05, names `Reminder`; not if another `.task` file is still called `Reminder` |
+| `once per E-posta` becomes `once per Fatura No` after a sending | U05, names `once per E-posta` |
+| the connection drops at the second of three records; the task runs again | the third is asked about first, then the second, which may have arrived |
+| the server answers the second of three with 550 after the text | K503; at the next run both are asked about together, without a remark |
 | `Draft email` to somebody the task sent to on 4 January | the draft says so |
 | row with Empty city, `Keep şehir is not Aydın` | row stays |
 | row with Empty city, `Keep şehir is none of Aydın, İzmir` | row stays |
@@ -1304,8 +1330,9 @@ sender   = "Accounting <report@example.com>"
   service `kostur-<server>` and account `<user>`. The item is bound to the server name, so changing `server` in the settings does not send the password elsewhere.
 - One message per row, one recipient per message, plain text, UTF-8. `validate`: the address is ASCII and has exactly one `@` with text on both sides, and no whitespace, comma,
   semicolon or control character. The subject has no line break.
-- A recipient refused by the server is B04. Any other failure is K503. If the connection drops while a message is being handed over, it may or
-  may not have arrived; it is not recorded, and the message names its recipient.
+- A recipient refused by the server is B04. Any other failure is K503. A message that the server answers with a
+  code of 400 or more is refused, so it did not arrive. If the connection drops while a message is being handed over, or the answer cannot be understood, it may or
+  may not have arrived: it is `Unclear` (16.6), and the message names its recipient.
 
 ### 18.4 regex
 

@@ -37,7 +37,8 @@ class MemoryEnvironment:
 
     def files_in(self, folder):
         """The names of the files in a folder, not those in folders below it. None if there is no such folder."""
-        inside = [path[len(folder) + 1:] for path in self.files if path.startswith(folder + "/")]
+        start = f"{folder}/" if folder else ""  # "" is the folder of the task
+        inside = [path[len(start):] for path in self.files if path.startswith(start)]
         return sorted(name for name in inside if "/" not in name) if inside else None
 
     def lock(self):

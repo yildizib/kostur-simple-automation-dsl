@@ -126,6 +126,9 @@ A pattern is always in quotes. Fields written by hand, such as a telephone numbe
 and say so when you present the task. A unique column decides who the person is, not the name (`E-posta`, customer code); two people can have the same name. Without `every`, nothing is ever sent to the same value
 **again**. It takes a single column; for cases like "once for the same dues" first make a key: `Add aidat: "{Daire} {Son Ödeme}"`.
 
+**Changing a task that already sent:** keep its name, its `once per` column and its `to` as they are. If one of them changes, everyone can get the e-mail again, and `check` warns with U05; tell the person
+and ask before you go on. `every 7 days` counts from the day in `When`, so a late approval needs no larger or smaller number.
+
 **Several results for the same groups:** one `Summarize`, never several totals joined with `Match`:
 
 ```
