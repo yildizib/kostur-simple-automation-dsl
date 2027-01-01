@@ -3,11 +3,11 @@ Library hide
 Import  regex
 
 Step     HidePhone
-  from   column
+  phone  column
   into   new column
 Do
   Rewrite
-    from     from
+    from     phone
     pattern  "\d{3}(?=\d{4}$)"
     with     "***"
     into     into

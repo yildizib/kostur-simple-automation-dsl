@@ -82,8 +82,9 @@ Column names, file names and given names share one form:
 - **Bracketed name:** `[Paid by]`. May contain anything except `]`. Leading and trailing whitespace is dropped.
 
 These cannot appear in a bare name as whole words:
-`is or by to when otherwise with over under before after contains every`.
-Nor can these symbols: `, : " [ ] { }`. In expressions also `( )` and `+ - * /` surrounded by whitespace.
+`is or and by to when otherwise with over under before after contains every in at as per from until`.
+Nor can these symbols: `, : " [ ] { }`. In conditions and expressions also `( )`, in expressions also `+ - * /` surrounded by whitespace.
+Such a name is written in brackets, `[Check in]`; the message of K107 shows that spelling.
 
 - A name cannot be empty (K107). Names match exactly and case-sensitively.
 - A **file name** ends with `.` and 1-5 ASCII letters or digits. Any other name is a *given name* and cannot contain `.` (K107).
@@ -160,9 +161,11 @@ word          = step-word , [ "once per" , column , [ interval ] ] , { field } ;
 field         = field-name , ( string | expression ) ;
 interval      = "every" , positive-integer , "days" ;
 
-condition     = comparison , { "or" , comparison } ;
-comparison    = column , ( "is empty" | "is not empty" | operator , literal ) ;
-operator      = "is" | "is not" | "over" | "under" | "before" | "after" | "contains" ;
+condition     = operand , ( { "and" , operand } | { "or" , operand } ) ;
+operand       = comparison | "(" , condition , ")" ;
+comparison    = column , ( "is empty" | "is not empty" | operator , literal | list-operator , literal , { "," , literal } ) ;
+operator      = "is" | "is not" | "over" | "under" | "at least" | "at most" | "before" | "after" | "contains" ;
+list-operator = "is any of" | "is none of" ;
 
 expression    = term , { ( "+" | "-" ) , term } ;
 term          = factor , { ( "*" | "/" ) , factor } ;
@@ -178,13 +181,16 @@ columns       = column , { "," , column } ;
    A line that does not fit its core verb's pattern is K203, and the message shows the correct pattern. An undefined word gets
    only K201, never a pattern error. If a standard library defines the word, the `Import` line is suggested.
 2. Separator words are searched for outside opaque regions, as whole words, at their **leftmost** occurrence.
-3. A condition is first split at ` or `. In each part the leftmost operator word
-   (`is over under before after contains`) separates the column from the value.
-4. After `is`, the rest is tried in order: exactly `not empty`, exactly `empty`, `not <value>`, `<value>`.
+3. In a condition `(` and `)` are symbols everywhere, and the whole words `and` and `or` separate its parts. In each part the leftmost operator
+   (`is`, `over`, `under`, `at least`, `at most`, `before`, `after`, `contains`) separates the column from the value.
+   `and` and `or` next to each other without parentheses are K114, and the message shows both ways to write the line: `a or b and c` is either
+   `(a or b) and c` or `a or (b and c)`. Parentheses may be nested up to 100 deep.
+4. After `is`, the rest is tried in order: exactly `not empty`, exactly `empty`, `any of <values>`, `none of <values>`, `not <value>`, `<value>`.
    So `ad is empty shop` compares with the value "empty shop".
-5. A missing value, or anything next to a quoted string, is K203. An unquoted value containing a comma that is not K109, or
-   one of the whole words `and is over under before after contains`, is K112 (quotes are suggested). So `Keep a is x and b is y` is an error,
-   not a comparison with the text "x and b is y".
+5. A missing value, or anything next to a quoted string, is K203. An unquoted value containing a comma that is not K109, a parenthesis, or
+   one of the operators of rule 3, is K112 (quotes are suggested). A part after `and` or `or` without an operator is K112 too:
+   for `şehir is Aydın or İzmir` the message suggests `şehir is any of Aydın, İzmir` and the quotes.
+   In the list of `is any of` and `is none of` a comma between two digits without a space is K109: `is any of 1250,50` may be one number or two.
 6. In expressions `(` and `)` are symbols everywhere, `+ - * /` only when surrounded by whitespace. The whole text between symbols is
    one operand: a literal if it matches forms 1-5 of 3.4, otherwise a column. `[2026]` is always a column.
    A quoted string inside an expression is K203. On a field line the first word is the field name and the rest is the value; a
@@ -218,8 +224,8 @@ FormatDef(decimal, thousands, date, yes, no)
 
 TableRef(kind: file | name, name)
 Arg(name, value: Expr | Quoted(raw), raw)
-Condition(any_of: [Comparison])                          at least one
-Comparison(column, operator, literal?)
+Condition = Comparison | Joined(word: and | or, parts: [Condition])          at least two parts
+Comparison(column, operator, values: [Literal])                            none for is empty, several for a list-operator
 Expr = Template(parts: [text | Field(column)]) | BinOp(op, left, right) | Field(column) | Literal(type, value, raw)
 ```
 
@@ -327,14 +333,19 @@ Every row carries the file it came from and the set of its real row numbers ther
 |---|---|---|---|
 | `is` | all but mixed | same as column | equal |
 | `is not` | all but mixed | same as column | not equal, **or the cell is Empty** |
+| `is any of` | all but mixed | each the same as column | `is` holds for at least one value |
+| `is none of` | all but mixed | each the same as column | `is` holds for no value, **or the cell is Empty** |
 | `over`, `under` | Number | Number | `>`, `<` |
+| `at least`, `at most` | Number | Number | `>=`, `<=` |
 | `before`, `after` | Date | Date | `<`, `>` |
 | `contains` | all | any | the folded rendering contains the literal's folded raw text |
 | `is empty`, `is not empty` | all | none | the cell is Empty, is not Empty |
 
-- An Empty cell makes every condition false except `is empty` and `is not <literal>`.
+- An Empty cell makes every comparison false except `is empty`, `is not <literal>` and `is none of <literals>`.
 - A column of type `empty` may be used with every operator without a type error.
-- `or` is true if at least one alternative is true. The types of all alternatives are checked.
+- `or` is true if at least one part is true, `and` if every part is true. The types of all parts are checked.
+- An `or` that every row meets is K314. Only the parts that compare the same column with `is`, `is not`, `is any of`, `is none of`, `is empty` or
+  `is not empty` are looked at: `Şehir is not Aydın or Şehir is not İzmir` is true for every city. The message suggests `Şehir is none of Aydın, İzmir`.
 - A wrong type is K303, a mixed column K304. The K304 message shows one example row per type.
 
 ### 8.2 Unquoted literal on a Text column
@@ -635,8 +646,9 @@ contain the line, the offending text and, where there is one, the fix.
 | K109 | Turkish number format; the dotted spelling is suggested |
 | K110 | not a calendar date |
 | K111 | empty string in a condition |
-| K112 | value with a comma, `and` or an operator word needs quotes |
+| K112 | value with a comma, a parenthesis, `and`, `or` or an operator needs quotes |
 | K113 | `When` not understood; the valid forms are listed |
+| K114 | `and` and `or` mixed without parentheses; both ways to write it are shown |
 | **2xx** | **Step pattern** |
 | K201 | unknown verb or step; `Import` is suggested where it applies |
 | K202 | word only valid in `.lib` files |
@@ -660,6 +672,7 @@ contain the line, the offending text and, where there is one, the fix.
 | K311 | `Ask me before` missing for a send step |
 | K312 | `Save` writes to a source file |
 | K313 | `Save` target repeated or reserved |
+| K314 | condition that every row meets |
 | **4xx** | **Files** |
 | K401 | no library knows this file type, or writing is not supported |
 | K402 | path not allowed |
@@ -793,7 +806,7 @@ The input schema is taken as `unknown`. Syntax, imports, drivers, parameters, li
 Optional parameters, table parameters, version numbers and downloading libraries do not exist. Once there is a scheduler, a library that
 changes after approval will have to send the task back for approval.
 
-A task valid in 0.1 stays valid, with the same meaning, in all 0.x versions.
+Until 1.0 a new version may change the language. What a task has to change is in the release note of that version.
 
 ### 16.9 `Format`
 
@@ -859,6 +872,10 @@ With the `tr` format; 17.6 has the same for `en-us`.
 | `[Paid by] is Ali` | Paid by | is | Ali |
 | `E-posta contains @firma` | E-posta | contains | @firma |
 | `not is "a or b"` | not | is | a or b |
+| `Tutar at least 500` | Tutar | at least | 500 |
+| `Tutar at most 1250.50` | Tutar | at most | 1250.50 |
+| `şehir is any of Aydın, İzmir` | `şehir` | is any of | `Aydın, İzmir` |
+| `şehir is none of "a, b", c` | `şehir` | is none of | a, b, c |
 
 ### 17.4 Behaviour
 
@@ -876,6 +893,8 @@ With the `tr` format; 17.6 has the same for `en-us`.
 | `Save`, then a division by zero | K501, no file written |
 | `once per Müşteri`, same customer on two rows | K505, nothing sent |
 | row with Empty city, `Keep şehir is not Aydın` | row stays |
+| row with Empty city, `Keep şehir is none of Aydın, İzmir` | row stays |
+| `Keep şehir is not Aydın or şehir is not İzmir` | K314 |
 | column `001, 002, 123`, `Keep Kod is 123` | one row |
 | text `=1+1`, `Save` to xlsx | the cell is text |
 | using a column dropped by `Total` | K301 |
@@ -920,6 +939,17 @@ With the `tr` format; 17.6 has the same for `en-us`.
 | `2026-12-31` | Date 2026-12-31 |
 | `Yes` | Bool yes |
 | `evet` | Text evet |
+
+### 17.7 Conditions with several parts (4.1)
+
+| Condition | Result |
+|---|---|
+| `a is 1 and b is 2 and c is 3` | one `and` with three parts |
+| `(a is 1 or b is 2) and c is 3` | an `and` whose first part is an `or` |
+| `a is 1 or b is 2 and c is 3` | K114 |
+| `a is x or y` | K112 |
+| `a is any of 1250,50` | K109 |
+| `Check in is x` | K107 |
 
 ## 18. Standard libraries
 

@@ -1,7 +1,7 @@
 """Strings, templates, conditions and expressions (spec 3.3, 4.1, 9)."""
 import re
 
-from .ast import BinOp, Comparison, Condition, Field, Literal, Template
+from .ast import BinOp, Comparison, Field, Joined, Literal, Template
 from .errors import SyntaxFault
 from .text import OPERATORS, Src, parse_name
 from .values import looks_like_thousands, parse_literal
@@ -56,23 +56,114 @@ def _literal(raw, notes):
 
 # Conditions
 
+_LISTS = {"any": "is any of", "none": "is none of"}
+_LIST_FOR = {"is": "is any of", "is any of": "is any of", "is not": "is none of", "is none of": "is none of"}
+
+
 def parse_condition(src):
-    return Condition(tuple(_comparison(part) for part in _split_or(src)))
+    reader = _ConditionReader(src)
+    result = reader.condition(0)
+    if reader.sign is not None:
+        raise SyntaxFault("K203", "A parenthesis in the condition is closed but never opened.")
+    return result
 
 
-def _split_or(src):
-    parts = []
-    while m := src.find("or"):
-        part, src = src.cut(m)
-        parts.append(part)
-    return parts + [src]
+class _ConditionReader:
+    """Reads `and`, `or` and parentheses. `sign` is the sign or word that ends the part just read; None at the end."""
+
+    def __init__(self, src):
+        self.src, self.end = src, 0
+        self.signs = re.finditer(r"[()]|(?<![^ )])(?:and|or)(?![^ (])", src.mask)
+        self._advance()
+
+    def _advance(self):
+        """Moves over the next sign; `part` is the text before it."""
+        start, found = self.end, next(self.signs, None)
+        self.sign = found and found[0]
+        self.start, self.stop = start, found.start() if found else len(self.src.text)
+        self.end = found.end() if found else self.stop
+        self.part = self.src[start:self.stop].strip()
+
+    def condition(self, depth):
+        if depth > _MAX_DEPTH:
+            raise SyntaxFault("K203", "The condition has too many nested parentheses.")
+        parts, texts, words = [], [], []
+        while True:
+            start = self.start
+            parts.append(self._operand(depth, parts, words))
+            texts.append(self.src[start:self.stop].text.strip())
+            if self.sign not in ("and", "or"):
+                break
+            words.append(self.sign)
+            self._advance()
+        if len(set(words)) == 2:
+            raise SyntaxFault("K114", "'and' and 'or' on one line can be read in two ways. Use parentheses and write "
+                                      f"either: {_grouped(texts, words, 'and')}  or: {_grouped(texts, words, 'or')}")
+        return Joined(words[0], tuple(parts)) if words else parts[0]
+
+    def _operand(self, depth, parts, words):
+        if self.sign != "(":
+            if not self.part:
+                raise SyntaxFault("K203", f"A condition is missing {self._place(words)}.")
+            if parts and not self.part.find(*OPERATORS):
+                raise _incomplete(parts[-1], words[-1], self.part.text)
+            return _comparison(self.part)
+        if self.part:
+            raise self._unexpected_parenthesis()
+        self._advance()
+        inside = self.condition(depth + 1)
+        if self.sign != ")":
+            raise SyntaxFault("K203", "A parenthesis in the condition is not closed.")
+        self._advance()
+        if self.part or self.sign == "(":
+            raise SyntaxFault("K203", "After a parenthesis only 'and' or 'or' can follow in a condition.")
+        return inside
+
+    def _place(self, words):
+        if self.sign:
+            return f"before '{self.sign}'"
+        return f"after '{words[-1]}'" if words else "here"
+
+    def _unexpected_parenthesis(self):
+        """`Tutar (TL) over 5` or `city is Van (centre)`: the parenthesis belongs to a name or a value."""
+        found = self.part.find(*OPERATORS)
+        closing = self.src.mask.find(")", self.stop)
+        text = self.src.text[self.start:closing + 1 or None].strip()
+        if not found:
+            return SyntaxFault("K107", f"A name with parentheses is written in square brackets: [{text}]")
+        value = text[found.end():].strip()
+        if Src.of(value.partition("(")[2]).find(*OPERATORS):
+            return SyntaxFault("K203", f"'and' or 'or' is missing before the parenthesis: {text}")
+        return SyntaxFault("K112", f'Write this value in quotes: "{value}"')
+
+
+def _grouped(texts, words, tight):
+    """The line with parentheses around every run that is joined by `tight`."""
+    runs, loose = [[texts[0]]], next(w for w in words if w != tight)
+    for word, text in zip(words, texts[1:]):
+        if word == tight:
+            runs[-1].append(text)
+        else:
+            runs.append([text])
+    return f" {loose} ".join(f"({f' {tight} '.join(run)})" if len(run) > 1 else run[0] for run in runs)
+
+
+def _incomplete(before, word, text):
+    """The fault for `city is Van or Bursa`, where the second part has no column."""
+    message = f"After '{word}' a complete condition is needed, with a column and a word such as 'is': {text}"
+    if isinstance(before, Comparison) and before.operator in _LIST_FOR:
+        values = [v.written for v in before.values]
+        message += f". For several values write: {before.column.written} {_LIST_FOR[before.operator]} {', '.join([*values, text])}"
+        if len(values) == 1 and not before.values[0].quoted:
+            message += f'. If it is one value, use quotes: "{values[0]} {word} {text}"'
+    return SyntaxFault("K112", message)
 
 
 def _comparison(src):
     found = src.find(*OPERATORS)
     if not found:
-        raise SyntaxFault("K203", "A condition is written like this: <column> is <literal>; "
-                                  "instead of is you can use over, under, before, after, contains, is empty, is not empty.")
+        raise SyntaxFault("K203", "A condition is written like this: <column> is <literal>; instead of is you can use over, under, "
+                                  "at least, at most, before, after, contains, is any of, is none of, is empty, is not empty.")
     left, rest = src.cut(found)
     operator = found[0]
     if not left:
@@ -81,9 +172,25 @@ def _comparison(src):
     if operator == "is":
         if rest.text in ("empty", "not empty"):
             return Comparison(column, f"is {rest.text}")
+        if m := re.match(r"(any|none) of(?: |$)", rest.mask):
+            return Comparison(column, _LISTS[m[1]], _values(rest[m.end():].strip(), _LISTS[m[1]]))
+        if re.match(r"not any of(?: |$)", rest.mask):
+            raise SyntaxFault("K203", f"Write 'is none of' instead of 'is not any of': {left.text} is none of {rest[11:].text}")
+        if (m := rest.find(*OPERATORS)) and m.start() == 0:
+            raise SyntaxFault("K112", f"Write it without 'is': {left.text} {rest.text}. "
+                                      f'If it is a value, use quotes: "{rest.text}"')
         if rest.text == "not" or rest.mask.startswith("not "):
             operator, rest = "is not", rest[4:].strip()
-    return Comparison(column, operator, _value(rest, operator))
+    return Comparison(column, operator, (_value(rest, operator),))
+
+
+def _values(src, operator):
+    """The list after `is any of`. `1250,50` may be one number or two, so it is refused."""
+    if m := re.search(r"(?<![^ ,])-?[0-9][0-9.]*,[0-9]+(?![^ ,])", src.mask):
+        whole, decimals = m[0].rsplit(",", 1)
+        raise SyntaxFault("K109", f"'{m[0]}' can be one number or two. Write '{whole.replace('.', '')}.{decimals}' for one number, "
+                                  f"or '{whole}, {decimals}' with a space for two.")
+    return tuple(_value(part, operator) for part in src.split(","))
 
 
 def _value(src, operator):
@@ -97,12 +204,8 @@ def _value(src, operator):
     if '"' in src.text:
         raise SyntaxFault("K203", f"There is extra text next to the quoted value: {src.text}")
     literal = _literal(src.text, src.notes)
-    if isinstance(literal.value, str):
-        if src.find("and"):
-            raise SyntaxFault("K112", "There is no 'and'; write the second condition on its own Keep line. "
-                                      f'If it is part of the value, use quotes: "{src.text}"')
-        if "," in src.text or src.find(*OPERATORS):
-            raise SyntaxFault("K112", f'Write this value in quotes: "{src.text}"')
+    if isinstance(literal.value, str) and ("," in src.text or src.find(*OPERATORS)):
+        raise SyntaxFault("K112", f'Write this value in quotes: "{src.text}"')
     return literal
 
 

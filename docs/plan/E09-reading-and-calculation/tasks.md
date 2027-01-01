@@ -1,14 +1,14 @@
 # E09 reading-and-calculation: tasks
 
 ## T01 conditions
-status: planned | issue: | branch: | pr: | depends: none
+status: verified | issue: github#57 | branch: feature/E09-T01-conditions | pr: | depends: none
 Goal: A person writes and reads a condition with several parts in one line, without guessing how the parts belong together.
-- [ ] E09-T01-C1: `and` and `or` work on one line; when they are mixed without parentheses, `check` refuses the line and shows both ways to write it.
-- [ ] E09-T01-C2: `at least` and `at most` include the number itself.
-- [ ] E09-T01-C3: `is any of a, b` and `is none of a, b` work for text, numbers, dates and yes/no; `is any of 1250,50` is an error that suggests `1250.50`.
-- [ ] E09-T01-C4: An `or` that every row meets, such as `Şehir is not Aydın or Şehir is not İzmir`, is refused, and the message suggests `is none of`.
-- [ ] E09-T01-C5: A bare name with one of the new words is refused with the spelling in brackets, such as `[Check in]`.
-- [ ] E09-T01-C6: `explain` tells every new condition in a sentence, with the parentheses of the task.
+- [x] E09-T01-C1: `and` and `or` work on one line; when they are mixed without parentheses, `check` refuses the line and shows both ways to write it.
+- [x] E09-T01-C2: `at least` and `at most` include the number itself.
+- [x] E09-T01-C3: `is any of a, b` and `is none of a, b` work for text, numbers, dates and yes/no; `is any of 1250,50` is an error that suggests `1250.50`.
+- [x] E09-T01-C4: An `or` that every row meets, such as `Şehir is not Aydın or Şehir is not İzmir`, is refused, and the message suggests `is none of`.
+- [x] E09-T01-C5: A bare name with one of the new words is refused with the spelling in brackets, such as `[Check in]`.
+- [x] E09-T01-C6: `explain` tells every new condition in a sentence, with the parentheses of the task.
 Out of scope: Comparing two columns (T02); periods (T03).
 Documents: `docs/language/spec.md` (also 16.8: the promise of compatibility goes), `docs/language/overview.md`, `docs/language/verbs.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `samples/`
 

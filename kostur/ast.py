@@ -15,6 +15,11 @@ class Name(str):
         name.bracketed = bracketed
         return name
 
+    @property
+    def written(self):
+        """As it stands in the task, for a message that suggests a line."""
+        return f"[{self}]" if self.bracketed else str(self)
+
 
 # Expressions and conditions
 
@@ -28,6 +33,10 @@ class Literal:
     value: Any
     raw: str
     quoted: bool = False
+
+    @property
+    def written(self):
+        return f'"{self.raw}"' if self.quoted else self.raw
 
 
 @dataclass(frozen=True)
@@ -50,14 +59,20 @@ class Quoted:
 
 @dataclass(frozen=True)
 class Comparison:
+    """`values` is empty for `is empty`, and has one literal or more for `is any of` and `is none of`."""
     column: Name
     operator: str
-    literal: Literal | None = None
+    values: tuple = ()
 
 
 @dataclass(frozen=True)
-class Condition:
-    any_of: tuple
+class Joined:
+    """Conditions joined by one word; a part in parentheses may be `Joined` itself."""
+    word: str  # "and" | "or"
+    parts: tuple
+
+
+Condition = Comparison | Joined
 
 
 @dataclass(frozen=True)

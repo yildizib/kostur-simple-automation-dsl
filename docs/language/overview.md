@@ -70,9 +70,9 @@ Problem  E-posta is empty: skip and tell me
 ### Names
 
 - A column name is written exactly like the header in the file: `Son Ödeme`, `E-posta`. It can contain spaces.
-- If the name contains a word or symbol of the language, such as a comma, a colon, ` or `, ` by `, ` to ` or ` is `,
-  square brackets are used: `[Paid by]`. Every column can be written with brackets.
-  In a calculation, names such as `Tutar (TL)` need brackets too: `[Tutar (TL)]`.
+- If the name contains a word or symbol of the language, such as a comma, a colon, `by`, `to`, `is`, `and`, `or`, `in`, `at`, `as`, `per`,
+  `from` or `until`, square brackets are used: `[Paid by]`, `[Check in]`. Every column can be written with brackets, and the error message shows how.
+  In a condition and in a calculation, names such as `Tutar (TL)` need brackets too: `[Tutar (TL)]`.
 - A file name has an extension (`rapor.xlsx`); a name given with `Call it` has none.
 
 ### Texts
@@ -101,7 +101,7 @@ Types are not written, they are understood from the data.
 - How values are written in a data file changes by region. The table shows the format of Turkey; for data in the US format write `Import en-us`.
 - Strings of digits that begin with zero are text: `001`, `05321234567`. This keeps codes and telephone numbers intact.
 - A quoted value is always text: `"2026"`. In a text column, an unquoted value counts as text too.
-- If a value contains a comma or ` or `, it needs quotes.
+- If a value contains a comma, a parenthesis, `and`, `or` or a word such as `over`, it needs quotes.
 
 ## 5. Conditions
 
@@ -110,18 +110,24 @@ Used in `Keep`, `Remove` and `Choose`.
 | Written | Type | Meaning |
 |---|---|---|
 | `is`, `is not` | all | equal, not equal |
+| `is any of a, b`, `is none of a, b` | all | equal to one of them, equal to none of them |
 | `over`, `under` | number | greater, less (without the limit itself) |
+| `at least`, `at most` | number | the limit itself or greater, the limit itself or less |
 | `before`, `after` | date | earlier, later (without that day) |
 | `contains` | all | the text seen on the screen contains this |
 | `is empty`, `is not empty` | all | the cell is empty, is filled |
 
-- **Or:** written with `or`, and both sides are a complete condition: `şehir is Aydın or şehir is İzmir`.
-- **And:** write two `Keep` lines, one below the other. There is no `and`.
+- **And, or:** both sides are a complete condition: `Ödendi is no and gecikme over 60`, `Stok under 100 or Stok is empty`.
+- **Both on one line** need parentheses, because people read such a line in two ways:
+  `Ödendi is no and (Tutar at least 3000 or gecikme over 60)`. Without them `check` shows both ways to write the line.
+- **Several values of one column:** `şehir is any of Aydın, İzmir`. For "neither of them" write `şehir is none of Aydın, İzmir`;
+  `şehir is not Aydın or şehir is not İzmir` is true for every city, so `check` refuses it.
+- In a list, put a space after the comma: `is any of 1250, 50`. `1250,50` is refused, because it may also be one number.
 - `is` and `contains` ignore case; `I`, `İ`, `ı`, `i` count as the same.
 - The right side of a condition is a constant, it cannot be another column. To compare two columns, first calculate the
   difference with `Add`.
 
-**Empty cells:** An empty cell satisfies the conditions `is empty` and `is not <literal>`, and no others.
+**Empty cells:** An empty cell satisfies the conditions `is empty`, `is not <literal>` and `is none of <literals>`, and no others.
 
 ## 6. Calculations
 

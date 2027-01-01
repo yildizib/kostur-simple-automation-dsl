@@ -61,13 +61,15 @@ Remove <condition>
 
 ```
 Keep   Son Ödeme before today
-Keep   durum is acil or durum is uyarı
+Keep   Ödendi is no and (Tutar at least 3000 or gecikme over 60)
+Keep   durum is any of acil, uyarı
 Remove Tutar under 100
 ```
 
-- For "100 and above" write `Remove Tutar under 100`, because `over 100` does not include 100.
-  This line does not remove rows with an empty amount; if needed, add `Remove Tutar is empty`.
-- For "and" write two `Keep` lines, one below the other.
+- For "100 and above" write `Keep Tutar at least 100`, because `over 100` does not include 100. This line also leaves out rows with an
+  empty amount; `Remove Tutar under 100` keeps them.
+- `and` and `or` may stand on one line; when both are used, parentheses are required. Two `Keep` lines one below the other mean the same as `and`.
+- All conditions: [overview.md](overview.md), section 5.
 
 ## Add
 
@@ -92,7 +94,7 @@ Choose <new-column>
   "<template>" otherwise
 ```
 
-- The options are tried from top to bottom, the first match wins. The narrowest condition is written at the top.
+- The options are tried from top to bottom, the first match wins. The narrowest condition is written at the top: first `at least 500`, then `at least 100`.
 - `otherwise` is required and comes last.
 
 ## Sort

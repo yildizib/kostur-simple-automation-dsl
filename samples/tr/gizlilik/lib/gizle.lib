@@ -3,11 +3,11 @@ Library gizle
 Import  regex
 
 Step     TelefonuGizle
-  from   column
-  into   new column
+  telefon  column
+  into     new column
 Do
   Rewrite
-    from     from
+    from     telefon
     pattern  "\d{3}(?=\d{4}$)"
     with     "***"
     into     into

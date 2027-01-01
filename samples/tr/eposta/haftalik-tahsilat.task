@@ -21,7 +21,7 @@ Do
 
   # yalnızca 30 günden fazla geciken faturalara e-posta gider
   Open   geciken faturalar
-  Keep   durum is acil or durum is uyarı
+  Keep   durum is any of acil, uyarı
   Total  Tutar by Müşteri, E-posta
   Email  once per E-posta every 7 days
     to       E-posta

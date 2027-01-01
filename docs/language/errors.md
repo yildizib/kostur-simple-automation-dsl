@@ -23,6 +23,11 @@ The most common ones follow.
 | `There is no column 'X'.` | the name is wrong, or the column was dropped after `Total` | get the name with `kostur columns`; add it to the `by` list |
 | `The column 'X' is date; 'over' is used only on a number column.` | wrong operator or value | `before`/`after` for dates, `over`/`under` for numbers |
 | `The column 'X' has values of different types: ...` | a number and a text together in Excel | fix the named line in Excel |
+| `'and' and 'or' on one line can be read in two ways. Use parentheses and write either: ...  or: ...` (K114) | `and` and `or` without parentheses | copy the one that is meant |
+| `After 'or' a complete condition is needed, with a column and a word such as 'is': Bursa. ...` (K112) | `City is Van or Bursa` | `City is any of Van, Bursa` |
+| `Every row meets this condition: ...` (K314) | `City is not Van or City is not Bursa` | `City is none of Van, Bursa` |
+| `'1250,50' can be one number or two. ...` (K109) | a comma without a space in `is any of` | `1250.50` for one number, `1250, 50` for two |
+| `The name 'Check in' contains the word 'in'. If it is the name of a column, write [Check in].` (K107) | a word of the language in a name | write the name in brackets |
 | `Write '1250.50' instead of '1.250,50'; in a task the decimal sign is a point.` | Turkish number format | a point for the decimal |
 | `X is not allowed; add X to the Use line.` | the file or `Email` is not permitted | add it to `Use` if the person approves |
 | `Sending needs approval; add: Ask me before Email` | `Ask me` is missing | `Ask me before Email` |

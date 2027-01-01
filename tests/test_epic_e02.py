@@ -13,11 +13,11 @@ from tests.spec_tables import ROOT
 
 # sha256 (first 16 characters) of the results kept for the samples; they must never change unintended.
 # E08 translated the messages (T01-T05) and the sample names (T06), and T11 moved the English set to `en/` with English data;
-# the hashes were renewed after reading the diff.
+# the hashes were renewed after reading the diff. E09 changed the sentence of one condition in weekly-collection (T01).
 RESULTS_OF_0_1_0 = {
     "region/us-orders.txt": "4e31b101a6d08498",
     "email/real-sending.txt": "362e975ec463871d",
-    "email/weekly-collection.txt": "4626124a949e5d82",
+    "email/weekly-collection.txt": "905832277a8c3bf0",
     "email/reminder.txt": "8dff3177b4fe277e",
     "privacy/masked-list.txt": "ccdf59ccf21e0f76",
     "privacy/hide-phone.txt": "3261462a8b3d131e",
