@@ -49,7 +49,7 @@ These depend on the data. The task stops before any file is written or any e-mai
 
 | Message | What happened? | Fix |
 |---|---|---|
-| `... settings file is missing. ...` | nothing was done | put `email.toml` in the task folder: [kutuphaneler.md](kutuphaneler.md) |
+| `... settings file is missing. ...` | nothing was done | put `email.toml` in the task folder: [libraries.md](libraries.md) |
 | `... no password found for <user>. ...` | nothing was done | add the password to the Keychain with the command in the message |
 | `... the connection dropped while sending to <address>; it is not known whether it arrived ...` | the earlier records were sent | before running again, check whether the last person was reached |
 

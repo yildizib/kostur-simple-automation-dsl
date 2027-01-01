@@ -1,6 +1,6 @@
 # Koştur: design of the interpreter
 
-Date: 2026-12-31 · Rules of the language: [docs/dil/spec.md](../../dil/spec.md) (binding). This document only tells how the interpreter is built.
+Date: 2026-12-31 · Rules of the language: [docs/language/spec.md](../../language/spec.md) (binding). This document only tells how the interpreter is built.
 
 ## Purpose
 

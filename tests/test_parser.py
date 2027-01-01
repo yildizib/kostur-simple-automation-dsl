@@ -10,7 +10,7 @@ from kostur.program import Program
 from kostur.values import Format
 from tests.spec_tables import ROOT
 
-WEEKLY = next(b for b in re.findall(r"^```task\n(.*?)^```$", (ROOT / "docs/dil/ornekler.md").read_text("utf-8"), re.M | re.S)
+WEEKLY = next(b for b in re.findall(r"^```task\n(.*?)^```$", (ROOT / "docs/language/examples.md").read_text("utf-8"), re.M | re.S)
               if b.startswith("Weekly"))
 
 

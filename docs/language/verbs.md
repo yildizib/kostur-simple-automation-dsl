@@ -1,7 +1,7 @@
 # Verb reference
 
 The core has 14 verbs. Each one takes the current table and leaves a new table.
-General rules: [tanim.md](tanim.md) · Exact behaviour: [spec.md](spec.md), section 11
+General rules: [overview.md](overview.md) · Exact behaviour: [spec.md](spec.md), section 11
 
 | Verb | What it does | Similar in Excel |
 |---|---|---|
@@ -164,4 +164,4 @@ Only <column>, <column>, ...
 
 ## Email, Mask and others
 
-These are not core verbs but steps that come from a library: [kutuphaneler.md](kutuphaneler.md)
+These are not core verbs but steps that come from a library: [libraries.md](libraries.md)
