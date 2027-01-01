@@ -89,7 +89,7 @@ class LocalEnvironment:
             return
         try:
             (self.folder / ".kostur").mkdir(exist_ok=True)
-            self._lock = open(self.folder / ".kostur" / "kilit", "a")
+            self._lock = open(self.folder / ".kostur" / "lock", "a")
         except OSError:
             return  # a read-only folder: no history or waiting file can be written there either
         try:

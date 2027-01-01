@@ -5,7 +5,7 @@ from datetime import date
 from .errors import Fault
 from .evaluate import describe
 
-PATH = ".kostur/gonderilen.json"
+PATH = ".kostur/sent.json"
 
 
 def identity_of(title, step):

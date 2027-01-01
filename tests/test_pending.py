@@ -14,7 +14,7 @@ from tests.memory import World, task
 
 PEOPLE = ["ad|adres|tutar", "Ali|ali@x|10", "Can|can@x|20", "Ece|ece@x|30"]
 STEPS = "Open a.mem\nPost once per ad\n  to adres\n  body ad"
-WAITING = ".kostur/bekleyen/t.task.json"
+WAITING = ".kostur/pending/t.task.json"
 
 
 def send(steps=STEPS, extra="Ask me before Post", imports="mem, post", use="a.mem, Post"):

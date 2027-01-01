@@ -57,7 +57,7 @@ def test_plist_fields(tmp_path):
     data = read(launchd.plist(task, "Haftalık <rapor>", when("monday")))
     assert data["ProgramArguments"][1:] == ["-P", "-m", "kostur.cli", "prepare", "--notify", str(task)]
     assert data["WorkingDirectory"] == str(task.parent)
-    log = str(task.parent / ".kostur" / "zamanlayici.log")
+    log = str(task.parent / ".kostur" / "scheduler.log")
     assert data["StandardOutPath"] == data["StandardErrorPath"] == log
     assert "UTF-8" in data["EnvironmentVariables"]["LANG"]
 
