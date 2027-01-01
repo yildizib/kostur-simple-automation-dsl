@@ -31,4 +31,4 @@ Word
 
 ## Consequences
 
-Document and recipient cannot be mixed up, because they stay in the same row. `dene` writes no file. A pending approval stores the document itself.
+Document and recipient cannot be mixed up, because they stay in the same row. `try` writes no file. A pending approval stores the document itself.

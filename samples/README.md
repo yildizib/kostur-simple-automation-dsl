@@ -3,11 +3,11 @@
 Every folder comes with its own data and runs by itself. From the project root:
 
 ```
-.venv/bin/kostur acikla samples/temel/borc-raporu.task
-.venv/bin/kostur dene   samples/temel/borc-raporu.task
+.venv/bin/kostur explain samples/temel/borc-raporu.task
+.venv/bin/kostur try   samples/temel/borc-raporu.task
 ```
 
-`dene` changes nothing. `calistir` writes files. Tasks that use `Import email` do not send e-mail; they take your approval and add a draft to the file `giden.csv`. `gercek-gonderim.task`, which uses `Import smtp`, really sends.
+`try` changes nothing. `run` writes files. Tasks that use `Import email` do not send e-mail; they take your approval and add a draft to the file `giden.csv`. `gercek-gonderim.task`, which uses `Import smtp`, really sends.
 
 | Folder | Task | What it shows |
 |---|---|---|
@@ -46,12 +46,12 @@ git diff tests/expected
 ## Approving later
 
 ```
-.venv/bin/kostur hazirla     samples/eposta/haftalik-tahsilat.task
-.venv/bin/kostur bekleyenler samples/eposta
-.venv/bin/kostur onayla      samples/eposta/haftalik-tahsilat.task
+.venv/bin/kostur prepare     samples/eposta/haftalik-tahsilat.task
+.venv/bin/kostur pending samples/eposta
+.venv/bin/kostur approve      samples/eposta/haftalik-tahsilat.task
 ```
 
-`kostur zamanla` has the same preparation done at the time on the `When` line. The preparation sends no e-mail; details in [tanim.md](../docs/dil/tanim.md), section 9.
+`kostur schedule` has the same preparation done at the time on the `When` line. The preparation sends no e-mail; details in [tanim.md](../docs/dil/tanim.md), section 9.
 
 ## Real sending
 
@@ -59,7 +59,7 @@ git diff tests/expected
 2. Add the password to the Keychain; the command asks for the password and does not show it on the screen:
    `security add-generic-password -s kostur-smtp.example.com -a rapor@example.com -w`
    (write the value of `sunucu` after `kostur-` and the value of `kullanici` after `-a`.)
-3. First `dene`, then `calistir`. The approval question says `gerçek gönderim` (real sending).
+3. First `try`, then `run`. The approval question says `gerçek gönderim` (real sending).
 
 The sample addresses are not real; to try it, write your own address into `musteriler.xlsx`.
 

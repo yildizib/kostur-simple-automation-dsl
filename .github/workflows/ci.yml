@@ -52,13 +52,13 @@ jobs:
           cd "$RUNNER_TEMP"
           for task in samples/*/*.task; do
             echo "== $task"
-            clean/bin/kostur kontrol "$task"
+            clean/bin/kostur check "$task"
           done
-          clean/bin/kostur dene samples/temel/borc-raporu.task
+          clean/bin/kostur try samples/temel/borc-raporu.task
       - name: Try the install script
         run: |
           sh install.sh
-          ~/.local/bin/kostur kontrol samples/temel/borc-raporu.task
+          ~/.local/bin/kostur check samples/temel/borc-raporu.task
         env:
           KOSTUR_SOURCE: ${{ github.workspace }}
       - uses: actions/upload-artifact@v7

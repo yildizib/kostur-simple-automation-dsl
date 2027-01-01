@@ -1,7 +1,7 @@
-=== kontrol
-Hata yok.
+=== check
+No errors.
 
-=== acikla
+=== explain
 Value of the products in stock
 
 It may use: stok.csv, stok-degeri.csv
@@ -13,21 +13,21 @@ Steps:
   - Sorted by the column 'değer', largest first.
   - The table is saved to the file stok-degeri.csv.
 
-=== dene
+=== try
 line   7  stok.csv is opened.  → 4 rows
 line   8  These rows are removed: Stok is empty.  → 3 rows
 line   9  The column 'değer' is added: Stok * Birim Fiyat.  → 3 rows
 line  10  Sorted by the column 'değer', largest first.  → 3 rows
 line  11  The table is saved to the file stok-degeri.csv.  → 3 rows
 
-Çalıştırılsaydı:
+If it had run:
 - 3 rows will be written to stok-degeri.csv
 
-Bu bir denemeydi; hiçbir şey değişmedi.
+This was a rehearsal; nothing changed.
 
-=== calistir
+=== run
 
-Yapılanlar:
+Done:
 - stok-degeri.csv written (3 rows)
 
 === stok-degeri.csv

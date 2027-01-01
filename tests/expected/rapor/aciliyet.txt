@@ -1,7 +1,7 @@
-=== kontrol
-Hata yok.
+=== check
+No errors.
 
-=== acikla
+=== explain
 Overdue invoices by urgency
 
 It may use: faturalar.xlsx, aciliyet.xlsx
@@ -18,7 +18,7 @@ Steps:
   - For each durum, the number of rows is written to the column 'count'.
   - The table is shown on the screen.
 
-=== dene
+=== try
 line   7  faturalar.xlsx is opened.  → 7 rows
 line   8  Only these rows remain: Ödendi is hayır.  → 6 rows
 line   9  Only these rows remain: Son Ödeme is before today.  → 5 rows
@@ -35,19 +35,19 @@ hatırlatma      2
 uyarı           2
 line  20  The table is shown on the screen.  → 3 rows
 
-Çalıştırılsaydı:
+If it had run:
 - 5 rows will be written to aciliyet.xlsx
 
-Bu bir denemeydi; hiçbir şey değişmedi.
+This was a rehearsal; nothing changed.
 
-=== calistir
+=== run
 durum       count
 ----------  -----
 acil            1
 hatırlatma      2
 uyarı           2
 
-Yapılanlar:
+Done:
 - aciliyet.xlsx written (5 rows)
 
 === aciliyet.xlsx

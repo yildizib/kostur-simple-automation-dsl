@@ -65,7 +65,7 @@ def test_e01_c1_e01_t03_c2_e01_t04_c2_from_excel_to_the_draft_of_an_email(clean,
     keyboard, terminal = os.openpty()  # the approval is asked only at a terminal
     try:
         os.write(keyboard, b"e\n")
-        run(clean / "kostur", "calistir", "acik.task", folder=tmp_path, stdin=terminal, timeout=60)
+        run(clean / "kostur", "run", "acik.task", folder=tmp_path, stdin=terminal, timeout=60)
     finally:
         os.close(keyboard)
         os.close(terminal)

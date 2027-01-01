@@ -13,7 +13,7 @@ from .values import TR, canonical
 
 
 class NotReady(Exception):
-    """There is nothing that `onayla` could apply; the message says why."""
+    """There is nothing that `approve` could apply; the message says why."""
 
 
 class Capture:
@@ -80,13 +80,13 @@ def approve(name, task, host):
     env.lock()
     waiting = pending.read(env, name, host.drivers)
     if waiting is None:
-        raise NotReady("Nothing is prepared for this task. Prepare it first: kostur hazirla")
+        raise NotReady("Nothing is prepared for this task. Prepare it first: kostur prepare")
     if waiting.digest != pending.digest(env, task, waiting.libs):
         raise Fault("K510", "The task or its libraries changed after the preparation; what you would approve no longer matches the task. "
-                            "Prepare it again: kostur hazirla")
+                            "Prepare it again: kostur prepare")
     if waiting.failure:
         raise NotReady("The last preparation failed, there is nothing to approve:\n" + "\n".join(f"  {text}" for text in waiting.failure)
-                       + "\nFix the task and prepare it again: kostur hazirla")
+                       + "\nFix the task and prepare it again: kostur prepare")
     ctx = Run(waiting.title, Report(), env.today(), History(env))
     runner = HeldRunner(name, waiting, ctx, env)
     return runner, runner.start()

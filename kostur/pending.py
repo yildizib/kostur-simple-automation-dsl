@@ -62,11 +62,11 @@ def read(env, name, drivers):
         return _decode(json.loads(env.read_bytes(path).decode("utf-8")), drivers)
     except (OSError, ValueError, KeyError, TypeError, AttributeError, ArithmeticError):
         raise Fault("K511", f"The waiting file cannot be read: {path}. "
-                                "Prepare the task again (hazirla); it replaces the old one.") from None
+                                "Prepare the task again (kostur prepare); it replaces the old one.") from None
 
 
 def summary(waiting):
-    """Lines for `bekleyenler`; no table data."""
+    """Lines for `pending`; no table data."""
     if waiting.failure:
         return ["The preparation failed:"] + [f"  {text}" for text in waiting.failure]
     if not waiting.effects:

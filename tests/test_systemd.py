@@ -337,7 +337,7 @@ def test_problem(calls):
     assert calls.calls == [systemctl("show-environment")]
     calls.fail["show-environment"] = (1, "Failed to connect to bus: No medium found")
     reason = systemd.problem()
-    assert "systemd" in reason and "zamanla" in reason and "hazirla" in reason
+    assert "systemd" in reason and "schedule" in reason and "prepare" in reason
 
 
 def test_problem_when_systemctl_is_missing(monkeypatch):
@@ -348,7 +348,7 @@ def test_problem_when_systemctl_is_missing(monkeypatch):
 def test_warning(monkeypatch):
     monkeypatch.setattr(systemd.shutil, "which", lambda name: None)
     text = systemd.warning(Path("/a/b.task"))
-    assert "notify-send" in text and "bekleyenler" in text
+    assert "notify-send" in text and "pending" in text
     monkeypatch.setattr(systemd.shutil, "which", lambda name: f"/usr/bin/{name}")
     assert systemd.warning(Path("/a/b.task")) is None
 

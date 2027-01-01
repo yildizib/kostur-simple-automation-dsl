@@ -1,4 +1,4 @@
-"""Describes a task in English sentences, without reading data (`acikla`)."""
+"""Describes a task in English sentences, without reading data (`explain`)."""
 from . import ast
 from .check import STEP_OF
 from .program import Group, walk
@@ -26,7 +26,7 @@ def explain(program):
     task = program.task
     lines = [task.title or "(task without a title)", ""]
     if task.when is not None:
-        lines.append(f"When: {when_text(task.when)} (to set it up: kostur zamanla)")
+        lines.append(f"When: {when_text(task.when)} (to set it up: kostur schedule)")
     lines.append(f"It may use: {', '.join(u.name for u in task.uses) or 'no file and no sending'}")
     lines += ["", "Steps:"]
     lines += [f"  {'    ' * len(frames)}- {sentence(step)}" for step, frames in walk(program.steps)]

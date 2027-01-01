@@ -1,7 +1,7 @@
-=== kontrol
-Hata yok.
+=== check
+No errors.
 
-=== acikla
+=== explain
 Invoice count by payment state
 
 It may use: faturalar.xlsx
@@ -11,7 +11,7 @@ Steps:
   - For each Ödendi, the number of rows is written to the column 'count'.
   - The table is shown on the screen.
 
-=== dene
+=== try
 line   7  faturalar.xlsx is opened.  → 7 rows
 line   8  For each Ödendi, the number of rows is written to the column 'count'.  → 2 rows
 Ödendi  count
@@ -20,15 +20,15 @@ hayır       6
 evet        1
 line   9  The table is shown on the screen.  → 2 rows
 
-Çalıştırılsaydı:
+If it had run:
 (no file will be written, nothing will be sent)
 
-Bu bir denemeydi; hiçbir şey değişmedi.
+This was a rehearsal; nothing changed.
 
-=== calistir
+=== run
 Ödendi  count
 ------  -----
 hayır       6
 evet        1
 
-Hiçbir dosya yazılmadı, hiçbir şey gönderilmedi.
+No file was written and nothing was sent.

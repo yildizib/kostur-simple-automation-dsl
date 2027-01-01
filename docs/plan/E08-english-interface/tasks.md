@@ -18,11 +18,11 @@ Out of scope: Help text and names of commands; settings.
 Documents: `docs/dil/hatalar.md` (the rest of the rows), `docs/dil/fiiller.md` (no change: it does not quote the sentences of `explain`)
 
 ## T03 english-commands
-status: planned | issue: | branch: | pr: | depends: T02
+status: verified | issue: github#34 | branch: feature/E08-T03-english-commands | pr: | depends: T02
 Goal: A person types English commands and reads English help and output.
-- [ ] E08-T03-C1: `kostur` knows `check`, `explain`, `try`, `debug`, `run`, `prepare`, `approve`, `columns` and `pending`, with the options `--notify` and `--watch`.
-- [ ] E08-T03-C2: An old command such as `dene` ends like any unknown command, with no hint of the new name.
-- [ ] E08-T03-C3: Help, prompts and every line of output of `kostur/cli.py` are English.
+- [x] E08-T03-C1: `kostur` knows `check`, `explain`, `try`, `debug`, `run`, `prepare`, `approve`, `columns` and `pending`, with the options `--notify` and `--watch`.
+- [x] E08-T03-C2: An old command such as `dene` ends like any unknown command, with no hint of the new name.
+- [x] E08-T03-C3: Help, prompts and every line of output of `kostur/cli.py` are English.
 Out of scope: The settings and the scheduler.
 Documents: `docs/dil/spec.md` (the commands), `docs/skills/writing-kostur-tasks/SKILL.md`, `samples/README.md`
 

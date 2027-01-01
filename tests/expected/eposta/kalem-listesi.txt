@@ -1,7 +1,7 @@
-=== kontrol
-Hata yok.
+=== check
+No errors.
 
-=== acikla
+=== explain
 One reminder per customer, listing every unpaid invoice
 
 It may use: faturalar.xlsx, musteriler.xlsx, Email
@@ -18,7 +18,7 @@ Steps:
 You are asked first: Email
 A row where 'E-posta' is empty is skipped when sending, and you are told.
 
-=== dene
+=== try
 line   7  faturalar.xlsx is opened.  → 7 rows
 line   8  Only these rows remain: Ödendi is hayır.  → 6 rows
 line   9  The information of the row with the same 'Müşteri Kodu' is added from musteriler.xlsx.  → 6 rows
@@ -27,7 +27,7 @@ line  11  For each Müşteri, E-posta, the values of 'Kalem' are joined into one
 line  12  One Email is sent for every row (to: E-posta; subject: "Ödenmemiş faturalarınız"; body: "Sayın {Müşteri}, ödenmemiş faturalarınız:
 {Kalem}"). For the same 'E-posta', only once.  → 2 rows
 
-Çalıştırılsaydı:
+If it had run:
 - Email: 2 drafts will be written
     to: demir@example.com
     subject: Ödenmemiş faturalarınız
@@ -41,19 +41,19 @@ F-202 - 3.000 TL - son ödeme 11.12.2026
 F-203 - 4.800 TL - son ödeme 21.11.2026
 F-207 - 1.500 TL - son ödeme 20.01.2027
 
-Bildirimler:
+Notices:
 Line 9: No match in musteriler.xlsx: M5 [B02]
 Line 12: 'E-posta' is empty, skipped (faturalar.xlsx row 8) [B01]
 Line 12: 'E-posta' is empty, skipped (faturalar.xlsx row 9) [B01]
 
-Bu bir denemeydi; hiçbir şey değişmedi.
+This was a rehearsal; nothing changed.
 
-=== calistir
+=== run
 Line 9: No match in musteriler.xlsx: M5 [B02]
 Line 12: 'E-posta' is empty, skipped (faturalar.xlsx row 8) [B01]
 Line 12: 'E-posta' is empty, skipped (faturalar.xlsx row 9) [B01]
 
-Yapılanlar:
+Done:
 - Email: 2 drafts written
 
 === giden.csv

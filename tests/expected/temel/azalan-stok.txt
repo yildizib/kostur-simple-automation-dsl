@@ -1,7 +1,7 @@
-=== kontrol
-Hata yok.
+=== check
+No errors.
 
-=== acikla
+=== explain
 Products running low
 
 It may use: stok.csv, azalan.csv
@@ -12,20 +12,20 @@ Steps:
   - Sorted by the column 'Ürün', smallest first.
   - The table is saved to the file azalan.csv.
 
-=== dene
+=== try
 line   7  stok.csv is opened.  → 4 rows
 line   8  Only these rows remain: Stok is under 100 or Stok is empty.  → 3 rows
 line   9  Sorted by the column 'Ürün', smallest first.  → 3 rows
 line  10  The table is saved to the file azalan.csv.  → 3 rows
 
-Çalıştırılsaydı:
+If it had run:
 - 3 rows will be written to azalan.csv
 
-Bu bir denemeydi; hiçbir şey değişmedi.
+This was a rehearsal; nothing changed.
 
-=== calistir
+=== run
 
-Yapılanlar:
+Done:
 - azalan.csv written (3 rows)
 
 === azalan.csv

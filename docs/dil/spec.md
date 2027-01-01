@@ -5,7 +5,7 @@ Version: **0.1 (draft)** · Date: 2026-12-31
 This document is normative. The parser, checker, engine and tests follow it. If another document disagrees with it, this one wins. If the implementation has to deviate, change this document first.
 
 **Conventions:** an *error* (`K...`) stops the task. A *warning* (`U...`) or *notice* (`B...`) does not.
-"Implementation-defined" leaves the choice to the implementer. User-facing messages are in Turkish.
+"Implementation-defined" leaves the choice to the implementer. User-facing messages are in English.
 
 Contents: 0 Layers · 1 Source text · 2 Lines and sections · 3 Names, strings, literals · 4 Grammar · 5 AST ·
 6 Values and types · 7 Reading tables · 8 Conditions · 9 Expressions and templates · 10 Checking · 11 Verbs ·
@@ -317,7 +317,7 @@ So with `tr`, `1.250` is one thousand two hundred and fifty, while `0.250` and `
 ### 7.4 Row identity
 
 Every row carries the file it came from and the set of its real row numbers there. Filtering and sorting keep the identity, `Total`,
-`Count` and `Join` merge the identities of a group, `Match` keeps the left row's identity. Error messages and `debug --izle` use it. Tasks cannot access it.
+`Count` and `Join` merge the identities of a group, `Match` keeps the left row's identity. Error messages and `debug --watch` use it. Tasks cannot access it.
 
 ## 8. Conditions
 
@@ -369,8 +369,8 @@ If the column is Text, the type of an unquoted literal is ignored and its raw te
 
 1. Parse. 2. Load libraries (16.2). 3. Section and permission rules. 4. Read source files. 5. Schema, step by step.
 
-All stages run, and everything found is listed in line order, then code order. With at least one error `dene`, `debug` and
-`calistir` do not start. Checking only reads.
+All stages run, and everything found is listed in line order, then code order. With at least one error `try`, `debug` and
+`run` do not start. Checking only reads.
 
 ### 10.2 Section and permission rules
 
@@ -499,9 +499,9 @@ A `Word` node is bound to the `Step` definition with its name.
 
 1. **Compute:** all steps run in memory, in order. `Save` and send steps add effects to a queue.
    On an error the queue is discarded; nothing is written.
-2. **Effects:** only in `calistir`, applied in queue order.
+2. **Effects:** only in `run`, applied in queue order.
 
-`dene` and `debug` show the effects without applying them; they read the send history but do not change it.
+`try` and `debug` show the effects without applying them; they read the send history but do not change it.
 
 ### 12.2 Approval
 
@@ -523,7 +523,7 @@ A `Word` node is bound to the `Step` definition with its name.
 
 A task can be prepared while nobody is there and approved later.
 
-**Preparing** (`hazirla`)
+**Preparing** (`prepare`)
 
 - Compute runs as in 12.1. Then, in queue order: a `Save` that would not ask (12.2) is written; every other effect **waits**. Nothing is asked,
   nothing is sent, `prepare` (16.6) is not called and the send history does not change. A send step without records does not wait.
@@ -533,7 +533,7 @@ A task can be prepared while nobody is there and approved later.
   files it loaded. It is written on every preparation and **replaces** the previous one, even if nothing waits or the preparation failed; a failure is stored
   with its messages.
 
-**Approving** (`onayla`)
+**Approving** (`approve`)
 
 - An unreadable waiting file is K511. If the digest differs from the present files, K510: the user would approve something that no longer matches the task.
   In both cases nothing is applied and the file stays.
@@ -546,7 +546,7 @@ A task can be prepared while nobody is there and approved later.
 - When the command ends, records dropped as B05 have left the waiting file.
 - Without an answer to a question (no terminal) nothing is applied or deleted and the file stays as it is.
 
-**One at a time:** `calistir`, `hazirla` and `onayla` hold a lock on the task folder (`.kostur/kilit`) that the system releases when the process ends. If it is taken: K512,
+**One at a time:** `run`, `prepare` and `approve` hold a lock on the task folder (`.kostur/kilit`) that the system releases when the process ends. If it is taken: K512,
 nothing is done.
 
 ## 13. Send steps
@@ -583,20 +583,20 @@ The output schema is `S`, the result the remaining rows. One send per remaining 
 
 | Command | Behaviour |
 |---|---|
-| `kostur kontrol <task>` | section 10; says so if nothing is wrong |
-| `kostur kontrol <x.lib>` | checks a library on its own: syntax, imports, drivers, parameters (16.7) |
-| `kostur acikla <task>` | parses, loads the libraries and describes each step in one Turkish sentence; expands `Step` bodies, indented. Needs no data files |
-| `kostur dene <task>` | check + compute; row count of each step, effects, notices; `Step` bodies are shown indented |
-| `kostur debug <task> [--izle <value>]` | like `dene`; after each step shows the table and the number of dropped rows, and waits |
-| `kostur calistir <task>` | check + compute + effects |
-| `kostur hazirla <task> [--bildir]` | check + compute; writes what needs no approval, stores the rest (12.4). `--bildir` also shows a system notification |
-| `kostur onayla <task>` | shows the waiting effects, asks, applies them (12.4) |
-| `kostur bekleyenler [<folder>]` | for each task prepared in the folder: date, what waits, or the stored failure. Default: current folder |
-| `kostur zamanla <task>` | the system runs `hazirla --bildir` at the time in `When` (14.1) |
-| `kostur zamanla --kaldir <task>`, `kostur zamanla --liste` | removes the schedule; lists the schedules |
-| `kostur sutunlar <file> [--format <library>]` | row count, columns, types, number of empty cells; knows the file types of the standard libraries |
+| `kostur check <task>` | section 10; says so if nothing is wrong |
+| `kostur check <x.lib>` | checks a library on its own: syntax, imports, drivers, parameters (16.7) |
+| `kostur explain <task>` | parses, loads the libraries and describes each step in one English sentence; expands `Step` bodies, indented. Needs no data files |
+| `kostur try <task>` | check + compute; row count of each step, effects, notices; `Step` bodies are shown indented |
+| `kostur debug <task> [--watch <value>]` | like `try`; after each step shows the table and the number of dropped rows, and waits |
+| `kostur run <task>` | check + compute + effects |
+| `kostur prepare <task> [--notify]` | check + compute; writes what needs no approval, stores the rest (12.4). `--notify` also shows a system notification |
+| `kostur approve <task>` | shows the waiting effects, asks, applies them (12.4) |
+| `kostur pending [<folder>]` | for each task prepared in the folder: date, what waits, or the stored failure. Default: current folder |
+| `kostur schedule <task>` | the system runs `prepare --notify` at the time in `When` (14.1) |
+| `kostur schedule --remove <task>`, `kostur schedule --list` | removes the schedule; lists the schedules |
+| `kostur columns <file> [--format <library>]` | row count, columns, types, number of empty cells; knows the file types of the standard libraries |
 
-- `--izle <value>` follows the source rows having any cell whose rendering equals the value (folded); at each step it says whether the row
+- `--watch <value>` follows the source rows having any cell whose rendering equals the value (folded); at each step it says whether the row
   stayed, was dropped or joined a group. If the value is never found, it says so.
 - Without a terminal `debug` prints all steps without waiting.
 - Exit code: 0 success (including warnings, notices and refused approvals), 1 task error, 2 wrong command usage.
@@ -605,15 +605,15 @@ The output schema is `S`, the result the remaining rows. One send per remaining 
 ### 14.1 Schedule
 
 - The schedule belongs to the scheduler of the system, for this user only; no Koştur process stays open. macOS: a `launchd` agent. Linux: a `systemd`
-  user timer. On any other system, or on Linux without a `systemd` user session, `zamanla` says so and exits with 1; all other commands work.
+  user timer. On any other system, or on Linux without a `systemd` user session, `schedule` says so and exits with 1; all other commands work.
 - A scheduled run only **prepares**. It never sends and never asks.
-- `zamanla` requires a task without errors (section 10) that has a `When` line. Scheduling the same file again replaces the schedule.
+- `schedule` requires a task without errors (section 10) that has a `When` line. Scheduling the same file again replaces the schedule.
 - If the computer sleeps at that time, the run happens when it wakes. If it is off or the user is not logged in: on macOS the run is missed; on Linux
   it happens once at the next login, however many were missed. Scheduling a task never makes up for a time before it was scheduled.
 - The notification gives the task title and how many effects wait, or that the preparation failed or could not start (K512, task file missing). It contains no data from the table.
-- `zamanla` warns on macOS if the task is in Desktop, Documents, Downloads or iCloud Drive (the system may refuse access to a background run), and on
-  Linux if `notify-send` is missing (no notification; `bekleyenler` shows the result).
-- `--kaldir` also works when the task file no longer exists.
+- `schedule` warns on macOS if the task is in Desktop, Documents, Downloads or iCloud Drive (the system may refuse access to a background run), and on
+  Linux if `notify-send` is missing (no notification; `pending` shows the result).
+- `--remove` also works when the task file no longer exists.
 
 ## 15. Diagnostic codes
 
@@ -780,7 +780,7 @@ Indirect imports are not visible. `Use` and `Ask me` are the exception: they may
 - A `send` driver that only writes drafts declares it (`drafts`).
 - Registration is through the `kostur.drivers` entry point of an installed Python package. **A `.lib` file cannot contain Python code, a module path or a URL.**
   An installed driver is trusted code; the language does not restrict it.
-- `read`, `calculate`, `check` and `validate` change nothing, because they are also called during `dene`. `write` and `send` are only called in the effects phase.
+- `read`, `calculate`, `check` and `validate` change nothing, because they are also called during `try`. `write` and `send` are only called in the effects phase.
 - A `calculate` step has exactly one `new column` parameter; the result is written there with the `gives` type. If any other parameter is Empty
   the driver is not called and the result is Empty. A text without `{...}` written in the task is given to the driver exactly as written, so `""` is an empty text here, not Empty. For a `column` parameter the driver receives that row's value. An error or a wrong type is K507.
 
@@ -866,9 +866,9 @@ With the `tr` format; 17.6 has the same for `en-us`.
 
 | Situation | Expected |
 |---|---|
-| weekly collection, `dene` | row counts 7, 6, 5, 5, 5, 5, 5, 5, 5, 5, 3, 3, 2; two drafts: demir@example.com 12.500,50 TL, ayse@example.com 4.800 TL; B02 for M5; one B01 |
-| same task, `dene` | no file in the folder is created or changed |
-| same task, `calistir` twice, approved | nothing sent the second time, B05 with 2 records |
+| weekly collection, `try` | row counts 7, 6, 5, 5, 5, 5, 5, 5, 5, 5, 3, 3, 2; two drafts: demir@example.com 12.500,50 TL, ayse@example.com 4.800 TL; B02 for M5; one B01 |
+| same task, `try` | no file in the folder is created or changed |
+| same task, `run` twice, approved | nothing sent the second time, B05 with 2 records |
 | again 7 days later | two sends |
 | `Save as faturalar.xlsx` | K312, file unchanged |
 | syntax, column and type errors on three different lines | all three listed together |

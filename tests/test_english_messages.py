@@ -1,5 +1,6 @@
 """E08-T01, E08-T02: the messages of the program are English."""
 import re
+from pathlib import Path
 
 import pytest
 
@@ -8,8 +9,8 @@ from kostur.lines import read_lines
 from tests.memory import World, task
 from tests.spec_tables import ROOT
 
-# every module of the core except the commands, which E08-T03 translates
-FILES = sorted(path for path in (ROOT / "kostur").rglob("*.py") if path.name != "cli.py")
+# every module of the core, the commands included
+FILES = sorted(path for path in (ROOT / "kostur").rglob("*.py"))
 TURKISH_LETTER = re.compile("[çğıöşüÇĞİÖŞÜ]")
 # data, not messages: the name of the product, the default words of Format, the Turkish alphabet of Sort
 DATA = re.compile(r"Koştur|no: str = \"hayır\"|_FOLD = |_ALPHABET = |replace\(\"I\", \"ı\"\)")
@@ -93,3 +94,50 @@ def test_e08_t02_c2_explain_describes_every_step_in_english():
     out = explain(compiled.program)
     assert "Steps:" in out and "You are asked first: Post" in out
     assert not TURKISH_LETTER.search(out), out
+
+
+# E08-T03: the commands
+
+COMMANDS = ["check", "explain", "try", "debug", "run", "prepare", "approve", "columns"]
+OLD_COMMANDS = ["kontrol", "acikla", "dene", "calistir", "hazirla", "onayla", "sutunlar", "bekleyenler", "zamanla"]
+
+
+def test_e08_t03_c1_kostur_knows_the_english_commands_and_options(capsys):
+    from kostur.cli import _parser
+    parser = _parser()
+    for command in COMMANDS:
+        assert parser.parse_args([command, "a.task"]).path.name == "a.task"
+    assert parser.parse_args(["pending"]).path == Path(".")
+    assert parser.parse_args(["prepare", "--notify", "a.task"]).notify is True
+    assert parser.parse_args(["debug", "--watch", "Van", "a.task"]).watch == "Van"
+    assert parser.parse_args(["columns", "--format", "en-us", "a.task"]).format == "en-us"
+    assert parser.parse_args(["schedule", "--list"]).list is True
+    assert parser.parse_args(["schedule", "--remove", "a.task"]).remove is True
+
+
+@pytest.mark.parametrize("old", OLD_COMMANDS)
+def test_e08_t03_c2_an_old_command_ends_like_any_unknown_command(old, capsys):
+    from kostur.cli import _parser
+
+    def refusal(command):
+        with pytest.raises(SystemExit) as stop:
+            _parser().parse_args([command, "a.task"])
+        return stop.value.code, capsys.readouterr().err
+
+    code, text = refusal(old)
+    other_code, other_text = refusal("frobnicate")
+    assert code == other_code == 2
+    assert text.replace(old, "X") == other_text.replace("frobnicate", "X")
+    assert "did you mean" not in text.lower()
+
+
+def test_e08_t03_c3_the_help_is_english(capsys):
+    from kostur.cli import _parser
+    parser = _parser()
+    pages = [parser.format_help()]
+    for action in parser._subparsers._group_actions:
+        pages += [sub.format_help() for sub in action.choices.values()]
+    assert len(pages) == 11
+    text = "\n".join(pages)
+    assert not TURKISH_LETTER.search(text)
+    assert "<command>" in text and "<file>" in text and "--notify" in text and "--watch" in text

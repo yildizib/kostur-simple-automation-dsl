@@ -1,7 +1,7 @@
-=== kontrol
-Hata yok.
+=== check
+No errors.
 
-=== acikla
+=== explain
 Call list without phone numbers
 
 It may use: arama-listesi.csv, paylasim.csv
@@ -14,7 +14,7 @@ Steps:
   - Only these columns remain: Ad, gizli telefon, sipariş.
   - The table is saved to the file paylasim.csv.
 
-=== dene
+=== try
 line   7  arama-listesi.csv is opened.  → 2 rows
 line   8  The step HidePhone (gizle.lib):
     line   9  The column 'gizli telefon' is calculated with Rewrite (from: Telefon, pattern: \d{3}(?=\d{4}$), with: "***").  → 2 rows
@@ -22,14 +22,14 @@ line  11  The column 'sipariş' is calculated with Extract (from: Not, pattern: 
 line  15  Only these columns remain: Ad, gizli telefon, sipariş.  → 2 rows
 line  16  The table is saved to the file paylasim.csv.  → 2 rows
 
-Çalıştırılsaydı:
+If it had run:
 - 2 rows will be written to paylasim.csv
 
-Bu bir denemeydi; hiçbir şey değişmedi.
+This was a rehearsal; nothing changed.
 
-=== calistir
+=== run
 
-Yapılanlar:
+Done:
 - paylasim.csv written (2 rows)
 
 === paylasim.csv

@@ -39,7 +39,7 @@ The rules of the language are not repeated here, they are in [dil/spec.md](dil/s
 | Server and sender are in the file `eposta.toml`, the password only in the Keychain or in an environment variable | the password should not get into tasks, library files or git |
 | Drafts and real sending have separate histories | a person whose draft was written should not count as sent and be skipped in the real sending |
 | The driver prepares (`prepare`) before the first question | no half-done work when a setting is missing |
-| A scheduled run only prepares (`hazirla`) and never sends; approval is given later with `onayla` | no e-mail should go out while nobody is there |
+| A scheduled run only prepares (`prepare`) and never sends; approval is given later with `approve` | no e-mail should go out while nobody is there |
 | What is approved is the content stored while preparing; if the task or a `lib/` file changed, the approval is refused (K510) | nobody should approve anything other than what they saw |
 | The pending file is written again after every record, and a sent record goes into the history first | an interrupted approval should not send the same e-mail twice |
 | `When` has four patterns, the day of the month is at most 28 | a person should understand it by reading; some months should not be skipped silently |

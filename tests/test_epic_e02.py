@@ -14,20 +14,20 @@ from tests.spec_tables import ROOT
 # sha256 (first 16 characters) of the results kept for the samples; they must never change unintended.
 # E08 translated the messages of the program, so the hashes were renewed after reading the diff of tests/expected.
 RESULTS_OF_0_1_0 = {
-    "bolge/abd-siparisleri.txt": "5a5221579afa3adb",
-    "eposta/gercek-gonderim.txt": "f2246c68a91d19cc",
-    "eposta/haftalik-tahsilat.txt": "dbdf0f315e4b65eb",
-    "eposta/hatirlatma.txt": "c515a595b1d905ea",
-    "gizlilik/maskeli-liste.txt": "4a96cda539f0fc00",
-    "gizlilik/telefon-gizle.txt": "c25557d26f1ece37",
-    "kutuphane/cok-gecikenler.txt": "d775e097042406b7",
-    "kutuphane/ozet-liste.txt": "c1849f52a089bebb",
-    "rapor/aciliyet.txt": "706ef608f5bf9d97",
-    "rapor/temsilci-raporu.txt": "d00d0f3ffdce4064",
-    "temel/azalan-stok.txt": "1916d95194a65780",
-    "temel/borc-raporu.txt": "c2c1c3779a41f494",
-    "temel/odeme-durumu.txt": "45b1f01543137cb8",
-    "temel/stok-degeri.txt": "c22c76bf11f7096a",
+    "bolge/abd-siparisleri.txt": "73bd341ec7afaa49",
+    "eposta/gercek-gonderim.txt": "70f9474bda75d35f",
+    "eposta/haftalik-tahsilat.txt": "8ded83a2ceed87c3",
+    "eposta/hatirlatma.txt": "875c07af1c9f8e28",
+    "gizlilik/maskeli-liste.txt": "2a1ac478937d2301",
+    "gizlilik/telefon-gizle.txt": "cedaea5ebdb66a21",
+    "kutuphane/cok-gecikenler.txt": "0df100f580ee5a1b",
+    "kutuphane/ozet-liste.txt": "5025f87f142407db",
+    "rapor/aciliyet.txt": "a19caedfa99d4dc4",
+    "rapor/temsilci-raporu.txt": "3c274a410a056e3b",
+    "temel/azalan-stok.txt": "c87085b8cdd722a5",
+    "temel/borc-raporu.txt": "8445cb0a6fc4f2e5",
+    "temel/odeme-durumu.txt": "b2e16c592ba7f96d",
+    "temel/stok-degeri.txt": "e38aceb5f239a6e1",
 }
 
 

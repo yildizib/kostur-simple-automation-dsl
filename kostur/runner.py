@@ -129,7 +129,7 @@ class Applier:
 
 
 class EffectRunner(Applier):
-    """Applies the effects of a computed task (`calistir`)."""
+    """Applies the effects of a computed task (`run`)."""
 
     def __init__(self, program, ctx, env):
         super().__init__(ctx, env)
