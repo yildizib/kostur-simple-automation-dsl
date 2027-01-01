@@ -22,12 +22,12 @@ Out of scope: Another date pattern; deleting old copies after some time.
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/language/verbs.md`, `docs/language/examples.md`, `docs/release-notes/0.2.0.md`, `samples/`
 
 ## T03 file-types-without-import
-status: in_progress | issue: github#81 | branch: feature/E10-T03-file-types-without-import | pr: | depends: T02
+status: verified | issue: github#81 | branch: feature/E10-T03-file-types-without-import | pr: | depends: T02
 Goal: A person who opens an Excel or CSV file writes no `Import` for it.
-- [ ] E10-T03-C1: `.xlsx` and `.csv` are read and written without an `Import` line, also in a task that has none.
-- [ ] E10-T03-C2: `Import excel` and `Import csv` are refused, and the message shows the line without them.
-- [ ] E10-T03-C3: An extension that no library defines is still K401, with the known ones in the message.
-- [ ] E10-T03-C4: No sample, document or part of the AI guide shows the old lines, and the kept results do not change.
+- [x] E10-T03-C1: `.xlsx` and `.csv` are read and written without an `Import` line, also in a task that has none.
+- [x] E10-T03-C2: `Import excel` and `Import csv` are refused, and the message shows the line without them.
+- [x] E10-T03-C3: An extension that no library defines is still K401, with the known ones in the message.
+- [x] E10-T03-C4: No sample, document or part of the AI guide shows the old lines, and the kept results do not change.
 Out of scope: New file types.
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/verbs.md`, `docs/language/libraries.md`, `docs/language/examples.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `README.md`, `libs/README.md`, `samples/`
 
