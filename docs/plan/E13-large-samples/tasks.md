@@ -20,11 +20,11 @@ Out of scope: E-mail.
 Documents: `samples/README.md`, `samples/`
 
 ## T03 large-collection
-status: in_progress | issue: github#120 | branch: feature/E13-T03-large-collection | pr: | depends: T02
+status: verified | issue: github#120 | branch: feature/E13-T03-large-collection | pr: | depends: T02
 Goal: A person follows a weekly collection of a real size from the files to the approval.
-- [ ] E13-T03-C1: The task has 60 to 80 lines, reads at least three files, imports two or three libraries of its own folder, and is in both sets with its kept result.
-- [ ] E13-T03-C2: It shows degrees of delay, a summary for each representative, and e-mail after approval; a library has a `date` parameter.
-- [ ] E13-T03-C3: The approval screen shows warnings that the data causes: an empty address and a customer that is not found.
+- [x] E13-T03-C1: The task has 60 to 80 lines, reads at least three files, imports two or three libraries of its own folder, and is in both sets with its kept result.
+- [x] E13-T03-C2: It shows degrees of delay, a summary for each representative, and e-mail after approval; a library has a `date` parameter.
+- [x] E13-T03-C3: The approval screen shows warnings that the data causes: an empty address and a customer that is not found.
 Out of scope: Changing the small `weekly-collection.task`.
 Documents: `samples/README.md`, `samples/`
 
