@@ -76,15 +76,17 @@ def compute_task(compiled, host, observe=None, show=None):
 def describe_file(file, host, format_name=None):
     """(Table, Schema, notices, Format) of a data file, using the standard file types."""
     libraries = Libraries(host.env, host.standard, host.drivers, Report())
-    _, formats = libraries.task_scope([ast.Reference(name, 0) for name in host.standard.names()])
+    scope, formats = libraries.task_scope([ast.Reference(n, 0) for n in host.standard.names() if not libraries.only_file_types(n)])
     if format_name and format_name not in formats:
         _, formats = libraries.task_scope([ast.Reference(format_name, 0)])
         if format_name not in formats:
             raise Fault("K601", f"There is no library that defines a regional format named '{format_name}'.")
     fmt = formats[format_name] if format_name else TR
-    _, reader, _ = libraries.file_types.get(file.rsplit(".", 1)[-1].lower(), (None, None, None))
+    extension = file.rsplit(".", 1)[-1].lower()
+    libraries.find_file_type(extension, scope, 0)
+    _, reader, _ = libraries.file_types.get(extension, (None, None, None))
     if reader is None:
-        raise Fault("K401", f"{file}: this file type is not known. The known ones: {', '.join('.' + e for e in libraries.file_types)}")
+        raise Fault("K401", f"{file}: this file type is not known. The known ones: {libraries.known_file_types(scope)}")
     return *read_table(file, host.env, reader, fmt), fmt
 
 

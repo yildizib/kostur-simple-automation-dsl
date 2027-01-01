@@ -1,6 +1,6 @@
 Ödenmemiş tutarlar müşteriye göre
 
-Import   excel, tr
+Import   tr
 Use      faturalar.xlsx, borçlar.xlsx
 
 Do

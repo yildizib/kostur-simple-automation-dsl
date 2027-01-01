@@ -10,7 +10,8 @@ from kostur.env import MemoryEnvironment
 from kostur.runner import EffectRunner
 
 LIBS = {
-    "mem": 'Library mem\n\nFile     .mem\nNative   read with mem, write with mem\n',
+    "mem": 'Library mem\n\nFile     .mem\nNative   read with mem, write with mem\n\n'
+           'Step     Unchanged\nDo\n  Show\n',  # with a step it is not only a file type, so a task may import it (K610)
     "post": 'Library post\n\nStep     Post\n  to       text\n  body     text\nNative   send with post\n',
     "calc": 'Library calc\n\nStep     Double\n  from     column\n  into     new column\nNative   calculate with double, gives number\n',
     "us": 'Library us\n\nFormat\n  decimal    "."\n  thousands  ","\n  date       "MM/DD/YYYY"\n  yes        "yes"\n  no         "no"\n',

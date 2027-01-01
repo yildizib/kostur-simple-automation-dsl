@@ -16,7 +16,8 @@ The most common ones follow.
 |---|---|---|
 | `'Delete' is not a known step.` | a word that is neither in the core nor in an imported library | pick a verb from the list |
 | `'Email' is not a known step. Write 'Import email'.` | the library is not imported | add it to the `Import` line |
-| `The file type .xlsx is not known. Write 'Import excel'.` | no library for the file type | add it to the `Import` line |
+| `The file type .xls is not known. The known ones: .csv, .xlsx` | no library for the file type | save the file as `.xlsx` or `.csv` in Excel |
+| `.xlsx files are known without an import. Write: Import email` | `excel` or `csv` is on the `Import` line | use the line in the message |
 | `The When line is not understood: ...` | the time does not fit one of the four patterns | write one of the patterns in the message, for example `every Monday at 09:00` |
 | `The step 'Email' is missing fields: subject.` | a field is not written | add the missing field below the step |
 | `It is written like this: Total <column> by <column>, ... as <new-column> ...` | a line that does not fit the pattern | use the pattern shown |

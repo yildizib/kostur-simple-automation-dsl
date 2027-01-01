@@ -68,7 +68,7 @@ def folder(text=None, people=PEOPLE):
 
 def run(env, library="smtp", steps=STEPS, use="a.csv, Email"):
     where = Host(env, DRIVERS, LIBRARIES)
-    compiled = compile_task(task(steps, f"csv, {library}", use, "Ask me before Email").encode(), where)
+    compiled = compile_task(task(steps, library, use, "Ask me before Email").encode(), where)
     assert compiled.ok, compiled.report.errors
     ctx = compute_task(compiled, where)
     runner = EffectRunner(compiled.program, ctx, env)

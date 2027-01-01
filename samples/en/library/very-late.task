@@ -1,6 +1,6 @@
 Invoices over 60 days late
 
-Import   excel, collection, en-us
+Import   collection, en-us
 Use      invoices.xlsx, very-late.xlsx
 
 Do

@@ -1,6 +1,6 @@
 Stoktaki ürünlerin değeri
 
-Import   csv, tr
+Import   tr
 Use      stok.csv, stok-değeri.csv
 
 Do

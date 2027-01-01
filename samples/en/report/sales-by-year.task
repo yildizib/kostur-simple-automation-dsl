@@ -1,6 +1,6 @@
 The sales of each year in one row
 
-Import   csv, en-us
+Import   en-us
 Use      sales.csv, sales-by-year.csv
 
 Do

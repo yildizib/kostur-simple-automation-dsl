@@ -52,13 +52,14 @@ class Binder:
         else:
             return
         extension = file.rsplit(".", 1)[1].lower()
-        if extension not in scope.files:
+        library = self.libraries.find_file_type(extension, scope, step.line)
+        if library is None:
             if self.libraries.unresolved:
                 return
-            library = self.libraries.suggestion(extension=extension)
-            hint = f"Write 'Import {library}'." if library else "Import a library that defines this type."
+            known = self.libraries.known_file_types(scope)
+            hint = f"The known ones: {known}" if known else "Import a library that defines this type."
             raise Fault("K401", f"The file type .{extension} is not known. {hint}")
-        self._use(scope, scope.files[extension])
+        self._use(scope, library)
         definition = self.libraries.file_types[extension][0]
         if not (definition.writer if job == "write" else definition.reader):
             verb = "written" if job == "write" else "read"
@@ -70,7 +71,7 @@ class Binder:
         if step.name not in scope.steps:
             if self.libraries.unresolved:
                 return ast.Invalid(line=step.line)
-            library = self.libraries.suggestion(word=step.name)
+            library = self.libraries.suggestion(step.name)
             hint = f" Write 'Import {library}'." if library else ""
             raise Fault("K201", f"'{step.name}' is not a known step.{hint}")
         definition, own = scope.steps[step.name]

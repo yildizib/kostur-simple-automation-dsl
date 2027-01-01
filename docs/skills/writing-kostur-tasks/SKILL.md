@@ -28,7 +28,7 @@ The person gives the commands `kostur run`, `approve` and `schedule`. If `kostur
 ```task
 Weekly collection follow-up
 
-Import   excel, email
+Import   email
 When     every Monday at 09:00
 Use      faturalar.xlsx, customers.xlsx, tahsilat.xlsx, Email
 
@@ -93,12 +93,10 @@ The only pattern for `Problem` is the one in the template. The `When` patterns a
 
 ## Libraries
 
-Without `Import` not even a file can be opened. The library of **every** extension that appears is written: a task that reads `.csv` and saves `.xlsx` needs `Import csv, excel`. A library step is written with `field  value` lines below it; all fields are required.
+`.xlsx` and `.csv` files are known by their extension and are **never** imported; writing `excel` or `csv` on the `Import` line is an error. A task that needs nothing from the table below has no `Import` line. A library step is written with `field  value` lines below it; all fields are required.
 
 | Import | What it brings |
 |---|---|
-| `excel` | `.xlsx` |
-| `csv` | `.csv` |
 | `email` | `Email [once per <column> [every <n> days]]` fields: `to`, `subject`, `body`; one e-mail for every row of the table; does not send, writes a draft to the file `outbox.csv` |
 | `smtp` | the same `Email` step, **really sends**; write it only if the person asked for real sending, and do not import it together with `email`. Do not ask for the password, do not write it to any file. The person puts `email.toml` in the task folder: `server`, `port`, `security` (`starttls`/`ssl`), `user`, `sender`; and adds the password with `security add-generic-password -s kostur-<server> -a <user> -w` |
 | `masking` | `Mask` fields: `from`, `first`, `last`, `into`; all characters are `*` except the first `first` and the last `last`; also works on a number column |

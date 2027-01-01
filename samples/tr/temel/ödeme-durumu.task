@@ -1,6 +1,6 @@
 Ödeme durumuna göre fatura sayısı
 
-Import   excel, tr
+Import   tr
 Use      faturalar.xlsx
 
 Do

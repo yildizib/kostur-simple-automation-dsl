@@ -12,13 +12,18 @@ what is wanted    how the part works  the lowest-level work the language cannot 
 
 | Import | What it brings | What does it do? |
 |---|---|---|
-| `excel` | `.xlsx` | opens and saves an Excel file; a text with line breaks is shown line by line; a text over 32,767 characters stops the task (K503) |
-| `csv` | `.csv` | opens and saves a CSV file |
 | `email` | `Email` | prepares an e-mail for every row (writes a draft to the file `outbox.csv`) |
 | `smtp` | `Email` | the same step, but **really sends** the e-mail |
 | `masking` | `Mask` | hides the middle of a value with `*` |
 | `regex` | `Rewrite`, `Extract` | replaces by a pattern, takes a part by a pattern |
 | `tr`, `en-us` | `Format` | how numbers, dates and yes/no are written in the data; `tr` if not written |
+
+Excel and CSV files need no `Import`; the extension says it all:
+
+- `.xlsx`: opens and saves an Excel file; a text with line breaks is shown line by line; a text over 32,767 characters stops the task (K503).
+- `.csv`: opens and saves a CSV file.
+
+A file type of your own is a library in `lib/` with a `File` definition, and is imported.
 
 ### Email
 
@@ -90,7 +95,7 @@ If the pattern does not match, `Rewrite` leaves the text **as it is** and `Extra
 `1.250` in the data file is one thousand two hundred and fifty in Turkey and one point two five in the USA. The import line of the task says which one it is:
 
 ```
-Import   csv, en-us
+Import   en-us
 ```
 
 - It changes how text cells are read and how numbers and dates look on the screen and in messages.

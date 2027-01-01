@@ -1,6 +1,6 @@
 Telefon numarasız arama listesi
 
-Import   csv, regex, gizle, tr
+Import   regex, gizle, tr
 Use      arama-listesi.csv, paylaşım.csv
 
 Do

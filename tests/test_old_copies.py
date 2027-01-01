@@ -98,7 +98,7 @@ def folder(tmp_path):
     result = tmp_path / "çıktı/özet.v1.csv"
     result.write_text("old", "utf-8")
     os.utime(result, (datetime(2027, 1, 4, 23, 59).timestamp(),) * 2)
-    (tmp_path / "t.task").write_text("T\nImport csv\nUse a.csv, çıktı/özet.v1.csv as output\n"
+    (tmp_path / "t.task").write_text("T\nUse a.csv, çıktı/özet.v1.csv as output\n"
                                      "Do\n  Open a.csv\n  Save as çıktı/özet.v1.csv\n", "utf-8")
     return tmp_path
 

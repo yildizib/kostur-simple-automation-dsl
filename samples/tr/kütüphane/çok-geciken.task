@@ -1,6 +1,6 @@
 60 günden fazla geciken faturalar
 
-Import   excel, tahsilat, tr
+Import   tahsilat, tr
 Use      faturalar.xlsx, çok-geciken.xlsx
 
 Do

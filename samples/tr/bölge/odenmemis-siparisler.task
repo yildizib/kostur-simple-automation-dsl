@@ -1,6 +1,6 @@
 Türk biçiminde ödenmemiş siparişler
 
-Import   csv, tr
+Import   tr
 Use      siparişler.csv, odenmemis.csv
 
 Do

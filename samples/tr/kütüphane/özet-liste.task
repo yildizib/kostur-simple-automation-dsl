@@ -1,6 +1,6 @@
 İki kütüphaneden tahsilat listesi
 
-Import   excel, rapor, tr
+Import   rapor, tr
 Use      faturalar.xlsx, liste.xlsx
 
 Do
