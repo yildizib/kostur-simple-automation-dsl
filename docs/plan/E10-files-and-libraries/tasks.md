@@ -54,12 +54,12 @@ Out of scope: Folders inside folders; choosing files by a part of their name.
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/verbs.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `samples/`
 
 ## T06 names-in-libraries
-status: in_progress | issue: github#87 | branch: feature/E10-T06-names-in-libraries | pr: | depends: T05
+status: verified | issue: github#87 | branch: feature/E10-T06-names-in-libraries | pr: | depends: T05
 Goal: A library knows only the columns it is given, so that it works with the data of everybody.
-- [ ] E10-T06-C1: A letter outside ASCII in a name of a library is refused; in quoted texts and comments every letter is allowed.
-- [ ] E10-T06-C2: A column that is neither a parameter nor made in the library is refused by `check`, also when the library is checked on its own, and the message suggests a parameter.
-- [ ] E10-T06-C3: `[name]` is the parameter too, so `Keep left is [right]` compares two column parameters.
-- [ ] E10-T06-C4: The libraries of both sets of samples follow the rules, with the same kept results.
+- [x] E10-T06-C1: A letter outside ASCII in a name of a library is refused; in quoted texts and comments every letter is allowed.
+- [x] E10-T06-C2: A column that is neither a parameter nor made in the library is refused by `check`, also when the library is checked on its own, and the message suggests a parameter.
+- [x] E10-T06-C3: `[name]` is the parameter too, so `Keep left is [right]` compares two column parameters.
+- [x] E10-T06-C4: The libraries of both sets of samples follow the rules, with the same kept results.
 Out of scope: The columns that leave a step and files in libraries (T07).
 Documents: `docs/language/spec.md`, `docs/language/libraries.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `samples/`
 
