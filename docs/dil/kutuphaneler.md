@@ -14,7 +14,7 @@ what is wanted    how the part works  the lowest-level work the language cannot 
 |---|---|---|
 | `excel` | `.xlsx` | opens and saves an Excel file; a text with line breaks is shown line by line; a text over 32,767 characters stops the task (K503) |
 | `csv` | `.csv` | opens and saves a CSV file |
-| `email` | `Email` | prepares an e-mail for every row (writes a draft to the file `giden.csv`) |
+| `email` | `Email` | prepares an e-mail for every row (writes a draft to the file `outbox.csv`) |
 | `smtp` | `Email` | the same step, but **really sends** the e-mail |
 | `maskeleme` | `Mask` | hides the middle of a value with `*` |
 | `regex` | `Rewrite`, `Extract` | replaces by a pattern, takes a part by a pattern |
@@ -38,21 +38,21 @@ Email  once per Fatura No every 7 days
 #### Real sending: `smtp`
 
 Write `Import smtp` instead of `Import email`; the `Email` step stays the same. The two are not imported together.
-Put `eposta.toml` in the task folder:
+Put `email.toml` in the task folder:
 
 ```toml
-sunucu    = "smtp.example.com"
-port      = 587
-guvenlik  = "starttls"
-kullanici = "rapor@example.com"
-gonderen  = "Muhasebe <rapor@example.com>"
+server   = "smtp.example.com"
+port     = 587
+security = "starttls"
+user     = "report@example.com"
+sender   = "Accounting <report@example.com>"
 ```
 
 - **The password is never written to a file.** It is added to the macOS Keychain (the command asks for the password):
   `security add-generic-password -s kostur-smtp.example.com -a rapor@example.com -w`.
-  On other systems the environment variable `KOSTUR_SMTP_SIFRE` is used; if it exists it is looked at first.
+  On other systems the environment variable `KOSTUR_SMTP_PASSWORD` is used; if it exists it is looked at first.
 - The password may contain only ASCII characters. Accounts with two-step verification usually need an app password.
-- The connection is always encrypted. `guvenlik`: `starttls` (587) or `ssl` (465).
+- The connection is always encrypted. `security`: `starttls` (587) or `ssl` (465).
 - If the settings or the password are missing, the task stops without asking and writes no file.
 - If the server does not accept an address, that record is skipped and reported; it is tried again at the next run.
 - If the connection breaks in the middle, the task stops and says to whom the last message went. That message may have arrived; check before running again.

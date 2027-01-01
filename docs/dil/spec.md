@@ -381,7 +381,7 @@ All stages run, and everything found is listed in line order, then code order. W
 | Every send step used (`Native send`) must be in `Use` | K310 |
 | Every send step used needs `Ask me before <step>` | K311 |
 | A `Save` target cannot be a file the task reads with `Open` or `Match` (regardless of order) | K312 |
-| Two `Save` steps cannot share a target; a file that a driver in use declares as reserved (`giden.csv` for `outbox`) cannot be a target | K313 |
+| Two `Save` steps cannot share a target; a file that a driver in use declares as reserved (`outbox.csv` for `outbox`) cannot be a target | K313 |
 | Two send steps cannot have the same identity (13.3) | K309 |
 | `Problem` present but no send step | K203 |
 | A name in `Use` or `Ask me` is never used; an imported library is never used | U01 |
@@ -966,7 +966,7 @@ Step     Email
 Native   send with outbox
 ```
 
-- In 0.1 the `outbox` driver does not really send: it appends `tarih;adres;konu;metin` to `giden.csv` in the task folder, writing a header if the file is new.
+- In 0.1 the `outbox` driver does not really send: it appends `date;to;subject;body` to `outbox.csv` in the task folder, writing a header if the file is new.
   For real sending, write `Import smtp` instead of `Import email` (18.7); nothing else in the task changes.
 - `validate`: the address has exactly one `@` with text on both sides, and no whitespace, comma, semicolon or control character. The subject has no line break.
 
@@ -1052,20 +1052,20 @@ Native   send with smtp
 
 The same `Email` step as 18.3, but it **really sends**. Importing both is K604, so the `Import` line shows which one a task uses.
 
-- Settings are in `eposta.toml` in the task folder:
+- Settings are in `email.toml` in the task folder:
 
 ```toml
-sunucu    = "smtp.example.com"
-port      = 587
-guvenlik  = "starttls"
-kullanici = "rapor@example.com"
-gonderen  = "Muhasebe <rapor@example.com>"
+server   = "smtp.example.com"
+port     = 587
+security = "starttls"
+user     = "report@example.com"
+sender   = "Accounting <report@example.com>"
 ```
 
-- `guvenlik` is `starttls` (default, port 587) or `ssl` (port 465). There is no unencrypted option; the server certificate is verified.
-  Without `kullanici` there is no login. An unknown field, a missing `sunucu` or `gonderen`, or a `sifre` field is an error.
-- **The password is never in a file.** It is read from the environment variable `KOSTUR_SMTP_SIFRE`, otherwise on macOS from the Keychain item with
-  service `kostur-<sunucu>` and account `<kullanici>`. The item is bound to the server name, so changing `sunucu` in the settings does not send the password elsewhere.
+- `security` is `starttls` (default, port 587) or `ssl` (port 465). There is no unencrypted option; the server certificate is verified.
+  Without `user` there is no login. An unknown field, a missing `server` or `sender`, or a `password` field is an error.
+- **The password is never in a file.** It is read from the environment variable `KOSTUR_SMTP_PASSWORD`, otherwise on macOS from the Keychain item with
+  service `kostur-<server>` and account `<user>`. The item is bound to the server name, so changing `server` in the settings does not send the password elsewhere.
 - One message per row, one recipient per message, plain text, UTF-8. `validate` is that of 18.3, and the address must be ASCII.
 - A recipient refused by the server is B04. Any other failure is K503. If the connection drops while a message is being handed over, it may or
   may not have arrived; it is not recorded, and the message names its recipient.

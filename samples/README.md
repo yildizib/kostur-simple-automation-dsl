@@ -7,7 +7,7 @@ Every folder comes with its own data and runs by itself. From the project root:
 .venv/bin/kostur try   samples/temel/borc-raporu.task
 ```
 
-`try` changes nothing. `run` writes files. Tasks that use `Import email` do not send e-mail; they take your approval and add a draft to the file `giden.csv`. `gercek-gonderim.task`, which uses `Import smtp`, really sends.
+`try` changes nothing. `run` writes files. Tasks that use `Import email` do not send e-mail; they take your approval and add a draft to the file `outbox.csv`. `gercek-gonderim.task`, which uses `Import smtp`, really sends.
 
 | Folder | Task | What it shows |
 |---|---|---|
@@ -55,10 +55,10 @@ git diff tests/expected
 
 ## Real sending
 
-1. Copy the file `samples/eposta/eposta.toml.ornek` into the same folder under the name `eposta.toml` and write your own server. This file does not go into git.
+1. Copy the file `samples/eposta/email.toml.example` into the same folder under the name `email.toml` and write your own server. This file does not go into git.
 2. Add the password to the Keychain; the command asks for the password and does not show it on the screen:
    `security add-generic-password -s kostur-smtp.example.com -a rapor@example.com -w`
-   (write the value of `sunucu` after `kostur-` and the value of `kullanici` after `-a`.)
+   (write the value of `server` after `kostur-` and the value of `user` after `-a`.)
 3. First `try`, then `run`. The approval question says `gerçek gönderim` (real sending).
 
 The sample addresses are not real; to try it, write your own address into `musteriler.xlsx`.

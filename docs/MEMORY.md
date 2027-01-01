@@ -36,7 +36,7 @@ The rules of the language are not repeated here, they are in [dil/spec.md](dil/s
 | Samples that run are in `samples/<category>/`, each with its own data; the tests run all of them | samples should not break silently when the language changes |
 | The expected results of the samples are in `tests/expected/`; renewing them needs a separate command (`KOSTUR_UPDATE=1`) | when the language or the spec changes, a silent change of a result should show in a test |
 | `Import email` writes drafts, `Import smtp` really sends | real sending should be in plain sight of who reads the task, on the `Import` line |
-| Server and sender are in the file `eposta.toml`, the password only in the Keychain or in an environment variable | the password should not get into tasks, library files or git |
+| Server and sender are in the file `email.toml`, the password only in the Keychain or in an environment variable | the password should not get into tasks, library files or git |
 | Drafts and real sending have separate histories | a person whose draft was written should not count as sent and be skipped in the real sending |
 | The driver prepares (`prepare`) before the first question | no half-done work when a setting is missing |
 | A scheduled run only prepares (`prepare`) and never sends; approval is given later with `approve` | no e-mail should go out while nobody is there |

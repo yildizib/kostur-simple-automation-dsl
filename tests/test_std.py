@@ -152,8 +152,8 @@ def test_outbox_appends():
     env = MemoryEnvironment()
     for n in "12":
         outbox.send({"to": "a@b", "subject": n, "body": "m;m"}, SendContext(env, "T", date(2026, 12, 31)))
-    lines = env.files["giden.csv"].decode("utf-8-sig").splitlines()
-    assert lines == ["tarih;adres;konu;metin", '31.12.2026;a@b;1;"m;m"', '31.12.2026;a@b;2;"m;m"']
+    lines = env.files["outbox.csv"].decode("utf-8-sig").splitlines()
+    assert lines == ["date;to;subject;body", '31.12.2026;a@b;1;"m;m"', '31.12.2026;a@b;2;"m;m"']
 
 
 # regex and maskeleme

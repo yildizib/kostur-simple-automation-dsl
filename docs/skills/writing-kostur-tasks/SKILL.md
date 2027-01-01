@@ -60,7 +60,7 @@ Problem  E-posta is empty: skip and tell me
 ```
 
 The order of sections is fixed: `Import`, `When`, `Use`, `Do`, `Ask me`, `Problem`. `Ask me` and `Problem` are written **after** all steps, at the end of the file.
-`Use` contains every file named in the task (including the one that `Save` will write) and, if needed, the word `Email`; `giden.csv` is not written there, the library creates it.
+`Use` contains every file named in the task (including the one that `Save` will write) and, if needed, the word `Email`; `outbox.csv` is not written there, the library creates it.
 `When` and `Problem` are optional. An e-mail sent from inside a library must also be written on the `Use` and `Ask me` lines. If there is an `Email`, `Ask me before Email` is required.
 The only pattern for `Problem` is the one in the template. The `When` patterns are only these: `every day at 09:00`, `every weekday at 09:00`, `every Monday at 09:00`, `every month on day 1 at 09:00` (day 1-28).
 
@@ -90,8 +90,8 @@ Without `Import` not even a file can be opened. The library of **every** extensi
 |---|---|
 | `excel` | `.xlsx` |
 | `csv` | `.csv` |
-| `email` | `Email [once per <column> [every <n> days]]` fields: `to`, `subject`, `body`; one e-mail for every row of the table; does not send, writes a draft to the file `giden.csv` |
-| `smtp` | the same `Email` step, **really sends**; write it only if the person asked for real sending, and do not import it together with `email`. Do not ask for the password, do not write it to any file. The person puts `eposta.toml` in the task folder: `sunucu`, `port`, `guvenlik` (`starttls`/`ssl`), `kullanici`, `gonderen`; and adds the password with `security add-generic-password -s kostur-<sunucu> -a <kullanici> -w` |
+| `email` | `Email [once per <column> [every <n> days]]` fields: `to`, `subject`, `body`; one e-mail for every row of the table; does not send, writes a draft to the file `outbox.csv` |
+| `smtp` | the same `Email` step, **really sends**; write it only if the person asked for real sending, and do not import it together with `email`. Do not ask for the password, do not write it to any file. The person puts `email.toml` in the task folder: `sunucu`, `port`, `guvenlik` (`starttls`/`ssl`), `kullanici`, `gonderen`; and adds the password with `security add-generic-password -s kostur-<sunucu> -a <kullanici> -w` |
 | `maskeleme` | `Mask` fields: `from`, `first`, `last`, `into`; all characters are `*` except the first `first` and the last `last`; also works on a number column |
 | `regex` | `Rewrite` (`from`, `pattern`, `with`, `into`): replaces the matches, `with ""` deletes them, if there is no match the text stays as it is. `Extract` (`from`, `pattern`, `into`): the first match, empty if none |
 | `tr`, `en-us` | the format of numbers, dates, yes/no in the data; `tr` if not written. Does not change the constants in the task; at most one is imported |

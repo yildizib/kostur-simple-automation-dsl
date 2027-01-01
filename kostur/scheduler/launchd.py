@@ -10,8 +10,8 @@ from . import common
 
 WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 SLOW_FOLDERS = ["Desktop", "Documents", "Downloads", "Library/Mobile Documents"]
-TITLE_KEY = "KOSTUR_BASLIK"
-TIME_KEY = "KOSTUR_ZAMAN"
+TITLE_KEY = "KOSTUR_TITLE"
+TIME_KEY = "KOSTUR_WHEN"
 
 
 MISSED = "If the computer is off or nobody is logged in at that time, this run is missed."
