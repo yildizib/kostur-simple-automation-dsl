@@ -37,7 +37,7 @@ Out of scope: Sending a real e-mail; the user's existing jobs, who schedule agai
 Documents: `docs/dil/spec.md`, `docs/dil/tanim.md`, `docs/dil/kutuphaneler.md`, `docs/dil/hatalar.md`, `docs/MEMORY.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `libs/README.md`, `samples/README.md`, `docs/architecture/adr/0003-optional-attachment.md` (names only)
 
 ## T10 english-internal-file-names
-status: verified | issue: github#38 | branch: feature/E08-T10-english-internal-file-names | pr: | depends: T04
+status: completed | issue: github#38 | branch: feature/E08-T10-english-internal-file-names | pr: #39 (2847368) | depends: T04
 Goal: The files that Koştur keeps in the `.kostur/` folder of a task carry English names.
 - [x] E08-T10-C1: The lock is `.kostur/lock`, the send history is `.kostur/sent.json`, the pending approvals are in `.kostur/pending/` and the scheduler log is `.kostur/scheduler.log`; the old names are not read or written.
 - [x] E08-T10-C2: A test runs `prepare`, `approve` and `run` in a temporary folder and finds that no file or directory under `.kostur/` has a Turkish letter or an old name.
