@@ -31,6 +31,19 @@ If it had run:
 This was a rehearsal; nothing changed.
 
 === run
+Send email: 1 records will be sent.
+
+Look at this first:
+- The only address never got anything from this task before: muhasebe@example.com
+
+Who is included:
+- Only these rows remain: Ödendi is hayır.
+
+The only one:
+    to: muhasebe@example.com
+    subject: Ödenmemiş faturalar
+    body: 6 fatura henüz ödenmedi, toplamı 24.700,50 TL.
+
 
 Done:
 - Send email: 1 records sent

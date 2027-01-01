@@ -197,7 +197,35 @@ sending, change the word, say how often, and add `Send email` to `Use` and to `A
   new column `Şube` says which file a row comes from. `Open every .xlsx in şubeler` reads all Excel files of a folder, also those that come later.
 - Rows that are completely empty are skipped. Two columns with the same name are an error.
 
-## 9. Scheduling and approving later
+## 9. Approving
+
+Before something is sent, or a file is written that needs your approval, `run` and `approve` show one screen for it:
+
+```
+Send email: 2 records will be sent.
+
+Look at this first:
+- 'E-posta' and 'Müşteri' are empty, skipped (faturalar.xlsx row 9)
+- 2 of 2 addresses never got anything from this task before: demir@example.com, ayse@example.com
+
+Who is included:
+- Only these rows remain: Ödendi is hayır.
+
+One of the 2, the most unusual: its 'Tutar' is 12.500,50, the usual is 8.650,25:
+    to: demir@example.com
+    subject: Ödeme hatırlatması
+    body: Sayın Demir Ltd, 12.500,50 TL borcunuz var.
+
+Send email: 2 records will be sent. Do you approve? [y/n/list]
+```
+
+- **Look at this first** holds what may be wrong: rows that were left out, addresses that never got anything from this task, a history that starts from zero, a number more than 10 times
+  the usual one (the median). The part is missing when there is nothing to say.
+- **Who is included** repeats the conditions of the task, so you can compare them with the text of the message.
+- The example is the record that stands out most, because a mistake is seen there first.
+- `y` approves. `list` shows all records and asks again. Anything else, also an empty Enter, does not approve. Every e-mail step and every file has its own question.
+
+### Scheduling and approving later
 
 A task can be prepared while you are not at the computer, and you approve it later:
 
@@ -205,7 +233,7 @@ A task can be prepared while you are not at the computer, and you approve it lat
 |---|---|
 | `kostur prepare gorev.task` | computes, writes the files that need no question, and stores everything else for your approval |
 | `kostur pending` | shows what is waiting in the folder, or a preparation that failed |
-| `kostur approve gorev.task` | shows the whole stored content, asks, and applies it if you say yes |
+| `kostur approve gorev.task` | shows what is stored, asks, and applies it if you say yes |
 | `kostur schedule gorev.task` | has the preparation done by itself at the time on the `When` line (macOS and Linux) |
 | `kostur schedule --list`, `kostur schedule --remove gorev.task` | lists the schedules, removes one |
 

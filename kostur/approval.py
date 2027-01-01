@@ -8,7 +8,6 @@ from .effects import SaveEffect, SendEffect, StoredSave
 from .errors import Fault, Report
 from .history import History, planned_day, sent_notice
 from .runner import Applier, EffectRunner, yes
-from .trace import describe_effects
 from .values import TR, Format, canonical
 
 
@@ -47,7 +46,8 @@ def _hold(runner, effects):
                 runner.save(effect)
                 runner.env.show(runner.done[-1])
                 continue
-            effect = StoredSave(effect.file, None, effect.place, effect.old, effect.count(), runner.bytes_of(effect), what=effect.what)
+            effect = StoredSave(effect.file, None, effect.place, effect.old, effect.records(runner.ctx.fmt), runner.bytes_of(effect),
+                                what=effect.what, filters=effect.filters, warnings=effect.warnings)
         elif not effect.messages:
             continue
         held.append(effect)
@@ -120,9 +120,8 @@ class HeldRunner(Applier):
     def bytes_of(self, effect):
         return effect.data
 
-    def _show(self, effect):
-        day = canonical(self.waiting.day, self.waiting.fmt)
-        self.env.show(f"Prepared on {day}:\n{describe_effects([effect], self.env)}\n")
+    def _head(self, text):
+        return f"{text}\nPrepared on {canonical(self.waiting.day, self.waiting.fmt)}."
 
     def _refused(self, effect):
         if super()._refused(effect):

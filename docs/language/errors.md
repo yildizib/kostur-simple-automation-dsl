@@ -112,6 +112,8 @@ These depend on the data. The task stops before any file is written or any e-mai
 
 ## Later approval and scheduling
 
+What the screen shows before each question is in [overview.md](overview.md#9-approving).
+
 With none of these errors is the content that waits for approval applied.
 
 | Code | What happened? | Fix |

@@ -245,9 +245,9 @@ def test_e11_t04_c3_the_others_are_asked_about_first_and_separately():
     rows(w, "a@x", "b@x", "c@x")
     assert w.run(sending())[0]
     others, unclear = w.env.asked
-    assert others == "Send letter: 1 records will be sent. Do you approve? [y/n] "
+    assert others == "Send letter: 1 records will be sent. Do you approve? [y/n/list] "
     assert unclear == ("Send letter: 1 records may have arrived already. Sending to b@x was interrupted on 31.12.2026, "
-                       "and nobody knows whether it arrived. Send again? [y/n] ")
+                       "and nobody knows whether it arrived. Send again? [y/n/list] ")
     assert [to for to, _ in w.sent] == ["a@x", "c@x", "b@x"] and step(w)["unclear"] == {}
 
 
@@ -316,7 +316,7 @@ def test_e11_t04_c4_a_refused_message_is_not_noted_and_goes_out_later(rule, code
     assert json.loads(w.env.files[HISTORY])["steps"] == []
     w.env.asked.clear()
     assert w.run(sending(rule))[:2] == (True, []) and [to for to, _ in w.sent] == ["a@x"]
-    assert w.env.asked == ["Send letter: 1 records will be sent. Do you approve? [y/n] "]
+    assert w.env.asked == ["Send letter: 1 records will be sent. Do you approve? [y/n/list] "]
 
 
 def test_e11_t04_c4_a_refusal_says_nothing_about_an_older_attempt():

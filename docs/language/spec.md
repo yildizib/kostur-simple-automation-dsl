@@ -692,7 +692,8 @@ A `Word` node is bound to the `Step` definition with its name.
 
 ### 12.2 Approval
 
-- Asked immediately before each effect, naming its kind and number of records. Only `y` or `yes` approves.
+- Every effect that asks has its own question, asked immediately before it, below the approval screen (12.5). It names the kind of the effect and the number of records.
+  Only `y` or `yes` approves; `list` shows every record and asks again; everything else, also an empty answer, does not approve.
 - Sending always asks. `Save` asks if it is named in `Ask me`, or if the target file already exists and is not `as output`.
 - Without a terminal the answer is no. A refused effect is skipped with notice B06; later effects continue.
 - A send step with no remaining records does not ask.
@@ -728,7 +729,7 @@ A task can be prepared while nobody is there and approved later.
 - Compute runs as in 12.1. Then, in queue order: a `Save` that would not ask (12.2) is written; every other effect **waits**. Nothing is asked,
   nothing is sent, `prepare` (16.6) is not called and the send history does not change. A send step without records does not wait.
 - What waits is stored complete: for a send step the word, driver name, identity, `every n days`, and for each record its fields, key and origin; for a `Save`
-  the file name, row count, what becomes of an old file (12.3) and the bytes to write. Approval therefore applies what was computed, even if the data files have changed since.
+  the file name, the rows as the screen shows them, what becomes of an old file (12.3) and the bytes to write; for both the filters, warnings and numbers that the approval screen needs (12.5). Approval therefore applies what was computed, even if the data files have changed since.
 - The file is `.kostur/pending/<task file name>.json`. It also holds the date, the **planned day** (13.3), the notices and the **digest**: SHA-256 over the task file and the `lib/`
   files it loaded. It is written on every preparation and **replaces** the previous one, even if nothing waits or the preparation failed; a failure is stored
   with its messages.
@@ -738,8 +739,8 @@ A task can be prepared while nobody is there and approved later.
 - An unreadable waiting file is K511. If the digest differs from the present files, K510: the user would approve something that no longer matches the task.
   In both cases nothing is applied and the file stays.
 - Records found in the send history are dropped first and reported as B05, by the rule of 13.2 and the planned day of the preparation, not the day of the approval.
-- `prepare` is called as in 12.2. Then for each effect the date of preparation and the **whole** content are shown (every record with all fields; for a `Save` the
-  file, the row count and whether it exists), and approval is asked.
+- `prepare` is called as in 12.2. Then the approval screen of each effect is shown, the same as in `run`, with the date of the preparation below its first line,
+  and approval is asked.
 - After each record the waiting file is rewritten without it, also after B04. The record is noted in the history before it is handed over (13.3), so an
   interruption between two writes loses nothing. After K503 the remaining records still wait, with the one that failed.
 - If the answer is not yes, a second question asks whether to delete the effect. Only `y` or `yes` deletes it; otherwise it keeps waiting.
@@ -748,6 +749,24 @@ A task can be prepared while nobody is there and approved later.
 
 **One at a time:** `run`, `prepare` and `approve` hold a lock on the task folder (`.kostur/lock`) that the system releases when the process ends. If it is taken: K512,
 nothing is done.
+
+### 12.5 The approval screen
+
+Before each question of 12.2, `run` and `approve` show the same screen, in this order:
+
+1. **What will happen**, with the number of records; for a send step also the note of the driver's session, for a `Save` what becomes of an old file.
+2. **Warnings**, under `Look at this first:`. Without a warning this part is missing. Of each kind at most five are written, then how many more there are:
+   - the notices B01, B02, B04, B08, B09, B10, B11, B12, U03 and U05 of the steps that made this table, and of the sending step itself;
+   - of a send step, the addresses that this step of this task never sent to (13.3), counted together; not for records that may have arrived already;
+   - every **unusual** number: more than 10 times the median of its column among the records, both taken without their sign. A median of 0 gives no warning.
+     The columns are those used in the fields of a send step, or all columns of a `Save`.
+3. **Who is included** (for a `Save`: what): one sentence for every `Keep` and `Remove` that the table went through, also before a `Call it` and inside library steps.
+   `Open` starts again, with the sentences of a given name if it opens one. Without such a step it says that no condition leaves a row out.
+4. **One full example** with all its fields, and why it was chosen: the record with the most unusual number; without one the first whose address never got anything, if others did; without one the
+   record with the number furthest from its median; then the longest; if all are alike, the first.
+5. **The question.**
+
+`list` writes every record with all its fields, also its address, and asks the same question again. Numbers and dates are written in the format of the task.
 
 ## 13. Send steps
 
@@ -1155,6 +1174,8 @@ With the `tr` format; 17.6 has the same for `en-us`.
 | `once per Müşteri`, same customer on two rows | K505, nothing sent |
 | `once per E-posta`, `a@x.com` and `A@X.com` on two rows | K505, one spelling is asked for |
 | `Send email` without `once per` and without `every time` | K203, the three forms are shown |
+| a question answered with `list`, then with an empty Enter | every record is shown, the question comes again, nothing is sent (B06) |
+| ten records of about 100 and one of 5000 in a column used in `body` | the screen warns about 5000 and shows that record as the example |
 | `Send email` with `if empty  skip and tell me`, `Tutar` of the body is Empty in one row | that row is left out, B01 names `Tutar`; the others are sent |
 | the same with `if empty  stop`, or without the line | K504, nothing sent or written |
 | `Send email every time`, `run` twice | sent both times; the history holds the addresses |

@@ -69,7 +69,7 @@ def test_e08_t02_c1_the_question_before_sending_is_english_and_y_approves():
     world, (good, codes, _) = ask_and_send(["y"])
     assert good and codes == []
     question = world.env.asked[0]
-    assert "[y/n]" in question and not TURKISH_LETTER.search(question) and "Onayl" not in question
+    assert "[y/n/list]" in question and not TURKISH_LETTER.search(question) and "Onayl" not in question
     assert world.sent == [("ali@x", "Ali")]
 
 
