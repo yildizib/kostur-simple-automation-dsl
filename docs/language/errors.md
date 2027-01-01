@@ -82,6 +82,7 @@ They begin with `U` and do not stop the task.
 |---|---|---|
 | `Months are not equally long, so 'in last 30 days' ...` (U04) | `in last 30 days` in a task with `When every month` | `in last month` |
 | `The task does not run on Saturday and Sunday, ...` (U04) | `is today` in a task with `When every weekday` | `When every day`, or `in last 3 days` |
+| `'Send email' starts from zero: whoever got it before can get it again. At the last sending, on 2027-01-04, the task was called 'Reminder'. ...` (U05) | the name of the task, the `once per` column or `to` changed after something was sent | write the old one again, or go on if everyone should get it again |
 
 ## Found while computing
 
@@ -103,7 +104,9 @@ These depend on the data. The task stops before any file is written or any e-mai
 |---|---|---|
 | `... settings file is missing. ...` | nothing was done | put `email.toml` in the task folder: [libraries.md](libraries.md) |
 | `... no password found for <user>. ...` | nothing was done | add the password to the Keychain with the command in the message |
-| `... the connection dropped while sending to <address>; it is not known whether it arrived ...` | the earlier records were sent | before running again, check whether the last person was reached |
+| `... the connection dropped while sending to <address>; it is not known whether it arrived ...` | the earlier records were sent; about this one nobody knows | ask the person whether it arrived; the next run asks you |
+| `... may have arrived already. Sending to <address> was interrupted on <date>, and nobody knows whether it arrived. Send again?` | an earlier sending was interrupted | `y` sends again. After `n` it asks whether it arrived: `y` counts it as sent, `n` asks again at the next run |
+| `... the server refused the message to <address>: ...` | the earlier records were sent, this one did not arrive | remove the cause named in the message and run again |
 
 ## Later approval and scheduling
 

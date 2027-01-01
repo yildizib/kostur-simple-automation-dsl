@@ -120,6 +120,37 @@ def test_dropped_connection_names_the_recipient(server):
     assert [list(step["keys"]) for step in json.loads(env.files[HISTORY])["steps"]] == [["işik"]]
 
 
+def unclear(env):
+    return [list(step["unclear"]) for step in json.loads(env.files[HISTORY])["steps"]]
+
+
+@pytest.mark.parametrize("options", [{"drop_at": 0}, {"answer": "299 what"}, {"answer": "no"}])
+def test_e11_t04_c3_after_an_unclear_answer_the_message_is_asked_about(server, options):
+    env = folder(settings(server(**options).port))
+    good, [found], _ = run(env)
+    assert not good and "not known whether it arrived" in found and "isik@x.com" in found and unclear(env) == [["işik"]]
+    env.files["email.toml"] = settings(server().port).encode()
+    assert run(env)[0] and "Sending to isik@x.com was interrupted" in env.asked[-1]
+
+
+@pytest.mark.parametrize("answer", ["554 spam", "452 full", "421 busy"])
+def test_e11_t04_c4_a_message_the_server_refuses_after_the_text_goes_out_later(server, answer):
+    env = folder(settings(server(answer=answer).port))
+    good, [found], _ = run(env)
+    assert not good and "the server refused the message to isik@x.com" in found and unclear(env) == []
+    there = server()
+    env.files["email.toml"] = settings(there.port).encode()
+    env.asked.clear()
+    assert run(env)[0] and len(env.asked) == 1 and len(there.messages) == 2
+
+
+def test_e11_t04_c4_a_server_that_cannot_be_reached_leaves_no_note(server):
+    there = server()
+    there.close()
+    env = folder(settings(there.port))
+    assert not run(env)[0] and unclear(env) == []
+
+
 def test_unreachable_server(server):
     there = server()
     there.close()

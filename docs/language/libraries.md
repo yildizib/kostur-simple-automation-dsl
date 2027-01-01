@@ -63,6 +63,10 @@ Ask me   before Send email
   `every time` sends at every run.
 - Capital and small letters make no difference: `a@x.com` and `A@X.com` are the same person.
 - Who was really sent to, and when, is in the file `.kostur/sent.json` in the task folder. Do not delete it: everyone would be sent to again.
+- `every 7 days` counts from the day in `When`, also when the computer prepared later or you approved later.
+- The list belongs to the name of the task, the `once per` column and `to`. If you change one of them, it starts from zero; `check` warns and names the old one.
+- If the connection drops in the middle of an e-mail, nobody knows whether it arrived. The next run asks `Send again?`. After a no it asks whether the e-mail arrived; say `y` if the person
+  has it, then it counts as sent. An e-mail that the server refused did not arrive; the next run simply tries it again.
 - If the same value is in two rows, the task stops; first combine them with `Total ... as ...`.
 
 Put `email.toml` in the task folder:

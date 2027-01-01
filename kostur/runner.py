@@ -1,9 +1,10 @@
 """Applies the queued effects, asking first (spec 12.2, 12.3, 13.3)."""
 from dataclasses import replace
 
-from .drivers import DriverFault, SendContext, Target
+from .drivers import DriverFault, SendContext, Target, Unclear
 from .effects import SaveEffect, SendEffect
 from .errors import Fault
+from .history import Attempt, address_of
 from .outputs import ASK, note, reason, store
 from .values import canonical, fold
 
@@ -26,14 +27,31 @@ class Capture:
 class Applier:
     """Asks, writes and sends in queue order and reports what happened.
 
-    `ctx` has title, report, today and history. A subclass says how a `Save` is written and may react
+    `ctx` has title, report, today, planned, fmt and history. A subclass says how a `Save` is written and may react
     to approval (`_show`, `_refused`) and to each finished record (`_settled`).
     """
 
     def __init__(self, ctx, env):
         self.ctx, self.env = ctx, env
         self.done = []
-        self.contexts = {}  # id of a send effect -> its context, once prepared
+        self.contexts = {}  # (word, place) of a send step -> its context, once prepared
+
+    def unclear_apart(self, effects):
+        """The records that may have arrived already become effects of their own, after the others of their step."""
+        result = []
+        try:
+            self.ctx.history.load()
+        except Fault:
+            return effects  # `_apply` reports it at the step
+        for effect in effects:
+            groups = {}
+            if isinstance(effect, SendEffect):
+                for message in effect.messages:
+                    attempt = self.ctx.history.unclear(effect.identity, message)
+                    groups.setdefault(attempt and attempt.day, []).append(message)
+            days = sorted(groups, key=lambda day: (day is not None, day or self.ctx.today))
+            result += [replace(effect, messages=tuple(groups[day]), unclear=day) for day in days] or [effect]
+        return result
 
     def apply(self, effects):
         """True if nothing failed. Completed effects are in `done`."""
@@ -46,10 +64,10 @@ class Applier:
 
     def _apply(self, effects):
         for effect in effects:
-            if isinstance(effect, SendEffect) and effect.messages:
+            if isinstance(effect, SendEffect) and effect.messages and (effect.word, effect.place) not in self.contexts:
                 try:
                     self.ctx.history.load()
-                    self.contexts[id(effect)] = self._prepare(effect)
+                    self.contexts[effect.word, effect.place] = self._prepare(effect)
                 except Fault as fault:
                     self.report(effect, fault.code, fault.message)
                     return False
@@ -76,7 +94,16 @@ class Applier:
         """Before the question."""
 
     def _refused(self, effect):
-        """After a refusal."""
+        """After a refusal. True if nothing more has to be asked: the unclear records did arrive."""
+        if not (isinstance(effect, SendEffect) and effect.unclear):
+            return False
+        if not yes(self.env.ask("Did they arrive? Then they count as sent, and nobody is asked about them again. [y/n] ")):
+            return False
+        for message in effect.messages:
+            self._settled(effect, message)
+            self.ctx.history.arrived(effect.identity, message)
+        self.done.append(f"{effect.word}: {len(effect.messages)} records counted as sent")
+        return True
 
     def _settled(self, effect, message):
         """After a record was sent or skipped (B04), or after a `Save` was written (message None)."""
@@ -111,32 +138,42 @@ class Applier:
             raise Fault("K503", f"{effect.word} cannot be sent: {reason(error)}") from error
 
     def _send(self, effect):
-        context = self.contexts.get(id(effect))
-        if context is None:
+        context = self.contexts.get((effect.word, effect.place))
+        if context is None or not effect.messages:
             return
         session = f" ({context.session.note})" if context.session else ""
-        if not self._approved(effect, f"{effect.title()}{session}. Do you approve? [y/n] "):
+        question = self._unclear_question(effect) if effect.unclear else "Do you approve?"
+        if not self._approved(effect, f"{effect.title()}{session}. {question} [y/n] "):
             return
-        sent = 0
+        sent, history, attempt = 0, self.ctx.history, Attempt(self.ctx.today, self.ctx.planned)
         try:
             for message in effect.messages:
+                before = history.begin(effect.identity, message, attempt)
                 try:
                     effect.driver.send(message.fields, context)
                 except DriverFault as fault:
+                    if not isinstance(fault, Unclear):
+                        history.refused(effect.identity, message, before)
                     if fault.code != "B04":
                         raise
                     self.report(effect, "B04", f"Skipped, {fault.message} ({message.origin})")
                     self._settled(effect, message)
                     continue
                 sent += 1
-                self.ctx.history.record(effect.identity, message, self.ctx.today)
                 self._settled(effect, message)
+                history.arrived(effect.identity, message)  # last: an interruption before it leaves the record unclear
         except Exception as error:
             raise Fault("K503", f"{effect.word} stopped: {reason(error)} ({message.origin}). "
                                 f"{sent} of {len(effect.messages)} records are done.") from error
         finally:
             if sent:
                 self.done.append(f"{effect.word}: {sent} records sent")
+
+    def _unclear_question(self, effect):
+        names = [canonical(address_of(m.fields), self.ctx.fmt) for m in effect.messages]
+        more = f" and {len(names) - 5} more" if len(names) > 5 else ""
+        return (f"Sending to {', '.join(names[:5])}{more} was interrupted on {canonical(effect.unclear, self.ctx.fmt)}, "
+                "and nobody knows whether it arrived. Send again?")
 
 
 class EffectRunner(Applier):
@@ -146,6 +183,9 @@ class EffectRunner(Applier):
         super().__init__(ctx, env)
         self.program = program
         self.approvals = {a.name for a in program.task.approvals}
+
+    def apply(self, effects):
+        return super().apply(self.unclear_apart(effects))
 
     def asks(self, effect):
         """Spec 12.2: a `Save` asks if it is named in `Ask me`, or if the file exists and is not `as output`."""
