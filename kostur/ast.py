@@ -97,10 +97,21 @@ Condition = Comparison | Joined
 
 
 @dataclass(frozen=True)
+class Every:
+    """All files of a type in a folder."""
+    extension: str
+    folder: str
+
+    def __str__(self):
+        return f"every .{self.extension} in {self.folder}"
+
+
+@dataclass(frozen=True)
 class TableRef:
     kind: str  # "file" | "name"
     name: Name  # several files: their names with commas
     files: tuple = ()  # of kind "file": the files, in the order written
+    every: Every | None = None  # the files are found in its folder when the task is bound
 
 
 @dataclass(frozen=True)
@@ -255,11 +266,12 @@ class Invalid(Step):
 
 @dataclass(frozen=True)
 class Resource:
-    kind: str  # "file" | "step"
+    kind: str  # "file" | "every" | "step"
     name: str
     line: int
     role: str | None = None  # "input" | "output"; only for a file
     replacing: bool = False  # an output that keeps no old copy
+    every: Every | None = None
 
 
 @dataclass(frozen=True)

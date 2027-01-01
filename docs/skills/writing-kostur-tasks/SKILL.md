@@ -74,6 +74,7 @@ The only pattern for `Problem` is the one in the template. The `When` patterns a
 |---|---|
 | `Open <file>` or `Open <given-name>` | the first step; replaces the current table |
 | `Open <file>, <file>, file name as <new-column>` | several files as one table, rows one below the other; the column names must be the same. `, file name as <new-column>` is optional: the name of the file without its extension, to tell the branches apart |
+| `Open every .<extension> in <folder>` | all files of that type in a folder below the task, by name; `, file name as <new-column>` can follow. In `Use` the same words: `every .xlsx in branches`. Use it when files keep coming. Never `Save` into that folder with the same type |
 | `Call it <given-name>` | later return with `Open <given-name>` |
 | `Match with <file \| given-name> by <column>` | the column must have the same name in both tables; a key cannot repeat in the other table. If the names differ, copy first: `Add No: [Tedarikçi No]`, then `by No`. A row without a counterpart stays, its incoming columns are empty |
 | `Keep <condition>` / `Remove <condition>` | filters rows |

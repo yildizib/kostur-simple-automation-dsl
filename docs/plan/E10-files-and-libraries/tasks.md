@@ -43,7 +43,7 @@ Out of scope: All files of a folder (T05); several files after `Match with`.
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/verbs.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `samples/`
 
 ## T05 open-every-file
-status: planned | issue: | branch: | pr: | depends: T04
+status: in_progress | issue: github#85 | branch: feature/E10-T05-open-every-file | pr: | depends: T04
 Goal: A person puts a new file into a folder, and the task reads it without a change.
 - [ ] E10-T05-C1: `Open every .xlsx in <folder>` opens all files of that type in the folder, by name, and is written the same way in `Use`.
 - [ ] E10-T05-C2: The lock files of Excel (`~$...`), other types and the folders inside, such as `old`, are not read.
@@ -51,7 +51,7 @@ Goal: A person puts a new file into a folder, and the task reads it without a ch
 - [ ] E10-T05-C4: `Save` into a place that the same `Open every` would read is refused.
 - [ ] E10-T05-C5: Folder and file names with Turkish letters work, in both Unicode forms.
 Out of scope: Folders inside folders; choosing files by a part of their name.
-Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/verbs.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `samples/`
+Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/verbs.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `samples/`
 
 ## T06 names-in-libraries
 status: planned | issue: | branch: | pr: | depends: T05

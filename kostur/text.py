@@ -1,7 +1,7 @@
 """Source slices and names (spec 1.4, 3.1, 3.2)."""
 import re
 
-from .ast import Name, TableRef
+from .ast import Every, Name, TableRef
 from .errors import SyntaxFault
 
 OPERATORS = ("is", "over", "under", "at least", "at most", "before", "after", "contains", "in", "from", "until")
@@ -105,6 +105,20 @@ def parse_file(src):
     if not is_file_name(name):
         raise SyntaxFault("K107", f"'{name}' is not a file name; write it with its extension.")
     return _checked_path(name)
+
+
+def parse_every(src):
+    """`every .<extension> in <folder>`, or None if it does not begin with `every`."""
+    if not re.match(r"every\b", src.mask):
+        return None
+    found = re.match(r"every \.([A-Za-z0-9]{1,5}) in ", src.mask)
+    if not found:
+        raise usage_fault("every .<extension> in <folder>")
+    folder = _checked_path(parse_name(src[found.end():].strip()))
+    if any(part in ("", ".") for part in folder.split("/")):
+        raise SyntaxFault("K402", f"'{folder}' cannot be used; write the name of a folder below the folder of the task, "
+                          "without / at its end.")
+    return Every(found[1].lower(), folder)
 
 
 def parse_given_name(src):

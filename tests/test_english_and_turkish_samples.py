@@ -54,6 +54,10 @@ TR_NAMES = {
     "report/averages.task": "rapor/ortalamalar.task",
     "report/customer-summary.task": "rapor/müşteri-özeti.task",
     "report/last-month.task": "rapor/geçen-ay.task",
+    "report/monthly-sales.task": "rapor/aylık-satışlar.task",
+    "report/months/2026-10.xlsx": "rapor/aylar/2026-10.xlsx",
+    "report/months/2026-11.xlsx": "rapor/aylar/2026-11.xlsx",
+    "report/months/2026-12.xlsx": "rapor/aylar/2026-12.xlsx",
     "report/payments.csv": "rapor/ödemeler.csv",
     "report/reminder-dates.task": "rapor/hatırlatma-günleri.task",
     "report/recent-sales.task": "rapor/son-satışlar.task",
@@ -105,7 +109,7 @@ def test_e08_t11_c1_samples_hold_only_a_readme_and_the_two_sets():
 def test_e08_t11_c2_nothing_in_the_english_set_is_turkish():
     assert relative(EN) == set(TR_NAMES)
     kept = [p for p in (EXPECTED / "en").rglob("*.txt")]
-    assert len(kept) == 26
+    assert len(kept) == 27
     for path in files(EN) + kept:
         assert not TURKISH_LETTERS.search(path.relative_to(ROOT).as_posix()), path
         for text in texts(path):
@@ -115,7 +119,7 @@ def test_e08_t11_c2_nothing_in_the_english_set_is_turkish():
 def test_e08_t11_c3_the_turkish_set_mirrors_the_english_set_in_turkish():
     assert relative(TR) == set(TR_NAMES.values())
     names = [p.name for p in files(TR) if p.suffix == ".task"]
-    assert len(names) == 26
+    assert len(names) == 27
     assert any(TURKISH_LETTERS.search(name) for name in names) and any(not TURKISH_LETTERS.search(name) for name in names)
     data = [p for p in files(TR) if p.suffix in (".xlsx", ".csv")]
     for path in data:
@@ -139,7 +143,7 @@ def test_e08_t11_c3_the_two_sets_show_the_same_things():
 def test_e08_t11_c4_every_task_of_both_sets_keeps_its_result():
     tasks = sorted(test_samples.TASKS)
     assert set(tasks) == {p for p in files(EN) + files(TR) if p.suffix == ".task"}
-    assert len(tasks) == 52
+    assert len(tasks) == 54
     for path in tasks:
         kept = test_samples.expected_file(path)
         assert kept.exists() and kept.is_relative_to(EXPECTED / path.relative_to(SAMPLES).parts[0]), path

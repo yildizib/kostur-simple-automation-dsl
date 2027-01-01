@@ -30,6 +30,8 @@ General rules: [overview.md](overview.md) · Exact behaviour: [spec.md](spec.md)
 Open <file>
 Open <file>, <file>
 Open <file>, <file>, file name as <new-column>
+Open every .<extension> in <folder>
+Open every .<extension> in <folder>, file name as <new-column>
 Open <given-name>
 ```
 
@@ -44,6 +46,11 @@ Open <given-name>
 Open   izmir.xlsx, ankara.csv, file name as Şube
 Total  Tutar by Şube as Toplam Tutar
 ```
+
+- `Open every .xlsx in şubeler` opens all Excel files in the folder `şubeler`, in the order of their names. A file that is put there tomorrow is read without a
+  change in the task. `Use` names the folder the same way: `Use  every .xlsx in şubeler`.
+- The folders inside it, such as `old`, and the files Excel makes while a file is open (`~$...`) are not read. `try` and `run` list the files that were opened.
+- An empty folder stops the task. The result is saved somewhere else: `Save` into the same folder is refused, because the next run would read it.
 
 ## Call
 

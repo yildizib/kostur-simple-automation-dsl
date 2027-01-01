@@ -33,6 +33,7 @@ Every folder comes with its own data and runs by itself. From the project root:
 | | `recent-sales.task` | the periods `last week`, `this month` and `last 90 days`, `is not [column]`, `contains`, every Monday; a `Use` line that goes on in the next line |
 | | `record-sales.task` | `Keep highest`, `Keep earliest`, `Keep lowest`; `last year`, `until`, `is not`, a division |
 | | `branch-totals.task` | `Open` with two files as one table, a csv and an Excel file whose columns are in another order; `file name as` |
+| | `monthly-sales.task` | `Open every .xlsx in` a folder with one file for each month; `Use` with `every` |
 | `email` | `reminder.task` | one e-mail for every invoice, once |
 | | `item-list.task` | one e-mail per customer listing all their unpaid invoices, with `Join` |
 | | `weekly-collection.task` | report and e-mail together; at most once a week; the report of last week moves to the folder `old` |
@@ -105,6 +106,7 @@ Step and field names of a library stay ASCII (K107), so the library steps there 
 | | `son-satışlar.task` | `recent-sales.task` |
 | | `rekor-satışlar.task` | `record-sales.task` |
 | | `şube-toplamları.task` | `branch-totals.task` |
+| | `aylık-satışlar.task` | `monthly-sales.task` |
 | `eposta` | `hatırlatma.task` | `reminder.task` |
 | | `kalem-listesi.task` | `item-list.task` |
 | | `haftalik-tahsilat.task` | `weekly-collection.task` |
