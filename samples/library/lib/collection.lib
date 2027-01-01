@@ -1,0 +1,10 @@
+Library collection
+
+Step     Overdue
+  due    column
+  days   number
+  late   new column
+Do
+  Keep   due before today
+  Add    late: today - due
+  Keep   late over days

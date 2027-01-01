@@ -862,7 +862,7 @@ With the `tr` format; 17.6 has the same for `en-us`.
 
 ### 17.4 Behaviour
 
-`today` = 2026-12-31. The task is example 3 in [ornekler.md](ornekler.md); the Excel files are in `samples/eposta/`.
+`today` = 2026-12-31. The task is example 3 in [ornekler.md](ornekler.md); the Excel files are in `samples/email/`.
 
 | Situation | Expected |
 |---|---|

@@ -1,0 +1,38 @@
+=== check
+No errors.
+
+=== explain
+Call list without phone numbers
+
+It may use: call-list.csv, shared.csv
+
+Steps:
+  - call-list.csv is opened.
+  - The step HidePhone (hide.lib):
+      - The column 'hidden phone' is calculated with Rewrite (from: Phone, pattern: \d{3}(?=\d{4}$), with: "***").
+  - The column 'order' is calculated with Extract (from: Note, pattern: SP-\d+).
+  - Only these columns remain: Name, hidden phone, order.
+  - The table is saved to the file shared.csv.
+
+=== try
+line   7  call-list.csv is opened.  → 2 rows
+line   8  The step HidePhone (hide.lib):
+    line   9  The column 'hidden phone' is calculated with Rewrite (from: Phone, pattern: \d{3}(?=\d{4}$), with: "***").  → 2 rows
+line  11  The column 'order' is calculated with Extract (from: Note, pattern: SP-\d+).  → 2 rows
+line  15  Only these columns remain: Name, hidden phone, order.  → 2 rows
+line  16  The table is saved to the file shared.csv.  → 2 rows
+
+If it had run:
+- 2 rows will be written to shared.csv
+
+This was a rehearsal; nothing changed.
+
+=== run
+
+Done:
+- shared.csv written (2 rows)
+
+=== shared.csv
+Name;hidden phone;order
+Ali Er;0532***4567;SP-1042
+Ece Su;0541***6543;

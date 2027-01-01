@@ -1,0 +1,60 @@
+=== check
+No errors.
+
+=== explain
+Late invoice reminders
+
+When: every weekday 09:00 (to set it up: kostur schedule)
+It may use: invoices.xlsx, customers.xlsx, Email
+
+Steps:
+  - invoices.xlsx is opened.
+  - Only these rows remain: Paid is hayır.
+  - Only these rows remain: Due Date is before today.
+  - The information of the row with the same 'Customer Code' is added from customers.xlsx.
+  - One Email is sent for every row (to: E-mail; subject: "Payment reminder: {Invoice No}"; body: "Dear {Customer}, your invoice {Invoice No} of {Amount} TL is overdue."). For the same 'Invoice No', only once.
+
+You are asked first: Email
+A row where 'E-mail' is empty is skipped when sending, and you are told.
+
+=== try
+line   8  invoices.xlsx is opened.  → 7 rows
+line   9  Only these rows remain: Paid is hayır.  → 6 rows
+line  10  Only these rows remain: Due Date is before today.  → 5 rows
+line  11  The information of the row with the same 'Customer Code' is added from customers.xlsx.  → 5 rows
+line  12  One Email is sent for every row (to: E-mail; subject: "Payment reminder: {Invoice No}"; body: "Dear {Customer}, your invoice {Invoice No} of {Amount} TL is overdue."). For the same 'Invoice No', only once.  → 3 rows
+
+If it had run:
+- Email: 3 drafts will be written
+    to: demir@example.com
+    subject: Payment reminder: F-201
+    body: Dear Demir Ltd, your invoice F-201 of 12.500,50 TL is overdue.
+
+    to: demir@example.com
+    subject: Payment reminder: F-202
+    body: Dear Demir Ltd, your invoice F-202 of 3.000 TL is overdue.
+
+    to: ayse@example.com
+    subject: Payment reminder: F-203
+    body: Dear Ayşe Yılmaz, your invoice F-203 of 4.800 TL is overdue.
+
+Notices:
+Line 11: No match in customers.xlsx: M5 [B02]
+Line 12: 'E-mail' is empty, skipped (invoices.xlsx row 8) [B01]
+Line 12: 'E-mail' is empty, skipped (invoices.xlsx row 9) [B01]
+
+This was a rehearsal; nothing changed.
+
+=== run
+Line 11: No match in customers.xlsx: M5 [B02]
+Line 12: 'E-mail' is empty, skipped (invoices.xlsx row 8) [B01]
+Line 12: 'E-mail' is empty, skipped (invoices.xlsx row 9) [B01]
+
+Done:
+- Email: 3 drafts written
+
+=== outbox.csv
+date;to;subject;body
+31.12.2026;demir@example.com;Payment reminder: F-201;Dear Demir Ltd, your invoice F-201 of 12.500,50 TL is overdue.
+31.12.2026;demir@example.com;Payment reminder: F-202;Dear Demir Ltd, your invoice F-202 of 3.000 TL is overdue.
+31.12.2026;ayse@example.com;Payment reminder: F-203;Dear Ayşe Yılmaz, your invoice F-203 of 4.800 TL is overdue.

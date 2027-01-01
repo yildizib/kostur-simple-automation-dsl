@@ -26,13 +26,13 @@ Late invoice reminders
 
 Import   excel, email
 When     every weekday at 09:00
-Use      faturalar.xlsx, musteriler.xlsx, Email
+Use      faturalar.xlsx, customers.xlsx, Email
 
 Do
   Open   faturalar.xlsx
   Keep   Ödendi is no
   Keep   Son Ödeme before today
-  Match  with musteriler.xlsx by Müşteri Kodu
+  Match  with customers.xlsx by Müşteri Kodu
   Email  once per Fatura No
     to       E-posta
     subject  "Ödeme hatırlatması"

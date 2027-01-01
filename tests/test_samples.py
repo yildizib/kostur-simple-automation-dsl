@@ -91,10 +91,10 @@ def test_readme_lists_every_sample():
 
 def test_masked_samples_do_not_leak(tmp_path, monkeypatch, capsys):
     folder = tmp_path / "is"
-    copy_sample(SAMPLES / "gizlilik", folder)
-    cli.main(["run", str(folder / "telefon-gizle.task")])
-    assert "05321234567" not in (folder / "paylasim.csv").read_text("utf-8-sig")
-    assert "0532***4567" in (folder / "paylasim.csv").read_text("utf-8-sig")
+    copy_sample(SAMPLES / "privacy", folder)
+    cli.main(["run", str(folder / "hide-phone.task")])
+    assert "05321234567" not in (folder / "shared.csv").read_text("utf-8-sig")
+    assert "0532***4567" in (folder / "shared.csv").read_text("utf-8-sig")
 
 
 def test_e02_t03_c2_examples_document_matches_the_samples():
