@@ -54,7 +54,7 @@ Out of scope: A general `if`.
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/verbs.md`, `docs/language/libraries.md`, `docs/language/errors.md`, `docs/language/examples.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `docs/MEMORY.md`, `docs/architecture/adr/0002-document-as-column.md`, `samples/`
 
 ## T06 approval-screen
-status: verified | issue: github#106 | branch: feature/E11-T06-approval-screen | pr: | depends: T04, T05
+status: completed | issue: github#106 | branch: feature/E11-T06-approval-screen | pr: #107 (a9af35f) | depends: T04, T05
 Goal: A person sees the risks first and can decide without knowing the task by heart.
 - [x] E11-T06-C1: The screen shows in this order: what will happen and how many, the warnings, who is included with the filters, one full example, the question; without warnings that part is missing.
 - [x] E11-T06-C2: Rows left out by `if empty`, addresses never sent to before, a lost history and a value of more than 10 times the median are among the warnings.
