@@ -66,13 +66,13 @@ Out of scope: Choosing by two columns at once.
 Documents: `docs/language/spec.md`, `docs/language/verbs.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `samples/`
 
 ## T07 named-totals
-status: in_progress | issue: github#69 | branch: feature/E09-T07-named-totals | pr: | depends: T06
+status: verified | issue: github#69 | branch: feature/E09-T07-named-totals | pr: | depends: T06
 Goal: The result of a total, an average or a count has the name that the person gives it.
-- [ ] E09-T07-C1: `Total`, `Average` and `Count` need `as <new-column>`; without it the message shows the complete line to write.
-- [ ] E09-T07-C2: Without `by` the whole table gives one row, also for an empty table.
-- [ ] E09-T07-C3: Empty cells are left out of a total and an average and are named in a notice; `Count` counts rows.
-- [ ] E09-T07-C4: A new name that is among the groups is K308.
-- [ ] E09-T07-C5: Every sample, every document and the AI guide use the form with `as`, and the numbers in the kept results of the samples do not change.
+- [x] E09-T07-C1: `Total`, `Average` and `Count` need `as <new-column>`; without it the message shows the complete line to write.
+- [x] E09-T07-C2: Without `by` the whole table gives one row, also for an empty table.
+- [x] E09-T07-C3: Empty cells are left out of a total and an average and are named in a notice; `Count` counts rows.
+- [x] E09-T07-C4: A new name that is among the groups is K308.
+- [x] E09-T07-C5: Every sample, every document and the AI guide use the form with `as`, and the numbers in the kept results of the samples do not change.
 Out of scope: Several summaries at once (T08).
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/verbs.md`, `docs/language/errors.md`, `docs/language/examples.md`, `docs/language/libraries.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `README.md`, `samples/`
 
