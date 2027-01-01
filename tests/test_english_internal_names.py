@@ -53,3 +53,17 @@ def test_e08_t10_c1_the_scheduler_log_is_scheduler_log(tmp_path):
     data = read(launchd.plist(task, "Weekly report", when("monday")))
     log = str(task.parent / ".kostur" / "scheduler.log")
     assert data["StandardOutPath"] == data["StandardErrorPath"] == log
+
+
+def test_e08_t10_c3_the_documents_name_the_new_files_and_no_old_one():
+    from tests.spec_tables import ROOT
+    spec = (ROOT / "docs" / "dil" / "spec.md").read_text("utf-8")
+    for new in (".kostur/lock", ".kostur/sent.json", ".kostur/pending/"):
+        assert new in spec, new
+    skipped = ("plan", "superpowers", "SESSIONS.md")
+    for path in (ROOT / "docs").rglob("*.md"):
+        if any(part in skipped or path.name == "SESSIONS.md" for part in path.relative_to(ROOT / "docs").parts):
+            continue
+        text = path.read_text("utf-8")
+        for old in (".kostur/kilit", ".kostur/bekleyen", ".kostur/gonderilen", "zamanlayici.log"):
+            assert old not in text, (path.name, old)
