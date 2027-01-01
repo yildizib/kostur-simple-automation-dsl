@@ -15,7 +15,7 @@ Goal: What a person reads while a task runs, and the explanation of a task, is E
 - [x] E08-T02-C2: `explain` describes every verb in English sentences; the words of `Format` (`evet`, `hayır`) are data and stay.
 - [x] E08-T02-C3: The test of T01 covers every module of `kostur/` except `cli.py`.
 Out of scope: Help text and names of commands; settings.
-Documents: `docs/dil/hatalar.md` (the rest of the rows), `docs/dil/fiiller.md` (the sentences of `explain`)
+Documents: `docs/dil/hatalar.md` (the rest of the rows), `docs/dil/fiiller.md` (no change: it does not quote the sentences of `explain`)
 
 ## T03 english-commands
 status: planned | issue: | branch: | pr: | depends: T02
