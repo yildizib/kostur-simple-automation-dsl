@@ -27,12 +27,12 @@ Out of scope: The settings and the scheduler.
 Documents: `docs/dil/spec.md` (the commands), `docs/skills/writing-kostur-tasks/SKILL.md`, `samples/README.md`
 
 ## T04 english-settings-and-scheduling
-status: in_progress | issue: github#36 | branch: feature/E08-T04-english-settings-and-scheduling | pr: | depends: T03
+status: verified | issue: github#36 | branch: feature/E08-T04-english-settings-and-scheduling | pr: | depends: T03
 Goal: The settings, the outbox and the scheduled jobs carry English names and speak English.
-- [ ] E08-T04-C1: The settings are read from `email.toml` with the keys `server`, `port`, `security`, `user`, `sender`, and the password from `KOSTUR_SMTP_PASSWORD`; the old file and variable are not read.
-- [ ] E08-T04-C2: The outbox is `outbox.csv`; a file `giden.csv` is not used.
-- [ ] E08-T04-C3: The launchd and systemd jobs, their labels, their files and the lines of `kostur prepare --list` are English and are made with the new command names.
-- [ ] E08-T04-C4: A missing or wrong setting is a message in English that names the setting by its new name.
+- [x] E08-T04-C1: The settings are read from `email.toml` with the keys `server`, `port`, `security`, `user`, `sender`, and the password from `KOSTUR_SMTP_PASSWORD`; the old file and variable are not read.
+- [x] E08-T04-C2: The outbox is `outbox.csv`; a file `giden.csv` is not used.
+- [x] E08-T04-C3: The launchd and systemd jobs, their labels, their files and the lines of `kostur prepare --list` are English and are made with the new command names.
+- [x] E08-T04-C4: A missing or wrong setting is a message in English that names the setting by its new name.
 Out of scope: Sending a real e-mail; the user's existing jobs, who schedule again (release note).
 Documents: `docs/dil/spec.md`, `docs/dil/tanim.md`, `docs/dil/kutuphaneler.md`, `docs/dil/hatalar.md`, `docs/MEMORY.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `libs/README.md`, `samples/README.md`, `docs/architecture/adr/0003-optional-attachment.md` (names only)
 
