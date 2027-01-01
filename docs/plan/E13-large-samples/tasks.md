@@ -11,7 +11,7 @@ Out of scope: A way to save only the rows sent today.
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/verbs.md`, `docs/language/libraries.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `docs/MEMORY.md`
 
 ## T02 medium-samples
-status: planned | issue: | branch: | pr: | depends: T01
+status: in_progress | issue: github#118 | branch: feature/E13-T02-medium-samples | pr: | depends: T01
 Goal: A person reads two tasks of 30 to 40 lines from daily office work, each with a library of its own.
 - [ ] E13-T02-C1: The monthly sales report of the branches uses `Open every`, `file name as`, a period, `Summarize` and a library for shares, in both sets, and gives its kept result.
 - [ ] E13-T02-C2: The stock task proposes what to order from two files with `Match`, `Choose`, `Fill` and a library with a `yes/no` parameter, in both sets, and gives its kept result.

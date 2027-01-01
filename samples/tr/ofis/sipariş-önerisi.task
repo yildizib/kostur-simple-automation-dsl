@@ -1,0 +1,39 @@
+Bu hafta ne sipariş edilmeli, tedarikçiye göre
+
+# yalnızca öneri: sipariş verilmez, listeye önce bir kişi bakar
+Import   stok, tr
+When     every Thursday at 10:00
+Use      depo.csv as input, sipariş-kuralları.xlsx as input,
+         sipariş-önerisi.xlsx as output, tedarikçi-özeti.csv as output
+
+Do
+  Open   depo.csv
+  # boş hücre, rafta hiç ürün sayılmadı demek
+  Fill   Stok with 0
+  Match  with sipariş-kuralları.xlsx by Ürün Kodu
+
+  # artık satılmayan ürün yeniden sipariş edilmez
+  Eksik
+    stok      Stok
+    enaz      En Az
+    hedef     Hedef
+    satilan   Satılıyor
+    istenen   evet
+    siparis   Sipariş Adedi
+  Choose Aciliyet
+    "bugün"       when Stok is 0
+    "bu hafta"    when Stok under 10
+    "bekleyebilir"  otherwise
+  Add    Maliyet: Sipariş Adedi * Alış Fiyatı
+  Call it öneri
+
+  Only   Tedarikçi, Ürün Kodu, Ürün, Stok, Sipariş Adedi, Maliyet, Aciliyet
+  Sort   by Tedarikçi
+  Save   as sipariş-önerisi.xlsx
+
+  Open   öneri
+  Summarize by Tedarikçi
+    count          as Ürün Sayısı
+    total Maliyet  as Sipariş Tutarı
+  Sort   by Sipariş Tutarı, highest first
+  Save   as tedarikçi-özeti.csv

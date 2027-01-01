@@ -42,6 +42,8 @@ Every folder comes with its own data and runs by itself. From the project root:
 | `library` | `very-late.task` | writing and using your own `Step` (`lib/collection.lib`) |
 | | `summary-list.task` | a library that uses another library (`lib/report.lib`) |
 | | `sales-shares.task` | the same `Step` twice; the columns and tables that it makes for itself stay inside it (`lib/share.lib`) |
+| `office` | `branch-report.task` | a monthly report of medium size: one file for each branch, two result files, and the share of each branch and of its best product group; the library uses one of its own steps in the other (`lib/share.lib`) |
+| | `order-proposal.task` | a proposal of what to order, of medium size: stock and rules in two files, an urgency, a total for each supplier; a library with a `yes/no` parameter (`lib/stock.lib`) |
 | `privacy` | `masked-list.task` | taking personal data out with `Mask` and `Only`; `replacing old`, so that no copy is kept |
 | | `hide-phone.task` | hiding a pattern behind a step with a meaningful name (`lib/hide.lib`) |
 | `region` | `us-orders.task` | US number and date format, csv with commas (`Import en-us`) |
@@ -118,6 +120,8 @@ Step and field names of a library stay ASCII (K107), so the library steps there 
 | `kütüphane` | `çok-geciken.task` | `very-late.task` |
 | | `özet-liste.task` | `summary-list.task` |
 | | `satış-payları.task` | `sales-shares.task` |
+| `ofis` | `şube-raporu.task` | `branch-report.task` |
+| | `sipariş-önerisi.task` | `order-proposal.task` |
 | `gizlilik` | `maskeli-liste.task` | `masked-list.task` |
 | | `telefon-gizle.task` | `hide-phone.task` |
 | `bölge` | `odenmemis-siparisler.task` | `us-orders.task` (Turkish format, `Import tr`) |

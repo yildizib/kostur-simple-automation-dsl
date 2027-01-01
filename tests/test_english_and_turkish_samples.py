@@ -16,7 +16,7 @@ EN, TR = SAMPLES / "en", SAMPLES / "tr"
 EXPECTED = ROOT / "tests" / "expected"
 TURKISH_LETTERS = re.compile("[çğışöüÇĞİŞÖÜ]")
 TURKISH_WORDS = re.compile(r"\b(evet|hayır|hayir|ise)\b", re.I)
-EN_FOLDERS = {"basics", "email", "library", "privacy", "region", "report"}
+EN_FOLDERS = {"basics", "email", "library", "office", "privacy", "region", "report"}
 # What the English set calls each file, and what the Turkish set calls it. Some names carry Turkish letters and some do not, on purpose.
 TR_NAMES = {
     "basics/debt-report.task": "temel/borç-raporu.task",
@@ -42,6 +42,16 @@ TR_NAMES = {
     "library/sales.csv": "kütüphane/satışlar.csv",
     "library/summary-list.task": "kütüphane/özet-liste.task",
     "library/very-late.task": "kütüphane/çok-geciken.task",
+    "office/branch-report.task": "ofis/şube-raporu.task",
+    "office/branches/boston.csv": "ofis/şubeler/izmir.csv",
+    "office/branches/denver.csv": "ofis/şubeler/ankara.csv",
+    "office/branches/seattle.csv": "ofis/şubeler/bursa.csv",
+    "office/lib/share.lib": "ofis/lib/pay.lib",
+    "office/lib/stock.lib": "ofis/lib/stok.lib",
+    "office/order-proposal.task": "ofis/sipariş-önerisi.task",
+    "office/order-rules.xlsx": "ofis/sipariş-kuralları.xlsx",
+    "office/products.xlsx": "ofis/ürünler.xlsx",
+    "office/warehouse.csv": "ofis/depo.csv",
     "privacy/call-list.csv": "gizlilik/arama-listesi.csv",
     "privacy/customers.xlsx": "gizlilik/müşteriler.xlsx",
     "privacy/hide-phone.task": "gizlilik/telefon-gizle.task",
@@ -114,7 +124,7 @@ def test_e08_t11_c1_samples_hold_only_a_readme_and_the_two_sets():
 def test_e08_t11_c2_nothing_in_the_english_set_is_turkish():
     assert relative(EN) == set(TR_NAMES)
     kept = [p for p in (EXPECTED / "en").rglob("*.txt")]
-    assert len(kept) == 30
+    assert len(kept) == 32
     for path in files(EN) + kept:
         assert not TURKISH_LETTERS.search(path.relative_to(ROOT).as_posix()), path
         for text in texts(path):
@@ -124,7 +134,7 @@ def test_e08_t11_c2_nothing_in_the_english_set_is_turkish():
 def test_e08_t11_c3_the_turkish_set_mirrors_the_english_set_in_turkish():
     assert relative(TR) == set(TR_NAMES.values())
     names = [p.name for p in files(TR) if p.suffix == ".task"]
-    assert len(names) == 30
+    assert len(names) == 32
     assert any(TURKISH_LETTERS.search(name) for name in names) and any(not TURKISH_LETTERS.search(name) for name in names)
     data = [p for p in files(TR) if p.suffix in (".xlsx", ".csv")]
     for path in data:
@@ -148,7 +158,7 @@ def test_e08_t11_c3_the_two_sets_show_the_same_things():
 def test_e08_t11_c4_every_task_of_both_sets_keeps_its_result():
     tasks = sorted(test_samples.TASKS)
     assert set(tasks) == {p for p in files(EN) + files(TR) if p.suffix == ".task"}
-    assert len(tasks) == 60
+    assert len(tasks) == 64
     for path in tasks:
         kept = test_samples.expected_file(path)
         assert kept.exists() and kept.is_relative_to(EXPECTED / path.relative_to(SAMPLES).parts[0]), path

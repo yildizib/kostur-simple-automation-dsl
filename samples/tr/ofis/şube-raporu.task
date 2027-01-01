@@ -1,0 +1,39 @@
+Şubelerin geçen ayki satışları
+
+# satış müdürü için: her şube ne yaptı, en çok ne sattı
+Import   pay, tr
+When     every month on day 1 at 08:00
+Use      every .csv in şubeler as input, ürünler.xlsx as input,
+         şube-raporu.xlsx as output, en-iyi-gruplar.xlsx as output
+
+Do
+  # her şubenin bir dosyası var; yeni şube için burada bir şey değişmez
+  Open   every .csv in şubeler, file name as Şube
+  Keep   Tarih in last month
+  Fill   İndirim with 0
+  Match  with ürünler.xlsx by Ürün Kodu
+  Add    Satış: Adet * Birim Fiyat - İndirim
+  Call it ayın satışları
+
+  # birinci dosya: her şube için bir satır
+  Summarize by Şube
+    count          as Fiş Sayısı
+    total Satış    as Toplam Satış
+    average Satış  as Ortalama Fiş
+    latest Tarih   as Son Satış
+  GenelPay
+    tutar   Toplam Satış
+    yuzde   Genel Pay
+  Sort   by Toplam Satış, highest first
+  Save   as şube-raporu.xlsx
+
+  # ikinci dosya: her şubenin en iyi ürün grubu
+  Open   ayın satışları
+  Total  Satış by Şube, Grup as Grup Satışı
+  GrupPay
+    tutar   Grup Satışı
+    grup    Şube
+    yuzde   Şubedeki Pay
+  Keep   highest Grup Satışı per Şube
+  Sort   by Şube
+  Save   as en-iyi-gruplar.xlsx

@@ -1,0 +1,105 @@
+=== check
+Line 11: every .csv in şubeler: 3 files opened: şubeler/ankara.csv, şubeler/bursa.csv, şubeler/izmir.csv [B13]
+No errors.
+
+=== explain
+Şubelerin geçen ayki satışları
+
+When: day 1 of every month 08:00 (to set it up: kostur schedule)
+It may read: every .csv in şubeler, ürünler.xlsx
+It may write: şube-raporu.xlsx, en-iyi-gruplar.xlsx
+An old file moves to the folder 'old': şube-raporu.xlsx, en-iyi-gruplar.xlsx
+
+Steps:
+  - every .csv in şubeler, by name: şubeler/ankara.csv, şubeler/bursa.csv, şubeler/izmir.csv are opened as one table, one below the other. 'Şube' is the name of the file without its extension.
+  - Only these rows remain: Tarih is in last month (today that is 01.11.2026 to 30.11.2026).
+  - Empty cells in the column 'İndirim' become 0.
+  - The information of the row with the same 'Ürün Kodu' is added from ürünler.xlsx.
+  - The column 'Satış' is added: (Adet * Birim Fiyat) - İndirim.
+  - This table is named 'ayın satışları'.
+  - For each Şube: 'Fiş Sayısı' is the number of rows, 'Toplam Satış' is the total of 'Satış', 'Ortalama Fiş' is the average of 'Satış', 'Son Satış' is the latest 'Tarih'; only these columns remain.
+  - The step GenelPay (pay.lib):
+      - The column 'hepsi' is added: "hepsi".
+      - The step GrupPay (pay.lib):
+          - This table is named 'satirlar'.
+          - For each hepsi, the total of 'Toplam Satış' is written to the column 'toplam'; only these columns remain.
+          - This table is named 'toplamlar'.
+          - Back to the table 'satirlar'.
+          - The information of the row with the same 'hepsi' is added from toplamlar.
+          - The column 'Genel Pay' is added: (Toplam Satış / toplam) * 100.
+  - Sorted by the column 'Toplam Satış', largest first.
+  - The table is saved to the file şube-raporu.xlsx.
+  - Back to the table 'ayın satışları'.
+  - For each Şube, Grup, the total of 'Satış' is written to the column 'Grup Satışı'; only these columns remain.
+  - The step GrupPay (pay.lib):
+      - This table is named 'satirlar'.
+      - For each Şube, the total of 'Grup Satışı' is written to the column 'toplam'; only these columns remain.
+      - This table is named 'toplamlar'.
+      - Back to the table 'satirlar'.
+      - The information of the row with the same 'Şube' is added from toplamlar.
+      - The column 'Şubedeki Pay' is added: (Grup Satışı / toplam) * 100.
+  - Only the row with the highest 'Grup Satışı' of each Şube remains.
+  - Sorted by the column 'Şube', smallest first.
+  - The table is saved to the file en-iyi-gruplar.xlsx.
+
+=== try
+line  11  every .csv in şubeler, by name: şubeler/ankara.csv, şubeler/bursa.csv, şubeler/izmir.csv are opened as one table, one below the other. 'Şube' is the name of the file without its extension.  → 95 rows
+line  12  Only these rows remain: Tarih is in last month (today that is 01.11.2026 to 30.11.2026).  → 46 rows
+line  13  Empty cells in the column 'İndirim' become 0.  → 46 rows
+line  14  The information of the row with the same 'Ürün Kodu' is added from ürünler.xlsx.  → 46 rows
+line  15  The column 'Satış' is added: (Adet * Birim Fiyat) - İndirim.  → 46 rows
+line  16  This table is named 'ayın satışları'.  → 46 rows
+line  19  For each Şube: 'Fiş Sayısı' is the number of rows, 'Toplam Satış' is the total of 'Satış', 'Ortalama Fiş' is the average of 'Satış', 'Son Satış' is the latest 'Tarih'; only these columns remain.  → 3 rows
+line  24  The step GenelPay (pay.lib):
+    line   9  The column 'hepsi' is added: "hepsi".  → 3 rows
+    line  10  The step GrupPay (pay.lib):
+        line  20  This table is named 'satirlar'.  → 3 rows
+        line  21  For each hepsi, the total of 'Toplam Satış' is written to the column 'toplam'; only these columns remain.  → 1 rows
+        line  22  This table is named 'toplamlar'.  → 1 rows
+        line  23  Back to the table 'satirlar'.  → 3 rows
+        line  24  The information of the row with the same 'hepsi' is added from toplamlar.  → 3 rows
+        line  25  The column 'Genel Pay' is added: (Toplam Satış / toplam) * 100.  → 3 rows
+line  27  Sorted by the column 'Toplam Satış', largest first.  → 3 rows
+line  28  The table is saved to the file şube-raporu.xlsx.  → 3 rows
+line  31  Back to the table 'ayın satışları'.  → 46 rows
+line  32  For each Şube, Grup, the total of 'Satış' is written to the column 'Grup Satışı'; only these columns remain.  → 11 rows
+line  33  The step GrupPay (pay.lib):
+    line  20  This table is named 'satirlar'.  → 11 rows
+    line  21  For each Şube, the total of 'Grup Satışı' is written to the column 'toplam'; only these columns remain.  → 3 rows
+    line  22  This table is named 'toplamlar'.  → 3 rows
+    line  23  Back to the table 'satirlar'.  → 11 rows
+    line  24  The information of the row with the same 'Şube' is added from toplamlar.  → 11 rows
+    line  25  The column 'Şubedeki Pay' is added: (Grup Satışı / toplam) * 100.  → 11 rows
+line  37  Only the row with the highest 'Grup Satışı' of each Şube remains.  → 3 rows
+line  38  Sorted by the column 'Şube', smallest first.  → 3 rows
+line  39  The table is saved to the file en-iyi-gruplar.xlsx.  → 3 rows
+
+If it had run:
+- 3 rows will be written to şube-raporu.xlsx
+- 3 rows will be written to en-iyi-gruplar.xlsx
+
+Notices:
+Line 11: every .csv in şubeler: 3 files opened: şubeler/ankara.csv, şubeler/bursa.csv, şubeler/izmir.csv [B13]
+
+This was a rehearsal; nothing changed.
+
+=== run
+Line 11: every .csv in şubeler: 3 files opened: şubeler/ankara.csv, şubeler/bursa.csv, şubeler/izmir.csv [B13]
+
+Done:
+- şube-raporu.xlsx written (3 rows)
+- en-iyi-gruplar.xlsx written (3 rows)
+
+=== en-iyi-gruplar.xlsx
+[Sheet]
+'Şube' (General) | 'Grup' (General) | 'Grup Satışı' (General) | 'Şubedeki Pay' (General)
+'ankara' (General) | 'Mobilya' (General) | 708 (General) | 78.23204419889503 (General)
+'bursa' (General) | 'Mobilya' (General) | 1507 (General) | 83.12877513307775 (General)
+'izmir' (General) | 'Mobilya' (General) | 796 (General) | 53.90580029119968 (General)
+
+=== şube-raporu.xlsx
+[Sheet]
+'Şube' (General) | 'Fiş Sayısı' (General) | 'Toplam Satış' (General) | 'Ortalama Fiş' (General) | 'Son Satış' (General) | 'Genel Pay' (General)
+'bursa' (General) | 11 (General) | 1812.85 (General) | 164.8045454545455 (General) | datetime.datetime(2026, 11, 27, 0, 0) (DD.MM.YYYY) | 43.21969245440458 (General)
+'izmir' (General) | 23 (General) | 1476.65 (General) | 64.20217391304348 (General) | datetime.datetime(2026, 11, 28, 0, 0) (DD.MM.YYYY) | 35.2044343783526 (General)
+'ankara' (General) | 12 (General) | 905 (General) | 75.41666666666667 (General) | datetime.datetime(2026, 11, 28, 0, 0) (DD.MM.YYYY) | 21.57587316724282 (General)
