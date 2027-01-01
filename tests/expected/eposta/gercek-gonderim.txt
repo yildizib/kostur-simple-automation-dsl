@@ -7,21 +7,21 @@ Late invoice reminders, really sent
 Kullanabildikleri: faturalar.xlsx, musteriler.xlsx, Email
 
 Adımlar:
-  - faturalar.xlsx açılır.
-  - Yalnızca şu satırlar kalır: Ödendi değeri hayır.
-  - Yalnızca şu satırlar kalır: Son Ödeme, 30 gün önceki tarihten önce.
-  - 'Müşteri Kodu' değeri aynı olan satırın bilgileri musteriler.xlsx içinden eklenir.
-  - Her satır için bir Email gönderilir (to: E-posta; subject: "Ödeme hatırlatması: {Fatura No}"; body: "Sayın {Müşteri}, {Fatura No} numaralı {Tutar} TL faturanızın vadesi geçti."). Aynı 'Fatura No' için yalnızca bir kez.
+  - faturalar.xlsx is opened.
+  - Only these rows remain: Ödendi is hayır.
+  - Only these rows remain: Son Ödeme is before 30 days ago.
+  - The information of the row with the same 'Müşteri Kodu' is added from musteriler.xlsx.
+  - One Email is sent for every row (to: E-posta; subject: "Ödeme hatırlatması: {Fatura No}"; body: "Sayın {Müşteri}, {Fatura No} numaralı {Tutar} TL faturanızın vadesi geçti."). For the same 'Fatura No', only once.
 
 Önce size sorulur: Email
 'E-posta' boş olan satır gönderimde atlanır ve bildirilir.
 
 === dene
-  7. satır  faturalar.xlsx açılır.  → 7 satır
-  8. satır  Yalnızca şu satırlar kalır: Ödendi değeri hayır.  → 6 satır
-  9. satır  Yalnızca şu satırlar kalır: Son Ödeme, 30 gün önceki tarihten önce.  → 3 satır
- 10. satır  'Müşteri Kodu' değeri aynı olan satırın bilgileri musteriler.xlsx içinden eklenir.  → 3 satır
- 11. satır  Her satır için bir Email gönderilir (to: E-posta; subject: "Ödeme hatırlatması: {Fatura No}"; body: "Sayın {Müşteri}, {Fatura No} numaralı {Tutar} TL faturanızın vadesi geçti."). Aynı 'Fatura No' için yalnızca bir kez.  → 2 satır
+  7. satır  faturalar.xlsx is opened.  → 7 satır
+  8. satır  Only these rows remain: Ödendi is hayır.  → 6 satır
+  9. satır  Only these rows remain: Son Ödeme is before 30 days ago.  → 3 satır
+ 10. satır  The information of the row with the same 'Müşteri Kodu' is added from musteriler.xlsx.  → 3 satır
+ 11. satır  One Email is sent for every row (to: E-posta; subject: "Ödeme hatırlatması: {Fatura No}"; body: "Sayın {Müşteri}, {Fatura No} numaralı {Tutar} TL faturanızın vadesi geçti."). For the same 'Fatura No', only once.  → 2 satır
 
 Çalıştırılsaydı:
 - Email: 2 kayıt gönderilecek
@@ -34,14 +34,14 @@ Adımlar:
     body: Sayın Ayşe Yılmaz, F-203 numaralı 4.800 TL faturanızın vadesi geçti.
 
 Bildirimler:
-Satır 10: musteriler.xlsx içinde karşılığı yok: M5 [B02]
-Satır 11: 'E-posta' boş, atlandı (faturalar.xlsx 9. satır) [B01]
+Line 10: No match in musteriler.xlsx: M5 [B02]
+Line 11: 'E-posta' is empty, skipped (faturalar.xlsx row 9) [B01]
 
 Bu bir denemeydi; hiçbir şey değişmedi.
 
 === calistir
-Satır 10: musteriler.xlsx içinde karşılığı yok: M5 [B02]
-Satır 11: 'E-posta' boş, atlandı (faturalar.xlsx 9. satır) [B01]
+Line 10: No match in musteriler.xlsx: M5 [B02]
+Line 11: 'E-posta' is empty, skipped (faturalar.xlsx row 9) [B01]
 
 Hiçbir dosya yazılmadı, hiçbir şey gönderilmedi.
-Satır 11: Email gönderilemez: ayar dosyası yok. Görev klasöründe eposta.toml oluşturun; sunucu ve gonderen yazılmalı [K503]
+Line 11: Email gönderilemez: ayar dosyası yok. Görev klasöründe eposta.toml oluşturun; sunucu ve gonderen yazılmalı [K503]

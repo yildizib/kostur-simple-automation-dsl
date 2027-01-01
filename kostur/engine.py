@@ -24,7 +24,7 @@ class RunContext:
     def place(self, line):
         """(line, where) in the form of a Diagnostic."""
         frames = self.report.frames
-        return (frames[0][1], f"{frames[-1][0]}, satır {line}") if frames else (line, "")
+        return (frames[0][1], f"{frames[-1][0]}, line {line}") if frames else (line, "")
 
 
 class Stopped(Exception):

@@ -11,7 +11,7 @@ from .env import LocalEnvironment
 from .errors import Fault
 from .explain import explain, when_text
 from .runner import EffectRunner
-from .schema import TURKISH
+from .schema import TYPE_NAMES
 from .table import format_table
 from .values import canonical
 from .trace import DebugTrace, Trace, describe_effects
@@ -227,7 +227,7 @@ def sutunlar(path, options):
         empty = sum(row.values[column] is None for row in table.rows)
         note = f", {empty} boş hücre" if empty else ""
         mixed = f" ({schema.examples[column]})" if column in schema.examples else ""
-        print(f"  {column.ljust(width)}  {TURKISH[schema.types[column]]}{note}{mixed}")
+        print(f"  {column.ljust(width)}  {TYPE_NAMES[schema.types[column]]}{note}{mixed}")
     for code, message in notices:
         print(f"{message} [{code}]")
     return 0

@@ -65,7 +65,7 @@ def test_csv_encodings(data):
 
 def test_csv_row_numbers_survive_line_breaks_in_cells():
     table, *_ = describe_file("a.csv", host(a_csv=b'a;b\n"x\ny";1\nz;2\n'))
-    assert [r.place() for r in table.rows] == ["a.csv 2. satır", "a.csv 4. satır"]
+    assert [r.place() for r in table.rows] == ["a.csv row 2", "a.csv row 4"]
 
 
 def test_csv_with_an_open_quote():

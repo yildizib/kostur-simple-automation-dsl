@@ -7,7 +7,7 @@ from . import ast
 from .errors import Fault
 from .expr import parse_plain, parse_template
 from .program import Calculate, Group, Send
-from .schema import TURKISH
+from .schema import TYPE_NAMES
 from .values import kind_of, parse_literal
 
 _CONSTANTS = ("text", "number", "date", "yes/no")
@@ -56,12 +56,13 @@ class Binder:
             if self.libraries.unresolved:
                 return
             library = self.libraries.suggestion(extension=extension)
-            hint = f"'Import {library}' yazın." if library else "Bu türü tanımlayan bir kütüphane import edin."
-            raise Fault("K401", f".{extension} dosya türü tanınmıyor. {hint}")
+            hint = f"Write 'Import {library}'." if library else "Import a library that defines this type."
+            raise Fault("K401", f"The file type .{extension} is not known. {hint}")
         self._use(scope, scope.files[extension])
         definition = self.libraries.file_types[extension][0]
         if not (definition.writer if job == "write" else definition.reader):
-            raise Fault("K401", f".{extension} dosyası {'yazılamaz' if job == 'write' else 'okunamaz'}; kütüphanesi bunu desteklemiyor.")
+            verb = "written" if job == "write" else "read"
+            raise Fault("K401", f"A .{extension} file cannot be {verb}; its library does not support it.")
 
     # Library words
 
@@ -70,15 +71,15 @@ class Binder:
             if self.libraries.unresolved:
                 return ast.Invalid(line=step.line)
             library = self.libraries.suggestion(word=step.name)
-            hint = f" 'Import {library}' yazın." if library else ""
-            raise Fault("K201", f"'{step.name}' bilinen bir adım değil.{hint}")
+            hint = f" Write 'Import {library}'." if library else ""
+            raise Fault("K201", f"'{step.name}' is not a known step.{hint}")
         definition, own = scope.steps[step.name]
         self._use(scope, scope.owners.get(step.name))
         if step.fault:
             raise Fault(step.fault.code, step.fault.message)
         native = definition.body if isinstance(definition.body, ast.Native) else None
         if step.once_per is not None and not (native and native.job == "send"):
-            raise Fault("K203", f"'once per' yalnızca gönderim adımlarında kullanılır; '{step.name}' bir şey göndermiyor.")
+            raise Fault("K203", f"'once per' is used only in sending steps; '{step.name}' sends nothing.")
         if step.broken:
             return ast.Invalid(line=step.line)
         values = self._arguments(step, definition, bindings, native)
@@ -101,7 +102,7 @@ class Binder:
 
     def _expand(self, step, definition, own, values):
         if definition.name in self.calls:
-            raise Fault("K603", f"'{definition.name}' adımı kendini çağırıyor.")
+            raise Fault("K603", f"The step '{definition.name}' calls itself.")
         bindings = {p.name: Bound(p.type, values[p.name]) for p in definition.params}
         self.calls.append(definition.name)
         with self.report.enter(own.file, step.line):
@@ -116,7 +117,7 @@ class Binder:
         if driver.check and constants and None not in constants.values():
             problem = driver.check(constants)
             if problem:
-                raise Fault("K209", f"Desen geçersiz: {problem}")
+                raise Fault("K209", f"The pattern is not valid: {problem}")
 
     def _arguments(self, step, definition, bindings, native):
         """Parameter values by name, or None after reporting."""
@@ -124,9 +125,9 @@ class Binder:
         for arg in step.args:
             try:
                 if arg.name not in types:
-                    raise Fault("K207", f"'{step.name}' adımının '{arg.name}' alanı yok. Alanları: {', '.join(types)}.")
+                    raise Fault("K207", f"The step '{step.name}' has no field '{arg.name}'. Its fields: {', '.join(types)}.")
                 if arg.name in values:
-                    raise Fault("K207", f"'{arg.name}' alanı iki kez yazılmış.")
+                    raise Fault("K207", f"The field '{arg.name}' is written twice.")
                 values[arg.name] = None
                 values[arg.name] = _argument(arg, types[arg.name], bindings, native is not None)
             except Fault as fault:
@@ -134,7 +135,7 @@ class Binder:
                 good = False
         missing = [name for name in types if name not in values]
         if missing:
-            raise Fault("K208", f"'{step.name}' adımında eksik alan var: {', '.join(missing)}.")
+            raise Fault("K208", f"The step '{step.name}' is missing fields: {', '.join(missing)}.")
         return {name: values[name] for name in types} if good else None
 
 
@@ -142,14 +143,14 @@ def _argument(arg, wanted, bindings, native):
     value = arg.value
     if wanted in ("column", "new column"):
         if not isinstance(value, ast.Field):
-            raise Fault("K303", f"'{arg.name}' alanına bir sütun adı yazılır, '{arg.raw}' değil.")
+            raise Fault("K303", f"The field '{arg.name}' takes a column name, not '{arg.raw}'.")
         return _name(value.column, bindings)
     passed = _binding(value.column, bindings) if isinstance(value, ast.Field) else None
     if wanted == "pattern":
         if passed and passed.type == "pattern":
             return passed.value
         if not isinstance(value, ast.Quoted):
-            raise Fault("K303", f"'{arg.name}' alanına tırnak içinde bir desen yazılır.")
+            raise Fault("K303", f"The field '{arg.name}' takes a pattern in quotes.")
         return value.raw.replace('""', '"')
     if native:
         value = parse_template(value.raw) if isinstance(value, ast.Quoted) else value
@@ -162,7 +163,7 @@ def _argument(arg, wanted, bindings, native):
     else:
         literal = ast.Literal(parse_literal(arg.raw), arg.raw)
     if literal is None or kind_of(literal.value).value != wanted:
-        raise Fault("K303", f"'{arg.name}' alanına sabit bir {TURKISH[wanted]} değeri yazılır, '{arg.raw}' değil.")
+        raise Fault("K303", f"The field '{arg.name}' takes a fixed {TYPE_NAMES[wanted]} value, not '{arg.raw}'.")
     return literal
 
 
@@ -177,7 +178,7 @@ def _name(name, bindings):
     if found is None:
         return name
     if found.type not in ("column", "new column"):
-        raise Fault("K303", f"'{name}' parametresi bir sütun değil ({found.type}); burada sütun adı gerekir.")
+        raise Fault("K303", f"The parameter '{name}' is not a column ({found.type}); a column name is needed here.")
     return found.value
 
 
@@ -187,7 +188,7 @@ def _expression(expr, bindings):
         if found is None:
             return expr
         if found.type == "pattern":
-            raise Fault("K303", f"'{expr.column}' bir desendir, hesapta kullanılamaz.")
+            raise Fault("K303", f"'{expr.column}' is a pattern and cannot be used in a calculation.")
         return found.value if found.type in _CONSTANTS else ast.Field(found.value)
     if isinstance(expr, ast.BinOp):
         return ast.BinOp(expr.op, _expression(expr.left, bindings), _expression(expr.right, bindings))
@@ -201,7 +202,7 @@ def _comparison(part, bindings):
     if literal and not literal.quoted and literal.raw in bindings:
         found = bindings[literal.raw]
         if found.type not in _CONSTANTS:
-            raise Fault("K303", f"Koşulun sağına sabit bir değer yazılır; '{literal.raw}' parametresi {found.type}.")
+            raise Fault("K303", f"A fixed value goes on the right of a condition; the parameter '{literal.raw}' is {found.type}.")
         literal = found.value
     return ast.Comparison(_name(part.column, bindings), part.operator, literal)
 

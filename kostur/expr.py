@@ -19,7 +19,7 @@ def _unescape(piece):
     if piece in _ESCAPES:
         return _ESCAPES[piece]
     if piece.startswith("\\"):
-        raise SyntaxFault("K108", f"Metinde '{piece}' kullanılamaz; ters eğik çizgi için \\\\ yazın.")
+        raise SyntaxFault("K108", f"'{piece}' cannot be used in a text; write \\\\ for a backslash.")
     return piece
 
 
@@ -33,11 +33,11 @@ def parse_template(raw):
         if len(piece) > 1 and piece[0] == "{" and piece != "{{":
             inside = piece[1:-1].strip()
             if not inside:
-                raise SyntaxFault("K108", "Metindeki {} boş; içine sütun adı yazın.")
+                raise SyntaxFault("K108", "The {} in the text is empty; write a column name inside.")
             parts.append(Field(parse_name(Src.of(inside))))
             continue
         if piece in "{}":
-            raise SyntaxFault("K108", f"Metinde eşi olmayan '{piece}' var; işaretin kendisi için '{piece * 2}' yazın.")
+            raise SyntaxFault("K108", f"The text has an unpaired '{piece}'; write '{piece * 2}' for the sign itself.")
         text = piece[0] if piece in ("{{", "}}") else _unescape(piece)
         if parts and isinstance(parts[-1], str):
             parts[-1] += text
@@ -50,7 +50,7 @@ def _literal(raw, notes):
     value = parse_literal(raw)
     if looks_like_thousands(raw):
         whole = raw.replace(".", "")
-        notes.append(("U03", f"'{raw}' burada {raw.replace('.', ',')} demek; {whole} demek istediyseniz '{whole}' yazın."))
+        notes.append(("U03", f"'{raw}' here means {raw.replace('.', ',')}; if you meant {whole}, write '{whole}'."))
     return Literal(value, raw)
 
 
@@ -71,12 +71,12 @@ def _split_or(src):
 def _comparison(src):
     found = src.find(*OPERATORS)
     if not found:
-        raise SyntaxFault("K203", "Koşul şöyle yazılır: <column> is <literal>; is yerine over, under, before, after, "
-                                  "contains, is empty, is not empty de olur.")
+        raise SyntaxFault("K203", "A condition is written like this: <column> is <literal>; "
+                                  "instead of is you can use over, under, before, after, contains, is empty, is not empty.")
     left, rest = src.cut(found)
     operator = found[0]
     if not left:
-        raise SyntaxFault("K203", f"'{operator}' kelimesinden önce sütun adı eksik.")
+        raise SyntaxFault("K203", f"A column name is missing before '{operator}'.")
     column = parse_name(left)
     if operator == "is":
         if rest.text in ("empty", "not empty"):
@@ -88,21 +88,21 @@ def _comparison(src):
 
 def _value(src, operator):
     if not src:
-        raise SyntaxFault("K203", f"'{operator}' kelimesinden sonra değer eksik.")
+        raise SyntaxFault("K203", f"A value is missing after '{operator}'.")
     if (inside := src.quoted) is not None:
         text = parse_plain(inside)
         if not text.strip():
-            raise SyntaxFault("K111", "Boş metinle karşılaştırılamaz; 'is empty' yazın.")
+            raise SyntaxFault("K111", "It cannot be compared with an empty text; write 'is empty'.")
         return Literal(text.strip(), text, quoted=True)
     if '"' in src.text:
-        raise SyntaxFault("K203", f"Tırnaklı değerin yanında fazladan yazı var: {src.text}")
+        raise SyntaxFault("K203", f"There is extra text next to the quoted value: {src.text}")
     literal = _literal(src.text, src.notes)
     if isinstance(literal.value, str):
         if src.find("and"):
-            raise SyntaxFault("K112", "'and' yok; ikinci koşulu ayrı bir Keep satırına yazın. "
-                                      f'Değerin parçasıysa tırnak kullanın: "{src.text}"')
+            raise SyntaxFault("K112", "There is no 'and'; write the second condition on its own Keep line. "
+                                      f'If it is part of the value, use quotes: "{src.text}"')
         if "," in src.text or src.find(*OPERATORS):
-            raise SyntaxFault("K112", f'Bu değeri tırnak içinde yazın: "{src.text}"')
+            raise SyntaxFault("K112", f'Write this value in quotes: "{src.text}"')
     return literal
 
 
@@ -110,7 +110,7 @@ def _value(src, operator):
 
 def parse_expression(src):
     if '"' in src.text:
-        raise SyntaxFault("K203", "Hesabın içinde tırnaklı metin olmaz.")
+        raise SyntaxFault("K203", "A quoted text cannot be inside a calculation.")
     tokens, position = [], 0
     for m in re.finditer(r"[()]|(?<![^ ])[-+*/](?![^ ])", src.mask):
         tokens += [src[position:m.start()].strip(), m[0]]
@@ -119,7 +119,7 @@ def parse_expression(src):
     reader = _Tokens([t for t in tokens if t])
     result = reader.sum(0)
     if reader.peek() is not None:
-        raise SyntaxFault("K203", f"Hesapta '{reader.shown()}' burada olamaz; arada bir işlem eksik olabilir.")
+        raise SyntaxFault("K203", f"'{reader.shown()}' cannot be here in a calculation; an operation may be missing in between.")
     return result
 
 
@@ -155,14 +155,14 @@ class _Tokens:
         if isinstance(token, Src):
             return _operand(self.next())
         if token != "(":
-            where = f"'{token}' işaretinden önce" if token else "Hesabın sonunda"
-            raise SyntaxFault("K203", f"{where} bir sayı ya da sütun eksik.")
+            where = f"Before '{token}'" if token else "At the end of the calculation"
+            raise SyntaxFault("K203", f"{where} a number or a column is missing.")
         if depth == _MAX_DEPTH:
-            raise SyntaxFault("K203", "Hesapta çok fazla iç içe parantez var.")
+            raise SyntaxFault("K203", "The calculation has too many nested parentheses.")
         self.next()
         inside = self.sum(depth + 1)
         if self.peek() != ")":
-            raise SyntaxFault("K203", "Hesapta parantez kapanmamış.")
+            raise SyntaxFault("K203", "A parenthesis in the calculation is not closed.")
         self.next()
         return inside
 

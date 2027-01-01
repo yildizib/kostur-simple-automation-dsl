@@ -53,7 +53,7 @@ def test_raw_cells():
 def test_mixed_column_names_both_rows():
     _, schema, _ = build(["Tutar", "x"], ["5", "a"], ["beş", "b"])
     assert schema.types["Tutar"] == "mixed"
-    assert "2. satırda sayı" in schema.examples["Tutar"] and "3. satırda metin" in schema.examples["Tutar"]
+    assert "row 2: number" in schema.examples["Tutar"] and "row 3: text" in schema.examples["Tutar"]
 
 
 def test_code_column_is_text():

@@ -11,22 +11,23 @@ from kostur_libs.excel import driver as workbook
 from tests.memory import World, task
 from tests.spec_tables import ROOT
 
-# sha256 (first 16 characters) of the results kept for the samples of 0.1.0; they must never change
+# sha256 (first 16 characters) of the results kept for the samples; they must never change unintended.
+# E08 translated the messages of the program, so the hashes were renewed after reading the diff of tests/expected.
 RESULTS_OF_0_1_0 = {
-    "bolge/abd-siparisleri.txt": "6a17a2376be62178",
-    "eposta/gercek-gonderim.txt": "7f567d7d17a665dc",
-    "eposta/haftalik-tahsilat.txt": "6b6e2b4176918d65",
-    "eposta/hatirlatma.txt": "eb4ea02515500cfa",
-    "gizlilik/maskeli-liste.txt": "85222fcae80a6238",
-    "gizlilik/telefon-gizle.txt": "6883c829464e448c",
-    "kutuphane/cok-gecikenler.txt": "c3e70c64ad4cb4d7",
-    "kutuphane/ozet-liste.txt": "4390b1ba0a98a915",
-    "rapor/aciliyet.txt": "d78d4391541e9e01",
-    "rapor/temsilci-raporu.txt": "fe8f69b4cb83bd38",
-    "temel/azalan-stok.txt": "84d30128e5c49d92",
-    "temel/borc-raporu.txt": "4412de2b1870dd58",
-    "temel/odeme-durumu.txt": "6e93da8a4c94c56b",
-    "temel/stok-degeri.txt": "4602f2dcb42ec52c",
+    "bolge/abd-siparisleri.txt": "9e97b575ba60a2cc",
+    "eposta/gercek-gonderim.txt": "9e13a8608d7b88d9",
+    "eposta/haftalik-tahsilat.txt": "ef57e2c3beef7775",
+    "eposta/hatirlatma.txt": "108649ab079b22f6",
+    "gizlilik/maskeli-liste.txt": "cee04286fb8fb90a",
+    "gizlilik/telefon-gizle.txt": "cd749673b2525854",
+    "kutuphane/cok-gecikenler.txt": "9e8ee1c7e58e94a7",
+    "kutuphane/ozet-liste.txt": "7a8c08c2811e76d5",
+    "rapor/aciliyet.txt": "bb1d45a5deae3fbf",
+    "rapor/temsilci-raporu.txt": "27de6b38a5a67279",
+    "temel/azalan-stok.txt": "e2573235e20c8fd4",
+    "temel/borc-raporu.txt": "a2d25d9e466ffec7",
+    "temel/odeme-durumu.txt": "cb4a02bb1d36c611",
+    "temel/stok-degeri.txt": "59973892237b6b9c",
 }
 
 

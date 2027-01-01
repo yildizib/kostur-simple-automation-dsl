@@ -18,11 +18,11 @@ class Keep(Verb):
         return table.with_rows(row for row in table.rows if holds(step.condition, row, ctx) == self.keeps)
 
     def explain(self, step):
-        return f"Yalnızca şu satırlar kalır: {explain_condition(step.condition)}."
+        return f"Only these rows remain: {explain_condition(step.condition)}."
 
 
 class Remove(Keep):
     name, usage, node, keeps = "Remove", "Remove <condition>", ast.Remove, False
 
     def explain(self, step):
-        return f"Şu satırlar çıkarılır: {explain_condition(step.condition)}."
+        return f"These rows are removed: {explain_condition(step.condition)}."

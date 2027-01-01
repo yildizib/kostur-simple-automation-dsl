@@ -7,18 +7,18 @@ Unpaid total by customer
 Kullanabildikleri: faturalar.xlsx, borclar.xlsx
 
 Adımlar:
-  - faturalar.xlsx açılır.
-  - Yalnızca şu satırlar kalır: Ödendi değeri hayır.
-  - Her Müşteri Kodu için 'Tutar' toplanır; yalnızca bu sütunlar kalır.
-  - 'Tutar' sütununa göre büyükten küçüğe sıralanır.
-  - Tablo borclar.xlsx dosyasına kaydedilir.
+  - faturalar.xlsx is opened.
+  - Only these rows remain: Ödendi is hayır.
+  - For each Müşteri Kodu, 'Tutar' is totalled; only these columns remain.
+  - Sorted by the column 'Tutar', largest first.
+  - The table is saved to the file borclar.xlsx.
 
 === dene
-  7. satır  faturalar.xlsx açılır.  → 7 satır
-  8. satır  Yalnızca şu satırlar kalır: Ödendi değeri hayır.  → 6 satır
-  9. satır  Her Müşteri Kodu için 'Tutar' toplanır; yalnızca bu sütunlar kalır.  → 4 satır
- 10. satır  'Tutar' sütununa göre büyükten küçüğe sıralanır.  → 4 satır
- 11. satır  Tablo borclar.xlsx dosyasına kaydedilir.  → 4 satır
+  7. satır  faturalar.xlsx is opened.  → 7 satır
+  8. satır  Only these rows remain: Ödendi is hayır.  → 6 satır
+  9. satır  For each Müşteri Kodu, 'Tutar' is totalled; only these columns remain.  → 4 satır
+ 10. satır  Sorted by the column 'Tutar', largest first.  → 4 satır
+ 11. satır  The table is saved to the file borclar.xlsx.  → 4 satır
 
 Çalıştırılsaydı:
 - borclar.xlsx dosyasına 4 satır yazılacak

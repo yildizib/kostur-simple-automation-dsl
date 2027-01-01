@@ -7,16 +7,16 @@ Products running low
 Kullanabildikleri: stok.csv, azalan.csv
 
 Adımlar:
-  - stok.csv açılır.
-  - Yalnızca şu satırlar kalır: Stok, 100 değerinden küçük veya Stok boş.
-  - 'Ürün' sütununa göre küçükten büyüğe sıralanır.
-  - Tablo azalan.csv dosyasına kaydedilir.
+  - stok.csv is opened.
+  - Only these rows remain: Stok is under 100 or Stok is empty.
+  - Sorted by the column 'Ürün', smallest first.
+  - The table is saved to the file azalan.csv.
 
 === dene
-  7. satır  stok.csv açılır.  → 4 satır
-  8. satır  Yalnızca şu satırlar kalır: Stok, 100 değerinden küçük veya Stok boş.  → 3 satır
-  9. satır  'Ürün' sütununa göre küçükten büyüğe sıralanır.  → 3 satır
- 10. satır  Tablo azalan.csv dosyasına kaydedilir.  → 3 satır
+  7. satır  stok.csv is opened.  → 4 satır
+  8. satır  Only these rows remain: Stok is under 100 or Stok is empty.  → 3 satır
+  9. satır  Sorted by the column 'Ürün', smallest first.  → 3 satır
+ 10. satır  The table is saved to the file azalan.csv.  → 3 satır
 
 Çalıştırılsaydı:
 - azalan.csv dosyasına 3 satır yazılacak

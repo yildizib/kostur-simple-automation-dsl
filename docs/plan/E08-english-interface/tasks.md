@@ -1,7 +1,7 @@
 # E08 english-interface: tasks
 
 ## T01 check-messages-english
-status: planned | issue: | branch: | pr: | depends: none
+status: in_progress | issue: github#30 | branch: feature/E08-T01-check-messages-english | pr: | depends: none
 Goal: Every message that a task meets before it runs, a parse or check error, is English.
 - [ ] E08-T01-C1: The message of each K1xx, K2xx and K3xx error that the parser, the checks and the library reader raise is English, with the same code and the same place in the text.
 - [ ] E08-T01-C2: A test fails when a string of the modules `lines`, `parser`, `check`, `bind`, `expr`, `calls`, `steps`, `values`, `schema`, `table`, `library`, `library_parser` and `kostur/verbs/` has a Turkish letter.

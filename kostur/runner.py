@@ -54,7 +54,7 @@ class Applier:
         line, where = effect.place
         report = self.ctx.report
         if where:
-            file, _, inner = where.partition(", satır ")
+            file, _, inner = where.partition(", line ")
             with report.enter(file, line):
                 report.add(int(inner), code, message)
         else:

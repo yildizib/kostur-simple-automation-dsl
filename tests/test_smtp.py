@@ -107,7 +107,7 @@ def test_refused_recipient_is_skipped_and_not_remembered(server):
     there = server(refuse=("isik@x.com",))
     env = folder(settings(there.port))
     good, found, done = run(env)
-    assert good and "[B04]" in found[0] and "a.csv 2. satır" in found[0] and done == ["Email: 1 kayıt gönderildi"]
+    assert good and "[B04]" in found[0] and "a.csv row 2" in found[0] and done == ["Email: 1 kayıt gönderildi"]
     assert [list(keys) for keys in json.loads(env.files[HISTORY]).values()] == [["Can"]]
 
 

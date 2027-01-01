@@ -102,7 +102,7 @@ def test_mixed_column():
 
 def test_missing_column_suggests_a_name(world):
     message = str(world.check(task("Open a.mem\nKeep sehir is Van")).report.errors[0])
-    assert "'şehir' mi demek istediniz" in message and message.startswith("Satır 6:")
+    assert "Did you mean 'şehir'?" in message and message.startswith("Line 6:")
 
 
 def test_errors_on_different_lines_are_listed_together(world):

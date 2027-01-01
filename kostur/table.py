@@ -5,7 +5,7 @@ from datetime import date, datetime, time
 from decimal import Context, Decimal
 
 from .errors import Fault
-from .schema import EMPTY, MIXED, TURKISH, Schema
+from .schema import EMPTY, MIXED, TYPE_NAMES, Schema
 from .values import TR, canonical, kind_of, read_text_cell, render
 
 _CELL_DIGITS = Context(prec=15)
@@ -19,8 +19,8 @@ class Row:
     def place(self):
         """Where the row came from, for messages."""
         found = sorted(self.origin)
-        shown = ", ".join(f"{file} {number}. satır" for file, number in found[:3])
-        return shown + (f" ve {len(found) - 3} satır daha" if len(found) > 3 else "")
+        shown = ", ".join(f"{file} row {number}" for file, number in found[:3])
+        return shown + (f" and {len(found) - 3} more rows" if len(found) > 3 else "")
 
 
 @dataclass(frozen=True)
@@ -59,14 +59,14 @@ def _read_cell(cell, fmt):
 
 def _find_header(rows):
     if not rows:
-        raise Fault("K405", "Dosyada hiç veri yok.")
+        raise Fault("K405", "The file has no data.")
     best, size = None, 0
     for index, (_, cells) in enumerate(rows[:10]):
         filled = [c for c in cells if not _is_blank(c)]
         if all(isinstance(c, str) for c in filled) and len(filled) > size:
             best, size = index, len(filled)
     if best is None:
-        raise Fault("K405", "Başlık satırı bulunamadı; ilk 10 satırdan birinde yalnızca sütun adları olmalı.")
+        raise Fault("K405", "The header row was not found; one of the first 10 rows must hold only column names.")
     return best
 
 
@@ -85,11 +85,11 @@ def build_table(file, grid, fmt=TR):
         cell = names[position] if position < len(names) else None
         if _is_blank(cell):
             if any(position < len(cells) and not _is_blank(cells[position]) for _, cells in data):
-                notices.append(("B07", f"{file}: {position + 1}. sütunun başlığı yok, okunmadı."))
+                notices.append(("B07", f"{file}: column {position + 1} has no header and was not read."))
             continue
         name = clean(cell)
         if name in columns:
-            raise Fault("K406", f"{file} dosyasında '{name}' başlığı iki kez var.")
+            raise Fault("K406", f"The header '{name}' is in {file} twice.")
         columns[name] = position
     read = {}
     for name, position in columns.items():
@@ -120,7 +120,7 @@ def _schema(columns, numbers, fmt):
                 first.setdefault(kind_of(value).value, (number, value))
         types[name] = EMPTY if not first else next(iter(first)) if len(first) == 1 else MIXED
         if len(first) > 1:
-            examples[name] = ", ".join(f"{number}. satırda {TURKISH[kind]} ({render(value, fmt)})"
+            examples[name] = ", ".join(f"row {number}: {TYPE_NAMES[kind]} ({render(value, fmt)})"
                                        for kind, (number, value) in first.items())
     return Schema(types, True, examples)
 
@@ -132,7 +132,7 @@ def group_key(value):
 
 def format_table(table, fmt=TR, limit=20):
     if not table.columns:
-        return "(sütun yok)"
+        return "(no columns)"
     cells = [[render(row.values[c], fmt).replace("\n", " ") for c in table.columns] for row in table.rows[:limit]]
     numeric = [any(isinstance(row.values[c], Decimal) for row in table.rows[:limit]) for c in table.columns]
     widths = [min(40, max(len(c), *(len(r[i]) for r in cells), 1)) for i, c in enumerate(table.columns)]
@@ -143,7 +143,7 @@ def format_table(table, fmt=TR, limit=20):
 
     out = [line(table.columns), "  ".join("-" * w for w in widths)] + [line(r) for r in cells]
     if len(table.rows) > limit:
-        out.append(f"... {len(table.rows) - limit} satır daha")
+        out.append(f"... {len(table.rows) - limit} more rows")
     if not table.rows:
-        out.append("(satır yok)")
+        out.append("(no rows)")
     return "\n".join(out)

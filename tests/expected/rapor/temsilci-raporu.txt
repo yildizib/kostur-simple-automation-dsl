@@ -7,35 +7,35 @@ Overdue total by representative
 Kullanabildikleri: faturalar.xlsx, musteriler.xlsx, temsilci-raporu.xlsx
 
 Adımlar:
-  - faturalar.xlsx açılır.
-  - Yalnızca şu satırlar kalır: Ödendi değeri hayır.
-  - Yalnızca şu satırlar kalır: Son Ödeme, bugünden önce.
-  - 'Müşteri Kodu' değeri aynı olan satırın bilgileri musteriler.xlsx içinden eklenir.
-  - Her Temsilci için 'Tutar' toplanır; yalnızca bu sütunlar kalır.
-  - 'Tutar' sütununa göre büyükten küçüğe sıralanır.
-  - Tablo ekranda gösterilir.
-  - Tablo temsilci-raporu.xlsx dosyasına kaydedilir.
+  - faturalar.xlsx is opened.
+  - Only these rows remain: Ödendi is hayır.
+  - Only these rows remain: Son Ödeme is before today.
+  - The information of the row with the same 'Müşteri Kodu' is added from musteriler.xlsx.
+  - For each Temsilci, 'Tutar' is totalled; only these columns remain.
+  - Sorted by the column 'Tutar', largest first.
+  - The table is shown on the screen.
+  - The table is saved to the file temsilci-raporu.xlsx.
 
 === dene
-  7. satır  faturalar.xlsx açılır.  → 7 satır
-  8. satır  Yalnızca şu satırlar kalır: Ödendi değeri hayır.  → 6 satır
-  9. satır  Yalnızca şu satırlar kalır: Son Ödeme, bugünden önce.  → 5 satır
- 10. satır  'Müşteri Kodu' değeri aynı olan satırın bilgileri musteriler.xlsx içinden eklenir.  → 5 satır
- 11. satır  Her Temsilci için 'Tutar' toplanır; yalnızca bu sütunlar kalır.  → 3 satır
- 12. satır  'Tutar' sütununa göre büyükten küçüğe sıralanır.  → 3 satır
+  7. satır  faturalar.xlsx is opened.  → 7 satır
+  8. satır  Only these rows remain: Ödendi is hayır.  → 6 satır
+  9. satır  Only these rows remain: Son Ödeme is before today.  → 5 satır
+ 10. satır  The information of the row with the same 'Müşteri Kodu' is added from musteriler.xlsx.  → 5 satır
+ 11. satır  For each Temsilci, 'Tutar' is totalled; only these columns remain.  → 3 satır
+ 12. satır  Sorted by the column 'Tutar', largest first.  → 3 satır
 Temsilci      Tutar
 --------  ---------
 Selin     20.300,50
               2.200
 Murat           700
- 13. satır  Tablo ekranda gösterilir.  → 3 satır
- 14. satır  Tablo temsilci-raporu.xlsx dosyasına kaydedilir.  → 3 satır
+ 13. satır  The table is shown on the screen.  → 3 satır
+ 14. satır  The table is saved to the file temsilci-raporu.xlsx.  → 3 satır
 
 Çalıştırılsaydı:
 - temsilci-raporu.xlsx dosyasına 3 satır yazılacak
 
 Bildirimler:
-Satır 10: musteriler.xlsx içinde karşılığı yok: M5 [B02]
+Line 10: No match in musteriler.xlsx: M5 [B02]
 
 Bu bir denemeydi; hiçbir şey değişmedi.
 
@@ -45,7 +45,7 @@ Temsilci      Tutar
 Selin     20.300,50
               2.200
 Murat           700
-Satır 10: musteriler.xlsx içinde karşılığı yok: M5 [B02]
+Line 10: No match in musteriler.xlsx: M5 [B02]
 
 Yapılanlar:
 - temsilci-raporu.xlsx yazıldı (3 satır)

@@ -36,4 +36,4 @@ class Sort(Verb):
         return table.with_rows(sorted(filled, key=key, reverse=step.descending) + empty)
 
     def explain(self, step):
-        return f"'{step.column}' sütununa göre {'büyükten küçüğe' if step.descending else 'küçükten büyüğe'} sıralanır."
+        return f"Sorted by the column '{step.column}', {'largest first' if step.descending else 'smallest first'}."

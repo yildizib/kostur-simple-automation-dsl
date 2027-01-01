@@ -6,7 +6,7 @@ from .values import Kind, fold
 
 NUMBER, DATE, BOOL, TEXT, EMPTY = (k.value for k in (Kind.NUMBER, Kind.DATE, Kind.BOOL, Kind.TEXT, Kind.EMPTY))
 MIXED, UNKNOWN = "mixed", "unknown"
-TURKISH = {NUMBER: "sayı", DATE: "tarih", BOOL: "evet/hayır", TEXT: "metin", EMPTY: "boş", MIXED: "karışık", UNKNOWN: "bilinmiyor"}
+TYPE_NAMES = {NUMBER: "number", DATE: "date", BOOL: "yes/no", TEXT: "text", EMPTY: "empty", MIXED: "mixed", UNKNOWN: "unknown"}
 
 
 class Schema:
@@ -37,18 +37,18 @@ class Schema:
         by_fold = {fold(c): c for c in self.types}
         near = by_fold.get(fold(column)) or next(
             (by_fold[c] for c in difflib.get_close_matches(fold(column), by_fold, 1, 0.6)), None)
-        hint = f" '{near}' mi demek istediniz?" if near else ""
-        return f"'{column}' sütunu yok.{hint} Var olanlar: {', '.join(self.types) or 'hiç sütun yok'}."
+        hint = f" Did you mean '{near}'?" if near else ""
+        return f"There is no column '{column}'.{hint} The columns are: {', '.join(self.types) or 'no columns'}."
 
     def unmixed(self, column):
         kind = self.type(column)
         if kind == MIXED:
-            raise Fault("K304", f"'{column}' sütununda farklı tipte değerler var: {self.examples.get(column, 'karışık')}.")
+            raise Fault("K304", f"The column '{column}' has values of different types: {self.examples.get(column, 'mixed')}.")
         return kind
 
     def must_be_new(self, column):
         if column in self.types:
-            raise Fault("K307", f"'{column}' sütunu zaten var; başka bir ad verin.")
+            raise Fault("K307", f"The column '{column}' already exists; give it another name.")
 
     def adding(self, column, kind):
         examples = {k: v for k, v in self.examples.items() if k != column}

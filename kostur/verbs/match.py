@@ -1,6 +1,6 @@
 from .. import ast
 from ..errors import Fault
-from ..schema import EMPTY, NUMBER, TEXT, TURKISH, UNKNOWN, Schema
+from ..schema import EMPTY, NUMBER, TEXT, TYPE_NAMES, UNKNOWN, Schema
 from ..table import Row, Table, group_key
 from ..text import after, cut_at_by, parse_name, parse_table
 from ..values import canonical, kind_of
@@ -19,10 +19,10 @@ class Match(Verb):
         other = table_schema(step.source, ctx)
         left, right = schema.unmixed(step.key), self._other_key(step, other)
         if left != right and not {left, right} & {EMPTY, UNKNOWN} and {left, right} != {NUMBER, TEXT}:
-            raise Fault("K303", f"'{step.key}' bir tabloda {TURKISH[left]}, diğerinde {TURKISH[right]}.")
+            raise Fault("K303", f"'{step.key}' is {TYPE_NAMES[left]} in one table and {TYPE_NAMES[right]} in the other.")
         shared = [c for c in other.types if c in schema and c != step.key]
         if shared:
-            ctx.add("B03", f"İki tabloda da var, {step.source.name} tarafındaki alınmadı: {', '.join(shared)}.")
+            ctx.add("B03", f"These are in both tables; the ones from {step.source.name} were not taken: {', '.join(shared)}.")
         new = {c: t for c, t in other.types.items() if c not in schema}
         return Schema({**schema.types, **new}, schema.known and other.known, {**other.examples, **schema.examples})
 
@@ -42,7 +42,7 @@ class Match(Verb):
             if (value := row.values[key]) is None:
                 continue
             if as_key(value) in found:
-                raise Fault("K502", f"{step.source.name} içinde '{key}' değeri {canonical(value, ctx.fmt)} birden çok satırda: "
+                raise Fault("K502", f"The value {canonical(value, ctx.fmt)} of '{key}' is in more than one row: "
                                     f"{found[as_key(value)].place()}, {row.place()}.")
             found[as_key(value)] = row
         new = [c for c in other.columns if c not in table.columns]
@@ -51,11 +51,11 @@ class Match(Verb):
             value = row.values[key]
             match = found.get(as_key(value)) if value is not None else None
             if match is None:
-                missing.append(canonical(value, ctx.fmt) or f"boş ({row.place()})")
+                missing.append(canonical(value, ctx.fmt) or f"empty ({row.place()})")
             rows.append(Row({**row.values, **{c: match.values[c] if match else None for c in new}}, row.origin))
         if missing:
-            ctx.add("B02", f"{step.source.name} içinde karşılığı yok: {', '.join(dict.fromkeys(missing))}")
+            ctx.add("B02", f"No match in {step.source.name}: {', '.join(dict.fromkeys(missing))}")
         return Table(table.columns + tuple(new), tuple(rows))
 
     def explain(self, step):
-        return f"'{step.key}' değeri aynı olan satırın bilgileri {step.source.name} içinden eklenir."
+        return f"The information of the row with the same '{step.key}' is added from {step.source.name}."

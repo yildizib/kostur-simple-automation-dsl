@@ -3,7 +3,7 @@ from functools import reduce
 
 from .. import ast
 from ..errors import Fault
-from ..schema import EMPTY, NUMBER, TURKISH, UNKNOWN
+from ..schema import EMPTY, NUMBER, TYPE_NAMES, UNKNOWN
 from ..table import Row, Table, group_key
 from ..text import cut_at_by, parse_columns, parse_name
 from ..values import NUMBERS
@@ -30,10 +30,10 @@ class Total(Verb):
     def check(self, step, schema, ctx):
         kind = schema.unmixed(step.column)
         if kind not in (NUMBER, EMPTY, UNKNOWN):
-            raise Fault("K303", f"'{step.column}' sütunu {TURKISH[kind]}; yalnızca sayı toplanır.")
+            raise Fault("K303", f"The column '{step.column}' is {TYPE_NAMES[kind]}; only numbers can be totalled.")
         check_columns(step.groups, schema, "'by'")
         if step.column in step.groups:
-            raise Fault("K308", f"'{step.column}' hem toplanıyor hem gruplanıyor.")
+            raise Fault("K308", f"'{step.column}' is both totalled and grouped.")
         return schema.only(step.groups).adding(step.column, NUMBER)
 
     def run(self, step, table, ctx):
@@ -42,4 +42,4 @@ class Total(Verb):
         return grouped(table, step.groups, step.column, total)
 
     def explain(self, step):
-        return f"Her {', '.join(step.groups)} için '{step.column}' toplanır; yalnızca bu sütunlar kalır."
+        return f"For each {', '.join(step.groups)}, '{step.column}' is totalled; only these columns remain."
