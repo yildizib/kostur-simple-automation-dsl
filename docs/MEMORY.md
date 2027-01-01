@@ -19,10 +19,11 @@ The rules of the language are not repeated here, they are in [language/spec.md](
 | The language is called Koştur | `tarif` was not the name the user wanted |
 | Not a general-purpose language but an automation language: AI writes, someone who does not program reads and approves | with variables, loops and functions it would no longer be readable |
 | An interpreter in Python 3.11+, `.venv`, a parser written by hand | the language is still changing; clear errors, in Turkish too, are easy to give |
-| No Excel, CSV or e-mail in the core; all of them are libraries brought in with `Import` | the core stays small, new work is added without touching it |
+| No Excel, CSV or e-mail in the core; all of them are libraries. The file types of the tool (`.xlsx`, `.csv`) are recognised from the extension and need no `Import`; libraries that bring steps, and the regional format, are still imported (decided 2027-01-01, not implemented yet) | the core stays small, new work is added without touching it; `Import excel` tells the reader nothing that the file name does not |
 | A library has two kinds of definition: `Step` and `File` | the earlier model `Type/Effect/Format/Recipe` was more complicated than needed |
 | A library step is called by its own word, there is no `Apply` | an imported `Email` should be recognised directly |
 | The lowest level is bound with `Native` to an installed Python driver; there is no Python code in a `.lib` | a library file can still be checked by reading it |
+| A new need goes through three steps: (1) write it in Koştur as a `Step` with a `Do` body; (2) if the language cannot express it, ask whether a small, general verb is missing and add that verb; (3) only then bind it to a Python driver with `Native`. A verb enters the language only if it serves at least three different kinds of office work; work with the outside world, such as reading a PDF, goes straight to step 3 | the developer's rule for the design of the language and its grammar, set on 2027-01-01: the language should not swell, and what a task does should stay readable |
 | Permission, approval, `once per` and history are in the core; a library cannot give permission | who approves the task sees all effects in the task itself |
 | The user and AI write the libraries, the everyday user only imports them | the documents were split in two accordingly |
 | Plain Python first; the core reaches files, network, clock and terminal only through the environment object | so that it can run on WebAssembly later |
@@ -35,11 +36,11 @@ The rules of the language are not repeated here, they are in [language/spec.md](
 | The csv separator is found from the file when reading; when writing it is `;` if the decimal sign is a comma, `,` if it is a point | Excel does the same by region; the task does not deal with separators |
 | Samples that run are in `samples/<category>/`, each with its own data; the tests run all of them | samples should not break silently when the language changes |
 | The expected results of the samples are in `tests/expected/`; renewing them needs a separate command (`KOSTUR_UPDATE=1`) | when the language or the spec changes, a silent change of a result should show in a test |
-| `Import email` writes drafts, `Import smtp` really sends | real sending should be in plain sight of who reads the task, on the `Import` line |
+| `Draft email` writes drafts and needs no approval, `Send email` really sends. Replaces `Import email` and `Import smtp` (decided 2027-01-01, not implemented yet) | real sending should be in plain sight of who reads the task, in the step itself; a person who does not program does not know the word `smtp` |
 | Server and sender are in the file `email.toml`, the password only in the Keychain or in an environment variable | the password should not get into tasks, library files or git |
-| Drafts and real sending have separate histories | a person whose draft was written should not count as sent and be skipped in the real sending |
+| Only real sending has a history; `Draft email` keeps none (decided 2027-01-01, not implemented yet; today the two have separate histories) | a draft is a rehearsal and must show the same result every time; a person whose draft was written must not count as sent |
 | The driver prepares (`prepare`) before the first question | no half-done work when a setting is missing |
-| A scheduled run only prepares (`prepare`) and never sends; approval is given later with `approve` | no e-mail should go out while nobody is there |
+| A scheduled run only prepares (`prepare`); approval is given later with `approve`. It sends by itself only if the task says so with `Send without asking`, within the limit written there and only to addresses approved before (decided 2027-01-01, not implemented yet: today it never sends) | no e-mail should go out by accident while nobody is there, but a daily report to the own team should not need an approval every day |
 | What is approved is the content stored while preparing; if the task or a `lib/` file changed, the approval is refused (K510) | nobody should approve anything other than what they saw |
 | The pending file is written again after every record, and a sent record goes into the history first | an interrupted approval should not send the same e-mail twice |
 | `When` has four patterns, the day of the month is at most 28 | a person should understand it by reading; some months should not be skipped silently |

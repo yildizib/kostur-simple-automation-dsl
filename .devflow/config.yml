@@ -46,9 +46,9 @@ run:
   - .venv/bin/pytest
   - .venv/bin/ruff check
   - .venv/bin/python checks/run_coverage.py
-  - .venv/bin/kostur kontrol
-  - .venv/bin/kostur dene
-  - .venv/bin/kostur acikla
+  - .venv/bin/kostur check
+  - .venv/bin/kostur try
+  - .venv/bin/kostur explain
   - sh checks/setup.sh
 
 values:

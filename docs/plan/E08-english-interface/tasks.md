@@ -101,7 +101,7 @@ Out of scope: The Turkish text of the page, where only the names change; a new d
 Documents: `gh-pages` (`index.html`, `page.js`)
 
 ## T12 leftovers-and-language-notes
-status: planned | issue: | branch: | pr: | depends: T11
+status: in_progress | issue: github#50 | branch: feature/E08-T12-leftovers-and-language-notes | pr: | depends: T11
 Goal: The end-to-end test answers the approval in English, and the decisions about the new grammar are in the repository.
 - [ ] E08-T12-C1: The test of the installed package approves with `y`, the only answer the program takes, and the draft is written.
 Out of scope: Any change of the language, its spec or its code.
