@@ -128,3 +128,9 @@ What came out:
 - coverage of the changed code: the command passed with a threshold of 80% and 177 changed files
 
 The review of the epic is not complete: the review has open findings: docs/language/errors.md and docs/language/spec.md section 15 still quote messages in Turkish that the program prints in English; uv.lock came in with T11, lists no dependency and nothing uses it; tests of E08-T05-C1, E08-T07-C3 and E08-C4 fail where only __pycache__ of a renamed folder is left; six messages of the program still hold Turkish words without a Turkish letter: kostur/runner.py:124, kostur/values.py:106, kostur/verbs/base.py:35, kostur/library_parser.py:138 and 154, kostur/steps.py:120. Say of each whether it is fixed or a debt, with `devflow epic review finding fixed <what>` or `... finding debt <what>`.
+
+## Acceptance
+
+Accepted by the developer on 2027-01-01.
+
+Accepted code: 10e860aa1106d719340b1c9bc9772898949c61e9
