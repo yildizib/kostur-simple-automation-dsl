@@ -49,7 +49,7 @@ Each line is of the first kind that matches:
 | comment | first non-whitespace character is `#` |
 | title | the first line that is neither blank nor a comment |
 | section | a section word at column 0, followed by whitespace or end of line |
-| case | inside `Do`, indented, starts with `"` |
+| case | inside `Do`, indented, starts with `"`, a digit or `-` and a digit |
 | field | inside `Do`, indented, starts with a lowercase letter |
 | step | inside `Do`, indented |
 | other | error K104 |
@@ -63,9 +63,9 @@ Each line is of the first kind that matches:
   `every Monday at 09:00`, `every month on day 1 at 09:00`. `weekday` is Monday to Friday. Day names are compared folded. The hour is 0-23 with one
   or two digits, the minute always two digits. Days 29-31 are K113, because some months would be skipped.
 - The amount of indentation is irrelevant; only its presence matters.
-- A case line belongs to a `Choose` step, a field line to a step word that is not a core verb. Only blank lines, comments and
+- A case line belongs to a `Choose` step, a field line to `Summarize` or to a step word that is not a core verb. Only blank lines, comments and
   lines of the same kind may come between. An orphan line is K104; if it is a verb written in lowercase (`keep`), the
-  correct spelling is suggested.
+  correct spelling is suggested. Under `Choose` a line such as `paid when ...` is K203, and the quotes are shown.
 
 ## 3. Names, strings, literals
 
@@ -82,8 +82,9 @@ Column names, file names and given names share one form:
 - **Bracketed name:** `[Paid by]`. May contain anything except `]`. Leading and trailing whitespace is dropped.
 
 These cannot appear in a bare name as whole words:
-`is or by to when otherwise with over under before after contains every`.
-Nor can these symbols: `, : " [ ] { }`. In expressions also `( )` and `+ - * /` surrounded by whitespace.
+`is or and by to when otherwise with over under before after contains every in at as per from until`.
+Nor can these symbols: `, : " [ ] { }`. In conditions and expressions also `( )`, in expressions also `+ - * /` surrounded by whitespace.
+Such a name is written in brackets, `[Check in]`; the message of K107 shows that spelling.
 
 - A name cannot be empty (K107). Names match exactly and case-sensitively.
 - A **file name** ends with `.` and 1-5 ASCII letters or digits. Any other name is a *given name* and cannot contain `.` (K107).
@@ -117,7 +118,23 @@ An unquoted value is tried in this order:
 - A number with exactly three decimals (`1.250`) is accepted and means 1.25; warning U03 is given.
 - A digit string with a leading zero (`001`) does not match 4 and is Text.
 - A quoted value is always Text. An empty string `""` in a condition is an error; `is empty` is suggested (K111).
-- Every literal also keeps its raw text (needed in 8.2).
+- Every literal also keeps its raw text (needed in 8.4).
+
+### 3.5 Periods
+
+A period is written only after `in`, in a condition. It is a run of whole days, and both ends belong to it. With `today` = D:
+
+| Written | First day | Last day |
+|---|---|---|
+| `last week` | Monday of the week before the week of D | the Sunday after it |
+| `last month` | day 1 of the month before the month of D | last day of that month |
+| `last year` | 1 January of the year before | 31 December of the year before |
+| `this month` | day 1 of the month of D | last day of the month of D, also if it is still to come |
+| `last <n> days` | D - (n - 1) | D |
+| `next <n> days` | D | D + (n - 1) |
+
+- A week starts on Monday. `last <n> days` and `next <n> days` are n days and both include today; n is 1 or more, else K203, and at most 100000, else K110.
+- Anything else after `in` is K203, and the message lists the forms.
 
 ## 4. Grammar
 
@@ -137,21 +154,27 @@ ask-me        = "Ask me" , "before" , effect , { "," , effect } ;
 effect        = step-word | "Save" ;
 problem       = "Problem" , column , "is empty: skip and tell me" ;
 
-step          = open | call | match | keep | remove | add | choose
-              | sort | total | count | show | save | only | word ;
+step          = open | call | match | keep | pick | remove | fill | add | choose
+              | sort | total | average | count | summarize | join | show | save | only | word ;
 
 open          = "Open" , table ;
 call          = "Call" , "it" , given-name ;
 match         = "Match" , "with" , table , "by" , column ;
 keep          = "Keep" , condition ;
+pick          = "Keep" , ( [ positive-integer ] , ( "highest" | "lowest" | "latest" | "earliest" ) , column , [ "per" , columns ]
+                         | "first" , "per" , columns ) ;
 remove        = "Remove" , condition ;
+fill          = "Fill" , column , "with" , ( string | literal ) ;
 add           = "Add" , column , ":" , ( string | expression ) ;
 choose        = "Choose" , column , { case } , default ;
-case          = string , "when" , condition ;
-default       = string , "otherwise" ;
+case          = ( string | number ) , "when" , condition ;            (* number: form 4 of 3.4 *)
+default       = ( string | number ) , "otherwise" ;
 sort          = "Sort" , "by" , column , [ "," , "highest first" ] ;
-total         = "Total" , column , "by" , columns ;
-count         = "Count" , "by" , columns ;
+total         = "Total" , column , [ "by" , columns ] , "as" , column ;
+average       = "Average" , column , [ "by" , columns ] , "as" , column ;
+count         = "Count" , [ "by" , columns ] , "as" , column ;
+summarize     = "Summarize" , [ "by" , columns ] , summary , { summary } ;
+summary       = ( ( "total" | "average" | "highest" | "lowest" | "latest" | "earliest" ) , column | "count" ) , "as" , column ;
 join          = "Join" , column , "by" , columns ;
 show          = "Show" ;
 save          = "Save" , "as" , file ;
@@ -160,13 +183,19 @@ word          = step-word , [ "once per" , column , [ interval ] ] , { field } ;
 field         = field-name , ( string | expression ) ;
 interval      = "every" , positive-integer , "days" ;
 
-condition     = comparison , { "or" , comparison } ;
-comparison    = column , ( "is empty" | "is not empty" | operator , literal ) ;
-operator      = "is" | "is not" | "over" | "under" | "before" | "after" | "contains" ;
+condition     = operand , ( { "and" , operand } | { "or" , operand } ) ;
+operand       = comparison | "(" , condition , ")" ;
+comparison    = column , ( "is empty" | "is not empty" | ( "is" | "is not" ) , ( literal | bracketed-name )
+                         | order , ( literal | column ) | "contains" , literal | list-operator , literal , { "," , literal }
+                         | "in" , period ) ;
+order         = "over" | "under" | "at least" | "at most" | "before" | "after" | "from" | "until" ;
+period        = "last" , ( "week" | "month" | "year" ) | "this" , "month" | ( "last" | "next" ) , positive-integer , "days" ;
+list-operator = "is any of" | "is none of" ;
 
 expression    = term , { ( "+" | "-" ) , term } ;
 term          = factor , { ( "*" | "/" ) , factor } ;
-factor        = literal | column | "(" , expression , ")" ;
+factor        = literal | column | "(" , expression , ")" | ( "month of" | "year of" ) , column | days ;
+days          = integer , "days" ;
 
 table         = file | given-name ;
 columns       = column , { "," , column } ;
@@ -178,18 +207,29 @@ columns       = column , { "," , column } ;
    A line that does not fit its core verb's pattern is K203, and the message shows the correct pattern. An undefined word gets
    only K201, never a pattern error. If a standard library defines the word, the `Import` line is suggested.
 2. Separator words are searched for outside opaque regions, as whole words, at their **leftmost** occurrence.
-3. A condition is first split at ` or `. In each part the leftmost operator word
-   (`is over under before after contains`) separates the column from the value.
-4. After `is`, the rest is tried in order: exactly `not empty`, exactly `empty`, `not <value>`, `<value>`.
+3. In a condition `(` and `)` are symbols everywhere, and the whole words `and` and `or` separate its parts. In each part the leftmost operator
+   (`is`, `over`, `under`, `at least`, `at most`, `before`, `after`, `contains`, `in`, `from`, `until`) separates the column from the value.
+   `and` and `or` next to each other without parentheses are K114, and the message shows both ways to write the line: `a or b and c` is either
+   `(a or b) and c` or `a or (b and c)`. Parentheses may be nested up to 100 deep.
+4. After `is`, the rest is tried in order: exactly `not empty`, exactly `empty`, `any of <values>`, `none of <values>`, `not <value>`, `<value>`.
    So `ad is empty shop` compares with the value "empty shop".
-5. A missing value, or anything next to a quoted string, is K203. An unquoted value containing a comma that is not K109, or
-   one of the whole words `and is over under before after contains`, is K112 (quotes are suggested). So `Keep a is x and b is y` is an error,
-   not a comparison with the text "x and b is y".
+5. A missing value, or anything next to a quoted string, is K203. An unquoted value containing a comma that is not K109, a parenthesis, or
+   one of the operators of rule 3, is K112 (quotes are suggested). A part after `and` or `or` without an operator is K112 too:
+   for `şehir is Aydın or İzmir` the message suggests `şehir is any of Aydın, İzmir` and the quotes.
+   After an `order` word, what fits none of the forms 1-5 of 3.4 is a column: `Ödenen under Tutar`. After `is` and `is not` only a bracketed name
+   is a column: `Teslim Şehri is [Fatura Şehri]`. `contains` and the lists take no column (K203).
+   If `in`, `from` or `until` is the leftmost operator, no period or value follows it, and another operator stands later in the part, the word belongs
+   to a name: `Check in is x` is K107 and the message shows `[Check in]`.
+   In the list of `is any of` and `is none of` a comma between two digits without a space is K109: `is any of 1250,50` may be one number or two.
 6. In expressions `(` and `)` are symbols everywhere, `+ - * /` only when surrounded by whitespace. The whole text between symbols is
-   one operand: a literal if it matches forms 1-5 of 3.4, otherwise a column. `[2026]` is always a column.
+   one operand: a literal if it matches forms 1-5 of 3.4, `<n> days`, `month of <column>` or `year of <column>`, otherwise a column (8.3 if it is both).
+   `[2026]` is always a column.
    A quoted string inside an expression is K203. On a field line the first word is the field name and the rest is the value; a
    field name may be a reserved word (`to`).
-7. There is no unary minus; `-5` is a literal, and `-Tutar` is written `0 - Tutar`.
+7. A `Keep` line without an operator of rule 3 that begins with `highest`, `lowest`, `latest`, `earliest` or `first`, or with a whole number and one of
+   them, is `pick`. So `Keep highest is yes` is a condition on a column `highest`. `by` instead of `per`, the number after the word, and the words
+   `newest`, `oldest`, `largest`, `biggest`, `smallest` and `top` are K203, and the message shows the right line. After `Remove` a `pick` is K203.
+8. There is no unary minus; `-5` is a literal, and `-Tutar` is written `0 - Tutar`.
 
 ## 5. AST
 
@@ -204,8 +244,12 @@ Problem(column)
 
 Open(source: TableRef)          Call(name)
 Match(source: TableRef, key)    Keep(condition)        Remove(condition)
-Add(name, value: Expr)          Choose(name, cases: [(Template, Condition)], default: Template)
-Sort(column, descending: bool)  Total(column, groups)  Count(groups)
+Pick(count: int, which: highest | lowest | latest | earliest | first, column: column?, groups)
+Fill(column, value: Literal)    Add(name, value: Expr)
+Choose(name, cases: [(Template | Literal, Condition)], default: Template | Literal)
+Sort(column, descending: bool)
+Total(column, groups, name)     Average(column, groups, name)     Count(groups, name)
+Summarize(groups, lines: [Summary(what, column: column?, name)])
 Join(column, groups)
 Show()                          Save(file)             Only(columns)
 Word(name, args: [Arg], once_per: column?, every_days: int?)
@@ -218,9 +262,10 @@ FormatDef(decimal, thousands, date, yes, no)
 
 TableRef(kind: file | name, name)
 Arg(name, value: Expr | Quoted(raw), raw)
-Condition(any_of: [Comparison])                          at least one
-Comparison(column, operator, literal?)
+Condition = Comparison | Joined(word: and | or, parts: [Condition])          at least two parts
+Comparison(column, operator, values: [Literal | Field])                    none for is empty, several for a list-operator, a period for in
 Expr = Template(parts: [text | Field(column)]) | BinOp(op, left, right) | Field(column) | Literal(type, value, raw)
+       | DatePart(unit: month | year, column) | Days(count, raw)
 ```
 
 A quoted field value stays `Quoted`, because only the parameter type (16.4) says whether it is a template, plain text or a pattern; its K108
@@ -317,7 +362,8 @@ So with `tr`, `1.250` is one thousand two hundred and fifty, while `0.250` and `
 ### 7.4 Row identity
 
 Every row carries the file it came from and the set of its real row numbers there. Filtering and sorting keep the identity, `Total`,
-`Count` and `Join` merge the identities of a group, `Match` keeps the left row's identity. Error messages and `debug --watch` use it. Tasks cannot access it.
+`Average`, `Count`, `Summarize` and `Join` merge the identities of a group (none for the one row of a table without rows), `Match` keeps the left row's identity.
+Error messages and `debug --watch` use it. Tasks cannot access it.
 
 ## 8. Conditions
 
@@ -327,20 +373,56 @@ Every row carries the file it came from and the set of its real row numbers ther
 |---|---|---|---|
 | `is` | all but mixed | same as column | equal |
 | `is not` | all but mixed | same as column | not equal, **or the cell is Empty** |
+| `is any of` | all but mixed | each the same as column | `is` holds for at least one value |
+| `is none of` | all but mixed | each the same as column | `is` holds for no value, **or the cell is Empty** |
 | `over`, `under` | Number | Number | `>`, `<` |
+| `at least`, `at most` | Number | Number | `>=`, `<=` |
 | `before`, `after` | Date | Date | `<`, `>` |
+| `from`, `until` | Date | Date | `>=`, `<=` |
+| `in` | Date | period (3.5) | the day is in the period |
 | `contains` | all | any | the folded rendering contains the literal's folded raw text |
 | `is empty`, `is not empty` | all | none | the cell is Empty, is not Empty |
 
-- An Empty cell makes every condition false except `is empty` and `is not <literal>`.
+- An Empty cell makes every comparison false except `is empty`, `is not <literal>` and `is none of <literals>`.
 - A column of type `empty` may be used with every operator without a type error.
-- `or` is true if at least one alternative is true. The types of all alternatives are checked.
+- `or` is true if at least one part is true, `and` if every part is true. The types of all parts are checked.
+- An `or` that every row meets is K314. Only the parts that compare the same column with `is`, `is not`, `is any of`, `is none of`, `is empty` or
+  `is not empty` are looked at: `Şehir is not Aydın or Şehir is not İzmir` is true for every city. The message suggests `Şehir is none of Aydın, İzmir`.
 - A wrong type is K303, a mixed column K304. The K304 message shows one example row per type.
 
-### 8.2 Unquoted literal on a Text column
+### 8.2 Comparing two columns
+
+- Both cells are of the same row. The types of the columns must be the same, and Number or Date where 8.1 asks for it; otherwise K303, which names both types.
+- If one of the two cells is Empty, the comparison is false, except `is not`, which is true. Two Empty cells are not equal either.
+- Text is folded as in 6.3.
+
+### 8.3 A word that is a value and a column
+
+An unquoted literal in a condition, also in a list and after `contains`, and an unquoted literal in an expression, is K315 if the table has a column
+with exactly that name: `Add kopya: No` in a table with a column `No`. The program does not guess; the message shows the spelling of the column, `[No]`
+(or says that no column can be written there: in a list and after `contains`), and
+another spelling of the value: quotes for a text, or the same value written differently (`hayır`, `2026.0`). A value given to a parameter of a library step is
+not looked at.
+
+### 8.4 Unquoted literal on a Text column
 
 If the column is Text, the type of an unquoted literal is ignored and its raw text is used.
 `Müşteri Kodu is 123` compares a Text column with "123". There is no reverse: `"123"` on a Number column is K303.
+
+### 8.5 Rows that an empty cell decided about
+
+A comparison on an Empty cell, except `is empty` and `is not empty`, is *in doubt*: another value in the cell could have made it true or false.
+An empty cell *decided* about a row if the condition gives one result with every comparison in doubt true and another with every one of them false.
+`Ödendi is no or Ödendi is empty` and `Ödendi is no and Ödendi is not empty` leave no doubt, because the task itself says what happens to the empty ones.
+
+- `Keep` and `Remove` give B08 for the rows an empty cell decided about, one notice for the rows that stayed and one for those that left. It names the
+  columns, the rows and, outside a library, the line with the other answer: `Keep Ödendi is no or Ödendi is empty`. The result does not change.
+- `Choose` gives B08 if an empty cell decided about a condition that was looked at for the row, up to and including the one that was true. There is no
+  notice about a column for which the true condition itself says `is empty`.
+- `Keep highest ...` and its relatives (11.16) give B08 for the rows without a value or a group.
+- `Add` and `Choose` give B09 for the rows where a calculation, `month of`, `year of` or a text with `{ }` is Empty because a column in it is Empty.
+- `Total`, `Average` (11.8) and the lines of `Summarize` (11.17) give B11 for the rows whose cell is Empty.
+- A notice names the first 5 rows with file and row number, and how many more there are.
 
 ## 9. Expressions and templates
 
@@ -350,12 +432,20 @@ If the column is Text, the type of an unquoted literal is ignored and its raw te
 |---|---|---|---|
 | Number | `+ - * /` | Number | Number |
 | Date | `-` | Date | Number (days; positive if left is later) |
+| Date | `+ -` | `<n> days` | Date |
 | `empty` | any | any | `empty` |
 
 - Any other combination is K305; a mixed column is K304.
 - If an operand is Empty, the result is Empty. This takes precedence over division by zero.
 - Division by zero is K501 and names the source row.
 - A single column or literal is also an expression: `Add kopya: Tutar`.
+- `<n> days` is a whole number n ≥ 0 and the word `days`; above 100000 it is K110. It stands only to the right of `+` or `-` after a date. A date and a
+  number without the word are K305, and the message shows the line with `days`; `1 day`, `2 weeks` and the like are K203 if there is no such column.
+  A result outside the years 1-9999 is K110 and names the source row.
+- `month of <column>` gives the year and the month as Text, `2027-03`, and `year of <column>` the year as Text, `2027`, so text order is calendar order and
+  the year is shown without a thousands separator. The column must be a Date (K303). An Empty cell gives Empty.
+- If a column is named exactly like one of these forms (`month of birth`, `30 days`), the bare words are K315; `[month of birth]` means the column,
+  `month of [birth]` the calculation.
 
 ### 9.2 Templates
 
@@ -386,6 +476,8 @@ All stages run, and everything found is listed in line order, then code order. W
 | `Problem` present but no send step | K203 |
 | A name in `Use` or `Ask me` is never used; an imported library is never used | U01 |
 | `When` and a send step present, no `once per` | U02 |
+| `When every month`, and a `Keep` with `in last <n> days`, n from 28 to 31; `in last month` is suggested | U04 |
+| `When every weekday`, and a `Keep` with `is today`; `When every day` and `in last 3 days` are suggested | U04 |
 
 These rules apply **after** `Step` bodies are expanded: everything a library reads, writes or sends must be named in the task's own
 `Use` and `Ask me` lines. A library cannot grant permission.
@@ -431,15 +523,17 @@ Notation: `S` input schema, `T` input table.
 ### 11.4 Keep, Remove
 
 - **Check:** section 8. **Schema:** `S`. **Result:** `Keep` leaves rows where the condition is true, `Remove` where it is false, in order.
+- B08 for the rows that an empty cell decided about (8.5).
 
 ### 11.5 Add
 
-- **Check:** the name is not in `S` (K307); expression per section 9. **Schema:** `S` + (name, type of the expression). **Result:** the value for each row.
+- **Check:** the name is not in `S` (K307); expression per section 9. **Schema:** `S` + (name, type of the expression). **Result:** the value for each row; B09 (8.5).
 
 ### 11.6 Choose
 
 - **Check:** the name is not in `S` (K307); each condition per section 8, each string per 9.2. `otherwise` missing, not last or repeated is K205.
-- **Schema:** `S` + (name, Text). **Result:** the string of the first true case from the top, else the default.
+  The values are all strings or all numbers; a mixture is K303. A column cannot stand as a value.
+- **Schema:** `S` + (name, Text), or (name, Number) for numbers. **Result:** the value of the first true case from the top, else the default; B08 and B09 (8.5).
 
 ### 11.7 Sort
 
@@ -449,16 +543,26 @@ Notation: `S` input schema, `T` input table.
   `a b c ç d e f g ğ h ı i j k l m n o ö p q r s ş t u ü v w x y z`. Here `I` lowercases to `ı` and `İ` to `i`.
   Digits come before letters; other characters come first, in Unicode order.
 
-### 11.8 Total
+### 11.8 Total, Average
 
-- **Check:** the summed column is Number or `empty` (K303, K304). It cannot be among the groups, and groups cannot repeat (K308).
-- **Schema:** the groups in written order + (summed column, Number).
-- **Result:** one row per distinct group value, in order of first appearance. Empty cells are not added; if all are Empty the total is 0.
+`Total <column> by <column>, ... as <new-column>`, `Average ...` in the same way. Without `by` the whole table is one group.
+
+- **Check:** the column is Number or `empty` (K303, K304). It cannot be among the groups, and groups cannot repeat (K308).
+  The new name cannot be among the groups (K308); it may be the name of the column itself or of any other column, because those are gone after the step.
+- A line without `as`, or with nothing after it, is K203, and the message shows the complete line: `Total Tutar by Müşteri as Tutar`. So is a `by` after `as`.
+- **Schema:** the groups in written order + (new name, Number).
+- **Result:** one row per distinct group value, in order of first appearance. Without `by` always one row, also for a table without rows.
+- Empty cells are left out: B11 names their rows (8.5). `Total` of a group without any number is 0, `Average` is Empty.
+  `Average` is the total divided by the number of cells that are not Empty.
 - Group equality is exact in type and value. Empty forms its own group.
 
 ### 11.9 Count
 
-- **Check:** the groups exist and do not repeat, and `count` is not among them (K308). **Schema:** groups + (`count`, Number). **Result:** the number of rows per group.
+`Count by <column>, ... as <new-column>`. Without `by` the whole table is one group.
+
+- **Check:** the groups exist and do not repeat, and the new name is not among them (K308). A missing name is K203 as in 11.8: `Count by Şehir as count`.
+- **Schema:** groups + (new name, Number).
+- **Result:** the number of rows per group, whether their cells are Empty or not. Without `by` always one row; 0 for a table without rows.
 
 ### 11.10 Show
 
@@ -492,6 +596,37 @@ A `Word` node is bound to the `Step` definition with its name.
   one on each line, separated by a line break (`\n`), with no break at the end. An Empty cell is skipped; if all cells of a group are Empty, the result is Empty.
 - Numbers, dates and yes/no are written as in a template: with the `Format` in effect (6.4).
 - There is no limit to the number of values. The separator cannot be chosen, and equal values are not removed.
+
+### 11.15 Fill
+
+- **Check:** the column exists and is not mixed (K301, K304). The value is a literal or a string without `{Name}` (K203) and with at least one character
+  (K203). Its type must be the type of the column (K303); an unquoted number for a Text column is K303 too, and the quotes are shown.
+- **Schema:** `S`; an `empty` column gets the type of the value. **Result:** Empty cells of the column get the value, the others stay. The row identity stays.
+
+### 11.16 Keep highest, lowest, latest, earliest, first
+
+- **Check:** the groups exist and do not repeat, and the compared column is not among them (K301, K308). `highest` and `lowest` need a Number column,
+  `latest` and `earliest` a Date column (K303, with the right word); a mixed column is K304. **Schema:** `S`.
+- **Result:** whole rows, in the order of the table. Without `per` the whole table is one group; group equality as in 11.8.
+  - `highest` and `latest` take the rows with the largest values of each group, `lowest` and `earliest` those with the smallest: `n` rows, or one without
+    a number. A group with fewer rows keeps them all.
+  - `first` takes the row that is on top of the group at that moment, so a `Sort` before it counts.
+- A row whose compared cell or a group cell is Empty is not taken: B08, with the line that leaves such rows out without a notice.
+- If a row that is not taken has the same value as the last one taken, the rows higher in the table were taken: B10 names both.
+
+### 11.17 Summarize
+
+`Summarize by <column>, ...` with one indented line for each result: `total`, `average`, `highest`, `lowest`, `latest` or `earliest` with
+`<column> as <new-column>`, or `count as <new-column>`. Without `by` the whole table is one group.
+
+- **Check:** the groups as in 11.8. `total` and `average` check their column as in 11.8, `highest`, `lowest`, `latest` and `earliest` as in 11.16. A new name
+  cannot be among the groups or on two lines (K308). Every one of these errors has the line of the result, and all lines are checked.
+- No line below `Summarize`, another word at the start of a line, a column after `count` and a `by` on such a line are K203.
+  A line without `as` is K203 with the complete line: `total Tutar as total Tutar`.
+- **Schema:** the groups in written order + the new names in the order of the lines. `latest` and `earliest` give a Date, all others a Number.
+- **Result:** one row per distinct group value, in order of first appearance, and always one row without `by`, as in 11.8. Every value is what the verb for it alone
+  gives: `total` 11.8, `average` 11.8, `count` 11.9; the others give the cell that 11.16 takes, Empty if the group has no filled cell.
+- Empty cells are left out: B11 names their rows, with the line of the result.
 
 ## 12. Execution and effects
 
@@ -585,7 +720,7 @@ The output schema is `S`, the result the remaining rows. One send per remaining 
 |---|---|
 | `kostur check <task>` | section 10; says so if nothing is wrong |
 | `kostur check <x.lib>` | checks a library on its own: syntax, imports, drivers, parameters (16.7) |
-| `kostur explain <task>` | parses, loads the libraries and describes each step in one English sentence; expands `Step` bodies, indented. Needs no data files |
+| `kostur explain <task>` | parses, loads the libraries and describes each step in one English sentence; expands `Step` bodies, indented. A period is shown with its real first and last day of today, as in `try` and `debug`. Needs no data files |
 | `kostur try <task>` | check + compute; row count of each step, effects, notices; `Step` bodies are shown indented |
 | `kostur debug <task> [--watch <value>]` | like `try`; after each step shows the table and the number of dropped rows, and waits |
 | `kostur run <task>` | check + compute + effects |
@@ -635,8 +770,9 @@ contain the line, the offending text and, where there is one, the fix.
 | K109 | Turkish number format; the dotted spelling is suggested |
 | K110 | not a calendar date |
 | K111 | empty string in a condition |
-| K112 | value with a comma, `and` or an operator word needs quotes |
+| K112 | value with a comma, a parenthesis, `and`, `or` or an operator needs quotes |
 | K113 | `When` not understood; the valid forms are listed |
+| K114 | `and` and `or` mixed without parentheses; both ways to write it are shown |
 | **2xx** | **Step pattern** |
 | K201 | unknown verb or step; `Import` is suggested where it applies |
 | K202 | word only valid in `.lib` files |
@@ -660,6 +796,8 @@ contain the line, the offending text and, where there is one, the fix.
 | K311 | `Ask me before` missing for a send step |
 | K312 | `Save` writes to a source file |
 | K313 | `Save` target repeated or reserved |
+| K314 | condition that every row meets |
+| K315 | bare word that is a value and the name of a column; brackets or quotes are asked for |
 | **4xx** | **Files** |
 | K401 | no library knows this file type, or writing is not supported |
 | K402 | path not allowed |
@@ -694,6 +832,7 @@ contain the line, the offending text and, where there is one, the fix.
 | U01 | unused name in `Use` or `Ask me`, or unused library |
 | U02 | scheduled sending without `once per` |
 | U03 | a number with three decimals may have been meant as thousands |
+| U04 | with this `When` line a condition leaves out days that no run ever looks at |
 | **Notices** | |
 | B01 | row skipped because of an empty value |
 | B02 | no counterpart found in `Match` |
@@ -702,6 +841,10 @@ contain the line, the offending text and, where there is one, the fix.
 | B05 | already sent, skipped |
 | B06 | not approved, effect not applied |
 | B07 | column without a header not read |
+| B08 | an empty cell decided whether a row stays, or which text it gets |
+| B09 | a value could not be calculated because of an empty cell |
+| B10 | rows with the same value, the one higher in the table was taken |
+| B11 | an empty cell was left out of a total, an average or another result of a group |
 
 ## 16. Libraries
 
@@ -758,7 +901,7 @@ Indirect imports are not visible. `Use` and `Ask me` are the exception: they may
 ### 16.5 Steps with a `Do` body
 
 - A call means the same as expanding the body in its place: the input table enters the first step of the body, and the table of the last step is the result.
-- In the body, a bare name, a bare condition value or a `{name}` that is **exactly** a parameter name stands for the parameter's value.
+- In the body, a bare name, a bare value in a condition or in `Fill`, or a `{name}` that is **exactly** a parameter name stands for the parameter's value.
   The parameter always wins; a real column of the same name is reached with `[name]`.
 - If the body starts with `Open` the input table is dropped; such a step can be the first step of a task.
 - A name given with `Call it` is visible only inside that call, and outside names are not visible inside.
@@ -793,7 +936,7 @@ The input schema is taken as `unknown`. Syntax, imports, drivers, parameters, li
 Optional parameters, table parameters, version numbers and downloading libraries do not exist. Once there is a scheduler, a library that
 changes after approval will have to send the task back for approval.
 
-A task valid in 0.1 stays valid, with the same meaning, in all 0.x versions.
+Until 1.0 a new version may change the language. What a task has to change is in the release note of that version.
 
 ### 16.9 `Format`
 
@@ -859,6 +1002,14 @@ With the `tr` format; 17.6 has the same for `en-us`.
 | `[Paid by] is Ali` | Paid by | is | Ali |
 | `E-posta contains @firma` | E-posta | contains | @firma |
 | `not is "a or b"` | not | is | a or b |
+| `Tutar at least 500` | Tutar | at least | 500 |
+| `Tutar at most 1250.50` | Tutar | at most | 1250.50 |
+| `şehir is any of Aydın, İzmir` | `şehir` | is any of | `Aydın, İzmir` |
+| `şehir is none of "a, b", c` | `şehir` | is none of | a, b, c |
+| `Ödenen under Tutar` | `Ödenen` | under | `Tutar` |
+| `a is [b c]` | a | is | [b c] |
+| `Tarih in last month` | `Tarih` | in | last month |
+| `Tarih from 30 days ago` | `Tarih` | from | 30 days ago |
 
 ### 17.4 Behaviour
 
@@ -876,8 +1027,41 @@ With the `tr` format; 17.6 has the same for `en-us`.
 | `Save`, then a division by zero | K501, no file written |
 | `once per Müşteri`, same customer on two rows | K505, nothing sent |
 | row with Empty city, `Keep şehir is not Aydın` | row stays |
+| row with Empty city, `Keep şehir is none of Aydın, İzmir` | row stays |
+| `Keep şehir is not Aydın or şehir is not İzmir` | K314 |
+| `Keep Ödenen under Tutar`, `Ödenen` is Empty in one row | that row is left out |
+| a column `Van`, `Keep şehir is Van` | K315 |
+| row with Empty `Ödendi`, `Keep Ödendi is no` | the row is left out, B08 |
+| the same with `Keep Ödendi is no or Ödendi is empty`; with `Keep Ödendi is no and Ödendi is not empty` | the row stays; it is left out. No notice |
+| row with Empty city, `Keep şehir is not Aydın` | the row stays, B08 |
+| `Add Kalan: Tutar - Ödenen`, `Ödenen` is Empty in one row | Empty, B09 |
+| `Fill Ödenen with 0` on the cells Empty, `40` | `0`, `40` |
+| `Fill Ödenen with "0"`, `Ödenen` is Number | K303 |
+| `Choose oran` with `0.05 when Tutar over 100`, `0 otherwise`; `Add pay: Tutar * oran` | `pay` is a Number |
+| `Choose oran` with `0.05 when Tutar over 100`, `"yok" otherwise` | K303 |
+| `Add Ay: month of Vade`, `Vade` is 05.03.2027 | `2027-03` |
+| `Add Hatırlatma: Vade - 3 days`, `Vade` is 01.03.2027 | 26.02.2027 |
+| `Add Hatırlatma: Vade - 3` | K305, `Vade - 3 days` is shown |
+| `Tutar` 10, 30, 30 for one customer, `Keep highest Tutar per Müşteri` | the second row, B10 |
+| the same with `Keep 2 highest Tutar per Müşteri` | the second and the third row, no notice |
+| `Keep highest Vade per Müşteri`, `Vade` is a Date | K303, `latest` is shown |
+| `Keep first per E-posta`, one row without `E-posta` | the top row of each address; that row is left out, B08 |
+| `Keep Tarih in last month` on 1 January 2027 | 1-31 December 2026 |
+| `Keep Tarih in last week` on Friday 1 January 2027 | 21-27 December 2026 |
+| `Keep Tarih in next 7 days` on 1 January 2027 | 1-7 January 2027 |
 | column `001, 002, 123`, `Keep Kod is 123` | one row |
 | text `=1+1`, `Save` to xlsx | the cell is text |
+| `Tutar` 10, Empty, 20 for one customer, `Total Tutar by Müşteri as Borç` | `Borç` 30, B11 |
+| the same with `Average Tutar by Müşteri as Ortalama` | 15, B11 |
+| the same with `Count by Müşteri as Adet` | 3, no notice |
+| `Total Ödenen by Müşteri as Ödenen`, all cells of a customer Empty | 0, B11; with `Average` Empty, B11 |
+| a table without rows, `Total Tutar as Toplam`; `Average Tutar as Ortalama`; `Count as Adet` | one row: 0; Empty; 0 |
+| `Total Tutar by Müşteri` | K203, `Total Tutar by Müşteri as Tutar` is shown |
+| `Total Tutar by Müşteri as Müşteri` | K308 |
+| `Tutar` 10, Empty, 20 for one customer, `Summarize by Müşteri` with `count as Adet`, `total Tutar as Borç`, `highest Tutar as En Büyük` | 3, 30, 20; B11 on the two last lines |
+| `Summarize by Müşteri` and no line below it | K203 |
+| two lines of `Summarize` with `as Borç` | K308 on the second line |
+| `highest Vade as Son`, `Vade` is a Date | K303 on that line, `latest` is shown |
 | using a column dropped by `Total` | K301 |
 | `Join` of a column with two lines per customer | one row per customer, the values on separate lines |
 | `Join` of a column whose cells are all Empty | Empty |
@@ -920,6 +1104,17 @@ With the `tr` format; 17.6 has the same for `en-us`.
 | `2026-12-31` | Date 2026-12-31 |
 | `Yes` | Bool yes |
 | `evet` | Text evet |
+
+### 17.7 Conditions with several parts (4.1)
+
+| Condition | Result |
+|---|---|
+| `a is 1 and b is 2 and c is 3` | one `and` with three parts |
+| `(a is 1 or b is 2) and c is 3` | an `and` whose first part is an `or` |
+| `a is 1 or b is 2 and c is 3` | K114 |
+| `a is x or y` | K112 |
+| `a is any of 1250,50` | K109 |
+| `Check in is x` | K107 |
 
 ## 18. Standard libraries
 

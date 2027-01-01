@@ -15,6 +15,11 @@ class Name(str):
         name.bracketed = bracketed
         return name
 
+    @property
+    def written(self):
+        """As it stands in the task, for a message that suggests a line."""
+        return f"[{self}]" if self.bracketed else str(self)
+
 
 # Expressions and conditions
 
@@ -22,12 +27,23 @@ class Name(str):
 class Field:
     column: Name
 
+    @property
+    def written(self):
+        return self.column.written
+
 
 @dataclass(frozen=True)
 class Literal:
     value: Any
     raw: str
     quoted: bool = False
+    given: bool = False  # a library parameter or a number of `Choose`; it cannot be meant as a column
+
+    @property
+    def written(self):
+        if not self.quoted:
+            return self.raw
+        return '"' + self.raw.replace("\\", r"\\").replace('"', '""').replace("\n", r"\n") + '"'
 
 
 @dataclass(frozen=True)
@@ -35,6 +51,20 @@ class BinOp:
     op: str
     left: Any
     right: Any
+
+
+@dataclass(frozen=True)
+class DatePart:
+    """`month of <column>` or `year of <column>`."""
+    unit: str  # "month" | "year"
+    column: Name
+
+
+@dataclass(frozen=True)
+class Days:
+    """`<n> days`, added to a date or taken from it."""
+    count: int
+    raw: str
 
 
 @dataclass(frozen=True)
@@ -50,14 +80,20 @@ class Quoted:
 
 @dataclass(frozen=True)
 class Comparison:
+    """`values` is empty for `is empty`, one literal or field, or the literals of `is any of` and `is none of`."""
     column: Name
     operator: str
-    literal: Literal | None = None
+    values: tuple = ()
 
 
 @dataclass(frozen=True)
-class Condition:
-    any_of: tuple
+class Joined:
+    """Conditions joined by one word; a part in parentheses may be `Joined` itself."""
+    word: str  # "and" | "or"
+    parts: tuple
+
+
+Condition = Comparison | Joined
 
 
 @dataclass(frozen=True)
@@ -108,6 +144,21 @@ class Remove(Step):
 
 
 @dataclass(frozen=True)
+class Pick(Step):
+    """`Keep [n] highest <column> [per ...]` and `Keep first per ...`; `column` is None for `first`."""
+    count: int
+    which: str  # "highest" | "lowest" | "latest" | "earliest" | "first"
+    column: Name | None
+    groups: tuple
+
+
+@dataclass(frozen=True)
+class Fill(Step):
+    column: Name
+    value: Literal
+
+
+@dataclass(frozen=True)
 class Add(Step):
     name: Name
     value: Any
@@ -117,7 +168,7 @@ class Add(Step):
 class Choose(Step):
     name: Name
     cases: tuple
-    default: Template
+    default: Template | Literal
 
 
 @dataclass(frozen=True)
@@ -130,11 +181,34 @@ class Sort(Step):
 class Total(Step):
     column: Name
     groups: tuple
+    name: Name
+
+
+@dataclass(frozen=True)
+class Average(Step):
+    column: Name
+    groups: tuple
+    name: Name
 
 
 @dataclass(frozen=True)
 class Count(Step):
     groups: tuple
+    name: Name
+
+
+@dataclass(frozen=True)
+class Summary(Step):
+    """One line of `Summarize`."""
+    what: str  # total | average | highest | lowest | latest | earliest | count
+    column: Name | None
+    name: Name
+
+
+@dataclass(frozen=True)
+class Summarize(Step):
+    groups: tuple
+    lines: tuple  # of Summary
 
 
 @dataclass(frozen=True)

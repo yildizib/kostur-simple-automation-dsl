@@ -1,0 +1,18 @@
+One line for each customer, with every number
+
+Import   csv, en-us
+Use      payments.csv, customer-summary.csv
+
+Do
+  Open   payments.csv
+  # an invoice without a paid amount is not paid yet
+  Fill   Paid Amount with 0
+  Summarize by Customer
+    count                as Invoices
+    total Amount         as Total
+    total Paid Amount    as Paid
+    highest Amount       as Largest Invoice
+    latest Payment Date  as Last Payment
+  Add    Open Balance: Total - Paid
+  Sort   by Open Balance, highest first
+  Save   as customer-summary.csv

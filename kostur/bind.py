@@ -159,9 +159,9 @@ def _argument(arg, wanted, bindings, native):
         literal = passed.value if passed.type in _CONSTANTS else None
     elif isinstance(value, ast.Quoted):
         text = parse_plain(value.raw)
-        literal = ast.Literal(text, text, quoted=True)
+        literal = ast.Literal(text, text, quoted=True, given=True)
     else:
-        literal = ast.Literal(parse_literal(arg.raw), arg.raw)
+        literal = ast.Literal(parse_literal(arg.raw), arg.raw, given=True)
     if literal is None or kind_of(literal.value).value != wanted:
         raise Fault("K303", f"The field '{arg.name}' takes a fixed {TYPE_NAMES[wanted]} value, not '{arg.raw}'.")
     return literal
@@ -192,27 +192,39 @@ def _expression(expr, bindings):
         return found.value if found.type in _CONSTANTS else ast.Field(found.value)
     if isinstance(expr, ast.BinOp):
         return ast.BinOp(expr.op, _expression(expr.left, bindings), _expression(expr.right, bindings))
+    if isinstance(expr, ast.DatePart):
+        column = _name(expr.column, bindings)
+        return expr if column is expr.column else ast.DatePart(expr.unit, ast.Name.of(column, bracketed=True))
     if isinstance(expr, ast.Template):
         return ast.Template(tuple(p if isinstance(p, str) else _expression(p, bindings) for p in expr.parts))
     return expr
 
 
-def _comparison(part, bindings):
-    literal = part.literal
-    if literal and not literal.quoted and literal.raw in bindings:
-        found = bindings[literal.raw]
-        if found.type not in _CONSTANTS:
-            raise Fault("K303", f"A fixed value goes on the right of a condition; the parameter '{literal.raw}' is {found.type}.")
-        literal = found.value
-    return ast.Comparison(_name(part.column, bindings), part.operator, literal)
+def _right_side(literal, bindings):
+    if isinstance(literal, ast.Field):
+        return _expression(literal, bindings)
+    if literal.quoted or literal.raw not in bindings:
+        return literal
+    found = bindings[literal.raw]
+    if found.type not in _CONSTANTS:
+        raise Fault("K303", f"Only a fixed value can stand here; the parameter '{literal.raw}' is {found.type}.")
+    return found.value
+
+
+def _condition(part, bindings):
+    if isinstance(part, ast.Joined):
+        return ast.Joined(part.word, tuple(_condition(p, bindings) for p in part.parts))
+    return ast.Comparison(_name(part.column, bindings), part.operator, tuple(_right_side(v, bindings) for v in part.values))
 
 
 def _substitute(node, bindings):
     if not bindings:
         return node
     if isinstance(node, ast.Condition):
-        return ast.Condition(tuple(_comparison(p, bindings) for p in node.any_of))
-    if isinstance(node, (ast.Field, ast.BinOp, ast.Template, ast.Literal)):
+        return _condition(node, bindings)
+    if isinstance(node, ast.Literal):
+        return _right_side(node, bindings)
+    if isinstance(node, (ast.Field, ast.BinOp, ast.DatePart, ast.Template)):
         return _expression(node, bindings)
     if isinstance(node, ast.Name):
         return _name(node, bindings)

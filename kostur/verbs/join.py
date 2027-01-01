@@ -4,7 +4,7 @@ from ..schema import TEXT
 from ..text import cut_at_by, parse_columns, parse_name
 from ..values import render
 from .base import Verb, check_columns
-from .total import grouped
+from .groups import grouped
 
 
 class Join(Verb):
@@ -25,8 +25,8 @@ class Join(Verb):
         def lines(members):
             shown = [render(m.values[step.column], ctx.fmt) for m in members if m.values[step.column] is not None]
             return "\n".join(shown) if shown else None
-        return grouped(table, step.groups, step.column, lines)
+        return grouped(table, step.groups, {step.column: lines})
 
-    def explain(self, step):
+    def explain(self, step, today):
         return (f"For each {', '.join(step.groups)}, the values of '{step.column}' are joined into one text, "
                 f"one per line; only these columns remain.")

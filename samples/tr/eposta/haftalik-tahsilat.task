@@ -21,8 +21,8 @@ Do
 
   # yalnızca 30 günden fazla geciken faturalara e-posta gider
   Open   geciken faturalar
-  Keep   durum is acil or durum is uyarı
-  Total  Tutar by Müşteri, E-posta
+  Keep   durum is any of acil, uyarı
+  Total  Tutar by Müşteri, E-posta as Tutar
   Email  once per E-posta every 7 days
     to       E-posta
     subject  "Ödeme hatırlatması"

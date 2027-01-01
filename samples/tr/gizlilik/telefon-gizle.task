@@ -6,8 +6,8 @@ Use      arama-listesi.csv, paylaşım.csv
 Do
   Open   arama-listesi.csv
   TelefonuGizle
-    from   Telefon
-    into   gizli telefon
+    telefon  Telefon
+    into     gizli telefon
   Extract
     from     Açıklama
     pattern  "SP-\d+"

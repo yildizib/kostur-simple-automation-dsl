@@ -1,0 +1,53 @@
+=== check
+No errors.
+
+=== explain
+Hatırlatma günleri ve gecikme bedeli
+
+It may use: ödemeler.csv, hatırlatma-günleri.csv
+
+Steps:
+  - ödemeler.csv is opened.
+  - Empty cells in the column 'Ödenen' become 0.
+  - The column 'kalan' is added: Tutar - Ödenen.
+  - Only these rows remain: kalan is over 0.
+  - The column 'oran' is chosen: Vade Tarihi is before 30 days ago then 0.05; Vade Tarihi is before today then 0.02; if none applies, 0.
+  - The column 'gecikme bedeli' is added: kalan * oran.
+  - The column 'hatırlatma' is added: Vade Tarihi - 3 days.
+  - The column 'ay' is added: month of Vade Tarihi.
+  - Only these columns remain: Fatura No, Müşteri, kalan, gecikme bedeli, Vade Tarihi, hatırlatma, ay.
+  - Sorted by the column 'ay', smallest first.
+  - The table is saved to the file hatırlatma-günleri.csv.
+
+=== try
+line   7  ödemeler.csv is opened.  → 10 rows
+line   9  Empty cells in the column 'Ödenen' become 0.  → 10 rows
+line  10  The column 'kalan' is added: Tutar - Ödenen.  → 10 rows
+line  11  Only these rows remain: kalan is over 0.  → 7 rows
+line  12  The column 'oran' is chosen: Vade Tarihi is before 30 days ago then 0.05; Vade Tarihi is before today then 0.02; if none applies, 0.  → 7 rows
+line  16  The column 'gecikme bedeli' is added: kalan * oran.  → 7 rows
+line  17  The column 'hatırlatma' is added: Vade Tarihi - 3 days.  → 7 rows
+line  18  The column 'ay' is added: month of Vade Tarihi.  → 7 rows
+line  19  Only these columns remain: Fatura No, Müşteri, kalan, gecikme bedeli, Vade Tarihi, hatırlatma, ay.  → 7 rows
+line  20  Sorted by the column 'ay', smallest first.  → 7 rows
+line  21  The table is saved to the file hatırlatma-günleri.csv.  → 7 rows
+
+If it had run:
+- 7 rows will be written to hatırlatma-günleri.csv
+
+This was a rehearsal; nothing changed.
+
+=== run
+
+Done:
+- hatırlatma-günleri.csv written (7 rows)
+
+=== hatırlatma-günleri.csv
+Fatura No;Müşteri;kalan;gecikme bedeli;Vade Tarihi;hatırlatma;ay
+F-10;Tepe Otel;600;30;18.11.2026;15.11.2026;2026-11
+F-02;Meşe Market;1400;28;12.12.2026;09.12.2026;2026-12
+F-03;Tepe Otel;780;15,6;20.12.2026;17.12.2026;2026-12
+F-05;Göl Kafe;60,75;0;31.12.2026;28.12.2026;2026-12
+F-06;Meşe Market;1900;0;07.01.2027;04.01.2027;2027-01
+F-07;Tepe Otel;200;0;14.01.2027;11.01.2027;2027-01
+F-09;Aydın Gıda;3100,25;0;30.01.2027;27.01.2027;2027-01

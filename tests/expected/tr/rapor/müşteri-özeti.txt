@@ -1,0 +1,44 @@
+=== check
+No errors.
+
+=== explain
+Her müşteri için tek satırda bütün sayılar
+
+It may use: ödemeler.csv, müşteri-özeti.csv
+
+Steps:
+  - ödemeler.csv is opened.
+  - Empty cells in the column 'Ödenen' become 0.
+  - For each Müşteri: 'Fatura Sayısı' is the number of rows, 'Toplam' is the total of 'Tutar', 'Ödenen Toplam' is the total of 'Ödenen', 'En Büyük Fatura' is the highest 'Tutar', 'Son Ödeme' is the latest 'Ödeme Tarihi'; only these columns remain.
+  - The column 'Kalan' is added: Toplam - Ödenen Toplam.
+  - Sorted by the column 'Kalan', largest first.
+  - The table is saved to the file müşteri-özeti.csv.
+
+=== try
+line   7  ödemeler.csv is opened.  → 10 rows
+line   9  Empty cells in the column 'Ödenen' become 0.  → 10 rows
+line  10  For each Müşteri: 'Fatura Sayısı' is the number of rows, 'Toplam' is the total of 'Tutar', 'Ödenen Toplam' is the total of 'Ödenen', 'En Büyük Fatura' is the highest 'Tutar', 'Son Ödeme' is the latest 'Ödeme Tarihi'; only these columns remain.  → 4 rows
+line  16  The column 'Kalan' is added: Toplam - Ödenen Toplam.  → 4 rows
+line  17  Sorted by the column 'Kalan', largest first.  → 4 rows
+line  18  The table is saved to the file müşteri-özeti.csv.  → 4 rows
+
+If it had run:
+- 4 rows will be written to müşteri-özeti.csv
+
+Notices:
+Line 15: 3 rows were left out of the latest 'Son Ödeme' because 'Ödeme Tarihi' is empty: ödemeler.csv rows 4, 7, 10. [B11]
+
+This was a rehearsal; nothing changed.
+
+=== run
+Line 15: 3 rows were left out of the latest 'Son Ödeme' because 'Ödeme Tarihi' is empty: ödemeler.csv rows 4, 7, 10. [B11]
+
+Done:
+- müşteri-özeti.csv written (4 rows)
+
+=== müşteri-özeti.csv
+Müşteri;Fatura Sayısı;Toplam;Ödenen Toplam;En Büyük Fatura;Son Ödeme;Kalan
+Meşe Market;2;5300;2000;3400;20.12.2026;3300
+Aydın Gıda;3;6450,75;3350,5;3100,25;30.12.2026;3100,25
+Tepe Otel;3;7480;5900;5200;28.12.2026;1580
+Göl Kafe;2;1100,75;1040;640;29.12.2026;60,75

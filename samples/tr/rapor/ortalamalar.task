@@ -1,0 +1,19 @@
+Her müşterinin ortalama faturası ve iki toplam
+
+Import   csv, tr
+Use      ödemeler.csv, ortalamalar.csv
+
+Do
+  Open   ödemeler.csv
+  Average Tutar by Müşteri as Ortalama Fatura
+  Sort   by Ortalama Fatura, highest first
+  Save   as ortalamalar.csv
+
+  # "by" yoksa bütün tablo tek satır verir
+  Open   ödemeler.csv
+  Total  Ödenen as Toplam Ödenen
+  Show
+
+  Open   ödemeler.csv
+  Count  as Fatura Sayısı
+  Show

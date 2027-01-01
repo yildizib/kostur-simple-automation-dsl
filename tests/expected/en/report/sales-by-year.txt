@@ -1,0 +1,36 @@
+=== check
+No errors.
+
+=== explain
+The sales of each year in one row
+
+It may use: sales.csv, sales-by-year.csv
+
+Steps:
+  - sales.csv is opened.
+  - The column 'year' is added: year of Sale Date.
+  - The column 'Invoiced' is added: Amount + Shipping.
+  - For each year: 'Total Invoiced' is the total of 'Invoiced', 'Average Sale' is the average of 'Amount', 'Smallest Sale' is the lowest 'Amount', 'First Sale' is the earliest 'Sale Date'; only these columns remain.
+  - The table is saved to the file sales-by-year.csv.
+
+=== try
+line   7  sales.csv is opened.  → 12 rows
+line   8  The column 'year' is added: year of Sale Date.  → 12 rows
+line   9  The column 'Invoiced' is added: Amount + Shipping.  → 12 rows
+line  10  For each year: 'Total Invoiced' is the total of 'Invoiced', 'Average Sale' is the average of 'Amount', 'Smallest Sale' is the lowest 'Amount', 'First Sale' is the earliest 'Sale Date'; only these columns remain.  → 2 rows
+line  15  The table is saved to the file sales-by-year.csv.  → 2 rows
+
+If it had run:
+- 2 rows will be written to sales-by-year.csv
+
+This was a rehearsal; nothing changed.
+
+=== run
+
+Done:
+- sales-by-year.csv written (2 rows)
+
+=== sales-by-year.csv
+year,Total Invoiced,Average Sale,Smallest Sale,First Sale
+2025,5415,1300,300,02/14/2025
+2026,9380,1125,372,01/12/2026

@@ -1,0 +1,17 @@
+Önce aranacak ödenmemiş faturalar
+
+Import   excel, tr
+Use      faturalar.xlsx, müşteriler.xlsx, önce-aranacaklar.xlsx
+
+Do
+  Open   faturalar.xlsx
+  Match  with müşteriler.xlsx by Müşteri Kodu
+  Keep   Ödendi is hayır and (Tutar at least 3000 or Vade Tarihi before 30 days ago)
+  # temsilcisi olmayan müşteri kimsenin listesinde değildir
+  Remove Temsilci is none of Selin, Murat or Temsilci is empty
+  Choose arayacak kişi
+    "temsilci"  when Tutar at most 3000
+    "yönetici"  otherwise
+  Only   Temsilci, Müşteri, Fatura No, Tutar, Vade Tarihi, arayacak kişi
+  Sort   by Tutar, highest first
+  Save   as önce-aranacaklar.xlsx

@@ -1,0 +1,44 @@
+=== check
+No errors.
+
+=== explain
+One line for each customer, with every number
+
+It may use: payments.csv, customer-summary.csv
+
+Steps:
+  - payments.csv is opened.
+  - Empty cells in the column 'Paid Amount' become 0.
+  - For each Customer: 'Invoices' is the number of rows, 'Total' is the total of 'Amount', 'Paid' is the total of 'Paid Amount', 'Largest Invoice' is the highest 'Amount', 'Last Payment' is the latest 'Payment Date'; only these columns remain.
+  - The column 'Open Balance' is added: Total - Paid.
+  - Sorted by the column 'Open Balance', largest first.
+  - The table is saved to the file customer-summary.csv.
+
+=== try
+line   7  payments.csv is opened.  → 10 rows
+line   9  Empty cells in the column 'Paid Amount' become 0.  → 10 rows
+line  10  For each Customer: 'Invoices' is the number of rows, 'Total' is the total of 'Amount', 'Paid' is the total of 'Paid Amount', 'Largest Invoice' is the highest 'Amount', 'Last Payment' is the latest 'Payment Date'; only these columns remain.  → 4 rows
+line  16  The column 'Open Balance' is added: Total - Paid.  → 4 rows
+line  17  Sorted by the column 'Open Balance', largest first.  → 4 rows
+line  18  The table is saved to the file customer-summary.csv.  → 4 rows
+
+If it had run:
+- 4 rows will be written to customer-summary.csv
+
+Notices:
+Line 15: 3 rows were left out of the latest 'Last Payment' because 'Payment Date' is empty: payments.csv rows 4, 7, 10. [B11]
+
+This was a rehearsal; nothing changed.
+
+=== run
+Line 15: 3 rows were left out of the latest 'Last Payment' because 'Payment Date' is empty: payments.csv rows 4, 7, 10. [B11]
+
+Done:
+- customer-summary.csv written (4 rows)
+
+=== customer-summary.csv
+Customer,Invoices,Total,Paid,Largest Invoice,Last Payment,Open Balance
+Oak Market,2,5300,2000,3400,12/20/2026,3300
+Vera Foods,3,6450.75,3350.5,3100.25,12/30/2026,3100.25
+Hill Hotel,3,7480,5900,5200,12/28/2026,1580
+Lake Cafe,2,1100.75,1040,640,12/29/2026,60.75

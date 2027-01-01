@@ -15,7 +15,7 @@ Steps:
   - This table is named 'late invoices'.
   - The table is saved to the file urgency.xlsx.
   - Back to the table 'late invoices'.
-  - For each status, the number of rows is written to the column 'count'.
+  - For each status, the number of rows is written to the column 'count'; only these columns remain.
   - The table is shown on the screen.
 
 === try
@@ -27,7 +27,7 @@ line  11  The column 'status' is chosen: days late is over 60 then "urgent"; day
 line  15  This table is named 'late invoices'.  → 5 rows
 line  16  The table is saved to the file urgency.xlsx.  → 5 rows
 line  18  Back to the table 'late invoices'.  → 5 rows
-line  19  For each status, the number of rows is written to the column 'count'.  → 3 rows
+line  19  For each status, the number of rows is written to the column 'count'; only these columns remain.  → 3 rows
 status    count
 --------  -----
 urgent        1

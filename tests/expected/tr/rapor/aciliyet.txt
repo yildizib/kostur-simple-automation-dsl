@@ -15,7 +15,7 @@ Steps:
   - This table is named 'geciken faturalar'.
   - The table is saved to the file aciliyet.xlsx.
   - Back to the table 'geciken faturalar'.
-  - For each durum, the number of rows is written to the column 'count'.
+  - For each durum, the number of rows is written to the column 'adet'; only these columns remain.
   - The table is shown on the screen.
 
 === try
@@ -27,12 +27,12 @@ line  11  The column 'durum' is chosen: gecikme günü is over 60 then "acil"; g
 line  15  This table is named 'geciken faturalar'.  → 5 rows
 line  16  The table is saved to the file aciliyet.xlsx.  → 5 rows
 line  18  Back to the table 'geciken faturalar'.  → 5 rows
-line  19  For each durum, the number of rows is written to the column 'count'.  → 3 rows
-durum       count
-----------  -----
-acil            1
-hatırlatma      2
-uyarı           2
+line  19  For each durum, the number of rows is written to the column 'adet'; only these columns remain.  → 3 rows
+durum       adet
+----------  ----
+acil           1
+hatırlatma     2
+uyarı          2
 line  20  The table is shown on the screen.  → 3 rows
 
 If it had run:
@@ -41,11 +41,11 @@ If it had run:
 This was a rehearsal; nothing changed.
 
 === run
-durum       count
-----------  -----
-acil            1
-hatırlatma      2
-uyarı           2
+durum       adet
+----------  ----
+acil           1
+hatırlatma     2
+uyarı          2
 
 Done:
 - aciliyet.xlsx written (5 rows)

@@ -19,18 +19,49 @@ The most common ones follow.
 | `The file type .xlsx is not known. Write 'Import excel'.` | no library for the file type | add it to the `Import` line |
 | `The When line is not understood: ...` | the time does not fit one of the four patterns | write one of the patterns in the message, for example `every Monday at 09:00` |
 | `The step 'Email' is missing fields: subject.` | a field is not written | add the missing field below the step |
-| `It is written like this: Total <column> by <column>` | a line that does not fit the pattern | use the pattern shown |
+| `It is written like this: Total <column> by <column>, ... as <new-column> ...` | a line that does not fit the pattern | use the pattern shown |
 | `There is no column 'X'.` | the name is wrong, or the column was dropped after `Total` | get the name with `kostur columns`; add it to the `by` list |
 | `The column 'X' is date; 'over' is used only on a number column.` | wrong operator or value | `before`/`after` for dates, `over`/`under` for numbers |
 | `The column 'X' has values of different types: ...` | a number and a text together in Excel | fix the named line in Excel |
+| `'and' and 'or' on one line can be read in two ways. Use parentheses and write either: ...  or: ...` (K114) | `and` and `or` without parentheses | copy the one that is meant |
+| `After 'or' a complete condition is needed, with a column and a word such as 'is': Bursa. ...` (K112) | `City is Van or Bursa` | `City is any of Van, Bursa` |
+| `Every row meets this condition: ...` (K314) | `City is not Van or City is not Bursa` | `City is none of Van, Bursa` |
+| `'Van' is a value and also the name of a column. ...` (K315) | `City is Van` in a table with a column `Van` | `[Van]` for the column, `"Van"` for the value |
+| `The column 'Paid Amount' is number and the column 'City' is text. ...` (K303) | two columns of different types are compared | compare columns of the same type |
+| `There is no column 'X'.` after `over`, `under`, `before`, `after` and similar words | a word there is the name of a column | a number, a date or an existing column |
+| `After 'in' one of these is written: ...` (K203) | `Date in December`, `Date in last 2 months` | a period of the list, or `Date from 01.12.2026 and Date until 31.12.2026` |
+| `'is not in' cannot be written. ...` (K203) | `Keep Date is not in last month` | `Remove Date in last month` |
+| `'1250,50' can be one number or two. ...` (K109) | a comma without a space in `is any of` | `1250.50` for one number, `1250, 50` for two |
+| `The name 'Check in' contains the word 'in'. If it is the name of a column, write [Check in].` (K107) | a word of the language in a name | write the name in brackets |
 | `Write '1250.50' instead of '1.250,50'; in a task the decimal sign is a point.` | Turkish number format | a point for the decimal |
 | `X is not allowed; add X to the Use line.` | the file or `Email` is not permitted | add it to `Use` if the person approves |
 | `Sending needs approval; add: Ask me before Email` | `Ask me` is missing | `Ask me before Email` |
 | `X is a file this task reads and cannot be written over. Give it another name.` | `Save` writes to the source | give another file name |
 | `The column 'X' already exists; give it another name.` | `Add` or `Choose` uses an existing name | give a new name |
 | `The last line of a Choose step must be "<template>" otherwise.` | there is no default value | add `"..." otherwise` |
+| `A line of Choose begins with a text in quotes, such as "paid", or with a number.` (K203) | `paid when ...`, `5% when ...` | `"paid" when ...`, `0.05 when ...` |
+| `'rate' gets the number 0.05 and the text "none". ...` (K303) | numbers and texts in one `Choose` | a number on every line (`0 otherwise`) or quotes on every line |
+| `The column 'Paid' is number, but "0" is text. ...` (K303) | `Fill` with a value of another type | `Fill Paid with 0`; for a text column `"0"` |
+| `'-' cannot be done between date and number: Due Date - 3. For days write: ...` (K305) | the word `days` is missing | `Due Date - 3 days` |
+| `The column 'Due Date' is date; write 'latest' instead of 'highest'.` (K303) | `highest` and `lowest` are for numbers, `latest` and `earliest` for dates | `Keep latest Due Date per Customer` |
+| `The result needs a name: Total Amount by City as Amount` (K203) | `Total`, `Average` or `Count` without `as` | use the line in the message; the name after `as` is yours to choose |
+| `Write one line for each result below Summarize ...` (K203) | nothing stands below `Summarize`, or the lines begin with a capital letter | `total Amount as Debt`, indented and in lowercase |
+| `The name 'X' is given twice; ...` (K308) | two lines of `Summarize` have the same name after `as` | give one of them another name |
+| `'as' comes last: ...` (K203) | `Total Amount as Debt by City` | use the line in the message |
+| `Write 'per' instead of 'by': ...` (K203) | `Keep highest Amount by Customer` | `Keep highest Amount per Customer` |
+| `'2 weeks' cannot be written. ...` (K203) | only days can be added to a date | `Due Date + 14 days` |
+| `'month of' needs a date column; ...` (K303) | `month of` or `year of` a text or a number | look whether the dates in the file are real dates |
 | `'Step' is used only in a .lib file.` | a library word in a task | move the definition to a `.lib` file |
 | `Line 12 (collection.lib, line 8): ...` | the error is inside the library | look at the fields in the call first, then at the `.lib` file |
+
+## Warnings
+
+They begin with `U` and do not stop the task.
+
+| Message | Cause | Fix |
+|---|---|---|
+| `Months are not equally long, so 'in last 30 days' ...` (U04) | `in last 30 days` in a task with `When every month` | `in last month` |
+| `The task does not run on Saturday and Sunday, ...` (U04) | `is today` in a task with `When every weekday` | `When every day`, or `in last 3 days` |
 
 ## Found while computing
 
@@ -39,7 +70,7 @@ These depend on the data. The task stops before any file is written or any e-mai
 | Message | Fix |
 |---|---|
 | `The value M2 of 'Müşteri Kodu' is in more than one row: customers.xlsx row 3, customers.xlsx row 9.` | fix the duplicate record in Excel |
-| `The value Demir Ltd of 'Müşteri' is in two rows (...). Join them into one row first: ...` (`once per`) | first combine with `Total ... by Müşteri, E-posta` |
+| `The value Demir Ltd of 'Müşteri' is in two rows (...). Join them into one row first: ...` (`once per`) | first combine with `Total ... by Müşteri, E-posta as ...` |
 | `The field 'to' is empty because 'E-posta' is empty (customers.xlsx row 7). To skip it: ...` | `Problem E-posta is empty: skip and tell me` |
 | `invoices.xlsx has an Excel error in cell D17: #N/A` | fix the cell in Excel |
 | `Division by zero: Total / Count (stock.xlsx row 17).` | first `Remove <column> is 0` |
@@ -72,3 +103,10 @@ They do not stop the task; they are listed at the end with `!`:
 - `'E-posta' is empty, skipped (customers.xlsx row 7)`
 - `the server did not accept the address <address>: ...` (`smtp`; tried again at the next run)
 - `Sent before, skipped: 2 records (Demir Ltd, Kaya Ltd)`
+- `3 rows were left out because 'Paid' is empty: invoices.xlsx rows 4, 7, 9. To keep such rows, write: Keep Paid is no or Paid is empty` (B08). If the rows
+  are left out on purpose, say so and the notice goes: `Keep Paid is no and Paid is not empty`
+- `'state' was chosen for 1 row although 'Paid Amount' is empty: ...` (B08): write a first line for them, `"not paid" when Paid Amount is empty`
+- `2 rows were left out because 'Payment Date' is empty: ...` (B08) after `Keep latest Payment Date per Customer`: if that is right, write the shown line first
+- `'Amount' is the same in several rows, so the rows higher in the table were taken. ...` (B10): to choose another one, `Sort` first
+- `'rest' is empty in 2 rows because 'Paid Amount' is empty: ...` (B09): these rows are missing in a later `Total`
+- `2 rows were left out of the total 'Debt' because 'Amount' is empty: ...` (B11) after `Total`, `Average` or a line of `Summarize`: if an empty cell means 0, write the shown `Fill` line first

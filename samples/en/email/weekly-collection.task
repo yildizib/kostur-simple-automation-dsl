@@ -21,8 +21,8 @@ Do
 
   # only the invoices more than 30 days late get an e-mail
   Open   late invoices
-  Keep   status is urgent or status is warning
-  Total  Amount by Customer, E-mail
+  Keep   status is any of urgent, warning
+  Total  Amount by Customer, E-mail as Amount
   Email  once per E-mail every 7 days
     to       E-mail
     subject  "Payment reminder"

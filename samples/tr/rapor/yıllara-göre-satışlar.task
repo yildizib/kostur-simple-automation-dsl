@@ -1,0 +1,15 @@
+Her yılın satışları tek satırda
+
+Import   csv, tr
+Use      satışlar.csv, yıllara-göre-satışlar.csv
+
+Do
+  Open   satışlar.csv
+  Add    yıl: year of Satış Tarihi
+  Add    Faturalanan: Tutar + Kargo
+  Summarize by yıl
+    total Faturalanan      as Toplam Fatura
+    average Tutar          as Ortalama Satış
+    lowest Tutar           as En Küçük Satış
+    earliest Satış Tarihi  as İlk Satış
+  Save   as yıllara-göre-satışlar.csv

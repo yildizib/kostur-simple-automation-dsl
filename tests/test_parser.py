@@ -1,5 +1,6 @@
 import re
 import unicodedata
+from datetime import date
 
 import pytest
 
@@ -124,15 +125,15 @@ def test_when_not_understood(text):
 ])
 def test_when_explained(text, sentence):
     task, _ = parse_task(f"T\nWhen {text}\nDo\n  Show")
-    assert sentence in explain(Program(task, (), {}, None)).splitlines()
+    assert sentence in explain(Program(task, (), {}, None), date(2026, 12, 31)).splitlines()
 
 
 def test_verbs():
-    found = steps("Open alt/a.x", "Call it b c", "Match with b c by k", "Sort by a, highest first", "Total t by a, b",
-                  "Count by a", "Show", "Save as o.x", "Only a, [b, c]")
+    found = steps("Open alt/a.x", "Call it b c", "Match with b c by k", "Sort by a, highest first", "Total t by a, b as c",
+                  "Count by a as n", "Show", "Save as o.x", "Only a, [b, c]")
     assert found[2] == ast.Match(ast.TableRef("name", "b c"), "k", line=5)
     assert found[3] == ast.Sort("a", True, line=6)
-    assert found[4] == ast.Total("t", ("a", "b"), line=7)
+    assert found[4] == ast.Total("t", ("a", "b"), "c", line=7)
     assert found[8] == ast.Only(("a", "b, c"), line=11)
 
 

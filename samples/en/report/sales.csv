@@ -1,0 +1,13 @@
+Sale No,Customer,Product,City,Delivery City,Quantity,Amount,Shipping,Sale Date
+S-01,Vera Foods,Office chair,Boston,Boston,4,"1,000",40,02/14/2025
+S-02,Oak Market,Desk,Denver,Boston,2,"1,500",60,06/03/2025
+S-03,Hill Hotel,Garden chair,Austin,Austin,10,"2,400",100,09/22/2025
+S-04,Lake Cafe,Lamp,Denver,Denver,5,300,15,12/29/2025
+S-05,Vera Foods,Desk,Boston,Denver,1,800,45,01/12/2026
+S-06,Hill Hotel,Lamp,Austin,Austin,20,"1,100",30,03/09/2026
+S-07,Oak Market,Office chair,Denver,Denver,3,780,35,06/30/2026
+S-08,Lake Cafe,Garden chair,Denver,Austin,8,"1,960",90,10/20/2026
+S-09,Vera Foods,Lamp,Boston,Boston,6,372,15,12/04/2026
+S-10,Oak Market,Office chair,Denver,Boston,5,"1,250.50",60,12/21/2026
+S-11,Hill Hotel,Desk,Austin,Boston,3,"2,250",80,12/27/2026
+S-12,Lake Cafe,Garden chair,Denver,Denver,2,487.50,25,12/28/2026

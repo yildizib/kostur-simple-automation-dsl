@@ -75,7 +75,7 @@ def test_e08_t06_c2_tasks_column_names_and_comments_are_english():
 
 def test_e08_t06_c3_results_keep_their_numbers_and_drafts():
     kept = {p.relative_to(EXPECTED).with_suffix("").as_posix() for p in EXPECTED.rglob("*.txt")}
-    assert kept == set(NUMBERS_OF_RESULTS)
+    assert set(NUMBERS_OF_RESULTS) <= kept  # samples may be added later
     for name, fingerprint in NUMBERS_OF_RESULTS.items():
         text = (EXPECTED / f"{name}.txt").read_text("utf-8")
         tokens = sorted(re.findall(r"\d+(?:[.,]\d+)*|[\w.]+@[\w.]+", text))

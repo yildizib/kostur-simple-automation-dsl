@@ -11,8 +11,8 @@ cannot understand when reading it has failed. A step that is not on this page or
 ## Order of work
 
 1. **Learn the columns:** `kostur columns dosya.xlsx`. If the command is missing, ask the person for the header row.
-   Names and types are enough; do not ask for customer data. The count of `boş hücre` (empty cells) in the output shows that you must decide what happens to those rows.
-   For a foreign file try `kostur columns dosya.csv --format en-us`; if dates show as `metin` (text) and numbers as `karışık` (mixed), the format is wrong.
+   Names and types are enough; do not ask for customer data. The count of `empty cells` in the output shows that you must decide what happens to those rows.
+   For a foreign file try `kostur columns dosya.csv --format en-us`; if dates show as `text` and numbers as `mixed`, the format is wrong.
 2. **Write the task.** Use the column names exactly as they are in the header, letter by letter.
 3. **Check:** `kostur check gorev.task`, then `kostur try gorev.task`. Neither writes a file or sends an e-mail.
    The error message names the line and often the fix. `try` shows row counts; to look at the produced values add a temporary `Show`, then remove it.
@@ -48,8 +48,8 @@ Do
   Save   as tahsilat.xlsx
 
   Open   geciken faturalar
-  Keep   durum is acil or durum is uyarı
-  Total  Tutar by Müşteri, E-posta
+  Keep   durum is any of acil, uyarı
+  Total  Tutar by Müşteri, E-posta as Tutar
   Email  once per E-posta every 7 days
     to       E-posta
     subject  "Ödeme hatırlatması"
@@ -72,11 +72,16 @@ The only pattern for `Problem` is the one in the template. The `When` patterns a
 | `Call it <given-name>` | later return with `Open <given-name>` |
 | `Match with <file \| given-name> by <column>` | the column must have the same name in both tables; a key cannot repeat in the other table. If the names differ, copy first: `Add No: [Tedarikçi No]`, then `by No`. A row without a counterpart stays, its incoming columns are empty |
 | `Keep <condition>` / `Remove <condition>` | filters rows |
+| `Keep [<n>] highest <column> [per <column>, ...]` | whole rows with the highest value, of the table or of each group; also `Keep lowest Tutar`, and for dates `Keep latest Vade`, `Keep earliest Vade`. No condition on the same line. Not `by`, not `top 3`: `Keep 3 highest Tutar per Şehir` |
+| `Keep first per <column>, ...` | one row for each value: the one on top at that moment; `Sort` first if it matters which one |
+| `Fill <column> with <value>` | only the empty cells; a fixed value of the type of the column. Write it only if the person says that empty means that value |
 | `Add <new-column>: <expression \| "template">` | the name of an existing column cannot be used. Row amount: `Add tutar: Adet * Birim Fiyat` |
-| `Choose <new-column>` + option lines | the first match wins; `otherwise` is last and required |
+| `Choose <new-column>` + option lines | the first match wins; `otherwise` is last and required. Every line gives a text in quotes, or every line gives a number without quotes for calculating: `0.05 when Tutar over 10000`, `0 otherwise`; a rate of 5% is `0.05` |
 | `Sort by <column>[, highest first]` | if not written, small to large, old to new; empty ones last |
-| `Total <column> by <column>, ...` | only the `by` columns and the total remain; rows with an empty `by` value also form a group |
-| `Count by <column>, ...` | only the `by` columns and `count` remain |
+| `Total <column> [by <column>, ...] as <new-column>` | only the `by` columns and the total remain; rows with an empty `by` value also form a group. `as` is required and comes last; the name may be that of the totalled column, `Total Tutar by Müşteri as Tutar`, but not one of the `by` columns. Without `by` one row for the whole table |
+| `Average <column> [by <column>, ...] as <new-column>` | the same for the average. Empty cells are left out, they are not 0 (B11); if the person says they mean 0, `Fill` first |
+| `Count [by <column>, ...] as <new-column>` | the number of rows, empty cells or not; `Count as Fatura Sayısı` counts the whole table |
+| `Summarize [by <column>, ...]` + one line for each result | `total`, `average`, `highest`, `lowest` (numbers), `latest`, `earliest` (dates) with `<column> as <new-column>`, and `count as <new-column>`; lowercase and indented. Only the `by` columns and the new ones remain. `highest` gives the value, not the row: for the row use `Keep highest ... per` |
 | `Join <column> by <column>, ...` | only the `by` columns and the joined text remain; all items of a customer in one e-mail (one per line) |
 | `Show` | writes to the screen |
 | `Save as <file>` | `.xlsx` / `.csv`; cannot write to a file that is read |
@@ -91,7 +96,7 @@ Without `Import` not even a file can be opened. The library of **every** extensi
 | `excel` | `.xlsx` |
 | `csv` | `.csv` |
 | `email` | `Email [once per <column> [every <n> days]]` fields: `to`, `subject`, `body`; one e-mail for every row of the table; does not send, writes a draft to the file `outbox.csv` |
-| `smtp` | the same `Email` step, **really sends**; write it only if the person asked for real sending, and do not import it together with `email`. Do not ask for the password, do not write it to any file. The person puts `email.toml` in the task folder: `sunucu`, `port`, `guvenlik` (`starttls`/`ssl`), `kullanici`, `gonderen`; and adds the password with `security add-generic-password -s kostur-<sunucu> -a <kullanici> -w` |
+| `smtp` | the same `Email` step, **really sends**; write it only if the person asked for real sending, and do not import it together with `email`. Do not ask for the password, do not write it to any file. The person puts `email.toml` in the task folder: `server`, `port`, `security` (`starttls`/`ssl`), `user`, `sender`; and adds the password with `security add-generic-password -s kostur-<server> -a <user> -w` |
 | `masking` | `Mask` fields: `from`, `first`, `last`, `into`; all characters are `*` except the first `first` and the last `last`; also works on a number column |
 | `regex` | `Rewrite` (`from`, `pattern`, `with`, `into`): replaces the matches, `with ""` deletes them, if there is no match the text stays as it is. `Extract` (`from`, `pattern`, `into`): the first match, empty if none |
 | `tr`, `en-us` | the format of numbers, dates, yes/no in the data; `tr` if not written. Does not change the constants in the task; at most one is imported |
@@ -114,20 +119,21 @@ A pattern is always in quotes. Fields written by hand, such as a telephone numbe
 **`once per`:** A unique column decides who the person is, not the name (`E-posta`, customer code); two people can have the same name. Without `every`, nothing is ever sent to the same value
 **again**. It takes a single column; for cases like "once for the same dues" first make a key: `Add aidat: "{Daire} {Son Ödeme}"`.
 
-**Average:** there is no ready verb; it is calculated from the total and the count:
+**Several results for the same groups:** one `Summarize`, never several totals joined with `Match`:
 
 ```
   Open   odemeler.xlsx
-  Count  by Öğrenci No
-  Call   it adetler
-
-  Open   odemeler.xlsx
-  Total  Tutar by Öğrenci No
-  Match  with adetler by Öğrenci No
-  Add    ortalama: Tutar / count
+  Summarize by Öğrenci No
+    count               as ödeme sayısı
+    total Tutar         as toplam
+    average Tutar       as ortalama ödeme
+    highest Tutar       as en büyük ödeme
+    lowest Tutar        as en küçük ödeme
+    latest Ödeme Tarihi as son ödeme
 ```
 
-**Dropping duplicate rows:** there is no ready verb; write all columns with `Count by` (`Count by Ad, Telefon, Şehir`), then drop `count` with `Only`.
+**Dropping duplicate rows:** `Keep first per E-posta`, or with several columns `Keep first per Ad, Telefon`. A row with an empty cell in one of these columns is left out
+(B08); ask the person about such rows. **The newest payment of each customer:** `Keep latest Ödeme Tarihi per Müşteri`.
 
 There may be other libraries in `lib/` in the task folder; look before you write. If the same steps appear in several tasks, suggest a new
 `.lib`:
@@ -150,21 +156,35 @@ driver; do not invent the name of a driver that does not exist, tell the person 
 
 ## Conditions and values
 
-- Operators: `is`, `is not`, `over`, `under`, `before`, `after`, `contains`, `is empty`, `is not empty`.
-- Or: `şehir is Aydın or şehir is İzmir` (both sides are a complete condition). And: two `Keep` lines, one below the other.
-- `over`, `under`, `before`, `after` do not include the limit. "100 and above": `Remove Tutar under 100`. In `Choose`, for "500 and above is large, 100 and above is medium"
-  start from the small one: first `"küçük"  when Tutar under 100`, then `"orta"  when Tutar under 500`, last `"büyük"  otherwise`. Do not write an approximate limit such as `499.99`.
+- Operators: `is`, `is not`, `is any of`, `is none of`, `over`, `under`, `at least`, `at most`, `before`, `after`, `from`, `until`, `in <period>`, `contains`, `is empty`, `is not empty`.
+- And, or: both sides are a complete condition, `Ödendi is no and gecikme over 60`. When a line has both, parentheses are required:
+  `Ödendi is no and (Tutar at least 3000 or gecikme over 60)`. If such a line gets long, two `Keep` lines are easier to read; they mean `and`.
+- Several values of one column: `şehir is any of Aydın, İzmir`, and for neither of them `şehir is none of Aydın, İzmir`.
+  Never `is not ... or ... is not ...`: every row meets it (K314). Put a space after each comma of a list of numbers: `is any of 100, 250`.
+- `over`, `under`, `before`, `after` do not include the limit; `at least` and `at most` do, and are only for numbers. "100 and above": `Keep Tutar at least 100`.
+  In `Choose`, for "500 and above is large, 100 and above is medium": first `"büyük"  when Tutar at least 500`, then `"orta"  when Tutar at least 100`, last `"küçük"  otherwise`.
   `otherwise` also takes the empty value; if the column has empty cells, let the first option be `"bilinmiyor"  when Tutar is empty`.
-- The right side of a condition is a constant. To compare two columns, first calculate the difference with `Add`.
-- Date: `31.12.2026`, `today`, `30 days ago`; there is no month or year unit (5 years: `before 1825 days ago`, say that it is approximate; 3 years is 1095 days).
-  The month of December: `Keep Tarih after 30.11.2026` and `Keep Tarih before 01.01.2027`; say that you assumed the year. `before today` does not include today.
+- Two columns of the same row: `Ödenen under Tutar`, `Ödeme Tarihi after Vade Tarihi`; after `is` and `is not` the other column takes brackets,
+  `Teslim Şehri is [Fatura Şehri]`, `Teslim Şehri is not [Fatura Şehri]`, because without them it is a value. Same type only (K303). No calculation in a condition: first `Add fark: Tutar - Ödenen`.
+  If one of the two cells is empty the row is left out (except with `is not`): for "not fully paid" write `Ödenen under Tutar or Ödenen is empty`.
+- A bare word that is a value and also the name of a column is refused (K315): `[Van]` is the column, `"Van"` the value.
+- Date: `31.12.2026`, `today`, `30 days ago` (5 years: `before 1825 days ago`, say that it is approximate; 3 years is 1095 days).
+  `from` and `until` include the day, `after` and `before` do not. December 2026: `Keep Tarih from 01.12.2026 and Tarih until 31.12.2026`; say that you assumed the year.
+- Period, only after `in`: `last week` (Monday to Sunday), `last month`, `last year`, `this month`, `last <n> days`, `next <n> days` (n days, today included).
+  There is no other form: no `this week`, `next month`, `last 2 months`. "Last month" is always `Keep Tarih in last month`, never two fixed dates and never
+  `in last 30 days` (U04 in a monthly task). For "not in it" use `Remove`. In a task with `every weekday`, `is today` misses the weekend (U04).
 - Yes/no: `yes`, `no`.
 - Number: `1250.50`. A decimal point, no thousands separator.
-- Calculation: `+ - * /` and parentheses, with a space on both sides. `date - date` gives the number of days; a number is not added to a date.
+- Calculation: `+ - * /` and parentheses, with a space on both sides. `date - date` gives the number of days; `Vade - 3 days` gives a date (the word `days`, a fixed whole number;
+  two weeks are `14 days`, there are no months).
+- Per month or year: first `Add ay: month of Tarih` (`2027-03`) or `Add yıl: year of Tarih` (`2027`), then `Total Tutar by ay as Tutar`. Both are text. Only in `Add`, not in a condition or after `by`.
 - Text: `"Sayın {Müşteri}"`; `""` for a quote, `\n` for a new line.
-- A column whose name contains `by`, `to`, `is`, `or`, a comma or a colon: `[Paid by]`. Names with parentheses in a calculation too: `[Tutar (TL)]`.
+- A column whose name contains `by`, `to`, `is`, `and`, `or`, `in`, `at`, `as`, `per`, `from`, `until`, a comma or a colon: `[Paid by]`, `[Check in]`. Names with parentheses in a condition or calculation too: `[Tutar (TL)]`.
+- A value with a comma, a parenthesis, `and`, `or` or an operator goes in quotes: `Ünvan is "Ak ve Oğlu (Van)"`.
 - Files are in the same folder as the task or in a subfolder; an absolute path and `..` cannot be written.
-- An empty cell satisfies only the conditions `is empty` and `is not <literal>`. A calculation or text made with an empty value is empty.
+- An empty cell satisfies only the conditions `is empty`, `is not <literal>` and `is none of <literals>`. A calculation or text made with an empty value is empty.
+  The run names every row that an empty cell decided about (B08) or that could not be calculated (B09). Ask the person what should happen to such rows and write it:
+  `Keep Ödendi is no or Ödendi is empty` keeps them, `Keep Ödendi is no and Ödendi is not empty` leaves them out; in `Choose` the first line is `"..." when Ödendi is empty`.
 - A line that begins with `#` is a comment.
 
 ## Look before presenting to the person
@@ -183,8 +203,8 @@ The check command cannot catch these, because the task runs without an error:
 
 ## When the language has no equivalent
 
-Loops, variables, `If`, `and`, largest/smallest, "last month", attachments, moving files, reading PDF and web requests
-do not exist in 0.1. If such a request comes, tell the person the missing part and write the remaining
-part. If nothing remains, do not produce another result under the name of the requested file; ask the person first. For "last month" two fixed dates can be used; say that they must be changed every month.
+Loops, variables, `If`, "last quarter", attachments, moving files, reading PDF and web requests
+do not exist. If such a request comes, tell the person the missing part and write the remaining
+part. If nothing remains, do not produce another result under the name of the requested file; ask the person first. For "last quarter" two fixed dates can be used; say that they must be changed every quarter.
 
 Instead of growing a long job in one file, split it into small tasks.

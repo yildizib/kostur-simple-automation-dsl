@@ -1,0 +1,22 @@
+En büyük faturalar, son ödemeler ve müşteriler
+
+Import   csv, tr
+Use      ödemeler.csv, en-büyükler.csv, son-ödemeler.csv, müşteri-listesi.csv
+
+Do
+  Open   ödemeler.csv
+  Keep   3 highest Tutar
+  Save   as en-büyükler.csv
+
+  Open   ödemeler.csv
+  # ödeme tarihi olmayan fatura henüz ödenmemiştir
+  Keep   Ödeme Tarihi is not empty
+  Keep   latest Ödeme Tarihi per Müşteri
+  Only   Müşteri, Ödeme Tarihi, Ödenen, Fatura No
+  Save   as son-ödemeler.csv
+
+  Open   ödemeler.csv
+  Sort   by Müşteri
+  Keep   first per Müşteri
+  Only   Müşteri, Fatura Şehri
+  Save   as müşteri-listesi.csv

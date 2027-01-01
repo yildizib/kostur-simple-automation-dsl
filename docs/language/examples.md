@@ -20,7 +20,7 @@ Use      invoices.xlsx, debts.xlsx
 Do
   Open   invoices.xlsx
   Keep   Paid is no
-  Total  Amount by Customer Code
+  Total  Amount by Customer Code as Amount
   Sort   by Amount, highest first
   Save   as debts.xlsx
 ```
@@ -105,8 +105,8 @@ Do
 
   # only the invoices more than 30 days late get an e-mail
   Open   late invoices
-  Keep   status is urgent or status is warning
-  Total  Amount by Customer, E-mail
+  Keep   status is any of urgent, warning
+  Total  Amount by Customer, E-mail as Amount
   Email  once per E-mail every 7 days
     to       E-mail
     subject  "Payment reminder"

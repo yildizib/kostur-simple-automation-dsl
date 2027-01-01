@@ -74,7 +74,7 @@ class CalculateStep:
             return result
         return add_column(table, step.target, value)
 
-    def explain(self, step):
+    def explain(self, step, today):
         given = ", ".join(f"{n}: {v if isinstance(v, str) else describe(v)}" for n, v in step.values.items())
         return f"The column '{step.target}' is calculated with {step.word} ({given})."
 
@@ -138,7 +138,7 @@ class SendStep:
             key = key_text(value)
             if key in found:
                 raise Fault("K505", f"The value {key} of '{step.once_per}' is in two rows ({found[key].place()}; {row.place()}). "
-                                    f"Join them into one row first: Total <column> by {step.once_per}, ...")
+                                    f"Join them into one row first: Total <column> by {step.once_per}, ... as <new-column>")
             found[key] = row
         for row, fields in ready:
             if row.values[step.once_per] is None:
@@ -152,7 +152,7 @@ class SendStep:
             ctx.add("B05", sent_notice(sent_before))
         return result
 
-    def explain(self, step):
+    def explain(self, step, today):
         limit = ""
         if step.once_per:
             often = f"at most once in {step.every_days} days" if step.every_days else "only once"

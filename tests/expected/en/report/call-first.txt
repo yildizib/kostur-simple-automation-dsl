@@ -1,0 +1,48 @@
+=== check
+No errors.
+
+=== explain
+Unpaid invoices to call about first
+
+It may use: invoices.xlsx, customers.xlsx, call-first.xlsx
+
+Steps:
+  - invoices.xlsx is opened.
+  - The information of the row with the same 'Customer Code' is added from customers.xlsx.
+  - Only these rows remain: Paid is no and (Amount is at least 3000 or Due Date is before 30 days ago).
+  - These rows are removed: Representative is none of Sam, Mia or Representative is empty.
+  - The column 'who calls' is chosen: Amount is at most 3000 then "representative"; if none applies, "manager".
+  - Only these columns remain: Representative, Customer, Invoice No, Amount, Due Date, who calls.
+  - Sorted by the column 'Amount', largest first.
+  - The table is saved to the file call-first.xlsx.
+
+=== try
+line   7  invoices.xlsx is opened.  → 7 rows
+line   8  The information of the row with the same 'Customer Code' is added from customers.xlsx.  → 7 rows
+line   9  Only these rows remain: Paid is no and (Amount is at least 3000 or Due Date is before 30 days ago).  → 4 rows
+line  11  These rows are removed: Representative is none of Sam, Mia or Representative is empty.  → 3 rows
+line  12  The column 'who calls' is chosen: Amount is at most 3000 then "representative"; if none applies, "manager".  → 3 rows
+line  15  Only these columns remain: Representative, Customer, Invoice No, Amount, Due Date, who calls.  → 3 rows
+line  16  Sorted by the column 'Amount', largest first.  → 3 rows
+line  17  The table is saved to the file call-first.xlsx.  → 3 rows
+
+If it had run:
+- 3 rows will be written to call-first.xlsx
+
+Notices:
+Line 8: No match in customers.xlsx: M5 [B02]
+
+This was a rehearsal; nothing changed.
+
+=== run
+Line 8: No match in customers.xlsx: M5 [B02]
+
+Done:
+- call-first.xlsx written (3 rows)
+
+=== call-first.xlsx
+[Sheet]
+'Representative' (General) | 'Customer' (General) | 'Invoice No' (General) | 'Amount' (General) | 'Due Date' (General) | 'who calls' (General)
+'Sam' (General) | 'Harper Ltd' (General) | 'F-201' (General) | 12500.5 (General) | datetime.datetime(2026, 10, 17, 0, 0) (DD.MM.YYYY) | 'manager' (General)
+'Sam' (General) | 'Alice Young' (General) | 'F-203' (General) | 4800 (General) | datetime.datetime(2026, 11, 21, 0, 0) (DD.MM.YYYY) | 'manager' (General)
+'Sam' (General) | 'Harper Ltd' (General) | 'F-202' (General) | 3000 (General) | datetime.datetime(2026, 12, 11, 0, 0) (DD.MM.YYYY) | 'representative' (General)

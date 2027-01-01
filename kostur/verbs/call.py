@@ -20,5 +20,5 @@ class Call(Verb):
         ctx.names[step.name] = table
         return table
 
-    def explain(self, step):
+    def explain(self, step, today):
         return f"This table is named '{step.name}'."

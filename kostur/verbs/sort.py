@@ -35,5 +35,5 @@ class Sort(Verb):
             return _text_key(value) if isinstance(value, str) else value
         return table.with_rows(sorted(filled, key=key, reverse=step.descending) + empty)
 
-    def explain(self, step):
+    def explain(self, step, today):
         return f"Sorted by the column '{step.column}', {'largest first' if step.descending else 'smallest first'}."

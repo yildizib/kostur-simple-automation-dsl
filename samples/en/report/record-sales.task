@@ -1,0 +1,22 @@
+The largest, the first and the cheapest sale
+
+Import   csv, en-us
+Use      sales.csv
+
+Do
+  Open   sales.csv
+  Keep   Sale Date in last year
+  Keep   highest Amount
+  Show
+
+  # the first sale of the first half of 2026 to a customer other than Vera Foods
+  Open   sales.csv
+  Keep   Sale Date from 2026-01-01 and Sale Date until 2026-06-30
+  Keep   Customer is not Vera Foods
+  Keep   earliest Sale Date
+  Show
+
+  Open   sales.csv
+  Add    Unit Price: Amount / Quantity
+  Keep   lowest Unit Price
+  Show

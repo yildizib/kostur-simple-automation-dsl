@@ -1,0 +1,15 @@
+The sales of each year in one row
+
+Import   csv, en-us
+Use      sales.csv, sales-by-year.csv
+
+Do
+  Open   sales.csv
+  Add    year: year of Sale Date
+  Add    Invoiced: Amount + Shipping
+  Summarize by year
+    total Invoiced      as Total Invoiced
+    average Amount      as Average Sale
+    lowest Amount       as Smallest Sale
+    earliest Sale Date  as First Sale
+  Save   as sales-by-year.csv

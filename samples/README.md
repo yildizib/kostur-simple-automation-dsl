@@ -22,6 +22,16 @@ Every folder comes with its own data and runs by itself. From the project root:
 | | `stock-value.task` | `Remove`, multiplication, writing the regional format openly with `Import en-us` |
 | `report` | `representative-report.task` | combining two files with `Match` |
 | | `urgency.task` | `Add`, `Choose`, naming a table and returning to it |
+| | `call-first.task` | `and` and `or` with parentheses, `at least`, `at most`, `is none of` |
+| | `last-month.task` | the periods `in last month` and `in next 14 days`, every month; the notice about a row with an empty cell |
+| | `largest-and-last.task` | `Keep 3 highest`, `Keep latest ... per`, `Keep first per` |
+| | `averages.task` | `Average ... as`, and `Total` and `Count` of the whole table without `by`; the notice about empty cells |
+| | `customer-summary.task` | `Summarize` with five results for each customer, `Fill` before it |
+| | `reminder-dates.task` | `Fill`, numbers in `Choose`, `month of`, a date minus `3 days` |
+| | `underpaid.task` | comparing two columns of the same row: `under`, `after`, `is [column]` |
+| | `sales-by-year.task` | `year of`, adding two columns, `average`, `lowest` and `earliest` in `Summarize` |
+| | `recent-sales.task` | the periods `last week`, `this month` and `last 90 days`, `is not [column]`, `contains`, every Monday |
+| | `record-sales.task` | `Keep highest`, `Keep earliest`, `Keep lowest`; `last year`, `until`, `is not`, a division |
 | `email` | `reminder.task` | one e-mail for every invoice, once |
 | | `item-list.task` | one e-mail per customer listing all their unpaid invoices, with `Join` |
 | | `weekly-collection.task` | report and e-mail together; at most once a week |
@@ -83,6 +93,16 @@ Step and field names of a library stay ASCII (K107), so the library steps there 
 | | `stok-değeri.task` | `stock-value.task` |
 | `rapor` | `temsilci-raporu.task` | `representative-report.task` |
 | | `aciliyet.task` | `urgency.task` |
+| | `önce-aranacaklar.task` | `call-first.task` |
+| | `geçen-ay.task` | `last-month.task` |
+| | `en-büyük-ve-son.task` | `largest-and-last.task` |
+| | `ortalamalar.task` | `averages.task` |
+| | `müşteri-özeti.task` | `customer-summary.task` |
+| | `hatırlatma-günleri.task` | `reminder-dates.task` |
+| | `eksik-ödenenler.task` | `underpaid.task` |
+| | `yıllara-göre-satışlar.task` | `sales-by-year.task` |
+| | `son-satışlar.task` | `recent-sales.task` |
+| | `rekor-satışlar.task` | `record-sales.task` |
 | `eposta` | `hatırlatma.task` | `reminder.task` |
 | | `kalem-listesi.task` | `item-list.task` |
 | | `haftalik-tahsilat.task` | `weekly-collection.task` |

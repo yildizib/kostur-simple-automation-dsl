@@ -9,23 +9,22 @@ from .values import fold, render
 class Trace:
     """One line per step with the row count."""
 
-    def __init__(self, show):
-        self.show = show
+    def __init__(self, show, today):
+        self.show, self.today = show, today
 
     def __call__(self, depth, step, before, after):
         self.show(self.line(depth, step, after))
 
-    @staticmethod
-    def line(depth, step, after):
-        text = f"{'    ' * depth}line {step.line:>3}  {sentence(step)}"
+    def line(self, depth, step, after):
+        text = f"{'    ' * depth}line {step.line:>3}  {sentence(step, self.today)}"
         return text if after is None else f"{text}  → {len(after.rows)} rows"
 
 
 class DebugTrace(Trace):
     """The table after each step, optionally following some rows, then a pause."""
 
-    def __init__(self, show, fmt, pause, watched=None):
-        super().__init__(show)
+    def __init__(self, show, today, fmt, pause, watched=None):
+        super().__init__(show, today)
         self.fmt, self.pause = fmt, pause
         self.watched, self.followed = watched, set()
 
@@ -33,7 +32,7 @@ class DebugTrace(Trace):
         super().__call__(depth, step, before, after)
         if after is None:
             return
-        if isinstance(step, (ast.Keep, ast.Remove)):
+        if isinstance(step, (ast.Keep, ast.Remove, ast.Pick)):
             self.show(f"     Dropped: {len(before.rows) - len(after.rows)} rows")
         if self.watched is not None:
             self._follow(step, before, after)

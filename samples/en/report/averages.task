@@ -1,0 +1,19 @@
+Average invoice of each customer, and two totals
+
+Import   csv, en-us
+Use      payments.csv, averages.csv
+
+Do
+  Open   payments.csv
+  Average Amount by Customer as Average Invoice
+  Sort   by Average Invoice, highest first
+  Save   as averages.csv
+
+  # without "by" the whole table gives one row
+  Open   payments.csv
+  Total  Paid Amount as Total Paid
+  Show
+
+  Open   payments.csv
+  Count  as Number of Invoices
+  Show

@@ -11,7 +11,7 @@ from enum import Enum
 from .errors import SyntaxFault
 
 NUMBERS = Context(prec=28, rounding=ROUND_HALF_EVEN)
-_MAX_DAYS_AGO = 100_000
+MAX_DAYS = 100_000
 
 
 class Kind(Enum):
@@ -29,6 +29,32 @@ class RelativeDay:
 
     def resolve(self, today):
         return today - timedelta(days=self.days)
+
+
+@dataclass(frozen=True)
+class Period:
+    """A run of whole days around today, such as `last month` or `next 7 days` (spec 3.5)."""
+    which: str  # "last" | "this" | "next"
+    unit: str  # "week" | "month" | "year" | "days"
+    count: int = 1
+
+    def resolve(self, today):
+        """Its first and last day; both belong to it."""
+        if self.unit == "days":
+            others = timedelta(days=self.count - 1)
+            return (today - others, today) if self.which == "last" else (today, today + others)
+        if self.unit == "week":
+            monday = today - timedelta(days=today.weekday() + 7)
+            return monday, monday + timedelta(days=6)
+        if self.unit == "year":
+            return date(today.year - 1, 1, 1), date(today.year - 1, 12, 31)
+        first = today.replace(day=1)
+        if self.which == "last":
+            return (first - timedelta(days=1)).replace(day=1), first - timedelta(days=1)
+        return first, (first + timedelta(days=31)).replace(day=1) - timedelta(days=1)
+
+
+PERIODS = ("last week", "last month", "last year", "this month", "last 30 days", "next 7 days")
 
 
 @dataclass(frozen=True)
@@ -59,7 +85,7 @@ def kind_of(value):
         return Kind.BOOL
     if isinstance(value, Decimal):
         return Kind.NUMBER
-    if isinstance(value, (date, RelativeDay)):
+    if isinstance(value, (date, RelativeDay, Period)):
         return Kind.DATE
     if isinstance(value, str):
         return Kind.TEXT
@@ -96,7 +122,7 @@ def parse_literal(raw):
     if raw == "today":
         return RelativeDay(0)
     if m := re.fullmatch(r"([0-9]+) days ago", raw):
-        if len(m[1]) > 9 or int(m[1]) > _MAX_DAYS_AGO:
+        if len(m[1]) > 9 or int(m[1]) > MAX_DAYS:
             raise SyntaxFault("K110", f"'{raw}' is not a date on the calendar.")
         return RelativeDay(int(m[1]))
     try:
@@ -113,9 +139,31 @@ def parse_literal(raw):
     return raw
 
 
+def parse_period(raw):
+    """The period after `in`, or None (spec 3.5)."""
+    if raw in PERIODS[:4]:
+        return Period(*raw.split())
+    if not (m := re.fullmatch(r"(last|next) ([0-9]+) days", raw)) or not int(m[2][:20]):
+        return None
+    if len(m[2]) > 9 or int(m[2]) > MAX_DAYS:
+        raise SyntaxFault("K110", f"'{raw}' goes beyond the calendar.")
+    return Period(m[1], "days", int(m[2]))
+
+
 def looks_like_thousands(raw):
     """`1.250` means 1.25 in a task, but may have been meant as 1250 (U03)."""
     return re.fullmatch(r"-?(0|[1-9][0-9]*)\.[0-9]{3}", raw) is not None
+
+
+def other_spellings(value, raw):
+    """Other ways to write the same unquoted literal, for a message (spec 8.3)."""
+    if isinstance(value, bool):
+        return ["yes", "evet"] if value else ["no", Format.no]
+    if isinstance(value, Decimal):
+        return [raw + end for end in ((".0",) if "." not in raw else ("0", "00")) if not looks_like_thousands(raw + end)]
+    if isinstance(value, RelativeDay):
+        return [f"{value.days} days ago", f"0{value.days} days ago"]
+    return [value.isoformat(), f"{value.day}.{value.month}.{value.year}", f"{value.day:02}.{value.month:02}.{value.year}"]
 
 
 def read_text_cell(raw, fmt=TR):

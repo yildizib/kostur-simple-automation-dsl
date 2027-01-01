@@ -8,16 +8,16 @@ It may use: faturalar.xlsx
 
 Steps:
   - faturalar.xlsx is opened.
-  - For each Ödendi, the number of rows is written to the column 'count'.
+  - For each Ödendi, the number of rows is written to the column 'adet'; only these columns remain.
   - The table is shown on the screen.
 
 === try
 line   7  faturalar.xlsx is opened.  → 7 rows
-line   8  For each Ödendi, the number of rows is written to the column 'count'.  → 2 rows
-Ödendi  count
-------  -----
-hayır       6
-evet        1
+line   8  For each Ödendi, the number of rows is written to the column 'adet'; only these columns remain.  → 2 rows
+Ödendi  adet
+------  ----
+hayır      6
+evet       1
 line   9  The table is shown on the screen.  → 2 rows
 
 If it had run:
@@ -26,9 +26,9 @@ If it had run:
 This was a rehearsal; nothing changed.
 
 === run
-Ödendi  count
-------  -----
-hayır       6
-evet        1
+Ödendi  adet
+------  ----
+hayır      6
+evet       1
 
 No file was written and nothing was sent.

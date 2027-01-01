@@ -29,7 +29,7 @@ def test_e08_t02_c3_no_turkish_letter_is_left_in_the_messages_of_the_core():
 
 BAD = [
     ("Open a.mem\nKeep sehr is Van", "K301"),
-    ("Open a.mem\nTotal ad by sehir", "K303"),
+    ("Open a.mem\nTotal ad by sehir as t", "K303"),
     ("Open a.mem\nFrobnicate x", "K201"),
     ("Open a.mem\nSave as a.mem", "K"),
 ]
@@ -91,7 +91,7 @@ def test_e08_t02_c2_explain_describes_every_step_in_english():
     world = World({"a.mem": ROWS})
     compiled = world.check(task(STEPS, "mem, post", "a.mem, Post", "Ask me before Post"))
     assert compiled.ok, compiled.report.errors
-    out = explain(compiled.program)
+    out = explain(compiled.program, world.env.today())
     assert "Steps:" in out and "You are asked first: Post" in out
     assert not TURKISH_LETTER.search(out), out
 

@@ -1,0 +1,71 @@
+=== check
+No errors.
+
+=== explain
+Largest invoices, last payments and customers
+
+It may use: payments.csv, largest.csv, last-payments.csv, customer-list.csv
+
+Steps:
+  - payments.csv is opened.
+  - Only the 3 rows with the highest 'Amount' remain.
+  - The table is saved to the file largest.csv.
+  - payments.csv is opened.
+  - Only these rows remain: Payment Date is not empty.
+  - Only the row with the latest 'Payment Date' of each Customer remains.
+  - Only these columns remain: Customer, Payment Date, Paid Amount, Invoice No.
+  - The table is saved to the file last-payments.csv.
+  - payments.csv is opened.
+  - Sorted by the column 'Customer', smallest first.
+  - Only the first row of each Customer remains.
+  - Only these columns remain: Customer, Invoice City.
+  - The table is saved to the file customer-list.csv.
+
+=== try
+line   7  payments.csv is opened.  → 10 rows
+line   8  Only the 3 rows with the highest 'Amount' remain.  → 3 rows
+line   9  The table is saved to the file largest.csv.  → 3 rows
+line  11  payments.csv is opened.  → 10 rows
+line  13  Only these rows remain: Payment Date is not empty.  → 7 rows
+line  14  Only the row with the latest 'Payment Date' of each Customer remains.  → 4 rows
+line  15  Only these columns remain: Customer, Payment Date, Paid Amount, Invoice No.  → 4 rows
+line  16  The table is saved to the file last-payments.csv.  → 4 rows
+line  18  payments.csv is opened.  → 10 rows
+line  19  Sorted by the column 'Customer', smallest first.  → 10 rows
+line  20  Only the first row of each Customer remains.  → 4 rows
+line  21  Only these columns remain: Customer, Invoice City.  → 4 rows
+line  22  The table is saved to the file customer-list.csv.  → 4 rows
+
+If it had run:
+- 3 rows will be written to largest.csv
+- 4 rows will be written to last-payments.csv
+- 4 rows will be written to customer-list.csv
+
+This was a rehearsal; nothing changed.
+
+=== run
+
+Done:
+- largest.csv written (3 rows)
+- last-payments.csv written (4 rows)
+- customer-list.csv written (4 rows)
+
+=== customer-list.csv
+Customer,Invoice City
+Hill Hotel,Austin
+Lake Cafe,Denver
+Oak Market,Denver
+Vera Foods,Boston
+
+=== largest.csv
+Invoice No,Customer,Invoice City,Delivery City,Invoice Date,Due Date,Amount,Paid Amount,Payment Date
+P-02,Oak Market,Denver,Boston,11/12/2026,12/12/2026,3400,2000,12/20/2026
+P-07,Hill Hotel,Austin,Boston,12/15/2026,01/14/2027,5200,5000,12/28/2026
+P-09,Vera Foods,Boston,Boston,12/31/2026,01/30/2027,3100.25,,
+
+=== last-payments.csv
+Customer,Payment Date,Paid Amount,Invoice No
+Oak Market,12/20/2026,2000,P-02
+Vera Foods,12/30/2026,2100,P-04
+Hill Hotel,12/28/2026,5000,P-07
+Lake Cafe,12/29/2026,640,P-08

@@ -28,5 +28,5 @@ class Open(Verb):
     def run(self, step, table, ctx):
         return table_of(step.source, ctx)
 
-    def explain(self, step):
+    def explain(self, step, today):
         return f"{step.source.name} is opened." if step.source.kind == "file" else f"Back to the table '{step.source.name}'."

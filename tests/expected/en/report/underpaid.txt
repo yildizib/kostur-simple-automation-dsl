@@ -1,0 +1,45 @@
+=== check
+No errors.
+
+=== explain
+Invoices that are not fully paid
+
+It may use: payments.csv, underpaid.csv
+
+Steps:
+  - payments.csv is opened.
+  - Only these rows remain: Paid Amount is under the column 'Amount' or Paid Amount is empty.
+  - The column 'delivery' is chosen: Delivery City is empty then "not delivered"; Delivery City is the same as the column 'Invoice City' then "same city"; if none applies, "another city".
+  - The column 'payment' is chosen: Payment Date is empty then "nothing yet"; Payment Date is after the column 'Due Date' then "late"; if none applies, "in time".
+  - Only these columns remain: Invoice No, Customer, Amount, Paid Amount, payment, delivery.
+  - Sorted by the column 'Amount', largest first.
+  - The table is saved to the file underpaid.csv.
+
+=== try
+line   7  payments.csv is opened.  → 10 rows
+line   9  Only these rows remain: Paid Amount is under the column 'Amount' or Paid Amount is empty.  → 7 rows
+line  10  The column 'delivery' is chosen: Delivery City is empty then "not delivered"; Delivery City is the same as the column 'Invoice City' then "same city"; if none applies, "another city".  → 7 rows
+line  14  The column 'payment' is chosen: Payment Date is empty then "nothing yet"; Payment Date is after the column 'Due Date' then "late"; if none applies, "in time".  → 7 rows
+line  18  Only these columns remain: Invoice No, Customer, Amount, Paid Amount, payment, delivery.  → 7 rows
+line  19  Sorted by the column 'Amount', largest first.  → 7 rows
+line  20  The table is saved to the file underpaid.csv.  → 7 rows
+
+If it had run:
+- 7 rows will be written to underpaid.csv
+
+This was a rehearsal; nothing changed.
+
+=== run
+
+Done:
+- underpaid.csv written (7 rows)
+
+=== underpaid.csv
+Invoice No,Customer,Amount,Paid Amount,payment,delivery
+P-07,Hill Hotel,5200,5000,in time,another city
+P-02,Oak Market,3400,2000,late,another city
+P-09,Vera Foods,3100.25,,nothing yet,same city
+P-06,Oak Market,1900,,nothing yet,same city
+P-10,Hill Hotel,1500,900,late,same city
+P-03,Hill Hotel,780,,nothing yet,same city
+P-05,Lake Cafe,460.75,400,in time,not delivered

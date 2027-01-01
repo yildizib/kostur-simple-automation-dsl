@@ -1,6 +1,6 @@
 # Verb reference
 
-The core has 14 verbs. Each one takes the current table and leaves a new table.
+The core has 17 verbs. Each one takes the current table and leaves a new table.
 General rules: [overview.md](overview.md) · Exact behaviour: [spec.md](spec.md), section 11
 
 | Verb | What it does | Similar in Excel |
@@ -9,12 +9,16 @@ General rules: [overview.md](overview.md) · Exact behaviour: [spec.md](spec.md)
 | [Call](#call) | gives the result a name | a separate sheet |
 | [Match](#match) | brings columns from another table | VLOOKUP |
 | [Keep](#keep-and-remove) | keeps the rows that satisfy the condition | filter |
+| [Keep highest, first ...](#keep-highest-latest-first) | keeps the highest, newest or first rows, also of each group | top 10 filter, removing duplicates |
 | [Remove](#keep-and-remove) | removes the rows that satisfy the condition | reverse filter |
+| [Fill](#fill) | writes a value into the empty cells of a column | find empty cells and type |
 | [Add](#add) | adds a new column to every row | dragging a formula down |
 | [Choose](#choose) | writes a value depending on the case | nested IF |
 | [Sort](#sort) | sorts | sort |
 | [Total](#total) | groups and adds up | pivot table |
-| [Count](#count) | groups and counts | pivot table |
+| [Average](#average) | groups and takes the average | pivot table |
+| [Count](#count) | groups and counts the rows | pivot table |
+| [Summarize](#summarize) | several totals, averages and dates of each group at once | pivot table with several values |
 | [Join](#join) | joins the values of a group into one text | TEXTJOIN |
 | [Show](#show) | shows the table on the screen | - |
 | [Save](#save) | saves to a new file | save as |
@@ -61,13 +65,69 @@ Remove <condition>
 
 ```
 Keep   Son Ödeme before today
-Keep   durum is acil or durum is uyarı
+Keep   Ödendi is no and (Tutar at least 3000 or gecikme over 60)
+Keep   durum is any of acil, uyarı
+Keep   Şehir is none of Aydın, İzmir
+Keep   Ürün contains koltuk
+Keep   Fatura Tarihi in last month
+Keep   Ödenen under Tutar
+Keep   Teslim Şehri is [Fatura Şehri]
+Keep   Teslim Şehri is not [Fatura Şehri]
 Remove Tutar under 100
 ```
 
-- For "100 and above" write `Remove Tutar under 100`, because `over 100` does not include 100.
-  This line does not remove rows with an empty amount; if needed, add `Remove Tutar is empty`.
-- For "and" write two `Keep` lines, one below the other.
+- For "100 and above" write `Keep Tutar at least 100`, because `over 100` does not include 100. This line also leaves out rows with an
+  empty amount; `Remove Tutar under 100` keeps them. "100 and below" is `at most 100`.
+- For a month, a week or a year write a period, not two dates that change every time: `in last month`, `in last week`, `in last year`, `in this month`,
+  `in last 30 days`, `in next 7 days`. `from` and `until` include the day, `after` and `before` do not.
+- To compare with another column of the same row, write its name; after `is` and `is not` write it in brackets.
+  If one of the two cells is empty the row does not satisfy the condition (except `is not`).
+- If an empty cell decided whether a row stays, a notice names the rows and shows the line with the other answer:
+  `3 rows were left out because 'Ödendi' is empty: faturalar.xlsx rows 4, 7, 9. To keep such rows, write: Keep Ödendi is no or Ödendi is empty`.
+  To leave them out on purpose and without a notice: `Keep Ödendi is no and Ödendi is not empty`.
+- `and` and `or` may stand on one line; when both are used, parentheses are required. Two `Keep` lines one below the other mean the same as `and`.
+- All conditions: [overview.md](overview.md), section 5.
+
+### Keep highest, latest, first
+
+```
+Keep [<n>] highest <number-column> [per <column>, ...]
+Keep [<n>] lowest <number-column> [per <column>, ...]
+Keep [<n>] latest <date-column> [per <column>, ...]
+Keep [<n>] earliest <date-column> [per <column>, ...]
+Keep first per <column>, ...
+```
+
+```
+Keep highest Tutar per Müşteri
+Keep latest Ödeme Tarihi per Müşteri
+Keep 3 highest Tutar per Şehir
+Keep 10 highest Tutar
+Keep lowest Birim Fiyat
+Keep earliest Fatura Tarihi per Müşteri
+Keep first per E-posta
+```
+
+- `highest` and `lowest` are for numbers, `latest` and `earliest` for dates. Whole rows stay, with all their columns, in the order of the table; no `Sort` is needed.
+- `Keep first per E-posta` leaves one row for each address: the one on top of the table at that moment. This removes repeated rows; to choose which one
+  stays, sort first.
+- If two rows have the same value, the one higher in the table is taken and a notice names both.
+- A row without a value, or without the column after `per`, is left out and a notice names it.
+
+## Fill
+
+```
+Fill <column> with <value>
+```
+
+```
+Fill Ödenen with 0
+Fill Şehir with "bilinmiyor"
+```
+
+- Only the empty cells change, in the table of the task; the file stays as it is. The value has the type of the column: a number, a date, `yes`/`no` or a text.
+- It is one fixed value, not another column. Text with a comma or a word such as `and` goes in quotes, and so does a code made of digits: `Fill Kod with "000"`.
+- Use it if an empty cell really means that value. Then the calculation below it counts every row, and there is no notice about empty cells.
 
 ## Add
 
@@ -79,10 +139,17 @@ Add <new-column>: "<template>"
 ```
 Add gecikme: today - Son Ödeme
 Add net: (Tutar - İndirim) * 1.20
+Add fatura tutarı: Tutar + Kargo
+Add birim fiyat: Tutar / Adet
+Add hatırlatma: Vade - 3 days
+Add ay: month of Vade
 Add mesaj: "Sayın {Müşteri}, {Tutar} TL ödemeniz gecikti."
 ```
 
 - The name of an existing column cannot be used; values do not change, a new column is added.
+- A date plus or minus `<n> days` is a date. The word `days` is required, and `n` is a fixed whole number. There are no weeks or months: two weeks are `14 days`.
+- `month of <date column>` gives `2027-03` and `year of <date column>` gives `2027`. Both are text, so sorting follows the calendar and two years do not mix:
+  `Total Tutar by ay as Tutar`.
 
 ## Choose
 
@@ -92,8 +159,17 @@ Choose <new-column>
   "<template>" otherwise
 ```
 
-- The options are tried from top to bottom, the first match wins. The narrowest condition is written at the top.
+```
+Choose oran
+  0.05 when Tutar over 10000
+  0.03 when Tutar over 5000
+  0    otherwise
+Add prim: Tutar * oran
+```
+
+- The options are tried from top to bottom, the first match wins. The narrowest condition is written at the top: first `at least 500`, then `at least 100`.
 - `otherwise` is required and comes last.
+- A number without quotes is a number and can be calculated with. All lines give a number or all lines give a text in quotes; a mixture is an error.
 
 ## Sort
 
@@ -108,21 +184,63 @@ Sort by <column>, highest first
 ## Total
 
 ```
-Total <number-column> by <column>, <column>
+Total <number-column> by <column>, <column> as <new-column>
+Total <number-column> as <new-column>
 ```
 
 - One row remains for every group. The result has **only the `by` columns and the total**.
   Every column needed in a later step (for example `E-posta` if you will send e-mail) is written in the `by` list.
-- The total has the same name as the column that is added up. Empty cells are not part of the total.
+- You give the total its name after `as`. It may be the name of the column that is added up: `Total Tutar by Müşteri as Tutar`. It cannot be one of the `by` columns.
+- Without `by` the whole table is added up into one row: `Total Tutar as Genel Toplam`.
+- Empty cells are not part of the total; the run names their rows. If all cells of a group are empty, its total is 0.
 - Rows with an empty key form a group of their own.
+
+## Average
+
+```
+Average <number-column> by <column>, <column> as <new-column>
+Average <number-column> as <new-column>
+```
+
+- Written like `Total`: `Average Tutar by Müşteri as Ortalama Tutar`.
+- Empty cells are left out and do not count as 0; the run names their rows. If an empty cell means 0, write `Fill Tutar with 0` first.
+- If all cells of a group are empty, its average is empty.
 
 ## Count
 
 ```
-Count by <column>, <column>
+Count by <column>, <column> as <new-column>
+Count as <new-column>
 ```
 
-- One row remains for every group. The result column is called `count`.
+- One row remains for every group, with the number of its rows. Rows with empty cells are counted too.
+- Without `by` the result is one row with the number of all rows: `Count as Fatura Sayısı`.
+
+## Summarize
+
+```
+Summarize by <column>, <column>
+  total <number-column> as <new-column>
+  average <number-column> as <new-column>
+  highest <number-column> as <new-column>
+  lowest <number-column> as <new-column>
+  latest <date-column> as <new-column>
+  earliest <date-column> as <new-column>
+  count as <new-column>
+```
+
+```
+Summarize by Müşteri
+  count                as Fatura Sayısı
+  total Tutar          as Toplam
+  latest Ödeme Tarihi  as Son Ödeme
+```
+
+- One row remains for every group, with the `by` columns and one column for each line, in the order of the lines. Write only the lines you need.
+- Without `by` the whole table gives one row: `Summarize`, and the lines below it.
+- Each line gives what the verb alone would give. For one result `Total`, `Average` or `Count` is enough.
+- `highest` gives only the value. If you need the whole row, such as the number of the largest invoice, use `Keep highest Tutar per Müşteri`.
+- Empty cells are left out, and the run names their rows for each line. `count` counts rows, with empty cells or without.
 
 ## Join
 
@@ -164,4 +282,5 @@ Only <column>, <column>, ...
 
 ## Email, Mask and others
 
-These are not core verbs but steps that come from a library: [libraries.md](libraries.md)
+These are not core verbs but steps that come from a library: [libraries.md](libraries.md). A step that sends can be limited:
+`Email once per E-posta every 7 days`.

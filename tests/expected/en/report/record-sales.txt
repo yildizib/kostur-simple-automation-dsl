@@ -1,0 +1,64 @@
+=== check
+No errors.
+
+=== explain
+The largest, the first and the cheapest sale
+
+It may use: sales.csv
+
+Steps:
+  - sales.csv is opened.
+  - Only these rows remain: Sale Date is in last year (today that is 01.01.2025 to 31.12.2025).
+  - Only the row with the highest 'Amount' remains.
+  - The table is shown on the screen.
+  - sales.csv is opened.
+  - Only these rows remain: Sale Date is on or after 01.01.2026 and Sale Date is on or before 30.06.2026.
+  - Only these rows remain: Customer is not Vera Foods.
+  - Only the row with the earliest 'Sale Date' remains.
+  - The table is shown on the screen.
+  - sales.csv is opened.
+  - The column 'Unit Price' is added: Amount / Quantity.
+  - Only the row with the lowest 'Unit Price' remains.
+  - The table is shown on the screen.
+
+=== try
+line   7  sales.csv is opened.  → 12 rows
+line   8  Only these rows remain: Sale Date is in last year (today that is 01.01.2025 to 31.12.2025).  → 4 rows
+line   9  Only the row with the highest 'Amount' remains.  → 1 rows
+Sale No  Customer    Product       City    Delivery City  Quantity  Amount  Shipping  Sale Date
+-------  ----------  ------------  ------  -------------  --------  ------  --------  ----------
+S-03     Hill Hotel  Garden chair  Austin  Austin               10   2,400       100  09/22/2025
+line  10  The table is shown on the screen.  → 1 rows
+line  13  sales.csv is opened.  → 12 rows
+line  14  Only these rows remain: Sale Date is on or after 01.01.2026 and Sale Date is on or before 30.06.2026.  → 3 rows
+line  15  Only these rows remain: Customer is not Vera Foods.  → 2 rows
+line  16  Only the row with the earliest 'Sale Date' remains.  → 1 rows
+Sale No  Customer    Product  City    Delivery City  Quantity  Amount  Shipping  Sale Date
+-------  ----------  -------  ------  -------------  --------  ------  --------  ----------
+S-06     Hill Hotel  Lamp     Austin  Austin               20   1,100        30  03/09/2026
+line  17  The table is shown on the screen.  → 1 rows
+line  19  sales.csv is opened.  → 12 rows
+line  20  The column 'Unit Price' is added: Amount / Quantity.  → 12 rows
+line  21  Only the row with the lowest 'Unit Price' remains.  → 1 rows
+Sale No  Customer    Product  City    Delivery City  Quantity  Amount  Shipping  Sale Date   Unit Price
+-------  ----------  -------  ------  -------------  --------  ------  --------  ----------  ----------
+S-06     Hill Hotel  Lamp     Austin  Austin               20   1,100        30  03/09/2026          55
+line  22  The table is shown on the screen.  → 1 rows
+
+If it had run:
+(no file will be written, nothing will be sent)
+
+This was a rehearsal; nothing changed.
+
+=== run
+Sale No  Customer    Product       City    Delivery City  Quantity  Amount  Shipping  Sale Date
+-------  ----------  ------------  ------  -------------  --------  ------  --------  ----------
+S-03     Hill Hotel  Garden chair  Austin  Austin               10   2,400       100  09/22/2025
+Sale No  Customer    Product  City    Delivery City  Quantity  Amount  Shipping  Sale Date
+-------  ----------  -------  ------  -------------  --------  ------  --------  ----------
+S-06     Hill Hotel  Lamp     Austin  Austin               20   1,100        30  03/09/2026
+Sale No  Customer    Product  City    Delivery City  Quantity  Amount  Shipping  Sale Date   Unit Price
+-------  ----------  -------  ------  -------------  --------  ------  --------  ----------  ----------
+S-06     Hill Hotel  Lamp     Austin  Austin               20   1,100        30  03/09/2026          55
+
+No file was written and nothing was sent.

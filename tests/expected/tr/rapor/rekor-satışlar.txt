@@ -1,0 +1,64 @@
+=== check
+No errors.
+
+=== explain
+En büyük, ilk ve en ucuz satış
+
+It may use: satışlar.csv
+
+Steps:
+  - satışlar.csv is opened.
+  - Only these rows remain: Satış Tarihi is in last year (today that is 01.01.2025 to 31.12.2025).
+  - Only the row with the highest 'Tutar' remains.
+  - The table is shown on the screen.
+  - satışlar.csv is opened.
+  - Only these rows remain: Satış Tarihi is on or after 01.01.2026 and Satış Tarihi is on or before 30.06.2026.
+  - Only these rows remain: Müşteri is not Aydın Gıda.
+  - Only the row with the earliest 'Satış Tarihi' remains.
+  - The table is shown on the screen.
+  - satışlar.csv is opened.
+  - The column 'Birim Fiyat' is added: Tutar / Adet.
+  - Only the row with the lowest 'Birim Fiyat' remains.
+  - The table is shown on the screen.
+
+=== try
+line   7  satışlar.csv is opened.  → 12 rows
+line   8  Only these rows remain: Satış Tarihi is in last year (today that is 01.01.2025 to 31.12.2025).  → 4 rows
+line   9  Only the row with the highest 'Tutar' remains.  → 1 rows
+Satış No  Müşteri    Ürün           Şehir  Teslim Şehri  Adet  Tutar  Kargo  Satış Tarihi
+--------  ---------  -------------  -----  ------------  ----  -----  -----  ------------
+S-03      Tepe Otel  Bahçe koltuğu  Bursa  Bursa           10  2.400    100  22.09.2025
+line  10  The table is shown on the screen.  → 1 rows
+line  13  satışlar.csv is opened.  → 12 rows
+line  14  Only these rows remain: Satış Tarihi is on or after 01.01.2026 and Satış Tarihi is on or before 30.06.2026.  → 3 rows
+line  15  Only these rows remain: Müşteri is not Aydın Gıda.  → 2 rows
+line  16  Only the row with the earliest 'Satış Tarihi' remains.  → 1 rows
+Satış No  Müşteri    Ürün   Şehir  Teslim Şehri  Adet  Tutar  Kargo  Satış Tarihi
+--------  ---------  -----  -----  ------------  ----  -----  -----  ------------
+S-06      Tepe Otel  Lamba  Bursa  Bursa           20  1.100     30  09.03.2026
+line  17  The table is shown on the screen.  → 1 rows
+line  19  satışlar.csv is opened.  → 12 rows
+line  20  The column 'Birim Fiyat' is added: Tutar / Adet.  → 12 rows
+line  21  Only the row with the lowest 'Birim Fiyat' remains.  → 1 rows
+Satış No  Müşteri    Ürün   Şehir  Teslim Şehri  Adet  Tutar  Kargo  Satış Tarihi  Birim Fiyat
+--------  ---------  -----  -----  ------------  ----  -----  -----  ------------  -----------
+S-06      Tepe Otel  Lamba  Bursa  Bursa           20  1.100     30  09.03.2026             55
+line  22  The table is shown on the screen.  → 1 rows
+
+If it had run:
+(no file will be written, nothing will be sent)
+
+This was a rehearsal; nothing changed.
+
+=== run
+Satış No  Müşteri    Ürün           Şehir  Teslim Şehri  Adet  Tutar  Kargo  Satış Tarihi
+--------  ---------  -------------  -----  ------------  ----  -----  -----  ------------
+S-03      Tepe Otel  Bahçe koltuğu  Bursa  Bursa           10  2.400    100  22.09.2025
+Satış No  Müşteri    Ürün   Şehir  Teslim Şehri  Adet  Tutar  Kargo  Satış Tarihi
+--------  ---------  -----  -----  ------------  ----  -----  -----  ------------
+S-06      Tepe Otel  Lamba  Bursa  Bursa           20  1.100     30  09.03.2026
+Satış No  Müşteri    Ürün   Şehir  Teslim Şehri  Adet  Tutar  Kargo  Satış Tarihi  Birim Fiyat
+--------  ---------  -----  -----  ------------  ----  -----  -----  ------------  -----------
+S-06      Tepe Otel  Lamba  Bursa  Bursa           20  1.100     30  09.03.2026             55
+
+No file was written and nothing was sent.
