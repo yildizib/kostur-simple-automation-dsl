@@ -32,7 +32,7 @@ class DebugTrace(Trace):
         super().__call__(depth, step, before, after)
         if after is None:
             return
-        if isinstance(step, (ast.Keep, ast.Remove)):
+        if isinstance(step, (ast.Keep, ast.Remove, ast.Pick)):
             self.show(f"     Dropped: {len(before.rows) - len(after.rows)} rows")
         if self.watched is not None:
             self._follow(step, before, after)

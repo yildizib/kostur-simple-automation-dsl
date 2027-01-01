@@ -9,6 +9,7 @@ General rules: [overview.md](overview.md) · Exact behaviour: [spec.md](spec.md)
 | [Call](#call) | gives the result a name | a separate sheet |
 | [Match](#match) | brings columns from another table | VLOOKUP |
 | [Keep](#keep-and-remove) | keeps the rows that satisfy the condition | filter |
+| [Keep highest, first ...](#keep-highest-latest-first) | keeps the highest, newest or first rows, also of each group | top 10 filter, removing duplicates |
 | [Remove](#keep-and-remove) | removes the rows that satisfy the condition | reverse filter |
 | [Fill](#fill) | writes a value into the empty cells of a column | find empty cells and type |
 | [Add](#add) | adds a new column to every row | dragging a formula down |
@@ -81,6 +82,28 @@ Remove Tutar under 100
   To leave them out on purpose and without a notice: `Keep Ödendi is no and Ödendi is not empty`.
 - `and` and `or` may stand on one line; when both are used, parentheses are required. Two `Keep` lines one below the other mean the same as `and`.
 - All conditions: [overview.md](overview.md), section 5.
+
+### Keep highest, latest, first
+
+```
+Keep [<n>] highest <number-column> [per <column>, ...]
+Keep [<n>] latest <date-column> [per <column>, ...]
+Keep first per <column>, ...
+```
+
+```
+Keep highest Tutar per Müşteri
+Keep latest Ödeme Tarihi per Müşteri
+Keep 3 highest Tutar per Şehir
+Keep 10 highest Tutar
+Keep first per E-posta
+```
+
+- `highest` and `lowest` are for numbers, `latest` and `earliest` for dates. Whole rows stay, with all their columns, in the order of the table; no `Sort` is needed.
+- `Keep first per E-posta` leaves one row for each address: the one on top of the table at that moment. This removes repeated rows; to choose which one
+  stays, sort first.
+- If two rows have the same value, the one higher in the table is taken and a notice names both.
+- A row without a value, or without the column after `per`, is left out and a notice names it.
 
 ## Fill
 

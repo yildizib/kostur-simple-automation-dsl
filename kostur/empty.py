@@ -17,8 +17,8 @@ def notice_filtered(step, rows, ctx, keeps):
     """B08 for the rows of a `Keep` or `Remove` whose condition could have gone the other way with a filled cell."""
     for truth, found in _decided(step.condition, rows, ctx).items():
         said, advice = (_KEEP if keeps else _REMOVE)[truth]
-        count = _rows(found.rows) if truth and keeps else _rows(found.rows, was=True)
-        message = f"{said.format(count)} {_are_empty(found.columns)}: {places(found.rows)}."
+        count = count_rows(found.rows) if truth and keeps else count_rows(found.rows, was=True)
+        message = f"{said.format(count)} {are_empty(found.columns)}: {places(found.rows)}."
         if not ctx.report.frames:  # the words of a library are not the words of the task
             message += f" {advice} {written(_flipped(step.condition, truth, found.parts))}"
         ctx.add("B08", message)
@@ -39,7 +39,7 @@ def notice_chosen(step, rows, ctx):
             named.append(row)
             columns.update(passed)
     if named:
-        message = f"'{step.name}' was chosen for {_rows(named)} although {_are_empty(columns)}: {places(named)}."
+        message = f"'{step.name}' was chosen for {count_rows(named)} although {are_empty(columns)}: {places(named)}."
         if not ctx.report.frames:
             tests = " or ".join(f"{c.written} is empty" for c in columns)
             result = "<number>" if isinstance(step.default, Literal) else '"..."'
@@ -57,7 +57,7 @@ def notice_not_calculated(name, value_of, rows, ctx):
             named.append(row)
             columns.update(dict.fromkeys(missing))
     if named:
-        ctx.add("B09", f"'{name}' is empty in {_rows(named)} because {_are_empty(columns)}: {places(named)}.")
+        ctx.add("B09", f"'{name}' is empty in {count_rows(named)} because {are_empty(columns)}: {places(named)}.")
 
 
 def places(rows):
@@ -74,13 +74,13 @@ def places(rows):
     return text + (f" and {more} more" if more > 0 else "")
 
 
-def _rows(rows, was=False):
+def count_rows(rows, was=False):
     if len(rows) == 1:
         return "1 row" + (" was" if was else "")
     return f"{len(rows)} rows" + (" were" if was else "")
 
 
-def _are_empty(columns):
+def are_empty(columns):
     return " or ".join(f"'{c}'" for c in columns) + " is empty"
 
 

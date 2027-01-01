@@ -144,6 +144,15 @@ class Remove(Step):
 
 
 @dataclass(frozen=True)
+class Pick(Step):
+    """`Keep [n] highest <column> [per ...]` and `Keep first per ...`; `column` is None for `first`."""
+    count: int
+    which: str  # "highest" | "lowest" | "latest" | "earliest" | "first"
+    column: Name | None
+    groups: tuple
+
+
+@dataclass(frozen=True)
 class Fill(Step):
     column: Name
     value: Literal

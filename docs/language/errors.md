@@ -43,6 +43,8 @@ The most common ones follow.
 | `'rate' gets the number 0.05 and the text "none". ...` (K303) | numbers and texts in one `Choose` | a number on every line (`0 otherwise`) or quotes on every line |
 | `The column 'Paid' is number, but "0" is text. ...` (K303) | `Fill` with a value of another type | `Fill Paid with 0`; for a text column `"0"` |
 | `'-' cannot be done between date and number: Due Date - 3. For days write: ...` (K305) | the word `days` is missing | `Due Date - 3 days` |
+| `The column 'Due Date' is date; write 'latest' instead of 'highest'.` (K303) | `highest` and `lowest` are for numbers, `latest` and `earliest` for dates | `Keep latest Due Date per Customer` |
+| `Write 'per' instead of 'by': ...` (K203) | `Keep highest Amount by Customer` | `Keep highest Amount per Customer` |
 | `'2 weeks' cannot be written. ...` (K203) | only days can be added to a date | `Due Date + 14 days` |
 | `'month of' needs a date column; ...` (K303) | `month of` or `year of` a text or a number | look whether the dates in the file are real dates |
 | `'Step' is used only in a .lib file.` | a library word in a task | move the definition to a `.lib` file |
@@ -100,4 +102,6 @@ They do not stop the task; they are listed at the end with `!`:
 - `3 rows were left out because 'Paid' is empty: invoices.xlsx rows 4, 7, 9. To keep such rows, write: Keep Paid is no or Paid is empty` (B08). If the rows
   are left out on purpose, say so and the notice goes: `Keep Paid is no and Paid is not empty`
 - `'state' was chosen for 1 row although 'Paid Amount' is empty: ...` (B08): write a first line for them, `"not paid" when Paid Amount is empty`
+- `2 rows were left out because 'Payment Date' is empty: ...` (B08) after `Keep latest Payment Date per Customer`: if that is right, write the shown line first
+- `'Amount' is the same in several rows, so the rows higher in the table were taken. ...` (B10): to choose another one, `Sort` first
 - `'rest' is empty in 2 rows because 'Paid Amount' is empty: ...` (B09): these rows are missing in a later `Total`
