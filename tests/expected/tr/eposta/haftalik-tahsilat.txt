@@ -19,7 +19,7 @@ Steps:
   - The table is saved to the file tahsilat.xlsx.
   - Back to the table 'geciken faturalar'.
   - Only these rows remain: durum is any of acil, uyarı.
-  - For each Müşteri, E-posta, 'Tutar' is totalled; only these columns remain.
+  - For each Müşteri, E-posta, the total of 'Tutar' is written to the column 'Tutar'; only these columns remain.
   - One Email is sent for every row (to: E-posta; subject: "Ödeme hatırlatması"; body: "Sayın {Müşteri}, vadesi 30 günden fazla geçmiş {Tutar} TL borcunuz var."). For the same 'E-posta', at most once in 7 days.
 
 You are asked first: Email
@@ -37,7 +37,7 @@ line  19  Sorted by the column 'gecikme günü', largest first.  → 5 rows
 line  20  The table is saved to the file tahsilat.xlsx.  → 5 rows
 line  23  Back to the table 'geciken faturalar'.  → 5 rows
 line  24  Only these rows remain: durum is any of acil, uyarı.  → 3 rows
-line  25  For each Müşteri, E-posta, 'Tutar' is totalled; only these columns remain.  → 3 rows
+line  25  For each Müşteri, E-posta, the total of 'Tutar' is written to the column 'Tutar'; only these columns remain.  → 3 rows
 line  26  One Email is sent for every row (to: E-posta; subject: "Ödeme hatırlatması"; body: "Sayın {Müşteri}, vadesi 30 günden fazla geçmiş {Tutar} TL borcunuz var."). For the same 'E-posta', at most once in 7 days.  → 2 rows
 
 If it had run:

@@ -29,7 +29,7 @@ def test_e08_t02_c3_no_turkish_letter_is_left_in_the_messages_of_the_core():
 
 BAD = [
     ("Open a.mem\nKeep sehr is Van", "K301"),
-    ("Open a.mem\nTotal ad by sehir", "K303"),
+    ("Open a.mem\nTotal ad by sehir as t", "K303"),
     ("Open a.mem\nFrobnicate x", "K201"),
     ("Open a.mem\nSave as a.mem", "K"),
 ]

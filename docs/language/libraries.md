@@ -32,7 +32,7 @@ Email  once per Fatura No every 7 days
 - One e-mail for **every row** of the table. It needs `Email` in `Use` and `Ask me before Email` at the end.
 - `once per` does not send to the same value a second time; with `every 7 days` it sends again after 7 days. In a scheduled task,
   without this the same person gets an e-mail at every run.
-- If the same value is in two rows, the task stops; first combine them with `Total`.
+- If the same value is in two rows, the task stops; first combine them with `Total ... as ...`.
 - If a field stays empty, the task stops. To skip instead: `Problem E-posta is empty: skip and tell me`.
 
 #### Real sending: `smtp`

@@ -19,7 +19,7 @@ Steps:
   - The table is saved to the file collection.xlsx.
   - Back to the table 'late invoices'.
   - Only these rows remain: status is any of urgent, warning.
-  - For each Customer, E-mail, 'Amount' is totalled; only these columns remain.
+  - For each Customer, E-mail, the total of 'Amount' is written to the column 'Amount'; only these columns remain.
   - One Email is sent for every row (to: E-mail; subject: "Payment reminder"; body: "Dear {Customer}, you have {Amount} USD that is more than 30 days overdue."). For the same 'E-mail', at most once in 7 days.
 
 You are asked first: Email
@@ -37,7 +37,7 @@ line  19  Sorted by the column 'days late', largest first.  → 5 rows
 line  20  The table is saved to the file collection.xlsx.  → 5 rows
 line  23  Back to the table 'late invoices'.  → 5 rows
 line  24  Only these rows remain: status is any of urgent, warning.  → 3 rows
-line  25  For each Customer, E-mail, 'Amount' is totalled; only these columns remain.  → 3 rows
+line  25  For each Customer, E-mail, the total of 'Amount' is written to the column 'Amount'; only these columns remain.  → 3 rows
 line  26  One Email is sent for every row (to: E-mail; subject: "Payment reminder"; body: "Dear {Customer}, you have {Amount} USD that is more than 30 days overdue."). For the same 'E-mail', at most once in 7 days.  → 2 rows
 
 If it had run:

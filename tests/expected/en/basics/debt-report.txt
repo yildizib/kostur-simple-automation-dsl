@@ -9,14 +9,14 @@ It may use: invoices.xlsx, debts.xlsx
 Steps:
   - invoices.xlsx is opened.
   - Only these rows remain: Paid is no.
-  - For each Customer Code, 'Amount' is totalled; only these columns remain.
+  - For each Customer Code, the total of 'Amount' is written to the column 'Amount'; only these columns remain.
   - Sorted by the column 'Amount', largest first.
   - The table is saved to the file debts.xlsx.
 
 === try
 line   7  invoices.xlsx is opened.  → 7 rows
 line   8  Only these rows remain: Paid is no.  → 6 rows
-line   9  For each Customer Code, 'Amount' is totalled; only these columns remain.  → 4 rows
+line   9  For each Customer Code, the total of 'Amount' is written to the column 'Amount'; only these columns remain.  → 4 rows
 line  10  Sorted by the column 'Amount', largest first.  → 4 rows
 line  11  The table is saved to the file debts.xlsx.  → 4 rows
 

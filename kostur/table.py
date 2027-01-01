@@ -18,6 +18,8 @@ class Row:
 
     def place(self):
         """Where the row came from, for messages."""
+        if not self.origin:
+            return "a table without rows"
         found = sorted(self.origin)
         shown = ", ".join(f"{file} row {number}" for file, number in found[:3])
         return shown + (f" and {len(found) - 3} more rows" if len(found) > 3 else "")

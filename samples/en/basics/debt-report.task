@@ -6,6 +6,6 @@ Use      invoices.xlsx, debts.xlsx
 Do
   Open   invoices.xlsx
   Keep   Paid is no
-  Total  Amount by Customer Code
+  Total  Amount by Customer Code as Amount
   Sort   by Amount, highest first
   Save   as debts.xlsx

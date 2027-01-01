@@ -5,5 +5,5 @@ Use      invoices.xlsx
 
 Do
   Open   invoices.xlsx
-  Count  by Paid
+  Count  by Paid as count
   Show

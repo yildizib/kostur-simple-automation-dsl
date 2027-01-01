@@ -21,7 +21,7 @@ Do
   Open   invoices.xlsx
   Keep   Paid is no
   Match  with customers.xlsx by Customer Code
-  Total  Amount by Customer, E-mail
+  Total  Amount by Customer, E-mail as Amount
   Email  once per E-mail
     to       E-mail
     subject  "Your open invoices"

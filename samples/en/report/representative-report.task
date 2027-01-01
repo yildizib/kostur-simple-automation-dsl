@@ -8,7 +8,7 @@ Do
   Keep   Paid is no
   Keep   Due Date before today
   Match  with customers.xlsx by Customer Code
-  Total  Amount by Representative
+  Total  Amount by Representative as Amount
   Sort   by Amount, highest first
   Show
   Save   as representative-report.xlsx

@@ -181,11 +181,20 @@ class Sort(Step):
 class Total(Step):
     column: Name
     groups: tuple
+    name: Name
+
+
+@dataclass(frozen=True)
+class Average(Step):
+    column: Name
+    groups: tuple
+    name: Name
 
 
 @dataclass(frozen=True)
 class Count(Step):
     groups: tuple
+    name: Name
 
 
 @dataclass(frozen=True)

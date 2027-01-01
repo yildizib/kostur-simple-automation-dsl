@@ -130,7 +130,7 @@ def test_e09_t05_c3_sorting_by_them_follows_the_calendar(unit):
 
 def test_e09_t05_c3_rows_are_grouped_by_them():
     table = ["day|amount", "31.12.2026|1", "01.12.2026|2", "01.12.2027|4"]
-    steps = "Add m: month of day\nTotal amount by m"
+    steps = "Add m: month of day\nTotal amount by m as amount"
     assert world(table).table(task(f"Open a.mem\n{steps}", "mem"))[1] == [("2026-12", D(3)), ("2027-12", D(4))]
 
 

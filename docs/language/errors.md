@@ -19,7 +19,7 @@ The most common ones follow.
 | `The file type .xlsx is not known. Write 'Import excel'.` | no library for the file type | add it to the `Import` line |
 | `The When line is not understood: ...` | the time does not fit one of the four patterns | write one of the patterns in the message, for example `every Monday at 09:00` |
 | `The step 'Email' is missing fields: subject.` | a field is not written | add the missing field below the step |
-| `It is written like this: Total <column> by <column>` | a line that does not fit the pattern | use the pattern shown |
+| `It is written like this: Total <column> by <column>, ... as <new-column> ...` | a line that does not fit the pattern | use the pattern shown |
 | `There is no column 'X'.` | the name is wrong, or the column was dropped after `Total` | get the name with `kostur columns`; add it to the `by` list |
 | `The column 'X' is date; 'over' is used only on a number column.` | wrong operator or value | `before`/`after` for dates, `over`/`under` for numbers |
 | `The column 'X' has values of different types: ...` | a number and a text together in Excel | fix the named line in Excel |
@@ -44,6 +44,8 @@ The most common ones follow.
 | `The column 'Paid' is number, but "0" is text. ...` (K303) | `Fill` with a value of another type | `Fill Paid with 0`; for a text column `"0"` |
 | `'-' cannot be done between date and number: Due Date - 3. For days write: ...` (K305) | the word `days` is missing | `Due Date - 3 days` |
 | `The column 'Due Date' is date; write 'latest' instead of 'highest'.` (K303) | `highest` and `lowest` are for numbers, `latest` and `earliest` for dates | `Keep latest Due Date per Customer` |
+| `The result needs a name: Total Amount by City as Amount` (K203) | `Total`, `Average` or `Count` without `as` | use the line in the message; the name after `as` is yours to choose |
+| `'as' comes last: ...` (K203) | `Total Amount as Debt by City` | use the line in the message |
 | `Write 'per' instead of 'by': ...` (K203) | `Keep highest Amount by Customer` | `Keep highest Amount per Customer` |
 | `'2 weeks' cannot be written. ...` (K203) | only days can be added to a date | `Due Date + 14 days` |
 | `'month of' needs a date column; ...` (K303) | `month of` or `year of` a text or a number | look whether the dates in the file are real dates |
@@ -66,7 +68,7 @@ These depend on the data. The task stops before any file is written or any e-mai
 | Message | Fix |
 |---|---|
 | `The value M2 of 'Müşteri Kodu' is in more than one row: customers.xlsx row 3, customers.xlsx row 9.` | fix the duplicate record in Excel |
-| `The value Demir Ltd of 'Müşteri' is in two rows (...). Join them into one row first: ...` (`once per`) | first combine with `Total ... by Müşteri, E-posta` |
+| `The value Demir Ltd of 'Müşteri' is in two rows (...). Join them into one row first: ...` (`once per`) | first combine with `Total ... by Müşteri, E-posta as ...` |
 | `The field 'to' is empty because 'E-posta' is empty (customers.xlsx row 7). To skip it: ...` | `Problem E-posta is empty: skip and tell me` |
 | `invoices.xlsx has an Excel error in cell D17: #N/A` | fix the cell in Excel |
 | `Division by zero: Total / Count (stock.xlsx row 17).` | first `Remove <column> is 0` |
@@ -105,3 +107,4 @@ They do not stop the task; they are listed at the end with `!`:
 - `2 rows were left out because 'Payment Date' is empty: ...` (B08) after `Keep latest Payment Date per Customer`: if that is right, write the shown line first
 - `'Amount' is the same in several rows, so the rows higher in the table were taken. ...` (B10): to choose another one, `Sort` first
 - `'rest' is empty in 2 rows because 'Paid Amount' is empty: ...` (B09): these rows are missing in a later `Total`
+- `2 rows were left out of the total 'Debt' because 'Amount' is empty: ...` (B11) after `Total` or `Average`: if an empty cell means 0, write the shown `Fill` line first

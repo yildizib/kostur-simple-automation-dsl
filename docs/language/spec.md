@@ -155,7 +155,7 @@ effect        = step-word | "Save" ;
 problem       = "Problem" , column , "is empty: skip and tell me" ;
 
 step          = open | call | match | keep | pick | remove | fill | add | choose
-              | sort | total | count | show | save | only | word ;
+              | sort | total | average | count | show | save | only | word ;
 
 open          = "Open" , table ;
 call          = "Call" , "it" , given-name ;
@@ -170,8 +170,9 @@ choose        = "Choose" , column , { case } , default ;
 case          = ( string | number ) , "when" , condition ;            (* number: form 4 of 3.4 *)
 default       = ( string | number ) , "otherwise" ;
 sort          = "Sort" , "by" , column , [ "," , "highest first" ] ;
-total         = "Total" , column , "by" , columns ;
-count         = "Count" , "by" , columns ;
+total         = "Total" , column , [ "by" , columns ] , "as" , column ;
+average       = "Average" , column , [ "by" , columns ] , "as" , column ;
+count         = "Count" , [ "by" , columns ] , "as" , column ;
 join          = "Join" , column , "by" , columns ;
 show          = "Show" ;
 save          = "Save" , "as" , file ;
@@ -244,7 +245,8 @@ Match(source: TableRef, key)    Keep(condition)        Remove(condition)
 Pick(count: int, which: highest | lowest | latest | earliest | first, column: column?, groups)
 Fill(column, value: Literal)    Add(name, value: Expr)
 Choose(name, cases: [(Template | Literal, Condition)], default: Template | Literal)
-Sort(column, descending: bool)  Total(column, groups)  Count(groups)
+Sort(column, descending: bool)
+Total(column, groups, name)     Average(column, groups, name)     Count(groups, name)
 Join(column, groups)
 Show()                          Save(file)             Only(columns)
 Word(name, args: [Arg], once_per: column?, every_days: int?)
@@ -357,7 +359,8 @@ So with `tr`, `1.250` is one thousand two hundred and fifty, while `0.250` and `
 ### 7.4 Row identity
 
 Every row carries the file it came from and the set of its real row numbers there. Filtering and sorting keep the identity, `Total`,
-`Count` and `Join` merge the identities of a group, `Match` keeps the left row's identity. Error messages and `debug --watch` use it. Tasks cannot access it.
+`Average`, `Count` and `Join` merge the identities of a group (none for the one row of a table without rows), `Match` keeps the left row's identity.
+Error messages and `debug --watch` use it. Tasks cannot access it.
 
 ## 8. Conditions
 
@@ -415,6 +418,7 @@ An empty cell *decided* about a row if the condition gives one result with every
   notice about a column for which the true condition itself says `is empty`.
 - `Keep highest ...` and its relatives (11.16) give B08 for the rows without a value or a group.
 - `Add` and `Choose` give B09 for the rows where a calculation, `month of`, `year of` or a text with `{ }` is Empty because a column in it is Empty.
+- `Total` and `Average` (11.8) give B11 for the rows whose cell is Empty.
 - A notice names the first 5 rows with file and row number, and how many more there are.
 
 ## 9. Expressions and templates
@@ -536,16 +540,26 @@ Notation: `S` input schema, `T` input table.
   `a b c ç d e f g ğ h ı i j k l m n o ö p q r s ş t u ü v w x y z`. Here `I` lowercases to `ı` and `İ` to `i`.
   Digits come before letters; other characters come first, in Unicode order.
 
-### 11.8 Total
+### 11.8 Total, Average
 
-- **Check:** the summed column is Number or `empty` (K303, K304). It cannot be among the groups, and groups cannot repeat (K308).
-- **Schema:** the groups in written order + (summed column, Number).
-- **Result:** one row per distinct group value, in order of first appearance. Empty cells are not added; if all are Empty the total is 0.
+`Total <column> by <column>, ... as <new-column>`, `Average ...` in the same way. Without `by` the whole table is one group.
+
+- **Check:** the column is Number or `empty` (K303, K304). It cannot be among the groups, and groups cannot repeat (K308).
+  The new name cannot be among the groups (K308); it may be the name of the column itself or of any other column, because those are gone after the step.
+- A line without `as`, or with nothing after it, is K203, and the message shows the complete line: `Total Tutar by Müşteri as Tutar`. So is a `by` after `as`.
+- **Schema:** the groups in written order + (new name, Number).
+- **Result:** one row per distinct group value, in order of first appearance. Without `by` always one row, also for a table without rows.
+- Empty cells are left out: B11 names their rows (8.5). `Total` of a group without any number is 0, `Average` is Empty.
+  `Average` is the total divided by the number of cells that are not Empty.
 - Group equality is exact in type and value. Empty forms its own group.
 
 ### 11.9 Count
 
-- **Check:** the groups exist and do not repeat, and `count` is not among them (K308). **Schema:** groups + (`count`, Number). **Result:** the number of rows per group.
+`Count by <column>, ... as <new-column>`. Without `by` the whole table is one group.
+
+- **Check:** the groups exist and do not repeat, and the new name is not among them (K308). A missing name is K203 as in 11.8: `Count by Şehir as count`.
+- **Schema:** groups + (new name, Number).
+- **Result:** the number of rows per group, whether their cells are Empty or not. Without `by` always one row; 0 for a table without rows.
 
 ### 11.10 Show
 
@@ -813,6 +827,7 @@ contain the line, the offending text and, where there is one, the fix.
 | B08 | an empty cell decided whether a row stays, or which text it gets |
 | B09 | a value could not be calculated because of an empty cell |
 | B10 | rows with the same value, the one higher in the table was taken |
+| B11 | an empty cell was left out of a total or an average |
 
 ## 16. Libraries
 
@@ -1019,6 +1034,13 @@ With the `tr` format; 17.6 has the same for `en-us`.
 | `Keep Tarih in next 7 days` on 1 January 2027 | 1-7 January 2027 |
 | column `001, 002, 123`, `Keep Kod is 123` | one row |
 | text `=1+1`, `Save` to xlsx | the cell is text |
+| `Tutar` 10, Empty, 20 for one customer, `Total Tutar by Müşteri as Borç` | `Borç` 30, B11 |
+| the same with `Average Tutar by Müşteri as Ortalama` | 15, B11 |
+| the same with `Count by Müşteri as Adet` | 3, no notice |
+| `Total Ödenen by Müşteri as Ödenen`, all cells of a customer Empty | 0, B11; with `Average` Empty, B11 |
+| a table without rows, `Total Tutar as Toplam`; `Average Tutar as Ortalama`; `Count as Adet` | one row: 0; Empty; 0 |
+| `Total Tutar by Müşteri` | K203, `Total Tutar by Müşteri as Tutar` is shown |
+| `Total Tutar by Müşteri as Müşteri` | K308 |
 | using a column dropped by `Total` | K301 |
 | `Join` of a column with two lines per customer | one row per customer, the values on separate lines |
 | `Join` of a column whose cells are all Empty | Empty |

@@ -66,7 +66,7 @@ Out of scope: Choosing by two columns at once.
 Documents: `docs/language/spec.md`, `docs/language/verbs.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `samples/`
 
 ## T07 named-totals
-status: planned | issue: | branch: | pr: | depends: T06
+status: in_progress | issue: github#69 | branch: feature/E09-T07-named-totals | pr: | depends: T06
 Goal: The result of a total, an average or a count has the name that the person gives it.
 - [ ] E09-T07-C1: `Total`, `Average` and `Count` need `as <new-column>`; without it the message shows the complete line to write.
 - [ ] E09-T07-C2: Without `by` the whole table gives one row, also for an empty table.

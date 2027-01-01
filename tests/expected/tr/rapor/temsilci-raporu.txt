@@ -11,7 +11,7 @@ Steps:
   - Only these rows remain: Ödendi is hayır.
   - Only these rows remain: Vade Tarihi is before today.
   - The information of the row with the same 'Müşteri Kodu' is added from müşteriler.xlsx.
-  - For each Temsilci, 'Tutar' is totalled; only these columns remain.
+  - For each Temsilci, the total of 'Tutar' is written to the column 'Tutar'; only these columns remain.
   - Sorted by the column 'Tutar', largest first.
   - The table is shown on the screen.
   - The table is saved to the file temsilci-raporu.xlsx.
@@ -21,7 +21,7 @@ line   7  faturalar.xlsx is opened.  → 7 rows
 line   8  Only these rows remain: Ödendi is hayır.  → 6 rows
 line   9  Only these rows remain: Vade Tarihi is before today.  → 5 rows
 line  10  The information of the row with the same 'Müşteri Kodu' is added from müşteriler.xlsx.  → 5 rows
-line  11  For each Temsilci, 'Tutar' is totalled; only these columns remain.  → 3 rows
+line  11  For each Temsilci, the total of 'Tutar' is written to the column 'Tutar'; only these columns remain.  → 3 rows
 line  12  Sorted by the column 'Tutar', largest first.  → 3 rows
 Temsilci      Tutar
 --------  ---------

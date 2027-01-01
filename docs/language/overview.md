@@ -151,6 +151,7 @@ Written in `Add`.
   plus or minus `<n> days` gives a date: `Vade - 3 days`.
 - `month of Vade` gives `2027-03`, `year of Vade` gives `2027`.
 - If one of the values is empty, the result is empty; it does not count as zero. If an empty cell means zero, write `Fill Ödenen with 0` first.
+- `Total` and `Average` leave empty cells out, and the result has a notice with their rows. `Count` counts rows, with empty cells or without.
 - In a text with `{Column}`, if that column is empty, the whole text is empty.
 - Division by zero stops the task.
 

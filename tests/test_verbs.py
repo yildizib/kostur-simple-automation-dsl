@@ -69,8 +69,8 @@ def test_match_repeated_key():
 
 def test_total_and_count():
     world = World({"a.mem": ["g|n|z", "x|1|a", "y||a", "x|2|b", "|5|a"]})
-    assert world.table(task("Open a.mem\nTotal n by g")) == (("g", "n"), [("x", D(3)), ("y", D(0)), (None, D(5))])
-    assert world.table(task("Open a.mem\nCount by g")) == (("g", "count"), [("x", D(2)), ("y", D(1)), (None, D(1))])
+    assert world.table(task("Open a.mem\nTotal n by g as n")) == (("g", "n"), [("x", D(3)), ("y", D(0)), (None, D(5))])
+    assert world.table(task("Open a.mem\nCount by g as count")) == (("g", "count"), [("x", D(2)), ("y", D(1)), (None, D(1))])
 
 
 def test_named_table_survives_later_steps(world):
@@ -84,9 +84,9 @@ def test_a_file_is_read_once(world):
 
 @pytest.mark.parametrize("steps, code", [
     ("Keep yok is 1", "K301"), ("Open hiç", "K302"), ("Keep tutar is Ali", "K303"), ("Keep ad over 5", "K303"),
-    ("Total ad by şehir", "K303"), ("Add x: ad * 2", "K305"), ("Add x: gün + gün", "K305"),
+    ("Total ad by şehir as t", "K303"), ("Add x: ad * 2", "K305"), ("Add x: gün + gün", "K305"),
     ("Call it p\nCall it p", "K306"), ("Add ad: tutar", "K307"), ('Choose ad\n  "x" otherwise', "K307"),
-    ("Only ad, ad", "K308"), ("Total tutar by tutar", "K308"), ("Total tutar by ad\nKeep şehir is empty", "K301"),
+    ("Only ad, ad", "K308"), ("Total tutar by tutar as t", "K308"), ("Total tutar by ad as tutar\nKeep şehir is empty", "K301"),
     ("Only ad\nKeep tutar over 1", "K301"),
 ])
 def test_check_errors(world, steps, code):
@@ -95,7 +95,7 @@ def test_check_errors(world, steps, code):
 
 def test_mixed_column():
     world = World({"a.mem": ["t|x", "5|a", "beş|b"]})
-    for steps in ("Keep t is 5", "Sort by t", "Total t by x", "Add y: t * 2"):
+    for steps in ("Keep t is 5", "Sort by t", "Total t by x as t", "Add y: t * 2"):
         assert "K304" in world.codes(task("Open a.mem\n" + steps)), steps
     assert world.table(task('Open a.mem\nAdd y: "{t}"\nOnly y'))[1] == [("5",), ("beş",)]
 

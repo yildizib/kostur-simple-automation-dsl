@@ -9,14 +9,14 @@ It may use: faturalar.xlsx, borçlar.xlsx
 Steps:
   - faturalar.xlsx is opened.
   - Only these rows remain: Ödendi is hayır.
-  - For each Müşteri Kodu, 'Tutar' is totalled; only these columns remain.
+  - For each Müşteri Kodu, the total of 'Tutar' is written to the column 'Tutar'; only these columns remain.
   - Sorted by the column 'Tutar', largest first.
   - The table is saved to the file borçlar.xlsx.
 
 === try
 line   7  faturalar.xlsx is opened.  → 7 rows
 line   8  Only these rows remain: Ödendi is hayır.  → 6 rows
-line   9  For each Müşteri Kodu, 'Tutar' is totalled; only these columns remain.  → 4 rows
+line   9  For each Müşteri Kodu, the total of 'Tutar' is written to the column 'Tutar'; only these columns remain.  → 4 rows
 line  10  Sorted by the column 'Tutar', largest first.  → 4 rows
 line  11  The table is saved to the file borçlar.xlsx.  → 4 rows
 

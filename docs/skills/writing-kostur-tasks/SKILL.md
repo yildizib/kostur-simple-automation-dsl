@@ -49,7 +49,7 @@ Do
 
   Open   geciken faturalar
   Keep   durum is any of acil, uyarı
-  Total  Tutar by Müşteri, E-posta
+  Total  Tutar by Müşteri, E-posta as Tutar
   Email  once per E-posta every 7 days
     to       E-posta
     subject  "Ödeme hatırlatması"
@@ -78,8 +78,9 @@ The only pattern for `Problem` is the one in the template. The `When` patterns a
 | `Add <new-column>: <expression \| "template">` | the name of an existing column cannot be used. Row amount: `Add tutar: Adet * Birim Fiyat` |
 | `Choose <new-column>` + option lines | the first match wins; `otherwise` is last and required. Every line gives a text in quotes, or every line gives a number without quotes for calculating: `0.05 when Tutar over 10000`, `0 otherwise`; a rate of 5% is `0.05` |
 | `Sort by <column>[, highest first]` | if not written, small to large, old to new; empty ones last |
-| `Total <column> by <column>, ...` | only the `by` columns and the total remain; rows with an empty `by` value also form a group |
-| `Count by <column>, ...` | only the `by` columns and `count` remain |
+| `Total <column> [by <column>, ...] as <new-column>` | only the `by` columns and the total remain; rows with an empty `by` value also form a group. `as` is required and comes last; the name may be that of the totalled column, `Total Tutar by Müşteri as Tutar`, but not one of the `by` columns. Without `by` one row for the whole table |
+| `Average <column> [by <column>, ...] as <new-column>` | the same for the average. Empty cells are left out, they are not 0 (B11); if the person says they mean 0, `Fill` first |
+| `Count [by <column>, ...] as <new-column>` | the number of rows, empty cells or not |
 | `Join <column> by <column>, ...` | only the `by` columns and the joined text remain; all items of a customer in one e-mail (one per line) |
 | `Show` | writes to the screen |
 | `Save as <file>` | `.xlsx` / `.csv`; cannot write to a file that is read |
@@ -117,17 +118,16 @@ A pattern is always in quotes. Fields written by hand, such as a telephone numbe
 **`once per`:** A unique column decides who the person is, not the name (`E-posta`, customer code); two people can have the same name. Without `every`, nothing is ever sent to the same value
 **again**. It takes a single column; for cases like "once for the same dues" first make a key: `Add aidat: "{Daire} {Son Ödeme}"`.
 
-**Average:** there is no ready verb; it is calculated from the total and the count:
+**Two results for the same groups:** each one makes its own table; name the first and bring it in with `Match`:
 
 ```
   Open   odemeler.xlsx
-  Count  by Öğrenci No
+  Count  by Öğrenci No as ödeme sayısı
   Call   it adetler
 
   Open   odemeler.xlsx
-  Total  Tutar by Öğrenci No
+  Average Tutar by Öğrenci No as ortalama ödeme
   Match  with adetler by Öğrenci No
-  Add    ortalama: Tutar / count
 ```
 
 **Dropping duplicate rows:** `Keep first per E-posta`, or with several columns `Keep first per Ad, Telefon`. A row with an empty cell in one of these columns is left out
@@ -175,7 +175,7 @@ driver; do not invent the name of a driver that does not exist, tell the person 
 - Number: `1250.50`. A decimal point, no thousands separator.
 - Calculation: `+ - * /` and parentheses, with a space on both sides. `date - date` gives the number of days; `Vade - 3 days` gives a date (the word `days`, a fixed whole number;
   two weeks are `14 days`, there are no months).
-- Per month or year: first `Add ay: month of Tarih` (`2027-03`) or `Add yıl: year of Tarih` (`2027`), then `Total Tutar by ay`. Both are text. Only in `Add`, not in a condition or after `by`.
+- Per month or year: first `Add ay: month of Tarih` (`2027-03`) or `Add yıl: year of Tarih` (`2027`), then `Total Tutar by ay as Tutar`. Both are text. Only in `Add`, not in a condition or after `by`.
 - Text: `"Sayın {Müşteri}"`; `""` for a quote, `\n` for a new line.
 - A column whose name contains `by`, `to`, `is`, `and`, `or`, `in`, `at`, `as`, `per`, `from`, `until`, a comma or a colon: `[Paid by]`, `[Check in]`. Names with parentheses in a condition or calculation too: `[Tutar (TL)]`.
 - A value with a comma, a parenthesis, `and`, `or` or an operator goes in quotes: `Ünvan is "Ak ve Oğlu (Van)"`.
@@ -201,8 +201,8 @@ The check command cannot catch these, because the task runs without an error:
 
 ## When the language has no equivalent
 
-Loops, variables, `If`, largest/smallest, "last month", attachments, moving files, reading PDF and web requests
+Loops, variables, `If`, "last quarter", attachments, moving files, reading PDF and web requests
 do not exist. If such a request comes, tell the person the missing part and write the remaining
-part. If nothing remains, do not produce another result under the name of the requested file; ask the person first. For "last month" two fixed dates can be used; say that they must be changed every month.
+part. If nothing remains, do not produce another result under the name of the requested file; ask the person first. For "last quarter" two fixed dates can be used; say that they must be changed every quarter.
 
 Instead of growing a long job in one file, split it into small tasks.
