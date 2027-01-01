@@ -90,13 +90,14 @@ def _compute(host, path, make_trace):
 
 
 def _rehearse(path, make_trace):
-    compiled, ctx, trace = _compute(installed_host(path.parent), path, make_trace)
+    host = installed_host(path.parent)
+    compiled, ctx, trace = _compute(host, path, make_trace)
     if isinstance(trace, DebugTrace):
         trace.finish()
     if ctx is None:
         return 1
     print("\nIf it had run:")
-    print(describe_effects(ctx.effects))
+    print(describe_effects(ctx.effects, host.env))
     if compiled.report.found:
         print("\nNotices:")
         _print_report(compiled.report)

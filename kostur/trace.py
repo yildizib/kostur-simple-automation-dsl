@@ -2,6 +2,7 @@
 from . import ast
 from .effects import SaveEffect
 from .explain import sentence
+from .outputs import note
 from .table import format_table
 from .values import fold, render
 
@@ -61,11 +62,12 @@ class DebugTrace(Trace):
             self.show(f"The followed value was found in no row: {self.watched}")
 
 
-def describe_effects(effects):
-    """Lines for the queued effects, as `try` shows them."""
+def describe_effects(effects, env):
+    """Lines for the queued effects, as `try` shows them. `env` tells whether an old file is there."""
     lines = []
     for effect in effects:
-        lines.append(f"- {effect.title()}")
+        old = note(effect, env) if isinstance(effect, SaveEffect) else ""
+        lines.append(f"- {effect.title()}{'.' if old else ''}{old}")
         if not isinstance(effect, SaveEffect):
             for message in effect.messages:
                 lines += [f"    {name}: {value}" for name, value in message.fields.items()] + [""]

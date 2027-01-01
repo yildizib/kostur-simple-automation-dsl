@@ -34,7 +34,8 @@ def test_e10_t01_c1_the_role_is_in_the_tree_also_with_turkish_names():
 
 
 @pytest.mark.parametrize("entry, part", [
-    ("a.mem as source", "<file> as input or <file> as output"), ("a.mem as Input", "<file> as input"), ("a.mem as", "<file> as input"),
+    ("a.mem as source", "<file> as input, <file> as output or <file> as output replacing old"),
+    ("a.mem as Input", "<file> as input"), ("a.mem as", "<file> as input"),
     ("as input", "<file> as input"), ("sales as of May.mem", "in square brackets"), ("Email as output", "write only Email")])
 def test_e10_t01_c1_another_role_is_refused_with_the_right_spelling(entry, part):
     found, faults = uses(f"Use  {entry}")
@@ -98,10 +99,12 @@ def told(use, steps=STEPS):
     return explain(World(TABLES).check(task(steps, use=use), with_data=False).program, date(2026, 12, 31)).splitlines()
 
 
-@pytest.mark.parametrize("use", ["a.mem, b.mem, out.mem", "a.mem as input, b.mem as input, out.mem as output"])
-def test_e10_t01_c4_explain_says_what_is_read_and_what_is_written(use):
+@pytest.mark.parametrize("use, old", [
+    ("a.mem, b.mem, out.mem", []),
+    ("a.mem as input, b.mem as input, out.mem as output", ["An old file moves to the folder 'old': out.mem"])])
+def test_e10_t01_c4_explain_says_what_is_read_and_what_is_written(use, old):
     lines = told(use)
-    assert lines[2:5] == ["It may read: a.mem, b.mem", "It may write: out.mem", ""]
+    assert lines[2:5 + len(old)] == ["It may read: a.mem, b.mem", "It may write: out.mem", *old, ""]
 
 
 def test_e10_t01_c4_explain_names_a_file_that_no_step_uses_and_a_task_without_use():

@@ -98,8 +98,8 @@ class _Rules:
     def _roles(self, reads, saves):
         for use in self.task.uses:
             first = self.roles.get(self.identity(use.name)) if use.role else None
-            if first and first.role != use.role:
-                self.report.add(use.line, "K316", f"{use.name} is both input and output on the Use line. Write it once, with one role.")
+            if first and (first.role, first.replacing) != (use.role, use.replacing):
+                self.report.add(use.line, "K316", f"{use.name} has two different roles on the Use line. Write it once, with one role.")
         for role, steps, what in (("output", reads, "opened"), ("input", saves, "written")):
             for file, step, frames in steps:
                 use = self.roles.get(self.identity(file))

@@ -1,7 +1,7 @@
 Maskeli müşteri listesi
 
 Import   excel, masking, tr
-Use      müşteriler.xlsx, paylasim.xlsx
+Use      müşteriler.xlsx as input, paylasim.xlsx as output replacing old
 
 Do
   Open   müşteriler.xlsx

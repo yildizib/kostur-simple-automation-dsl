@@ -150,7 +150,7 @@ day-name      = "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Sa
 day           = 1 .. 28 ;
 time          = hour , ":" , minute ;
 use           = "Use" , resource , { "," , resource } ;
-resource      = step-word | file , [ "as" , ( "input" | "output" ) ] ;
+resource      = step-word | file , [ "as" , ( "input" | "output" , [ "replacing old" ] ) ] ;
 do            = "Do" , step , { step } ;
 ask-me        = "Ask me" , "before" , effect , { "," , effect } ;
 effect        = step-word | "Save" ;
@@ -486,7 +486,7 @@ These rules apply **after** `Step` bodies are expanded: everything a library rea
 `Use` and `Ask me` lines. A library cannot grant permission.
 
 The role of a file in `Use` is optional: none, some or all files may have one. `as input` says that the file is only read, `as output` that it is only written.
-A file without a role may be either.
+A file without a role may be either. `as output` is also the permission to write without a question (12.2), and says what becomes of an older file (12.3).
 
 Files are compared by absolute path with symbolic links resolved. On a case-insensitive file system `Rapor.xlsx` and `rapor.xlsx` are the same file.
 
@@ -647,7 +647,7 @@ A `Word` node is bound to the `Step` definition with its name.
 ### 12.2 Approval
 
 - Asked immediately before each effect, naming its kind and number of records. Only `y` or `yes` approves.
-- Sending always asks. `Save` asks if it is named in `Ask me` or the target file already exists.
+- Sending always asks. `Save` asks if it is named in `Ask me`, or if the target file already exists and is not `as output`.
 - Without a terminal the answer is no. A refused effect is skipped with notice B06; later effects continue.
 - A send step with no remaining records does not ask.
 - The question says whether the step writes drafts or really sends and, for real sending, the note of the driver's session (16.6), such as server and sender.
@@ -655,7 +655,19 @@ A `Word` node is bound to the `Step` definition with its name.
 
 ### 12.3 Save
 
-- The `write` driver writes to a temporary path in the same folder; the core then renames it. No partial file is left behind.
+- The `write` driver makes the whole file first; the core writes it to a temporary path in the same folder and then renames it. No partial file is left behind.
+- If the target exists, its role in `Use` decides:
+
+  | In `Use` | The old file |
+  |---|---|
+  | `<file> as output` | moves to the subfolder `old` next to it: `old/<name> <YYYY.MM.DD>.<ext>`, with the day it was last written |
+  | `<file> as output replacing old` | is replaced, no copy is kept |
+  | `<file>` | is replaced after the question of 12.2, no copy is kept |
+
+  If that name is taken, the copy is `<name> <YYYY.MM.DD> (2).<ext>`, then `(3)` and so on. An old copy is never written over and never deleted.
+- The old file gets its name in `old` first, and then the new file takes its place in one step. So the old result is complete at every moment, under its own name or in `old`.
+  If the copy or the writing fails, it is K503, the old file keeps its name, no copy stays in `old`, and the message says where the old result is.
+- `try`, `debug`, the question and the approval screen say what will become of an old file; `explain` says it for every file `as output`.
 - The driver receives typed values. Text is never written as a formula, even if it starts with `=`.
 - If writing or sending fails, K503 (the file may be open in Excel); the remaining effects are not applied and the completed ones are listed.
 - If the receiving side rejects just one record, the driver reports B04: that record is skipped, is not written to the history, and sending continues.
@@ -669,7 +681,7 @@ A task can be prepared while nobody is there and approved later.
 - Compute runs as in 12.1. Then, in queue order: a `Save` that would not ask (12.2) is written; every other effect **waits**. Nothing is asked,
   nothing is sent, `prepare` (16.6) is not called and the send history does not change. A send step without records does not wait.
 - What waits is stored complete: for a send step the word, driver name, identity, `every n days`, and for each record its fields, key and origin; for a `Save`
-  the file name, row count and the bytes to write. Approval therefore applies what was computed, even if the data files have changed since.
+  the file name, row count, what becomes of an old file (12.3) and the bytes to write. Approval therefore applies what was computed, even if the data files have changed since.
 - The file is `.kostur/pending/<task file name>.json`. It also holds the date, the notices and the **digest**: SHA-256 over the task file and the `lib/`
   files it loaded. It is written on every preparation and **replaces** the previous one, even if nothing waits or the preparation failed; a failure is stored
   with its messages.

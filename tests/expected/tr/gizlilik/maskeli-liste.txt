@@ -6,6 +6,7 @@ Maskeli müşteri listesi
 
 It may read: müşteriler.xlsx
 It may write: paylasim.xlsx
+An old file is replaced, no copy is kept: paylasim.xlsx
 
 Steps:
   - müşteriler.xlsx is opened.

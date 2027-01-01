@@ -1,5 +1,6 @@
 """The only door to files, clock and terminal (spec 0)."""
 import os
+import shutil
 import sys
 import tempfile
 from datetime import date
@@ -20,6 +21,7 @@ class MemoryEnvironment:
 
     def __init__(self, files=None, today=date(2026, 12, 31), answers=()):
         self.files, self._today, self.answers = dict(files or {}), today, list(answers)
+        self.days = {}  # path -> the day it was written, if not today
         self.asked, self.shown = [], []
         self.taken = False  # a test sets this to play another kostur
 
@@ -47,6 +49,20 @@ class MemoryEnvironment:
 
     def write_bytes(self, path, data):
         self.files[path] = data
+        self.days.pop(path, None)
+
+    def written_on(self, path):
+        return self.days.get(path, self._today)
+
+    def add_copy(self, path, copy):
+        """Gives the file a second name. False, and nothing is done, if that name is taken."""
+        if copy in self.files:
+            return False
+        self.files[copy], self.days[copy] = self.files[path], self.written_on(path)
+        return True
+
+    def remove(self, path):
+        del self.files[path]
 
     def show(self, text):
         self.shown.append(text)
@@ -119,6 +135,33 @@ class LocalEnvironment:
         except BaseException:
             os.unlink(temporary)
             raise
+
+    def written_on(self, path):
+        return date.fromtimestamp((self.folder / path).stat().st_mtime)
+
+    def add_copy(self, path, copy):
+        """Gives the file a second name in one step. False, and nothing is done, if that name is taken."""
+        source, target = os.path.realpath(self.folder / path), self.folder / copy
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if os.path.lexists(target):
+            return False
+        try:
+            os.link(source, target)
+        except FileExistsError:
+            return False
+        except OSError:  # a disk without second names, such as a USB stick: a whole copy, then its name
+            handle, temporary = tempfile.mkstemp(dir=target.parent, prefix=".kostur-")
+            os.close(handle)
+            try:
+                shutil.copy2(source, temporary)
+                os.rename(temporary, target)
+            except BaseException:
+                os.unlink(temporary)
+                raise
+        return True
+
+    def remove(self, path):
+        (self.folder / path).unlink()
 
     def show(self, text):
         print(text)

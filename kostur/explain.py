@@ -27,7 +27,8 @@ def _uses(program):
     steps = [step for step, _ in walk(program.steps)]
     read = {s.source.name for s in steps if isinstance(s, (ast.Open, ast.Match)) and s.source.kind == "file"}
     written = {s.file for s in steps if isinstance(s, ast.Save)}
-    kinds = {"It may read": [], "It may write": [], "It may send with": [], "Not used by any step": []}
+    kinds = {"It may read": [], "It may write": [], "An old file moves to the folder 'old'": [],
+             "An old file is replaced, no copy is kept": [], "It may send with": [], "Not used by any step": []}
     for use in program.task.uses:
         if use.kind == "step":
             kinds["It may send with"].append(use.name)
@@ -36,6 +37,8 @@ def _uses(program):
                   if use.name in files or use.role == role]
         for place in places or ["Not used by any step"]:
             kinds[place].append(use.name)
+        if use.role == "output":
+            kinds["An old file is replaced, no copy is kept" if use.replacing else "An old file moves to the folder 'old'"].append(use.name)
     return [f"{kind}: {', '.join(names)}" for kind, names in kinds.items() if names] or ["It may use no file and no sending."]
 
 

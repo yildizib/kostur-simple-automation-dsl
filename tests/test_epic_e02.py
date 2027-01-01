@@ -15,18 +15,19 @@ from tests.spec_tables import ROOT
 # E08 translated the messages (T01-T05) and the sample names (T06), and T11 moved the English set to `en/` with English data;
 # the hashes were renewed after reading the diff. E09 changed the sentence of one condition in weekly-collection (T01)
 # and the sentences about `Total` and `Count`, which now name the new column (T07); the numbers are the same (test_named_totals.py).
-# E10 tells in `explain` which files are read and which are written (T01); nothing else in these files changed.
+# E10 tells in `explain` which files are read and which are written (T01), and what becomes of an
+# old result (T02); nothing else in these files changed.
 RESULTS_OF_0_1_0 = {
     "region/us-orders.txt": "9d9765c1a6f0cf7e",
     "email/real-sending.txt": "38a1e04b2177688c",
-    "email/weekly-collection.txt": "1a1e1d492424c7ab",
+    "email/weekly-collection.txt": "05f355687f44284a",
     "email/reminder.txt": "ba88ced18d3fecae",
-    "privacy/masked-list.txt": "d34f3ba0c44359a6",
+    "privacy/masked-list.txt": "825a08e98de94545",
     "privacy/hide-phone.txt": "51afa45916afa3f2",
     "library/very-late.txt": "8306f1c0f3a96df8",
     "library/summary-list.txt": "c7bf75a0d1f0b368",
     "report/urgency.txt": "e8f0142bea43dbda",
-    "report/representative-report.txt": "9793f06d6fdd1349",
+    "report/representative-report.txt": "136aa74d7d4b5558",
     "basics/low-stock.txt": "b5724ed759af7b0a",
     "basics/debt-report.txt": "0f140fcdf4964a2e",
     "basics/payment-status.txt": "48f57a80ea665038",
