@@ -1,7 +1,7 @@
 # E11 sending-and-approval: tasks
 
 ## T01 send-email
-status: verified | issue: github#96 | branch: feature/E11-T01-send-email | pr: | depends: none
+status: completed | issue: github#96 | branch: feature/E11-T01-send-email | pr: #97 (5faeca0) | depends: none
 Goal: A person reads in the step itself that an e-mail is really sent.
 - [x] E11-T01-C1: `Send email` with `to`, `subject` and `body` really sends, without an `Import`; it is named as `Send email` in `Use` and in `Ask me   before Send email`.
 - [x] E11-T01-C2: `Import smtp` is refused, and the message shows the lines to write instead.
