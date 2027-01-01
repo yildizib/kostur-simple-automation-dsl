@@ -87,7 +87,7 @@ Out of scope: The median; a text joined inside `Summarize`, for which there is `
 Documents: `docs/language/spec.md`, `docs/language/verbs.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `samples/`
 
 ## T09 comparison-and-epic-criteria
-status: verified | issue: github#73 | branch: feature/E09-T09-comparison-and-epic-criteria | pr: | depends: T08
+status: completed | issue: github#73 | branch: feature/E09-T09-comparison-and-epic-criteria | pr: #74 (9744830) | depends: T08
 Goal: The new language is compared with a separate calculation, and every criterion of the epic has a test that carries its ID.
 - [x] E09-T09-C1: The comparison generates its tasks from a fixed seed, in small, medium and large sizes, with empty cells, ties and Turkish names; a wrong result prints the task and its data.
 - [x] E09-T09-C2: A test named for each of E09-C1 to E09-C4 exists and passes.
