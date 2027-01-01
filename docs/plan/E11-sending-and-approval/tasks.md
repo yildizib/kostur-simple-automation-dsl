@@ -65,7 +65,7 @@ Out of scope: Leaving one person out on the screen.
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/verbs.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `docs/MEMORY.md`
 
 ## T07 waiting-side-by-side
-status: verified | issue: github#108 | branch: feature/E11-T07-waiting-side-by-side | pr: | depends: T06
+status: completed | issue: github#108 | branch: feature/E11-T07-waiting-side-by-side | pr: #109 (78c520a) | depends: T06
 Goal: A new preparation loses nothing that still waits for an answer.
 - [x] E11-T07-C1: With `once per` a new record takes the place of the waiting one with the same key, and the others keep waiting.
 - [x] E11-T07-C2: A record of an older preparation that is not in the new one is asked about separately, with its date and the warning that the situation may have changed.
