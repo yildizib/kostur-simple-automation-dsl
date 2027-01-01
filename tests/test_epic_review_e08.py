@@ -56,13 +56,14 @@ def test_e08_t13_c1_a_quoted_message_is_one_the_program_has(quote, module):
 
 
 def test_e08_t13_c2_a_folder_with_only_a_cache_does_not_count(tmp_path, monkeypatch):
-    (tmp_path / "libs/maskeleme/__pycache__").mkdir(parents=True)
-    (tmp_path / "libs/maskeleme/__pycache__/driver.cpython-311.pyc").write_bytes(b"")
+    folder = tmp_path / "libs" / "maskeleme"
+    (folder / "__pycache__").mkdir(parents=True)
+    (folder / "__pycache__" / "driver.cpython-311.pyc").write_bytes(b"")
     monkeypatch.setattr(names, "ROOT", tmp_path)
     monkeypatch.setattr(names, "tracked", list)
     assert names.names_on_disk() == []
-    (tmp_path / "libs/maskeleme/driver.py").write_text("")
-    assert names.names_on_disk() == ["libs/maskeleme", "libs/maskeleme/driver.py"]
+    (folder / "driver.py").write_text("")
+    assert names.names_on_disk() == [str(path.relative_to(tmp_path)) for path in (folder, folder / "driver.py")]
 
 
 def test_e08_t13_c3_the_lock_file_of_uv_is_ignored_and_not_in_the_repository():
