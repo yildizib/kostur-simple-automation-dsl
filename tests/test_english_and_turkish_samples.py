@@ -52,6 +52,12 @@ TR_NAMES = {
     "office/order-rules.xlsx": "ofis/sipariş-kuralları.xlsx",
     "office/products.xlsx": "ofis/ürünler.xlsx",
     "office/warehouse.csv": "ofis/depo.csv",
+    "office/clients.xlsx": "ofis/cariler.xlsx",
+    "office/lib/balance.lib": "ofis/lib/bakiye.lib",
+    "office/lib/delay.lib": "ofis/lib/gecikme.lib",
+    "office/open-invoices.xlsx": "ofis/açık-faturalar.xlsx",
+    "office/received.csv": "ofis/gelen-ödemeler.csv",
+    "office/weekly-follow-up.task": "ofis/haftalik-takip.task",
     "privacy/call-list.csv": "gizlilik/arama-listesi.csv",
     "privacy/customers.xlsx": "gizlilik/müşteriler.xlsx",
     "privacy/hide-phone.task": "gizlilik/telefon-gizle.task",
@@ -124,7 +130,7 @@ def test_e08_t11_c1_samples_hold_only_a_readme_and_the_two_sets():
 def test_e08_t11_c2_nothing_in_the_english_set_is_turkish():
     assert relative(EN) == set(TR_NAMES)
     kept = [p for p in (EXPECTED / "en").rglob("*.txt")]
-    assert len(kept) == 32
+    assert len(kept) == 33
     for path in files(EN) + kept:
         assert not TURKISH_LETTERS.search(path.relative_to(ROOT).as_posix()), path
         for text in texts(path):
@@ -134,7 +140,7 @@ def test_e08_t11_c2_nothing_in_the_english_set_is_turkish():
 def test_e08_t11_c3_the_turkish_set_mirrors_the_english_set_in_turkish():
     assert relative(TR) == set(TR_NAMES.values())
     names = [p.name for p in files(TR) if p.suffix == ".task"]
-    assert len(names) == 32
+    assert len(names) == 33
     assert any(TURKISH_LETTERS.search(name) for name in names) and any(not TURKISH_LETTERS.search(name) for name in names)
     data = [p for p in files(TR) if p.suffix in (".xlsx", ".csv")]
     for path in data:
@@ -158,7 +164,7 @@ def test_e08_t11_c3_the_two_sets_show_the_same_things():
 def test_e08_t11_c4_every_task_of_both_sets_keeps_its_result():
     tasks = sorted(test_samples.TASKS)
     assert set(tasks) == {p for p in files(EN) + files(TR) if p.suffix == ".task"}
-    assert len(tasks) == 64
+    assert len(tasks) == 66
     for path in tasks:
         kept = test_samples.expected_file(path)
         assert kept.exists() and kept.is_relative_to(EXPECTED / path.relative_to(SAMPLES).parts[0]), path

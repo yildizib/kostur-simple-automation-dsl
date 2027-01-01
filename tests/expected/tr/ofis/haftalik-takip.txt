@@ -1,0 +1,211 @@
+=== check
+No errors.
+
+=== explain
+Geciken ödemelerin haftalık takibi
+
+When: every Monday 09:00 (to set it up: kostur schedule)
+It may read: açık-faturalar.xlsx, gelen-ödemeler.csv, cariler.xlsx
+It may write: geciken-listesi.xlsx, temsilciye-göre.xlsx
+An old file moves to the folder 'old': geciken-listesi.xlsx, temsilciye-göre.xlsx
+It may send with: Send email
+
+Steps:
+  - gelen-ödemeler.csv is opened.
+  - For each Fatura No, the total of 'Gelen' is written to the column 'Gelen'; only these columns remain.
+  - This table is named 'gelen toplamı'.
+  - açık-faturalar.xlsx is opened.
+  - The information of the row with the same 'Fatura No' is added from gelen toplamı.
+  - The step AcikBakiye (bakiye.lib):
+      - Empty cells in the column 'Gelen' become 0.
+      - The column 'Açık Tutar' is added: Tutar - Gelen.
+      - Only these rows remain: Açık Tutar is over 0.
+  - The step Geciken (gecikme.lib):
+      - Only these rows remain: Vade is before today.
+      - The column 'Gecikme Günü' is added: today - Vade.
+  - The column 'Derece' is chosen: Gecikme Günü is over 60 then "ciddi"; Gecikme Günü is over 15 then "gecikmiş"; if none applies, "yeni".
+  - The information of the row with the same 'Cari Kodu' is added from cariler.xlsx.
+  - This table is named 'geciken faturalar'.
+  - Only these columns remain: Fatura No, Müşteri, Temsilci, Vade, Gecikme Günü, Derece, Açık Tutar.
+  - Sorted by the column 'Gecikme Günü', largest first.
+  - The table is saved to the file geciken-listesi.xlsx.
+  - Back to the table 'geciken faturalar'.
+  - For each Temsilci: 'Fatura Sayısı' is the number of rows, 'Açık Tutar' is the total of 'Açık Tutar', 'En Uzun Gecikme' is the highest 'Gecikme Günü'; only these columns remain.
+  - Sorted by the column 'Açık Tutar', largest first.
+  - The table is saved to the file temsilciye-göre.xlsx.
+  - Back to the table 'geciken faturalar'.
+  - Only these rows remain: Derece is not yeni.
+  - For each Müşteri, E-posta, Temsilci: 'Fatura Sayısı' is the number of rows, 'Açık Tutar' is the total of 'Açık Tutar', 'En Uzun Gecikme' is the highest 'Gecikme Günü'; only these columns remain.
+  - One email is sent for every row (to: E-posta; subject: "Açık faturalarınız: {Açık Tutar} TL"; body: "Sayın {Müşteri}, {Fatura Sayısı} faturanız gecikti, en eskisi {En Uzun Gecikme} gün. Lütfen {Açık Tutar} TL ödeyin. İlgili kişi: {Temsilci}."). For the same 'E-posta', at most once in 7 days. A row with an empty value in it is left out, and you are told.
+
+You are asked first: Send email
+
+=== try
+line  14  gelen-ödemeler.csv is opened.  → 19 rows
+line  15  For each Fatura No, the total of 'Gelen' is written to the column 'Gelen'; only these columns remain.  → 18 rows
+line  16  This table is named 'gelen toplamı'.  → 18 rows
+line  18  açık-faturalar.xlsx is opened.  → 36 rows
+line  19  The information of the row with the same 'Fatura No' is added from gelen toplamı.  → 36 rows
+line  20  The step AcikBakiye (bakiye.lib):
+    line   9  Empty cells in the column 'Gelen' become 0.  → 36 rows
+    line  10  The column 'Açık Tutar' is added: Tutar - Gelen.  → 36 rows
+    line  11  Only these rows remain: Açık Tutar is over 0.  → 25 rows
+line  26  The step Geciken (gecikme.lib):
+    line   9  Only these rows remain: Vade is before today.  → 23 rows
+    line  10  The column 'Gecikme Günü' is added: today - Vade.  → 23 rows
+line  30  The column 'Derece' is chosen: Gecikme Günü is over 60 then "ciddi"; Gecikme Günü is over 15 then "gecikmiş"; if none applies, "yeni".  → 23 rows
+line  34  The information of the row with the same 'Cari Kodu' is added from cariler.xlsx.  → 23 rows
+line  35  This table is named 'geciken faturalar'.  → 23 rows
+line  38  Only these columns remain: Fatura No, Müşteri, Temsilci, Vade, Gecikme Günü, Derece, Açık Tutar.  → 23 rows
+line  39  Sorted by the column 'Gecikme Günü', largest first.  → 23 rows
+line  40  The table is saved to the file geciken-listesi.xlsx.  → 23 rows
+line  43  Back to the table 'geciken faturalar'.  → 23 rows
+line  44  For each Temsilci: 'Fatura Sayısı' is the number of rows, 'Açık Tutar' is the total of 'Açık Tutar', 'En Uzun Gecikme' is the highest 'Gecikme Günü'; only these columns remain.  → 4 rows
+line  48  Sorted by the column 'Açık Tutar', largest first.  → 4 rows
+line  49  The table is saved to the file temsilciye-göre.xlsx.  → 4 rows
+line  52  Back to the table 'geciken faturalar'.  → 23 rows
+line  53  Only these rows remain: Derece is not yeni.  → 20 rows
+line  54  For each Müşteri, E-posta, Temsilci: 'Fatura Sayısı' is the number of rows, 'Açık Tutar' is the total of 'Açık Tutar', 'En Uzun Gecikme' is the highest 'Gecikme Günü'; only these columns remain.  → 10 rows
+line  58  One email is sent for every row (to: E-posta; subject: "Açık faturalarınız: {Açık Tutar} TL"; body: "Sayın {Müşteri}, {Fatura Sayısı} faturanız gecikti, en eskisi {En Uzun Gecikme} gün. Lütfen {Açık Tutar} TL ödeyin. İlgili kişi: {Temsilci}."). For the same 'E-posta', at most once in 7 days. A row with an empty value in it is left out, and you are told.  → 8 rows
+
+If it had run:
+- 23 rows will be written to geciken-listesi.xlsx
+- 4 rows will be written to temsilciye-göre.xlsx
+- Send email: 8 records will be sent
+    to: jasmin@example.com
+    subject: Açık faturalarınız: 17.947,50 TL
+    body: Sayın Jasmin Spor, 3 faturanız gecikti, en eskisi 95 gün. Lütfen 17.947,50 TL ödeyin. İlgili kişi: Derya.
+
+    to: akasya@example.com
+    subject: Açık faturalarınız: 6.132,94 TL
+    body: Sayın Akasya Fırın, 3 faturanız gecikti, en eskisi 84 gün. Lütfen 6.132,94 TL ödeyin. İlgili kişi: Derya.
+
+    to: deniz@example.com
+    subject: Açık faturalarınız: 4.356,85 TL
+    body: Sayın Deniz Turizm, 2 faturanız gecikti, en eskisi 92 gün. Lütfen 4.356,85 TL ödeyin. İlgili kişi: Derya.
+
+    to: hanimeli@example.com
+    subject: Açık faturalarınız: 5.111 TL
+    body: Sayın Hanımeli Kafe, 1 faturanız gecikti, en eskisi 56 gün. Lütfen 5.111 TL ödeyin. İlgili kişi: Deniz.
+
+    to: ceviz@example.com
+    subject: Açık faturalarınız: 7.687 TL
+    body: Sayın Ceviz Klinik, 2 faturanız gecikti, en eskisi 40 gün. Lütfen 7.687 TL ödeyin. İlgili kişi: Umut.
+
+    to: basak@example.com
+    subject: Açık faturalarınız: 5.669,62 TL
+    body: Sayın Başak Otel, 1 faturanız gecikti, en eskisi 81 gün. Lütfen 5.669,62 TL ödeyin. İlgili kişi: Deniz.
+
+    to: iris@example.com
+    subject: Açık faturalarınız: 11.449,75 TL
+    body: Sayın İris Stüdyo, 3 faturanız gecikti, en eskisi 67 gün. Lütfen 11.449,75 TL ödeyin. İlgili kişi: Umut.
+
+    to: fidan@example.com
+    subject: Açık faturalarınız: 617 TL
+    body: Sayın Fidan Bahçe, 1 faturanız gecikti, en eskisi 24 gün. Lütfen 617 TL ödeyin. İlgili kişi: Umut.
+
+Notices:
+Line 19: No match in gelen toplamı: 2026-404, 2026-405, 2026-407, 2026-408, 2026-409, 2026-410, 2026-411, 2026-414, 2026-415, 2026-416, 2026-417, 2026-418, 2026-421, 2026-423, 2026-427, 2026-431, 2026-435, 2026-436 [B02]
+Line 34: No match in cariler.xlsx: C77 [B02]
+Line 58: 'E-posta' and 'Müşteri' and 'Temsilci' are empty, skipped (açık-faturalar.xlsx row 22) [B01]
+Line 58: 'E-posta' is empty, skipped (açık-faturalar.xlsx row 14, açık-faturalar.xlsx row 18, açık-faturalar.xlsx row 19) [B01]
+
+This was a rehearsal; nothing changed.
+
+=== run
+Line 19: No match in gelen toplamı: 2026-404, 2026-405, 2026-407, 2026-408, 2026-409, 2026-410, 2026-411, 2026-414, 2026-415, 2026-416, 2026-417, 2026-418, 2026-421, 2026-423, 2026-427, 2026-431, 2026-435, 2026-436 [B02]
+Line 34: No match in cariler.xlsx: C77 [B02]
+Line 58: 'E-posta' and 'Müşteri' and 'Temsilci' are empty, skipped (açık-faturalar.xlsx row 22) [B01]
+Line 58: 'E-posta' is empty, skipped (açık-faturalar.xlsx row 14, açık-faturalar.xlsx row 18, açık-faturalar.xlsx row 19) [B01]
+Send email: 8 records will be sent.
+
+Look at this first:
+- No match in gelen toplamı: 2026-404, 2026-405, 2026-407, 2026-408, 2026-409, 2026-410, 2026-411, 2026-414, 2026-415, 2026-416, 2026-417, 2026-418, 2026-421, 2026-423, 2026-427, 2026-431, 2026-435, 2026-436
+- No match in cariler.xlsx: C77
+- 'E-posta' is empty, skipped (açık-faturalar.xlsx row 14, açık-faturalar.xlsx row 18, açık-faturalar.xlsx row 19)
+- 'E-posta' and 'Müşteri' and 'Temsilci' are empty, skipped (açık-faturalar.xlsx row 22)
+- 8 of 8 addresses never got anything from this task before: jasmin@example.com, akasya@example.com, deniz@example.com, hanimeli@example.com, ceviz@example.com and 3 more
+
+Who is included:
+- Only these rows remain: Açık Tutar is over 0.
+- Only these rows remain: Vade is before today.
+- Only these rows remain: Derece is not yeni.
+
+One of the 8, the most unusual: its 'Açık Tutar' is 17.947,50, the usual is 5.901,28:
+    to: jasmin@example.com
+    subject: Açık faturalarınız: 17.947,50 TL
+    body: Sayın Jasmin Spor, 3 faturanız gecikti, en eskisi 95 gün. Lütfen 17.947,50 TL ödeyin. İlgili kişi: Derya.
+
+
+Done:
+- geciken-listesi.xlsx written (23 rows)
+- temsilciye-göre.xlsx written (4 rows)
+- Send email: 8 records sent
+
+=== sent
+    to: jasmin@example.com
+    subject: Açık faturalarınız: 17.947,50 TL
+    body: Sayın Jasmin Spor, 3 faturanız gecikti, en eskisi 95 gün. Lütfen 17.947,50 TL ödeyin. İlgili kişi: Derya.
+
+    to: akasya@example.com
+    subject: Açık faturalarınız: 6.132,94 TL
+    body: Sayın Akasya Fırın, 3 faturanız gecikti, en eskisi 84 gün. Lütfen 6.132,94 TL ödeyin. İlgili kişi: Derya.
+
+    to: deniz@example.com
+    subject: Açık faturalarınız: 4.356,85 TL
+    body: Sayın Deniz Turizm, 2 faturanız gecikti, en eskisi 92 gün. Lütfen 4.356,85 TL ödeyin. İlgili kişi: Derya.
+
+    to: hanimeli@example.com
+    subject: Açık faturalarınız: 5.111 TL
+    body: Sayın Hanımeli Kafe, 1 faturanız gecikti, en eskisi 56 gün. Lütfen 5.111 TL ödeyin. İlgili kişi: Deniz.
+
+    to: ceviz@example.com
+    subject: Açık faturalarınız: 7.687 TL
+    body: Sayın Ceviz Klinik, 2 faturanız gecikti, en eskisi 40 gün. Lütfen 7.687 TL ödeyin. İlgili kişi: Umut.
+
+    to: basak@example.com
+    subject: Açık faturalarınız: 5.669,62 TL
+    body: Sayın Başak Otel, 1 faturanız gecikti, en eskisi 81 gün. Lütfen 5.669,62 TL ödeyin. İlgili kişi: Deniz.
+
+    to: iris@example.com
+    subject: Açık faturalarınız: 11.449,75 TL
+    body: Sayın İris Stüdyo, 3 faturanız gecikti, en eskisi 67 gün. Lütfen 11.449,75 TL ödeyin. İlgili kişi: Umut.
+
+    to: fidan@example.com
+    subject: Açık faturalarınız: 617 TL
+    body: Sayın Fidan Bahçe, 1 faturanız gecikti, en eskisi 24 gün. Lütfen 617 TL ödeyin. İlgili kişi: Umut.
+
+=== geciken-listesi.xlsx
+[Sheet]
+'Fatura No' (General) | 'Müşteri' (General) | 'Temsilci' (General) | 'Vade' (General) | 'Gecikme Günü' (General) | 'Derece' (General) | 'Açık Tutar' (General)
+'2026-405' (General) | 'Jasmin Spor' (General) | 'Derya' (General) | datetime.datetime(2026, 9, 27, 0, 0) (DD.MM.YYYY) | 95 (General) | 'ciddi' (General) | 6699 (General)
+'2026-409' (General) | 'Jasmin Spor' (General) | 'Derya' (General) | datetime.datetime(2026, 9, 27, 0, 0) (DD.MM.YYYY) | 95 (General) | 'ciddi' (General) | 3574.5 (General)
+'2026-412' (General) | 'Deniz Turizm' (General) | 'Derya' (General) | datetime.datetime(2026, 9, 30, 0, 0) (DD.MM.YYYY) | 92 (General) | 'ciddi' (General) | 2559.95 (General)
+'2026-426' (General) | 'Akasya Fırın' (General) | 'Derya' (General) | datetime.datetime(2026, 10, 8, 0, 0) (DD.MM.YYYY) | 84 (General) | 'ciddi' (General) | 3532.45 (General)
+'2026-422' (General) | 'Başak Otel' (General) | 'Deniz' (General) | datetime.datetime(2026, 10, 11, 0, 0) (DD.MM.YYYY) | 81 (General) | 'ciddi' (General) | 5669.62 (General)
+'2026-429' (General) | 'Akasya Fırın' (General) | 'Derya' (General) | datetime.datetime(2026, 10, 14, 0, 0) (DD.MM.YYYY) | 78 (General) | 'ciddi' (General) | 814.37 (General)
+'2026-423' (General) | 'İris Stüdyo' (General) | 'Umut' (General) | datetime.datetime(2026, 10, 25, 0, 0) (DD.MM.YYYY) | 67 (General) | 'ciddi' (General) | 7004.5 (General)
+'2026-411' (General) | 'Hanımeli Kafe' (General) | 'Deniz' (General) | datetime.datetime(2026, 11, 5, 0, 0) (DD.MM.YYYY) | 56 (General) | 'gecikmiş' (General) | 5111 (General)
+'2026-408' (General) | 'Deniz Turizm' (General) | 'Derya' (General) | datetime.datetime(2026, 11, 6, 0, 0) (DD.MM.YYYY) | 55 (General) | 'gecikmiş' (General) | 1796.9 (General)
+'2026-428' (General) | 'İris Stüdyo' (General) | 'Umut' (General) | datetime.datetime(2026, 11, 9, 0, 0) (DD.MM.YYYY) | 52 (General) | 'gecikmiş' (General) | 3360.75 (General)
+'2026-417' (General) | 'Elma Matbaa' (General) | 'Deniz' (General) | datetime.datetime(2026, 11, 19, 0, 0) (DD.MM.YYYY) | 42 (General) | 'gecikmiş' (General) | 1264 (General)
+'2026-421' (General) | None (General) | None (General) | datetime.datetime(2026, 11, 20, 0, 0) (DD.MM.YYYY) | 41 (General) | 'gecikmiş' (General) | 6605.5 (General)
+'2026-414' (General) | 'Ceviz Klinik' (General) | 'Umut' (General) | datetime.datetime(2026, 11, 21, 0, 0) (DD.MM.YYYY) | 40 (General) | 'gecikmiş' (General) | 7109 (General)
+'2026-416' (General) | 'Jasmin Spor' (General) | 'Derya' (General) | datetime.datetime(2026, 11, 22, 0, 0) (DD.MM.YYYY) | 39 (General) | 'gecikmiş' (General) | 7674 (General)
+'2026-436' (General) | 'Ceviz Klinik' (General) | 'Umut' (General) | datetime.datetime(2026, 11, 25, 0, 0) (DD.MM.YYYY) | 36 (General) | 'gecikmiş' (General) | 578 (General)
+'2026-406' (General) | 'Akasya Fırın' (General) | 'Derya' (General) | datetime.datetime(2026, 11, 30, 0, 0) (DD.MM.YYYY) | 31 (General) | 'gecikmiş' (General) | 1786.12 (General)
+'2026-413' (General) | 'Elma Matbaa' (General) | 'Deniz' (General) | datetime.datetime(2026, 12, 6, 0, 0) (DD.MM.YYYY) | 25 (General) | 'gecikmiş' (General) | 1049.25 (General)
+'2026-431' (General) | 'Fidan Bahçe' (General) | 'Umut' (General) | datetime.datetime(2026, 12, 7, 0, 0) (DD.MM.YYYY) | 24 (General) | 'gecikmiş' (General) | 617 (General)
+'2026-427' (General) | 'İris Stüdyo' (General) | 'Umut' (General) | datetime.datetime(2026, 12, 8, 0, 0) (DD.MM.YYYY) | 23 (General) | 'gecikmiş' (General) | 1084.5 (General)
+'2026-418' (General) | 'Elma Matbaa' (General) | 'Deniz' (General) | datetime.datetime(2026, 12, 11, 0, 0) (DD.MM.YYYY) | 20 (General) | 'gecikmiş' (General) | 7501.5 (General)
+'2026-435' (General) | 'Fidan Bahçe' (General) | 'Umut' (General) | datetime.datetime(2026, 12, 23, 0, 0) (DD.MM.YYYY) | 8 (General) | 'yeni' (General) | 4537.5 (General)
+'2026-415' (General) | 'Başak Otel' (General) | 'Deniz' (General) | datetime.datetime(2026, 12, 26, 0, 0) (DD.MM.YYYY) | 5 (General) | 'yeni' (General) | 5340.5 (General)
+'2026-410' (General) | 'Güneş Okulu' (General) | 'Derya' (General) | datetime.datetime(2026, 12, 28, 0, 0) (DD.MM.YYYY) | 3 (General) | 'yeni' (General) | 5346.5 (General)
+
+=== temsilciye-göre.xlsx
+[Sheet]
+'Temsilci' (General) | 'Fatura Sayısı' (General) | 'Açık Tutar' (General) | 'En Uzun Gecikme' (General)
+'Derya' (General) | 9 (General) | 33783.79 (General) | 95 (General)
+'Deniz' (General) | 6 (General) | 25935.87 (General) | 81 (General)
+'Umut' (General) | 7 (General) | 24291.25 (General) | 67 (General)
+None (General) | 1 (General) | 6605.5 (General) | 41 (General)

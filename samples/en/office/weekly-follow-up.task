@@ -1,0 +1,64 @@
+Weekly follow-up of late payments
+
+# Every Monday: who owes us what, who in our team takes care of it,
+# and one e-mail to every customer who is more than 15 days late.
+# Nothing is sent before you have read the list and said yes.
+Import   balance, delay, en-us
+When     every Monday at 09:00
+Use      open-invoices.xlsx as input, received.csv as input, clients.xlsx as input,
+         late-list.xlsx as output, by-representative.xlsx as output,
+         Send email
+
+Do
+  # 1. what is still open: the invoices minus what has been received
+  Open   received.csv
+  Total  Received by Invoice No as Received
+  Call it payments so far
+
+  Open   open-invoices.xlsx
+  Match  with payments so far by Invoice No
+  OpenBalance
+    amount    Amount
+    received  Received
+    rest      Open Amount
+
+  # 2. how late it is, and who the customer is
+  Late
+    due       Due Date
+    on        today
+    days      Days Late
+  Choose Degree
+    "serious"  when Days Late over 60
+    "late"     when Days Late over 15
+    "new"      otherwise
+  Match  with clients.xlsx by Customer Code
+  Call it late invoices
+
+  # 3. the list for the office
+  Only   Invoice No, Customer, Representative, Due Date, Days Late, Degree, Open Amount
+  Sort   by Days Late, highest first
+  Save   as late-list.xlsx
+
+  # 4. one line for each representative
+  Open   late invoices
+  Summarize by Representative
+    count              as Invoices
+    total Open Amount  as Open Amount
+    highest Days Late  as Longest Delay
+  Sort   by Open Amount, highest first
+  Save   as by-representative.xlsx
+
+  # 5. one e-mail for each customer, with all late invoices in it
+  Open   late invoices
+  Keep   Degree is not new
+  Summarize by Customer, E-mail, Representative
+    count              as Invoices
+    total Open Amount  as Open Amount
+    highest Days Late  as Longest Delay
+  Send email  once per E-mail every 7 days
+    to        E-mail
+    subject   "Open invoices: {Open Amount} USD"
+    body      "Dear {Customer}, please pay {Open Amount} USD. Late invoices: {Invoices}, the oldest by {Longest Delay} days. Your contact: {Representative}."
+    if empty  skip and tell me
+
+Ask me   before Send email

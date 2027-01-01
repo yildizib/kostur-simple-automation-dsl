@@ -63,7 +63,7 @@ def test_e13_t02_c1_the_report_of_the_branches_is_what_a_separate_calculation_sa
                  r"^Import +(share|pay),"):
         assert re.search(form, text, re.M), form
     folder = ran(lang, REPORT[lang], tmp_path, monkeypatch)
-    products = {row[0]: row[1:] for row in sheet(next(folder.glob("*r*ler.xlsx" if lang == "tr" else "products.xlsx")))}
+    products = {row[0]: row[1:] for row in sheet(folder / ("products.xlsx" if lang == "en" else "ürünler.xlsx"))}
     sales, groups = defaultdict(list), defaultdict(Decimal)
     for path in (folder / SETS[lang][1]).glob("*.csv"):
         for day, code, quantity, discount in table(path, lang):
