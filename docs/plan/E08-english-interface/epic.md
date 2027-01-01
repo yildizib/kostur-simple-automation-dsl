@@ -33,3 +33,5 @@ Out of scope: Support for the old names; a choice of language for the messages; 
 - The proofs and locked criteria of earlier epics stay as they are: they are a record.
 
 ## Change log
+
+- 2027-01-01: T05, T07, T10: E08: T10 for the .kostur file names, T05 depends on T10, stronger T07-C3
