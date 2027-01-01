@@ -210,3 +210,9 @@ What came out:
 - coverage of the changed code: the command passed with a threshold of 80% and 124 changed files
 
 The review of the epic is not complete: the epic has no review, and this project demands one. `devflow epic review` shows what to read.
+
+## Acceptance
+
+Accepted by the developer on 2027-01-01.
+
+Accepted code: 56273aae176ae2fdf321a59d84783118b928470d
