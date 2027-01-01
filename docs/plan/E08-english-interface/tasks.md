@@ -80,8 +80,20 @@ Goal: The epic criteria are proven by tests with their IDs, and a user of 0.1.0 
 Out of scope: The release itself; the project page.
 Documents: `docs/release-notes/0.2.0.md`, `README.md` (names only)
 
-## T09 english-project-page
+## T11 english-and-turkish-samples
 status: planned | issue: | branch: | pr: | depends: T08
+Goal: The samples are two complete sets, `samples/en/` fully English and `samples/tr/` fully Turkish.
+- [ ] E08-T11-C1: `samples/` holds `README.md`, `en/` and `tr/` only; the folders `basics`, `email`, `library`, `privacy`, `region` and `report` are in `samples/en/`, and the kept results are in `tests/expected/en/` and `tests/expected/tr/`.
+- [ ] E08-T11-C2: No file of `samples/en/` has a Turkish letter in its name, its text or its data: values such as names, cities and notes are English too.
+- [ ] E08-T11-C3: `samples/tr/` has a folder and a task for every one of `samples/en/`, with Turkish file names (at least one with a Turkish letter and at least one without), Turkish column names, Turkish messages and Turkish data.
+- [ ] E08-T11-C4: Every task of both sets passes `check`, `try` and `run`, and its screen output and written files equal the kept result; the date is 31.12.2026 and no e-mail is sent.
+- [ ] E08-T11-C5: The `region` sample of `tr` writes the Turkish format with `Import tr`; the `en-us` sample stays in `en`; every core verb and ready library is in a sample of `en`.
+- [ ] E08-T11-C6: `explain` prints the English word `then` where a `Choose` case is told, and no word of the program's own text is Turkish; a word a task or a data file holds is shown as it is.
+Out of scope: New samples; a Turkish translation of the documents; the language keywords, settings and commands, which stay English in both sets.
+Documents: `samples/README.md` (both sets, and a short `samples/tr/README.md`), `docs/language/examples.md` (the examples equal `samples/en/`), `docs/language/verbs.md` (`explain` wording if it is quoted), `docs/release-notes/0.2.0.md` (paths `samples/en/...`), `README.md`, `docs/README.md`, `libs/README.md`, `docs/skills/writing-kostur-tasks/SKILL.md` (paths of the samples), `.github/workflows/ci.yml` (no change unless it names a sample path)
+
+## T09 english-project-page
+status: planned | issue: | branch: | pr: | depends: T11
 Goal: The project page shows English commands, names and outputs.
 - [ ] E08-T09-C1: `index.html` and `page.js` on `gh-pages` show the new commands, names and outputs, and not one old name.
 - [ ] E08-T09-C2 [manual]: The developer has looked at the page and it reads well.

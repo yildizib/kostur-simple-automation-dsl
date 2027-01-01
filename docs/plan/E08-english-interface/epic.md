@@ -13,8 +13,8 @@ Out of scope: Support for the old names; a choice of language for the messages; 
 - E08-C1: The program prints no Turkish: every message, question, explanation and help text in `kostur/` and `libs/` is English, and a test fails when a Turkish letter or a word of the old messages is found there.
 - E08-C2: The commands are `check`, `explain`, `try`, `debug`, `run`, `prepare`, `approve`, `columns` and `pending`; an old command such as `dene` is refused like any unknown command.
 - E08-C3: The settings are `email.toml`, `outbox.csv` and `KOSTUR_SMTP_PASSWORD` with English keys; the old names are not read.
-- E08-C4: Every file and directory of the repository has an English name, and no old name such as `docs/dil` or `samples/eposta` is left.
-- E08-C5: Every sample task is English, including its column names and the library `masking`, and its result is still the one that is kept for it.
+- E08-C4: Every file and directory of the repository has an English name, except the Turkish copy of the samples in `samples/tr/`, and no old name such as `docs/dil` or `samples/eposta` is left.
+- E08-C5: The samples come in two complete sets. `samples/en/` is English in everything (task, file names, column names, data, messages, library `masking`); `samples/tr/` is Turkish in everything; the result of every sample of both sets is the one that is kept for it.
 - E08-C6: The release note names every old name and its new name, and tells a user of 0.1.0 to schedule again, rename the settings and the imports.
 - E08-C7 [manual]: The project page on `gh-pages` shows English commands, names and outputs, and a reader of the English part finds nothing Turkish.
 
@@ -30,8 +30,12 @@ Out of scope: Support for the old names; a choice of language for the messages; 
 - The error codes (K101 and the like) do not change; their texts do.
 - Work is split by what a person meets: messages of the check phase, messages of the run, the commands, the settings and scheduling, the names of files and samples, the documents, the page, and one task that carries the epic criteria and the release note.
 - A commit on the epic branch touches only `docs/plan/`; all renames are made on task branches, each with its tests, so `develop` is green after every task.
+- The samples are two sets (developer, 2027-01-01): `samples/en/` holds the folders now in `samples/`, with English data values too; `samples/tr/` is a Turkish copy with Turkish file names (some with Turkish letters, some without, so that a problem shows), messages, column names and data. The Turkish copy is the only place where names and data may be Turkish. The `region` sample is the American format in `en` (`Import en-us`) and the Turkish format in `tr` (`Import tr`). Settings, commands and keywords stay English in both.
+- What a task writes in its own text or in its data is the writer's; the program does not touch it. The words the program itself prints in `explain` (for example `then`) are English.
 - The proofs and locked criteria of earlier epics stay as they are: they are a record.
 
 ## Change log
 
 - 2027-01-01: T05, T07, T10: E08: T10 for the .kostur file names, T05 depends on T10, stronger T07-C3
+- 2027-01-01: T11, T09, C4, C5: E08: two sets of samples, `samples/en/` and `samples/tr/`; T09 now depends on T11
+- 2027-01-01: E08, T09, T11: E08 now has two sets of samples, samples/en and samples/tr: new task T11, criteria E08-C4 and E08-C5 changed, T09 depends on T11 (developer, 2027-01-01)
