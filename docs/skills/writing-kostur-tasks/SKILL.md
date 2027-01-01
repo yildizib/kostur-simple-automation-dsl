@@ -158,7 +158,10 @@ driver; do not invent the name of a driver that does not exist, tell the person 
 - `over`, `under`, `before`, `after` do not include the limit; `at least` and `at most` do, and are only for numbers. "100 and above": `Keep Tutar at least 100`.
   In `Choose`, for "500 and above is large, 100 and above is medium": first `"büyük"  when Tutar at least 500`, then `"orta"  when Tutar at least 100`, last `"küçük"  otherwise`.
   `otherwise` also takes the empty value; if the column has empty cells, let the first option be `"bilinmiyor"  when Tutar is empty`.
-- The right side of a condition is a constant. To compare two columns, first calculate the difference with `Add`.
+- Two columns of the same row: `Ödenen under Tutar`, `Ödeme Tarihi after Vade Tarihi`; after `is` and `is not` the other column takes brackets,
+  `Teslim Şehri is [Fatura Şehri]`, because without them it is a value. Same type only (K303). No calculation in a condition: first `Add fark: Tutar - Ödenen`.
+  If one of the two cells is empty the row is left out (except with `is not`): for "not fully paid" write `Ödenen under Tutar or Ödenen is empty`.
+- A bare word that is a value and also the name of a column is refused (K315): `[Van]` is the column, `"Van"` the value.
 - Date: `31.12.2026`, `today`, `30 days ago`; there is no month or year unit (5 years: `before 1825 days ago`, say that it is approximate; 3 years is 1095 days).
   The month of December: `Keep Tarih after 30.11.2026` and `Keep Tarih before 01.01.2027`; say that you assumed the year. `before today` does not include today.
 - Yes/no: `yes`, `no`.

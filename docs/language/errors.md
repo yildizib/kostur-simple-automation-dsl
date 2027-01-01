@@ -26,6 +26,9 @@ The most common ones follow.
 | `'and' and 'or' on one line can be read in two ways. Use parentheses and write either: ...  or: ...` (K114) | `and` and `or` without parentheses | copy the one that is meant |
 | `After 'or' a complete condition is needed, with a column and a word such as 'is': Bursa. ...` (K112) | `City is Van or Bursa` | `City is any of Van, Bursa` |
 | `Every row meets this condition: ...` (K314) | `City is not Van or City is not Bursa` | `City is none of Van, Bursa` |
+| `'Van' is a value and also the name of a column. ...` (K315) | `City is Van` in a table with a column `Van` | `[Van]` for the column, `"Van"` for the value |
+| `The column 'Paid Amount' is number and the column 'City' is text. ...` (K303) | two columns of different types are compared | compare columns of the same type |
+| `There is no column 'X'.` after `over`, `under`, `before`, `after` and similar words | a word there is the name of a column | a number, a date or an existing column |
 | `'1250,50' can be one number or two. ...` (K109) | a comma without a space in `is any of` | `1250.50` for one number, `1250, 50` for two |
 | `The name 'Check in' contains the word 'in'. If it is the name of a column, write [Check in].` (K107) | a word of the language in a name | write the name in brackets |
 | `Write '1250.50' instead of '1.250,50'; in a task the decimal sign is a point.` | Turkish number format | a point for the decimal |

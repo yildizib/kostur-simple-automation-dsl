@@ -1,0 +1,20 @@
+Tamamı ödenmemiş faturalar
+
+Import   csv, tr
+Use      ödemeler.csv, eksik-ödenenler.csv
+
+Do
+  Open   ödemeler.csv
+  # boş ödenen tutar, henüz hiç ödeme yapılmadığını gösterir
+  Keep   Ödenen under Tutar or Ödenen is empty
+  Choose teslim
+    "teslim edilmedi"  when Teslim Şehri is empty
+    "aynı şehir"       when Teslim Şehri is [Fatura Şehri]
+    "başka şehir"      otherwise
+  Choose ödeme
+    "henüz yok"        when Ödeme Tarihi is empty
+    "geç"              when Ödeme Tarihi after Vade Tarihi
+    "zamanında"        otherwise
+  Only   Fatura No, Müşteri, Tutar, Ödenen, ödeme, teslim
+  Sort   by Tutar, highest first
+  Save   as eksik-ödenenler.csv

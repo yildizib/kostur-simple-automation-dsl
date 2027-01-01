@@ -8,7 +8,7 @@ from kostur.text import Src, parse_name
 from tests.memory import World, task
 from tests.spec_tables import ROOT, rows
 
-ROWS = ["no|city|amount|date|paid",
+ROWS = ["row|city|amount|date|paid",
         "1|Van|100|01.12.2026|evet", "2|Aydın|500|15.12.2026|hayır", "3|İzmir|900|31.12.2026|hayır", "4||||"]
 
 
@@ -115,7 +115,7 @@ def test_e09_t01_c2_the_limits_include_the_number():
 
 
 def test_e09_t01_c2_the_limits_are_for_numbers():
-    for condition in ("date at least 01.12.2026", "city at most 5", "amount at least Van", "amount at most today"):
+    for condition in ("date at least 01.12.2026", "city at most 5", "amount at most today"):
         assert [code for code, _ in errors(condition)] == ["K303"], condition
     [(code, message)] = errors("amount is at least 500")
     assert code == "K112" and "amount at least 500" in message
@@ -135,7 +135,7 @@ def test_e09_t01_c3_lists_for_every_type(condition, numbers):
 
 
 def test_e09_t01_c3_a_text_column_takes_codes_without_quotes():
-    table = ["no|code", "1|001", "2|123", "3|002"]
+    table = ["row|code", "1|001", "2|123", "3|002"]
     assert kept("code is any of 001, 123", table) == ["1", "2"]
 
 
@@ -180,7 +180,7 @@ def test_e09_t01_c4_a_condition_that_can_fail_is_accepted():
 
 
 def test_e09_t01_c4_the_suggested_line_keeps_the_brackets():
-    [(_, message)] = errors('[Check in] is not a or [Check in] is not "b, c"', ["no|Check in", "1|a"])
+    [(_, message)] = errors('[Check in] is not a or [Check in] is not "b, c"', ["row|Check in", "1|a"])
     assert '[Check in] is none of a, "b, c"' in message
 
 
@@ -191,7 +191,7 @@ def test_e09_t01_c5_a_new_word_in_a_bare_name_needs_brackets(name):
     with pytest.raises(SyntaxFault) as fault:
         parse_name(Src.of(name))
     assert fault.value.code == "K107" and f"[{name}]" in fault.value.message
-    table = [f"no|{name}", "1|5", "2|7"]
+    table = [f"row|{name}", "1|5", "2|7"]
     found = world(table).check(task(f"Open a.mem\nSort by {name}")).report.sorted()
     assert [d.code for d in found] == ["K107"] and f"[{name}]" in found[0].message
     assert kept(f"[{name}] over 5", table) == ["2"]

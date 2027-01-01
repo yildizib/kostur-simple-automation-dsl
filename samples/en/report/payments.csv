@@ -1,0 +1,11 @@
+Invoice No,Customer,Invoice City,Delivery City,Invoice Date,Due Date,Amount,Paid Amount,Payment Date
+P-01,Vera Foods,Boston,Boston,11/05/2026,12/05/2026,"1,250.50","1,250.50",12/01/2026
+P-02,Oak Market,Denver,Boston,11/12/2026,12/12/2026,"3,400","2,000",12/20/2026
+P-03,Hill Hotel,Austin,Austin,11/20/2026,12/20/2026,780,,
+P-04,Vera Foods,Boston,Denver,11/30/2026,12/30/2026,"2,100","2,100",12/30/2026
+P-05,Lake Cafe,Denver,,12/01/2026,12/31/2026,460.75,400,12/15/2026
+P-06,Oak Market,Denver,Denver,12/08/2026,01/07/2027,"1,900",,
+P-07,Hill Hotel,Austin,Boston,12/15/2026,01/14/2027,"5,200","5,000",12/28/2026
+P-08,Lake Cafe,Denver,Denver,12/22/2026,01/21/2027,640,640,12/29/2026
+P-09,Vera Foods,Boston,Boston,12/31/2026,01/30/2027,"3,100.25",,
+P-10,Hill Hotel,Austin,Austin,10/19/2026,11/18/2026,"1,500",900,11/25/2026

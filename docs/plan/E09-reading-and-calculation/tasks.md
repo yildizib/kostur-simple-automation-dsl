@@ -13,7 +13,7 @@ Out of scope: Comparing two columns (T02); periods (T03).
 Documents: `docs/language/spec.md` (also 16.8: the promise of compatibility goes), `docs/language/overview.md`, `docs/language/verbs.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `samples/`
 
 ## T02 comparing-columns
-status: planned | issue: | branch: | pr: | depends: T01
+status: in_progress | issue: github#59 | branch: feature/E09-T02-comparing-columns | pr: | depends: T01
 Goal: A person compares two columns of the same row, and the program never guesses whether a word is a value or a column.
 - [ ] E09-T02-C1: After `over`, `under`, `at least`, `at most`, `before` and `after` the name of a column is the column: `Ödenen under Tutar`.
 - [ ] E09-T02-C2: After `is` and `is not` a column takes brackets: `Teslim Şehri is [Fatura Şehri]`.

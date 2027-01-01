@@ -1,0 +1,45 @@
+=== check
+No errors.
+
+=== explain
+Tamamı ödenmemiş faturalar
+
+It may use: ödemeler.csv, eksik-ödenenler.csv
+
+Steps:
+  - ödemeler.csv is opened.
+  - Only these rows remain: Ödenen is under the column 'Tutar' or Ödenen is empty.
+  - The column 'teslim' is chosen: Teslim Şehri is empty then "teslim edilmedi"; Teslim Şehri is the same as the column 'Fatura Şehri' then "aynı şehir"; if none applies, "başka şehir".
+  - The column 'ödeme' is chosen: Ödeme Tarihi is empty then "henüz yok"; Ödeme Tarihi is after the column 'Vade Tarihi' then "geç"; if none applies, "zamanında".
+  - Only these columns remain: Fatura No, Müşteri, Tutar, Ödenen, ödeme, teslim.
+  - Sorted by the column 'Tutar', largest first.
+  - The table is saved to the file eksik-ödenenler.csv.
+
+=== try
+line   7  ödemeler.csv is opened.  → 10 rows
+line   9  Only these rows remain: Ödenen is under the column 'Tutar' or Ödenen is empty.  → 7 rows
+line  10  The column 'teslim' is chosen: Teslim Şehri is empty then "teslim edilmedi"; Teslim Şehri is the same as the column 'Fatura Şehri' then "aynı şehir"; if none applies, "başka şehir".  → 7 rows
+line  14  The column 'ödeme' is chosen: Ödeme Tarihi is empty then "henüz yok"; Ödeme Tarihi is after the column 'Vade Tarihi' then "geç"; if none applies, "zamanında".  → 7 rows
+line  18  Only these columns remain: Fatura No, Müşteri, Tutar, Ödenen, ödeme, teslim.  → 7 rows
+line  19  Sorted by the column 'Tutar', largest first.  → 7 rows
+line  20  The table is saved to the file eksik-ödenenler.csv.  → 7 rows
+
+If it had run:
+- 7 rows will be written to eksik-ödenenler.csv
+
+This was a rehearsal; nothing changed.
+
+=== run
+
+Done:
+- eksik-ödenenler.csv written (7 rows)
+
+=== eksik-ödenenler.csv
+Fatura No;Müşteri;Tutar;Ödenen;ödeme;teslim
+F-07;Tepe Otel;5200;5000;zamanında;başka şehir
+F-02;Meşe Market;3400;2000;geç;başka şehir
+F-09;Aydın Gıda;3100,25;;henüz yok;aynı şehir
+F-06;Meşe Market;1900;;henüz yok;aynı şehir
+F-10;Tepe Otel;1500;900;geç;aynı şehir
+F-03;Tepe Otel;780;;henüz yok;aynı şehir
+F-05;Göl Kafe;460,75;400;zamanında;teslim edilmedi

@@ -118,7 +118,7 @@ An unquoted value is tried in this order:
 - A number with exactly three decimals (`1.250`) is accepted and means 1.25; warning U03 is given.
 - A digit string with a leading zero (`001`) does not match 4 and is Text.
 - A quoted value is always Text. An empty string `""` in a condition is an error; `is empty` is suggested (K111).
-- Every literal also keeps its raw text (needed in 8.2).
+- Every literal also keeps its raw text (needed in 8.4).
 
 ## 4. Grammar
 
@@ -163,8 +163,9 @@ interval      = "every" , positive-integer , "days" ;
 
 condition     = operand , ( { "and" , operand } | { "or" , operand } ) ;
 operand       = comparison | "(" , condition , ")" ;
-comparison    = column , ( "is empty" | "is not empty" | operator , literal | list-operator , literal , { "," , literal } ) ;
-operator      = "is" | "is not" | "over" | "under" | "at least" | "at most" | "before" | "after" | "contains" ;
+comparison    = column , ( "is empty" | "is not empty" | ( "is" | "is not" ) , ( literal | bracketed-name )
+                         | order , ( literal | column ) | "contains" , literal | list-operator , literal , { "," , literal } ) ;
+order         = "over" | "under" | "at least" | "at most" | "before" | "after" ;
 list-operator = "is any of" | "is none of" ;
 
 expression    = term , { ( "+" | "-" ) , term } ;
@@ -190,9 +191,11 @@ columns       = column , { "," , column } ;
 5. A missing value, or anything next to a quoted string, is K203. An unquoted value containing a comma that is not K109, a parenthesis, or
    one of the operators of rule 3, is K112 (quotes are suggested). A part after `and` or `or` without an operator is K112 too:
    for `şehir is Aydın or İzmir` the message suggests `şehir is any of Aydın, İzmir` and the quotes.
+   After an `order` word, what fits none of the forms 1-5 of 3.4 is a column: `Ödenen under Tutar`. After `is` and `is not` only a bracketed name
+   is a column: `Teslim Şehri is [Fatura Şehri]`. `contains` and the lists take no column (K203).
    In the list of `is any of` and `is none of` a comma between two digits without a space is K109: `is any of 1250,50` may be one number or two.
 6. In expressions `(` and `)` are symbols everywhere, `+ - * /` only when surrounded by whitespace. The whole text between symbols is
-   one operand: a literal if it matches forms 1-5 of 3.4, otherwise a column. `[2026]` is always a column.
+   one operand: a literal if it matches forms 1-5 of 3.4, otherwise a column (8.3 if it is both). `[2026]` is always a column.
    A quoted string inside an expression is K203. On a field line the first word is the field name and the rest is the value; a
    field name may be a reserved word (`to`).
 7. There is no unary minus; `-5` is a literal, and `-Tutar` is written `0 - Tutar`.
@@ -225,7 +228,7 @@ FormatDef(decimal, thousands, date, yes, no)
 TableRef(kind: file | name, name)
 Arg(name, value: Expr | Quoted(raw), raw)
 Condition = Comparison | Joined(word: and | or, parts: [Condition])          at least two parts
-Comparison(column, operator, values: [Literal])                            none for is empty, several for a list-operator
+Comparison(column, operator, values: [Literal | Field])                    none for is empty, several for a list-operator
 Expr = Template(parts: [text | Field(column)]) | BinOp(op, left, right) | Field(column) | Literal(type, value, raw)
 ```
 
@@ -348,7 +351,20 @@ Every row carries the file it came from and the set of its real row numbers ther
   `is not empty` are looked at: `Şehir is not Aydın or Şehir is not İzmir` is true for every city. The message suggests `Şehir is none of Aydın, İzmir`.
 - A wrong type is K303, a mixed column K304. The K304 message shows one example row per type.
 
-### 8.2 Unquoted literal on a Text column
+### 8.2 Comparing two columns
+
+- Both cells are of the same row. The types of the columns must be the same, and Number or Date where 8.1 asks for it; otherwise K303, which names both types.
+- If one of the two cells is Empty, the comparison is false, except `is not`, which is true. Two Empty cells are not equal either.
+- Text is folded as in 6.3.
+
+### 8.3 A word that is a value and a column
+
+An unquoted literal in a condition, also in a list and after `contains`, and an unquoted literal in an expression, is K315 if the table has a column
+with exactly that name: `Add kopya: No` in a table with a column `No`. The program does not guess; the message shows the spelling of the column, `[No]`, and
+another spelling of the value: quotes for a text, or the same value written differently (`hayır`, `2026.0`). A value given to a parameter of a library step is
+not looked at.
+
+### 8.4 Unquoted literal on a Text column
 
 If the column is Text, the type of an unquoted literal is ignored and its raw text is used.
 `Müşteri Kodu is 123` compares a Text column with "123". There is no reverse: `"123"` on a Number column is K303.
@@ -673,6 +689,7 @@ contain the line, the offending text and, where there is one, the fix.
 | K312 | `Save` writes to a source file |
 | K313 | `Save` target repeated or reserved |
 | K314 | condition that every row meets |
+| K315 | bare word that is a value and the name of a column; brackets or quotes are asked for |
 | **4xx** | **Files** |
 | K401 | no library knows this file type, or writing is not supported |
 | K402 | path not allowed |
@@ -876,6 +893,8 @@ With the `tr` format; 17.6 has the same for `en-us`.
 | `Tutar at most 1250.50` | Tutar | at most | 1250.50 |
 | `şehir is any of Aydın, İzmir` | `şehir` | is any of | `Aydın, İzmir` |
 | `şehir is none of "a, b", c` | `şehir` | is none of | a, b, c |
+| `Ödenen under Tutar` | `Ödenen` | under | `Tutar` |
+| `a is [b c]` | a | is | [b c] |
 
 ### 17.4 Behaviour
 
@@ -895,6 +914,8 @@ With the `tr` format; 17.6 has the same for `en-us`.
 | row with Empty city, `Keep şehir is not Aydın` | row stays |
 | row with Empty city, `Keep şehir is none of Aydın, İzmir` | row stays |
 | `Keep şehir is not Aydın or şehir is not İzmir` | K314 |
+| `Keep Ödenen under Tutar`, `Ödenen` is Empty in one row | that row is left out |
+| a column `Van`, `Keep şehir is Van` | K315 |
 | column `001, 002, 123`, `Keep Kod is 123` | one row |
 | text `=1+1`, `Save` to xlsx | the cell is text |
 | using a column dropped by `Total` | K301 |

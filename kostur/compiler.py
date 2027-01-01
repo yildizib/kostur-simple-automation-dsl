@@ -116,4 +116,4 @@ def _sample(param):
         return Bound(param.type, ast.Name.of(param.name, bracketed=True))
     if param.type == "pattern":
         return Bound("pattern", None)
-    return Bound(param.type, ast.Literal(samples[param.type], param.name))
+    return Bound(param.type, ast.Literal(samples[param.type], param.name, given=True))
