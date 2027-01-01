@@ -58,8 +58,6 @@ class _Rules:
         self._files()
         self._missed_days()
         self._unused(sends)
-        if self.task.problems and not any(isinstance(s, (Send, Draft, ast.Invalid)) for s, _ in self.steps):
-            self.report.add(self.task.problems[0].line, "K203", "'Problem' is used only when there is a step with Send or Draft.")
 
     def _starts_with_open(self, steps):
         first = steps[0] if steps else None
@@ -201,8 +199,8 @@ def _missed(part, days):
 class CheckContext:
     """What a step may use while it is checked."""
 
-    def __init__(self, report, sources, problems=()):
-        self.report, self.sources, self.problems = report, sources, problems
+    def __init__(self, report, sources):
+        self.report, self.sources = report, sources
         self.names, self.line = {}, 0
 
     def add(self, code, message):

@@ -13,8 +13,9 @@ Do
 
   # her cuma aynı adrese gider, bu yüzden her seferinde gönderilir
   Send email  every time
-    to       "muhasebe@example.com"
-    subject  "Ödenmemiş faturalar"
-    body     "{Adet} fatura henüz ödenmedi, toplamı {Toplam} TL."
+    to        "muhasebe@example.com"
+    subject   "Ödenmemiş faturalar"
+    body      "{Adet} fatura henüz ödenmedi, toplamı {Toplam} TL."
+    if empty  stop
 
 Ask me   before Send email

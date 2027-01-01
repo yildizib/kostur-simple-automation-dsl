@@ -10,8 +10,7 @@ Do
   Keep   Due Date before today
   Match  with customers.xlsx by Customer Code
   Draft email  as drafts.xlsx
-    to       E-mail
-    subject  "Payment reminder: {Invoice No}"
-    body     "Dear {Customer}, your invoice {Invoice No} of {Amount} USD is overdue."
-
-Problem  E-mail is empty: skip and tell me
+    to        E-mail
+    subject   "Payment reminder: {Invoice No}"
+    body      "Dear {Customer}, your invoice {Invoice No} of {Amount} USD is overdue."
+    if empty  skip and tell me

@@ -42,11 +42,10 @@ Do
   Keep   Due Date before today
   Match  with customers.xlsx by Customer Code
   Draft email  as drafts.xlsx
-    to       E-mail
-    subject  "Payment reminder: {Invoice No}"
-    body     "Dear {Customer}, your invoice {Invoice No} of {Amount} USD is overdue."
-
-Problem  E-mail is empty: skip and tell me
+    to        E-mail
+    subject   "Payment reminder: {Invoice No}"
+    body      "Dear {Customer}, your invoice {Invoice No} of {Amount} USD is overdue."
+    if empty  skip and tell me
 ```
 
 ## 2b. One e-mail per customer with every invoice
@@ -66,11 +65,10 @@ Do
   Add    Item: "{Invoice No} - {Amount} USD - due {Due Date}"
   Join   Item by Customer, E-mail
   Draft email
-    to       E-mail
-    subject  "Your unpaid invoices"
-    body     "Dear {Customer}, your unpaid invoices:\n{Item}"
-
-Problem  E-mail is empty: skip and tell me
+    to        E-mail
+    subject   "Your unpaid invoices"
+    body      "Dear {Customer}, your unpaid invoices:\n{Item}"
+    if empty  skip and tell me
 ```
 
 `Join` puts the `Item` lines of one customer below each other; `E-mail` is in the `by` list so the e-mail step can still use it.
@@ -106,12 +104,12 @@ Do
   Keep   status is any of urgent, warning
   Total  Amount by Customer, E-mail as Amount
   Send email  once per E-mail every 7 days
-    to       E-mail
-    subject  "Payment reminder"
-    body     "Dear {Customer}, you have {Amount} USD that is more than 30 days overdue."
+    to        E-mail
+    subject   "Payment reminder"
+    body      "Dear {Customer}, you have {Amount} USD that is more than 30 days overdue."
+    if empty  skip and tell me
 
 Ask me   before Send email
-Problem  E-mail is empty: skip and tell me
 ```
 
 Three places to notice:

@@ -10,6 +10,7 @@ from .errors import Fault, Report
 from .expr import parse_plain, parse_template
 from .program import Calculate, Draft, Group, Send
 from .schema import TYPE_NAMES, UNKNOWN, Schema
+from .steps import only_when_sending
 from .values import RelativeDay, kind_of, parse_literal
 from .verbs.sort import text_key
 
@@ -137,6 +138,9 @@ class Binder:
             raise Fault("K203", f"'{step.name}' must say how often somebody may get it. Write one of these: "
                                 f"{step.name} once per <column>  or  {step.name} once per <column> every <n> days  or  "
                                 f"{step.name} every time")
+        if step.if_empty and not sending:
+            fault = only_when_sending()
+            raise Fault(fault.code, fault.message)
         if step.broken:
             return ast.Invalid(line=step.line)
         values = self._arguments(step, definition, bindings, native)
@@ -149,13 +153,13 @@ class Binder:
             return ast.Invalid(line=step.line)
         types = {p.name: p.type for p in definition.params}
         if drafting:
-            draft = Draft(step.name, driver, types, values, step.file, line=step.line)
+            draft = Draft(step.name, driver, types, values, step.file, step.if_empty, line=step.line)
             if step.file:
                 self._known_type(step.file, "write", step, scope)
             return draft
         if native.job == "send":
             once_per = _name(step.once_per, bindings) if step.once_per else None
-            return Send(step.name, driver, types, values, once_per, step.every_days, line=step.line)
+            return Send(step.name, driver, types, values, once_per, step.every_days, step.if_empty, line=step.line)
         target = next(p.name for p in definition.params if p.type == "new column")
         name = values.pop(target)
         types.pop(target)

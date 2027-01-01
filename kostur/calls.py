@@ -3,8 +3,9 @@ from .ast import Template
 from .drivers import Fields
 from .effects import Message, SaveEffect, SendEffect, listing
 from .errors import Fault
-from .evaluate import check_expression, describe, evaluate
+from .evaluate import check_expression, columns_of, describe, evaluate
 from .history import address_of, identity_of, same, sent_notice
+from .lines import SKIP_LINE
 from .program import Calculate, Draft, Send
 from .schema import EMPTY, MIXED, TYPE_NAMES, UNKNOWN
 from .table import Row, Table
@@ -87,23 +88,35 @@ class SendStep:
         _check_values(step, schema)
         if step.once_per:
             schema.type(step.once_per)
-        for problem in ctx.problems:
-            schema.type(problem.column)
         return schema
 
     def _ready(self, step, table, ctx):
         """[(row, fields)] of the rows that could be sent (spec 13.2, steps 1-3)."""
-        rows = self._without_empty(table.rows, [p.column for p in ctx.problems], ctx)
-        ready = []
-        for row in rows:
-            fields = _fields(step, row, ctx)
-            if empty := [n for n, v in fields.items() if v is None]:
-                raise Fault("K504", self._empty_message(step, empty[0], row))
+        used = [c for value in step.values.values() for c in columns_of(value)] + ([step.once_per] if step.once_per else [])
+        used, ready = list(dict.fromkeys(used)), []
+        for row in table.rows:
+            empty, fields = [c for c in used if row.values[c] is None], None
+            if not empty:
+                fields = _fields(step, row, ctx)
+                empty = [f"{step.word}, {name}" for name, value in fields.items() if value is None]
+            if empty:
+                self._incomplete(step, empty, row, ctx)
+                continue
             if step.driver.validate and (problem := step.driver.validate(fields)):
                 ctx.add("B04", f"Skipped, {problem} ({row.place()})")
                 continue
             ready.append((row, fields))
         return ready
+
+    @staticmethod
+    def _incomplete(step, empty, row, ctx):
+        what, several = " and ".join(f"'{name}'" for name in empty), len(empty) > 1
+        if step.if_empty == "skip":
+            ctx.add("B01", what + (" are empty, skipped" if several else " is empty, skipped") + f" ({row.place()})")
+            return
+        hint = "" if step.if_empty else f" To leave such rows out, write under '{step.word}':  {SKIP_LINE}"
+        what += " are empty" if several else " is empty"
+        raise Fault("K504", f"{what} ({row.place()}), and '{step.word}' needs it, so nothing was written or sent.{hint}")
 
     def run(self, step, table, ctx):
         ctx.history.load()
@@ -113,42 +126,14 @@ class SendStep:
                                       identity_of(ctx.title, step), ctx.place(step.line), step.every_days))
         return table.with_rows(row for row, _, _ in messages)
 
-    @staticmethod
-    def _without_empty(rows, columns, ctx):
-        for column in columns:
-            skipped = [r for r in rows if r.values[column] is None]
-            for row in skipped:
-                ctx.add("B01", f"'{column}' is empty, skipped ({row.place()})")
-            rows = [r for r in rows if r.values[column] is not None]
-        return rows
-
-    @staticmethod
-    def _empty_message(step, name, row):
-        def columns(expr):
-            if hasattr(expr, "column"):
-                return [expr.column]
-            return [c for part in (getattr(expr, "parts", None) or [getattr(expr, "left", None), getattr(expr, "right", None)])
-                    for c in columns(part)] if hasattr(expr, "parts") or hasattr(expr, "left") else []
-        cause = next((c for c in columns(step.values[name]) if row.values[c] is None), None)
-        if cause is None:
-            return f"The field '{name}' stayed empty ({row.place()})."
-        return (f"The field '{name}' is empty because '{cause}' is empty ({row.place()}). "
-                f"To skip it: Problem {cause} is empty: skip and tell me")
-
     def _once_per(self, step, ready, ctx):
         found, result, sent_before = {}, [], []
         for row, fields in ready:
-            value = row.values[step.once_per]
-            if value is None:
-                ctx.add("B01", f"'{step.once_per}' is empty, skipped ({row.place()})")
-                continue
-            key = same(value)
+            key = same(row.values[step.once_per])
             if key in found:
                 raise Fault("K505", self._twice(step.once_per, found[key], row))
             found[key] = row
         for row, fields in ready:
-            if row.values[step.once_per] is None:
-                continue
             key = key_text(row.values[step.once_per])
             if ctx.history.already_sent(identity_of(ctx.title, step), key, ctx.planned, step.every_days):
                 sent_before.append(key)
@@ -173,7 +158,13 @@ class SendStep:
         if step.once_per:
             often = f"at most once in {step.every_days} days" if step.every_days else "only once"
             limit = f" For the same '{step.once_per}', {often}."
-        return f"One {step.word.removeprefix('Send ')} is sent for every row ({self._fields_of(step)}).{limit}"
+        return f"One {step.word.removeprefix('Send ')} is sent for every row ({self._fields_of(step)}).{limit}{self._if_empty(step)}"
+
+    @staticmethod
+    def _if_empty(step):
+        if step.if_empty == "skip":
+            return " A row with an empty value in it is left out, and you are told."
+        return " An empty value in it stops the task."
 
     @staticmethod
     def _fields_of(step):
@@ -202,4 +193,5 @@ class DraftStep(SendStep):
 
     def explain(self, step, today):
         place = f"written to the file {step.file}" if step.file else "shown on the screen"
-        return f"One draft {step.word.removeprefix('Draft ')} is {place} for every row ({self._fields_of(step)}). Nothing is sent."
+        return (f"One draft {step.word.removeprefix('Draft ')} is {place} for every row ({self._fields_of(step)}). "
+                f"Nothing is sent.{self._if_empty(step)}")

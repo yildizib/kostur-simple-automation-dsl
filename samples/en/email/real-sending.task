@@ -9,9 +9,9 @@ Do
   Keep   Due Date before 30 days ago
   Match  with customers.xlsx by Customer Code
   Send email  once per Invoice No
-    to       E-mail
-    subject  "Payment reminder: {Invoice No}"
-    body     "Dear {Customer}, your invoice {Invoice No} of {Amount} USD is overdue."
+    to        E-mail
+    subject   "Payment reminder: {Invoice No}"
+    body      "Dear {Customer}, your invoice {Invoice No} of {Amount} USD is overdue."
+    if empty  skip and tell me
 
 Ask me   before Send email
-Problem  E-mail is empty: skip and tell me

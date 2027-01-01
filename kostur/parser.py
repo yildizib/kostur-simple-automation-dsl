@@ -4,7 +4,9 @@ import re
 from . import ast
 from .errors import SyntaxFault
 from .library_parser import parse_library
-from .lines import LIBRARY_ONLY, LOWER_NAME, SECTIONS, SENDING, STEP_WORD, LineReport, content, head_of, names, read_lines, refuse_draft
+from .lines import (
+    LIBRARY_ONLY, LOWER_NAME, SECTIONS, SENDING, STEP_WORD, LineReport, content, head_of, names, no_problem, read_lines, refuse_draft,
+)
 from .steps import StepReader
 from .text import Src, is_file_name, parse_every, parse_file, parse_name
 from .values import fold
@@ -34,13 +36,13 @@ class _TaskParser:
     def __init__(self, report):
         self.report, self.steps = report, StepReader(report)
         self.title, self.when = "", None
-        self.imports, self.uses, self.approvals, self.problems = [], [], [], []
+        self.imports, self.uses, self.approvals = [], [], []
         self.section, self.last, self.used = None, -1, set()
         self.comma = None  # the number of a `Use` line that ends with a comma
 
     def task(self, file):
         return ast.Task(self.title, tuple(self.imports), self.when, tuple(self.uses), self.steps.finish(),
-                        tuple(self.approvals), tuple(self.problems), file)
+                        tuple(self.approvals), file)
 
     def read(self, lines):
         if not lines:
@@ -79,6 +81,8 @@ class _TaskParser:
             self.report.add(do_line or first.number, "K105", "The task has no step; write at least one step under 'Do'.", always=True)
 
     def _stray(self, line):
+        if head_of(line, ("Problem",)):
+            return no_problem()
         if head := head_of(line, LIBRARY_ONLY):
             return SyntaxFault("K202", f"'{head[0]}' is used only in a .lib file.")
         if line.indented and head_of(line, SECTIONS):
@@ -92,7 +96,7 @@ class _TaskParser:
 
     def _section(self, word, rest, number):
         order = SECTIONS.index(word)
-        repeated = word in self.used and word != "Problem"
+        repeated = word in self.used
         misplaced = order < self.last
         self.used.add(word)
         self.last = max(self.last, order)
@@ -116,8 +120,6 @@ class _TaskParser:
             if not m:
                 raise SyntaxFault("K104", "It is written like this: Ask me before <effect>, ...")
             self.approvals += names(rest[m.end():], rf"{SENDING}|{STEP_WORD}", number, "effect name", "Ask me")
-        else:
-            self.problems.append(self._problem(Src.of(rest), number))
 
     def _use(self, text, number):
         """One line of `Use`; after a comma at its end the next indented line goes on."""
@@ -161,13 +163,6 @@ class _TaskParser:
             raise SyntaxFault("K107", f"'{src.text}' is neither a file name nor a step word; write the file with its extension.")
         return ast.Resource("file", parse_file(src), number, role.text.split(" ")[0] if role else None,
                             role is not None and "replacing" in role.text)
-
-    @staticmethod
-    def _problem(src, number):
-        m = re.fullmatch(r"(.+) is empty ?: ?skip and tell me", src.mask)
-        if not m:
-            raise SyntaxFault("K104", "It is written like this: Problem <column> is empty: skip and tell me")
-        return ast.Problem(parse_name(src[:m.end(1)].strip()), number)
 
 
 def _when(rest, number):

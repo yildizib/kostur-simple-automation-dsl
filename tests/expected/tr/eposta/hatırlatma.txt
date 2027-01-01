@@ -14,16 +14,14 @@ Steps:
   - Only these rows remain: Ödendi is hayır.
   - Only these rows remain: Vade Tarihi is before today.
   - The information of the row with the same 'Müşteri Kodu' is added from müşteriler.xlsx.
-  - One draft email is written to the file taslaklar.xlsx for every row (to: E-posta; subject: "Ödeme hatırlatması: {Fatura No}"; body: "Sayın {Müşteri}, {Fatura No} numaralı {Tutar} TL tutarındaki faturanızın vadesi geçti."). Nothing is sent.
-
-A row where 'E-posta' is empty is skipped when sending, and you are told.
+  - One draft email is written to the file taslaklar.xlsx for every row (to: E-posta; subject: "Ödeme hatırlatması: {Fatura No}"; body: "Sayın {Müşteri}, {Fatura No} numaralı {Tutar} TL tutarındaki faturanızın vadesi geçti."). Nothing is sent. A row with an empty value in it is left out, and you are told.
 
 === try
 line   8  faturalar.xlsx is opened.  → 7 rows
 line   9  Only these rows remain: Ödendi is hayır.  → 6 rows
 line  10  Only these rows remain: Vade Tarihi is before today.  → 5 rows
 line  11  The information of the row with the same 'Müşteri Kodu' is added from müşteriler.xlsx.  → 5 rows
-line  12  One draft email is written to the file taslaklar.xlsx for every row (to: E-posta; subject: "Ödeme hatırlatması: {Fatura No}"; body: "Sayın {Müşteri}, {Fatura No} numaralı {Tutar} TL tutarındaki faturanızın vadesi geçti."). Nothing is sent.  → 3 rows
+line  12  One draft email is written to the file taslaklar.xlsx for every row (to: E-posta; subject: "Ödeme hatırlatması: {Fatura No}"; body: "Sayın {Müşteri}, {Fatura No} numaralı {Tutar} TL tutarındaki faturanızın vadesi geçti."). Nothing is sent. A row with an empty value in it is left out, and you are told.  → 3 rows
 
 If it had run:
 - 3 drafts will be written to taslaklar.xlsx
@@ -41,15 +39,15 @@ If it had run:
 
 Notices:
 Line 11: No match in müşteriler.xlsx: M5 [B02]
+Line 12: 'E-posta' and 'Müşteri' are empty, skipped (faturalar.xlsx row 9) [B01]
 Line 12: 'E-posta' is empty, skipped (faturalar.xlsx row 8) [B01]
-Line 12: 'E-posta' is empty, skipped (faturalar.xlsx row 9) [B01]
 
 This was a rehearsal; nothing changed.
 
 === run
 Line 11: No match in müşteriler.xlsx: M5 [B02]
+Line 12: 'E-posta' and 'Müşteri' are empty, skipped (faturalar.xlsx row 9) [B01]
 Line 12: 'E-posta' is empty, skipped (faturalar.xlsx row 8) [B01]
-Line 12: 'E-posta' is empty, skipped (faturalar.xlsx row 9) [B01]
 
 Done:
 - taslaklar.xlsx written (3 drafts)

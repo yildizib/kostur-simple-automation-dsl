@@ -127,7 +127,7 @@ ASK = "Ask me before Post"
     (task("Open a.mem\nSave as b.mem\nSave as b.mem", use="a.mem, b.mem"), ["K313"]),
     (task("Keep ad is x", use="a.mem"), ["U01", "U01", "K204"]),
     (task("Open a.mem", "mem, calc", "a.mem, b.mem, Post", ASK), ["U01", "U01", "U01", "U01"]),
-    (task("Open a.mem", use="a.mem", extra="Problem ad is empty: skip and tell me"), ["K203"]),
+    (task("Open a.mem", use="a.mem", extra="Problem ad is empty: skip and tell me"), ["K104"]),
     (task("Open a.mem\nDouble once per ad\n  from days\n  into x", "mem, calc", "a.mem"), ["K203"]),
 ])
 def test_permission_rules(text, codes):

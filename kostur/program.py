@@ -37,6 +37,7 @@ class Send(Step):
     values: dict
     once_per: str | None
     every_days: int | None
+    if_empty: str | None = None  # "skip" | "stop"; nothing written works like "stop"
 
 
 @dataclass(frozen=True)
@@ -47,6 +48,7 @@ class Draft(Step):
     types: dict
     values: dict
     file: str | None
+    if_empty: str | None = None
     once_per: None = None
 
     @property

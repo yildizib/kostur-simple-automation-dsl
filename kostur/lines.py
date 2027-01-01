@@ -7,12 +7,21 @@ from . import ast
 from .errors import Diagnostic, SyntaxFault
 from .text import RESERVED, Src
 
-SECTIONS = ("Import", "When", "Use", "Do", "Ask me", "Problem")
+SECTIONS = ("Import", "When", "Use", "Do", "Ask me")
 LIBRARY_ONLY = ("Library", "Step", "File", "Channel", "Format", "Native")
 STEP_WORD = r"[A-Z][A-Za-z]*"
 LOWER_NAME = r"[a-z][a-z0-9-]*"
 SENDING = rf"Send {LOWER_NAME}"  # the word of a step that sends through a channel
 DRAFTING = rf"Draft {LOWER_NAME}"  # the same for a step that only shows what would be sent
+
+IF_EMPTY = {"skip and tell me": "skip", "stop": "stop"}  # what may follow `if empty` (spec 13.2)
+SKIP_LINE = "if empty  skip and tell me"
+
+
+def no_problem():
+    """`Problem` was a section of 0.1.0."""
+    return SyntaxFault("K104", f"'Problem' no longer exists. Write this as a line under 'Send <channel>' or 'Draft <channel>' instead, "
+                               f"next to its fields:  {SKIP_LINE}")
 
 
 @dataclass(frozen=True)

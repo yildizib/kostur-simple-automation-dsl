@@ -277,6 +277,7 @@ class Word(Step):
     broken: bool = False
     file: str | None = None  # of `Draft <channel> as <file>`
     every_time: bool = False
+    if_empty: str | None = None  # "skip" | "stop"
 
 
 @dataclass(frozen=True)
@@ -294,12 +295,6 @@ class Resource:
     role: str | None = None  # "input" | "output"; only for a file
     replacing: bool = False  # an output that keeps no old copy
     every: Every | None = None
-
-
-@dataclass(frozen=True)
-class Problem:
-    column: Name
-    line: int
 
 
 @dataclass(frozen=True)
@@ -327,7 +322,6 @@ class Task:
     uses: tuple
     steps: tuple
     approvals: tuple
-    problems: tuple
     file: str = ""
 
 

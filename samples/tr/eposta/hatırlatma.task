@@ -10,8 +10,7 @@ Do
   Keep   Vade Tarihi before today
   Match  with müşteriler.xlsx by Müşteri Kodu
   Draft email  as taslaklar.xlsx
-    to       E-posta
-    subject  "Ödeme hatırlatması: {Fatura No}"
-    body     "Sayın {Müşteri}, {Fatura No} numaralı {Tutar} TL tutarındaki faturanızın vadesi geçti."
-
-Problem  E-posta is empty: skip and tell me
+    to        E-posta
+    subject   "Ödeme hatırlatması: {Fatura No}"
+    body      "Sayın {Müşteri}, {Fatura No} numaralı {Tutar} TL tutarındaki faturanızın vadesi geçti."
+    if empty  skip and tell me

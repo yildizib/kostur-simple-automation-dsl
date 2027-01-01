@@ -34,10 +34,10 @@ def test_e11_t02_c1_drafts_are_shown_and_nothing_is_asked_or_sent():
 
 
 def test_e11_t02_c1_a_draft_shows_what_sending_would_send():
-    steps = "Open a.mem\nDraft letter\n  to who\n  body \"{n}\""
+    steps = "Open a.mem\nDraft letter\n  to who\n  body \"{n}\"\n  if empty  skip and tell me"
     w = world()
     w.env.files["a.mem"] = w.pack(["who|n", "a@x|1", "no address|2", "|3"])
-    good, codes, _ = w.run(task(steps, "mem", "a.mem", "Problem who is empty: skip and tell me"))
+    good, codes, _ = w.run(task(steps, "mem", "a.mem"))
     assert good and codes == ["B01", "B04"] and w.env.shown[0].startswith("Draft letter: 1 drafts") and w.sent == []
     assert "no address" not in w.env.shown[0]
 

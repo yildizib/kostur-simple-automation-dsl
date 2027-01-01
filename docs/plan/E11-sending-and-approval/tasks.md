@@ -44,14 +44,14 @@ Out of scope: Taking over an old history under a new name.
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/libraries.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `docs/MEMORY.md`
 
 ## T05 if-empty
-status: planned | issue: | branch: | pr: | depends: T02
+status: in_progress | issue: github#104 | branch: feature/E11-T05-if-empty | pr: | depends: T02
 Goal: A person reads at the e-mail itself what happens when a value is missing.
 - [ ] E11-T05-C1: `if empty   skip and tell me` leaves out every row with an empty value used in `to`, `subject`, `body` or `once per`, and names the row and the column in a notice.
 - [ ] E11-T05-C2: `if empty   stop`, and no `if empty` at all, stop the task before anything is written or sent; the message names the row and the column.
 - [ ] E11-T05-C3: `if empty` works the same at `Send email` and `Draft email` and is refused everywhere else.
 - [ ] E11-T05-C4: `Problem` is refused, and the message shows the `if empty` line to write instead.
 Out of scope: A general `if`.
-Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/errors.md`, `docs/language/examples.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `samples/`
+Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/verbs.md`, `docs/language/libraries.md`, `docs/language/errors.md`, `docs/language/examples.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `docs/MEMORY.md`, `docs/architecture/adr/0002-document-as-column.md`, `samples/`
 
 ## T06 approval-screen
 status: planned | issue: | branch: | pr: | depends: T04, T05

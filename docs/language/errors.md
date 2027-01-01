@@ -93,7 +93,9 @@ These depend on the data. The task stops before any file is written or any e-mai
 | `The value M2 of 'Müşteri Kodu' is in more than one row: customers.xlsx row 3, customers.xlsx row 9.` | fix the duplicate record in Excel |
 | `The value Demir Ltd of 'Müşteri' is in two rows (...). Join them into one row first: ...` (`once per`) | first combine with `Total ... by Müşteri, E-posta as ...` |
 | `'a@x.com' and 'A@X.com' of 'E-posta' count as the same (...). Write them in the same way in the file; ...` | correct the spelling in the file, then combine as above |
-| `The field 'to' is empty because 'E-posta' is empty (customers.xlsx row 7). To skip it: ...` | `Problem E-posta is empty: skip and tell me` |
+| `'E-posta' is empty (customers.xlsx row 7), and 'Send email' needs it, so nothing was written or sent. ...` | `if empty  skip and tell me` below `Send email`, or fill the cell |
+| `'Problem' no longer exists. ...` | the same line, next to the fields of `Send email` or `Draft email` |
+| `'if empty' is written only under 'Send <channel>' or 'Draft <channel>'. ...` | `Remove E-posta is empty` before the other step |
 | `invoices.xlsx has an Excel error in cell D17: #N/A` | fix the cell in Excel |
 | `Division by zero: Total / Count (stock.xlsx row 17).` | first `Remove <column> is 0` |
 | `column 'Kalem', row 3: the text has 40000 characters; one Excel cell holds at most 32767 characters.` (K503) | shorten the text, or limit the rows that are joined with `Keep`; the file was not written |

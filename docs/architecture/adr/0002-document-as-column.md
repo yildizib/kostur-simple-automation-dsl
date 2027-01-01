@@ -18,7 +18,7 @@ Word
   into      belge
 ```
 
-- The value of the row is written in the places marked `{Column}` in the template. A column that does not exist is an error; an empty value is handled by the Problem rule.
+- The value of the row is written in the places marked `{Column}` in the template. A column that does not exist is an error; an empty value is handled by the line `if empty` of the sending step.
 - `template` is a file name or a column that holds a file name; this way the template is chosen with `Choose` by the type of the customer.
   Every template that is used must be written on the `Use` line; if it is not, the task stops before any effect begins.
 - A document column can only be attached; it cannot be used in a condition, in a text or in `Save`.
