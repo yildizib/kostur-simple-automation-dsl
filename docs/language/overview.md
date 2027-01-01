@@ -72,6 +72,9 @@ Use      faturalar.xlsx as input, customers.xlsx as input,
 - `When` is written in four forms: `every day at 09:00`, `every weekday at 09:00` (Monday to Friday), `every Monday at 09:00`,
   `every month on day 1 at 09:00`. The day of the month can be at most 28, because not every month has 29-31.
 
+A long job is easier to read as several short tasks, each of which reads the files that an earlier one has written. The six tasks in
+[samples/en/company/](../../samples/en/company/README.md) close the month of a company in this way.
+
 ## 3. Writing rules
 
 - One step per line. The details of a step that comes from a library are written below it as `field  value`. Section names are written at the start of the line, steps are indented.

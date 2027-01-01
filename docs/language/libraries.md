@@ -221,6 +221,9 @@ Do
     into     number
 ```
 
+Larger libraries at work are in [samples/en/company/](../../samples/en/company/README.md): `share.lib` is used by five tasks, and `closing.lib` is built on `balance.lib`.
+In `samples/en/office/`, `delay.lib` has a `date` parameter and `stock.lib` a `yes/no` parameter.
+
 ## Native: connecting to Python
 
 Work that the language cannot do is connected to an installed Python driver:
