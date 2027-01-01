@@ -177,3 +177,12 @@ def test_e09_t09_c3_a_missing_form_is_found_in_each_text(name):
                         ("Keep lowest <column>", "Keep +lowest")):
         without = {**shown, name: re.sub(words, "", shown[name])}
         assert f"{form}: not in {name}" in patterns.missing(without)
+
+
+def test_e09_t09_c2_every_epic_criterion_has_a_test():
+    """Each criterion of the epic that the plan names has a test that carries its ID."""
+    plan = (ROOT / "docs/plan/E09-reading-and-calculation/epic.md").read_text("utf-8")
+    criteria = set(re.findall(r"\bE09-C(\d+)\b", plan))
+    assert criteria == {"1", "2", "3", "4"}
+    for number in criteria:
+        assert any(name.startswith(f"test_e09_c{number}_") for name in globals()), number
