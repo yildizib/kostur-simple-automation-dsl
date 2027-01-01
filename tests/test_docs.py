@@ -106,8 +106,9 @@ def test_e02_t03_c1_language_document_is_covered(name):
 
 def test_e02_t03_c3_the_turkish_spec_is_gone():
     assert not (ROOT / "docs/language/spec_tr.md").exists()
-    # The plan and the session notes tell what happened to it; nothing else names it.
-    told = [name for name in project_documents() if not name.startswith("docs/plan/") and name != "docs/SESSIONS.md"]
+    # The plan, the session notes and the release note tell what happened to it; nothing else names it.
+    record = ("docs/plan/", "docs/release-notes/")
+    told = [name for name in project_documents() if not name.startswith(record) and name != "docs/SESSIONS.md"]
     assert [name for name in told if "spec_tr" in (ROOT / name).read_text("utf-8")] == []
 
 
