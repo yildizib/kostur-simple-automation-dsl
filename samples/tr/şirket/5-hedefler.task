@@ -1,0 +1,48 @@
+Ay sonu 5: hedefler ve primler
+
+# Ay sonunun beşinci görevi. 1 numaralı görevin yazdığı satışları her
+# temsilci ve her şube için hedefle karşılaştırır. şubeye-göre-hedef.csv
+# dosyasını 6 numaralı görev okur.
+Import   hedef, tr
+When     every month on day 1 at 06:40
+Use      ay-satışları.csv as input, hedefler.xlsx as input,
+         primler.xlsx as output, şubeye-göre-hedef.csv as output
+
+Do
+  # temsilcisi yazılmamış fiş şubeye sayılır, ama kimsenin primine sayılmaz
+  Open   ay-satışları.csv
+  Keep   Temsilci Kodu is not empty
+  Total  Satış by Temsilci Kodu as Satış
+  Call it temsilci satışları
+
+  # önce hedef listesi gelir ki hiç satmayan da listede olsun
+  Open   hedefler.xlsx
+  Match  with temsilci satışları by Temsilci Kodu
+  Ulasilan
+    satis  Satış
+    hedef  Hedef
+    yuzde  Ulaşılan
+    eksik  Eksik
+  Choose Prim Oranı
+    0.03  when Ulaşılan at least 120
+    0.02  when Ulaşılan at least 100
+    0     otherwise
+  Add    Prim: Satış * Prim Oranı
+  Only   Şube, Temsilci, Hedef, Satış, Ulaşılan, Eksik, Prim
+  Sort   by Ulaşılan, highest first
+  Save   as primler.xlsx
+
+  # şubenin hedefi, temsilcilerinin birlikte satması gerekendir
+  Open   ay-satışları.csv
+  Total  Satış by Şube as Satış
+  Call it şube satışları
+  Open   hedefler.xlsx
+  Total  Hedef by Şube as Hedef
+  Match  with şube satışları by Şube
+  Ulasilan
+    satis  Satış
+    hedef  Hedef
+    yuzde  Ulaşılan
+    eksik  Eksik
+  Sort   by Şube
+  Save   as şubeye-göre-hedef.csv

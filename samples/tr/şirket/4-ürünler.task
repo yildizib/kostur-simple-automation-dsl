@@ -1,0 +1,43 @@
+Ay sonu 4: ürünler ne kazandırdı
+
+# Ay sonunun dördüncü görevi. 1 numaralı görevin yazdığı satışları okur,
+# hangi ürünün ve hangi grubun para kazandırdığını, hangisinin
+# kazandırmadığını söyler.
+Import   pay, tr
+When     every month on day 1 at 06:30
+Use      ay-satışları.csv as input,
+         ürün-kârı.xlsx as output, zayıf-ürünler.xlsx as output, grup-kârı.xlsx as output
+
+Do
+  Open   ay-satışları.csv
+  Summarize by Ürün Kodu, Ürün, Grup
+    total Adet   as Adet
+    total Satış  as Satış
+    total Kâr    as Kâr
+  Add    Kâr Oranı: Kâr / Satış * 100
+  Choose Öneri
+    "zararına satılıyor"  when Kâr under 0
+    "fiyatına bak"        when Kâr Oranı under 10
+    "devam"               otherwise
+  Call it ayın ürünleri
+  Sort   by Kâr, highest first
+  Save   as ürün-kârı.xlsx
+
+  # yalnızca birinin bakması gerekenler
+  Open   ayın ürünleri
+  Keep   Öneri is not devam
+  Only   Ürün Kodu, Ürün, Grup, Satış, Kâr, Kâr Oranı, Öneri
+  Sort   by Kâr Oranı
+  Save   as zayıf-ürünler.xlsx
+
+  # her grup için bir satır, bütün kârdaki payıyla
+  Open   ayın ürünleri
+  Summarize by Grup
+    count        as Ürün Sayısı
+    total Satış  as Satış
+    total Kâr    as Kâr
+  GenelPay
+    tutar  Kâr
+    yuzde  Kârdaki Payı
+  Sort   by Kâr, highest first
+  Save   as grup-kârı.xlsx

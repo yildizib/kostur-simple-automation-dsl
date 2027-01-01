@@ -48,7 +48,7 @@ Out of scope: Targets and the report.
 Documents: `samples/README.md`, `samples/`
 
 ## T06 company-second-half
-status: planned | issue: | branch: | pr: | depends: T05
+status: in_progress | issue: github#126 | branch: feature/E13-T06-company-second-half | pr: | depends: T05
 Goal: A person runs the last three tasks: profit of the products, branches and representatives against their targets, and the month report that goes out by e-mail after approval.
 - [ ] E13-T06-C1: The three tasks run after those of T05 in both sets and give their kept results.
 - [ ] E13-T06-C2: Each has 30 to 80 lines; the company has 4 to 5 libraries in all.

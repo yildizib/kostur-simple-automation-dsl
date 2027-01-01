@@ -1,0 +1,140 @@
+=== check
+No errors.
+
+=== explain
+Ay sonu 6: şubelere giden rapor
+
+When: day 1 of every month 07:00 (to set it up: kostur schedule)
+It may read: ay-satışları.csv, şubeye-göre-hedef.csv, şubeye-göre-geciken.csv, şubeler.xlsx
+It may write: ay-raporu.xlsx
+An old file moves to the folder 'old': ay-raporu.xlsx
+It may send with: Send email
+
+Steps:
+  - ay-satışları.csv is opened.
+  - For each Şube: 'Fiş Sayısı' is the number of rows, 'Kâr' is the total of 'Kâr'; only these columns remain.
+  - The information of the row with the same 'Şube' is added from şubeye-göre-hedef.csv.
+  - The information of the row with the same 'Şube' is added from şubeye-göre-geciken.csv.
+  - Empty cells in the column 'Geciken Tutar' become 0.
+  - Empty cells in the column 'Geciken Fatura' become 0.
+  - The step GenelPay (pay.lib):
+      - The column 'hepsi' is added: "hepsi".
+      - The step GrupPay (pay.lib):
+          - This table is named 'satirlar'.
+          - For each hepsi, the total of 'Satış' is written to the column 'toplam'; only these columns remain.
+          - This table is named 'toplamlar'.
+          - Back to the table 'satirlar'.
+          - The information of the row with the same 'hepsi' is added from toplamlar.
+          - The column 'Satıştaki Payı' is added: (Satış / toplam) * 100.
+  - The column 'Sonuç' is chosen: Ulaşılan is at least 100 then "hedefe ulaştı"; Ulaşılan is at least 90 then "hedefe yakın"; if none applies, "hedefin altında".
+  - Sorted by the column 'Satış', largest first.
+  - The table is saved to the file ay-raporu.xlsx.
+  - The information of the row with the same 'Şube' is added from şubeler.xlsx.
+  - One email is sent for every row (to: E-posta; subject: "Ay sonu {Şube}: {Sonuç}"; body: "Sayın {Müdür}, {Şube} şubesi {Hedef} TL hedefe karşı {Satış} TL sattı ve {Kâr} TL kazandı. Geciken: {Geciken Fatura} faturada {Geciken Tutar} TL."). For the same 'E-posta', at most once in 20 days. An empty value in it stops the task.
+
+You are asked first: Send email
+
+=== try
+line  13  ay-satışları.csv is opened.  → 2332 rows
+line  14  For each Şube: 'Fiş Sayısı' is the number of rows, 'Kâr' is the total of 'Kâr'; only these columns remain.  → 6 rows
+line  17  The information of the row with the same 'Şube' is added from şubeye-göre-hedef.csv.  → 6 rows
+line  18  The information of the row with the same 'Şube' is added from şubeye-göre-geciken.csv.  → 6 rows
+line  21  Empty cells in the column 'Geciken Tutar' become 0.  → 6 rows
+line  22  Empty cells in the column 'Geciken Fatura' become 0.  → 6 rows
+line  23  The step GenelPay (pay.lib):
+    line   9  The column 'hepsi' is added: "hepsi".  → 6 rows
+    line  10  The step GrupPay (pay.lib):
+        line  20  This table is named 'satirlar'.  → 6 rows
+        line  21  For each hepsi, the total of 'Satış' is written to the column 'toplam'; only these columns remain.  → 1 rows
+        line  22  This table is named 'toplamlar'.  → 1 rows
+        line  23  Back to the table 'satirlar'.  → 6 rows
+        line  24  The information of the row with the same 'hepsi' is added from toplamlar.  → 6 rows
+        line  25  The column 'Satıştaki Payı' is added: (Satış / toplam) * 100.  → 6 rows
+line  26  The column 'Sonuç' is chosen: Ulaşılan is at least 100 then "hedefe ulaştı"; Ulaşılan is at least 90 then "hedefe yakın"; if none applies, "hedefin altında".  → 6 rows
+line  30  Sorted by the column 'Satış', largest first.  → 6 rows
+line  31  The table is saved to the file ay-raporu.xlsx.  → 6 rows
+line  34  The information of the row with the same 'Şube' is added from şubeler.xlsx.  → 6 rows
+line  35  One email is sent for every row (to: E-posta; subject: "Ay sonu {Şube}: {Sonuç}"; body: "Sayın {Müdür}, {Şube} şubesi {Hedef} TL hedefe karşı {Satış} TL sattı ve {Kâr} TL kazandı. Geciken: {Geciken Fatura} faturada {Geciken Tutar} TL."). For the same 'E-posta', at most once in 20 days. An empty value in it stops the task.  → 6 rows
+
+If it had run:
+- 6 rows will be written to ay-raporu.xlsx
+- Send email: 6 records will be sent
+    to: evren.kiyi@example.com
+    subject: Ay sonu izmir: hedefe ulaştı
+    body: Sayın Evren Kıyı, izmir şubesi 59.000 TL hedefe karşı 76.148,89 TL sattı ve 16.503,67 TL kazandı. Geciken: 45 faturada 83.021,48 TL.
+
+    to: fidan.orman@example.com
+    subject: Ay sonu trabzon: hedefe yakın
+    body: Sayın Fidan Orman, trabzon şubesi 76.000 TL hedefe karşı 70.921,46 TL sattı ve 15.950,96 TL kazandı. Geciken: 44 faturada 71.817,54 TL.
+
+    to: baris.irmak@example.com
+    subject: Ay sonu ankara: hedefe yakın
+    body: Sayın Barış Irmak, ankara şubesi 76.000 TL hedefe karşı 68.443,87 TL sattı ve 15.399 TL kazandı. Geciken: 51 faturada 78.990,98 TL.
+
+    to: doga.sazlik@example.com
+    subject: Ay sonu bursa: hedefe ulaştı
+    body: Sayın Doğa Sazlık, bursa şubesi 64.000 TL hedefe karşı 66.637,57 TL sattı ve 14.884,29 TL kazandı. Geciken: 41 faturada 68.742,14 TL.
+
+    to: ayca.tas@example.com
+    subject: Ay sonu adana: hedefin altında
+    body: Sayın Ayça Taş, adana şubesi 74.000 TL hedefe karşı 64.570,83 TL sattı ve 13.715,53 TL kazandı. Geciken: 54 faturada 94.197,43 TL.
+
+    to: cemre.tarla@example.com
+    subject: Ay sonu antalya: hedefin altında
+    body: Sayın Cemre Tarla, antalya şubesi 68.000 TL hedefe karşı 58.210,95 TL sattı ve 13.062,79 TL kazandı. Geciken: 31 faturada 48.339,91 TL.
+
+This was a rehearsal; nothing changed.
+
+=== run
+Send email: 6 records will be sent.
+
+Look at this first:
+- 6 of 6 addresses never got anything from this task before: evren.kiyi@example.com, fidan.orman@example.com, baris.irmak@example.com, doga.sazlik@example.com, ayca.tas@example.com and 1 more
+
+Who is included:
+- Every row; no condition leaves a row out.
+
+One of the 6, the most unusual: its 'Geciken Tutar' is 48.339,91, the usual is 75.404,26:
+    to: cemre.tarla@example.com
+    subject: Ay sonu antalya: hedefin altında
+    body: Sayın Cemre Tarla, antalya şubesi 68.000 TL hedefe karşı 58.210,95 TL sattı ve 13.062,79 TL kazandı. Geciken: 31 faturada 48.339,91 TL.
+
+
+Done:
+- ay-raporu.xlsx written (6 rows)
+- Send email: 6 records sent
+
+=== sent
+    to: evren.kiyi@example.com
+    subject: Ay sonu izmir: hedefe ulaştı
+    body: Sayın Evren Kıyı, izmir şubesi 59.000 TL hedefe karşı 76.148,89 TL sattı ve 16.503,67 TL kazandı. Geciken: 45 faturada 83.021,48 TL.
+
+    to: fidan.orman@example.com
+    subject: Ay sonu trabzon: hedefe yakın
+    body: Sayın Fidan Orman, trabzon şubesi 76.000 TL hedefe karşı 70.921,46 TL sattı ve 15.950,96 TL kazandı. Geciken: 44 faturada 71.817,54 TL.
+
+    to: baris.irmak@example.com
+    subject: Ay sonu ankara: hedefe yakın
+    body: Sayın Barış Irmak, ankara şubesi 76.000 TL hedefe karşı 68.443,87 TL sattı ve 15.399 TL kazandı. Geciken: 51 faturada 78.990,98 TL.
+
+    to: doga.sazlik@example.com
+    subject: Ay sonu bursa: hedefe ulaştı
+    body: Sayın Doğa Sazlık, bursa şubesi 64.000 TL hedefe karşı 66.637,57 TL sattı ve 14.884,29 TL kazandı. Geciken: 41 faturada 68.742,14 TL.
+
+    to: ayca.tas@example.com
+    subject: Ay sonu adana: hedefin altında
+    body: Sayın Ayça Taş, adana şubesi 74.000 TL hedefe karşı 64.570,83 TL sattı ve 13.715,53 TL kazandı. Geciken: 54 faturada 94.197,43 TL.
+
+    to: cemre.tarla@example.com
+    subject: Ay sonu antalya: hedefin altında
+    body: Sayın Cemre Tarla, antalya şubesi 68.000 TL hedefe karşı 58.210,95 TL sattı ve 13.062,79 TL kazandı. Geciken: 31 faturada 48.339,91 TL.
+
+=== ay-raporu.xlsx
+[Sheet]
+'Şube' (General) | 'Fiş Sayısı' (General) | 'Kâr' (General) | 'Hedef' (General) | 'Satış' (General) | 'Ulaşılan' (General) | 'Eksik' (General) | 'Geciken Fatura' (General) | 'Geciken Tutar' (General) | 'Satıştaki Payı' (General) | 'Sonuç' (General)
+'izmir' (General) | 440 (General) | 16503.67 (General) | 59000 (General) | 76148.89 (General) | 129.0659152542373 (General) | -17148.89 (General) | 45 (General) | 83021.48 (General) | 18.80527959190936 (General) | 'hedefe ulaştı' (General)
+'trabzon' (General) | 402 (General) | 15950.96 (General) | 76000 (General) | 70921.46 (General) | 93.31771052631579 (General) | 5078.54 (General) | 44 (General) | 71817.54 (General) | 17.51434438987116 (General) | 'hedefe yakın' (General)
+'ankara' (General) | 399 (General) | 15399 (General) | 76000 (General) | 68443.87 (General) | 90.05772368421053 (General) | 7556.13 (General) | 51 (General) | 78990.98 (General) | 16.90249341391972 (General) | 'hedefe yakın' (General)
+'bursa' (General) | 362 (General) | 14884.29 (General) | 64000 (General) | 66637.57 (General) | 104.121203125 (General) | -2637.57 (General) | 41 (General) | 68742.14 (General) | 16.45642024690618 (General) | 'hedefe ulaştı' (General)
+'adana' (General) | 367 (General) | 13715.53 (General) | 74000 (General) | 64570.83 (General) | 87.25787837837838 (General) | 9429.17 (General) | 54 (General) | 94197.43 (General) | 15.94603035752259 (General) | 'hedefin altında' (General)
+'antalya' (General) | 362 (General) | 13062.79 (General) | 68000 (General) | 58210.95 (General) | 85.60433823529412 (General) | 9789.05 (General) | 31 (General) | 48339.91 (General) | 14.37543199987099 (General) | 'hedefin altında' (General)

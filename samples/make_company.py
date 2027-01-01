@@ -180,7 +180,7 @@ def company():
         )
     people = [(first, last) for last in LAST_NAMES for first in FIRST_NAMES][:30]
     targets = [
-        [f"R{number + 1:02}", both(joined(*name)), both(BRANCHES[number // 5]), float(chance.upto(7, 16) * 1000)]
+        [f"R{number + 1:02}", both(joined(*name)), both(BRANCHES[number // 5]), float(chance.upto(9, 18) * 1000)]
         for number, name in enumerate(people)
     ]
     branches = [[both(branch), both(manager), address(manager)] for branch, manager in zip(BRANCHES, MANAGERS, strict=True)]
