@@ -29,7 +29,7 @@ Out of scope: Changing the small `weekly-collection.task`.
 Documents: `samples/README.md`, `samples/`
 
 ## T04 company-data
-status: planned | issue: | branch: | pr: | depends: T03
+status: in_progress | issue: github#122 | branch: feature/E13-T04-company-data | pr: | depends: T03
 Goal: The files of an invented company lie ready, and anyone can make them again.
 - [ ] E13-T04-C1: The script writes the files of 6 branches, invoices, payments, customers, products and targets for both sets; the same seed gives the same contents as the files in git.
 - [ ] E13-T04-C2: The sales of the branches together have 5,000 to 10,000 rows.

@@ -9,7 +9,7 @@ from tests.spec_tables import ROOT
 # T11 moved the English set to `en/`; the fingerprints were renewed then, because its numbers and e-mail addresses changed.
 SAMPLES = ROOT / "samples" / "en"
 EXPECTED = ROOT / "tests" / "expected" / "en"
-FOLDERS = {"basics", "email", "report", "library", "office", "privacy", "region", "orders"}
+FOLDERS = {"basics", "company", "email", "report", "library", "office", "privacy", "region", "orders"}
 OLD_FOLDERS = {"temel", "eposta", "rapor", "kutuphane", "gizlilik", "bolge", "siparis"}
 TURKISH_LETTERS = re.compile("[çğışöüÇĞİŞÖÜ]")
 OLD_WORDS = re.compile(

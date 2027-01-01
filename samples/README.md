@@ -49,6 +49,16 @@ Every folder comes with its own data and runs by itself. From the project root:
 | | `hide-phone.task` | hiding a pattern behind a step with a meaningful name (`lib/hide.lib`) |
 | `region` | `us-orders.task` | US number and date format, csv with commas (`Import en-us`) |
 
+## The data of a company
+
+`company/` holds the data of an invented company with six branches: three months of sales (one file for each branch in `sales/`, more than 7,000 rows in all), 1,400 invoices, their
+payments, customers, products, and the targets of the representatives. Like data from real work it has empty cells, words written in different ways, equal amounts and payments that fall a little short.
+Nobody in it exists, and every address ends in `example.com`. The script `make_company.py` writes it, always with the same contents:
+
+```
+.venv/bin/python samples/make_company.py
+```
+
 ## Trying them all at once
 
 ```
