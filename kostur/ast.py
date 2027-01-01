@@ -41,7 +41,9 @@ class Literal:
 
     @property
     def written(self):
-        return f'"{self.raw}"' if self.quoted else self.raw
+        if not self.quoted:
+            return self.raw
+        return '"' + self.raw.replace("\\", r"\\").replace('"', '""').replace("\n", r"\n") + '"'
 
 
 @dataclass(frozen=True)

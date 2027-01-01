@@ -75,6 +75,9 @@ Remove Tutar under 100
   `in last 30 days`, `in next 7 days`. `from` and `until` include the day, `after` and `before` do not.
 - To compare with another column of the same row, write its name; after `is` and `is not` write it in brackets.
   If one of the two cells is empty the row does not satisfy the condition (except `is not`).
+- If an empty cell decided whether a row stays, a notice names the rows and shows the line with the other answer:
+  `3 rows were left out because 'Ödendi' is empty: faturalar.xlsx rows 4, 7, 9. To keep such rows, write: Keep Ödendi is no or Ödendi is empty`.
+  To leave them out on purpose and without a notice: `Keep Ödendi is no and Ödendi is not empty`.
 - `and` and `or` may stand on one line; when both are used, parentheses are required. Two `Keep` lines one below the other mean the same as `and`.
 - All conditions: [overview.md](overview.md), section 5.
 

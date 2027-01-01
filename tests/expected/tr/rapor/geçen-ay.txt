@@ -26,9 +26,13 @@ line  17  The table is saved to the file geçen-ay.csv.  → 4 rows
 If it had run:
 - 4 rows will be written to geçen-ay.csv
 
+Notices:
+Line 10: 'durum' was chosen for 1 row although 'Ödenen' is empty: ödemeler.csv row 4. To say what such rows get, write this line first: "..." when Ödenen is empty [B08]
+
 This was a rehearsal; nothing changed.
 
 === run
+Line 10: 'durum' was chosen for 1 row although 'Ödenen' is empty: ödemeler.csv row 4. To say what such rows get, write this line first: "..." when Ödenen is empty [B08]
 
 Done:
 - geçen-ay.csv written (4 rows)

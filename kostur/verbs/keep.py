@@ -1,4 +1,5 @@
 from .. import ast
+from ..empty import notice_filtered
 from ..evaluate import check_condition, explain_condition, holds
 from ..expr import parse_condition
 from .base import Verb
@@ -15,6 +16,7 @@ class Keep(Verb):
         return schema
 
     def run(self, step, table, ctx):
+        notice_filtered(step, table.rows, ctx, self.keeps)
         return table.with_rows(row for row in table.rows if holds(step.condition, row, ctx) == self.keeps)
 
     def explain(self, step, today):

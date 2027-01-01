@@ -91,3 +91,7 @@ They do not stop the task; they are listed at the end with `!`:
 - `'E-posta' is empty, skipped (customers.xlsx row 7)`
 - `the server did not accept the address <address>: ...` (`smtp`; tried again at the next run)
 - `Sent before, skipped: 2 records (Demir Ltd, Kaya Ltd)`
+- `3 rows were left out because 'Paid' is empty: invoices.xlsx rows 4, 7, 9. To keep such rows, write: Keep Paid is no or Paid is empty` (B08). If the rows
+  are left out on purpose, say so and the notice goes: `Keep Paid is no and Paid is not empty`
+- `'state' was chosen for 1 row although 'Paid Amount' is empty: ...` (B08): write a first line for them, `"not paid" when Paid Amount is empty`
+- `'rest' is empty in 2 rows because 'Paid Amount' is empty: ...` (B09): these rows are missing in a later `Total`

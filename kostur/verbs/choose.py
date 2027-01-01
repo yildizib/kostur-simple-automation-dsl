@@ -1,4 +1,5 @@
 from .. import ast
+from ..empty import notice_chosen, notice_not_calculated
 from ..evaluate import check_condition, check_expression, describe, evaluate, explain_condition, holds
 from ..schema import TEXT, UNKNOWN
 from .add import add_column
@@ -21,10 +22,11 @@ class Choose(Verb):
         return schema.adding(step.name, ctx.attempt(cases, UNKNOWN))
 
     def run(self, step, table, ctx):
-        def value(row):
-            chosen = next((t for t, condition in step.cases if holds(condition, row, ctx)), step.default)
-            return evaluate(chosen, row, ctx)
-        return add_column(table, step.name, value)
+        def chosen(row):
+            return next((t for t, condition in step.cases if holds(condition, row, ctx)), step.default)
+        notice_chosen(step, table.rows, ctx)
+        notice_not_calculated(step.name, chosen, table.rows, ctx)
+        return add_column(table, step.name, lambda row: evaluate(chosen(row), row, ctx))
 
     def explain(self, step, today):
         cases = "; ".join(f"{explain_condition(c, today)} then {describe(t)}" for t, c in step.cases)

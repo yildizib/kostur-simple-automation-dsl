@@ -1,4 +1,5 @@
 from .. import ast
+from ..empty import notice_not_calculated
 from ..errors import SyntaxFault
 from ..evaluate import check_expression, describe, evaluate
 from ..expr import parse_expression, parse_template
@@ -27,6 +28,7 @@ class Add(Verb):
         return schema.adding(step.name, kind)
 
     def run(self, step, table, ctx):
+        notice_not_calculated(step.name, lambda row: step.value, table.rows, ctx)
         return add_column(table, step.name, lambda row: evaluate(step.value, row, ctx))
 
     def explain(self, step, today):

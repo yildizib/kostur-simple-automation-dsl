@@ -34,13 +34,13 @@ Out of scope: The days of `once per ... every <n> days` (E11); hours.
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/verbs.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `samples/`
 
 ## T04 notices-for-empty-cells
-status: planned | issue: | branch: | pr: | depends: T03
+status: verified | issue: github#63 | branch: feature/E09-T04-notices-for-empty-cells | pr: | depends: T03
 Goal: No row disappears without a word because a cell is empty.
-- [ ] E09-T04-C1: `Keep` and `Remove` give a notice that names the rows an empty cell decided about, and suggests a line such as `Keep Paid is no or Paid is empty`.
-- [ ] E09-T04-C2: No notice is given when the task itself says what happens to the empty ones.
-- [ ] E09-T04-C3: `Choose` gives the notice when a cell used in one of its conditions is empty.
-- [ ] E09-T04-C4: `Add` names the rows that could not be calculated and the column that was empty.
-- [ ] E09-T04-C5: With many rows the notice gives their number and the first ones, and it is shown by `try`, `run` and `prepare`.
+- [x] E09-T04-C1: `Keep` and `Remove` give a notice that names the rows an empty cell decided about, and suggests a line such as `Keep Paid is no or Paid is empty`.
+- [x] E09-T04-C2: No notice is given when the task itself says what happens to the empty ones.
+- [x] E09-T04-C3: `Choose` gives the notice when a cell used in one of its conditions is empty.
+- [x] E09-T04-C4: `Add` names the rows that could not be calculated and the column that was empty.
+- [x] E09-T04-C5: With many rows the notice gives their number and the first ones, and it is shown by `try`, `run` and `prepare`.
 Out of scope: The place of the notices on the approval screen (E11); the notices of summaries and of `Keep ... per ...`, which come with their tasks.
 Documents: `docs/language/spec.md`, `docs/language/verbs.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `tests/expected/`, `samples/`
 

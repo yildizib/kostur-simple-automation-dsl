@@ -10,7 +10,7 @@ Steps:
   - faturalar.xlsx is opened.
   - The information of the row with the same 'Müşteri Kodu' is added from müşteriler.xlsx.
   - Only these rows remain: Ödendi is hayır and (Tutar is at least 3000 or Vade Tarihi is before 30 days ago).
-  - These rows are removed: Temsilci is none of Selin, Murat.
+  - These rows are removed: Temsilci is none of Selin, Murat or Temsilci is empty.
   - The column 'arayacak kişi' is chosen: Tutar is at most 3000 then "temsilci"; if none applies, "yönetici".
   - Only these columns remain: Temsilci, Müşteri, Fatura No, Tutar, Vade Tarihi, arayacak kişi.
   - Sorted by the column 'Tutar', largest first.
@@ -20,7 +20,7 @@ Steps:
 line   7  faturalar.xlsx is opened.  → 7 rows
 line   8  The information of the row with the same 'Müşteri Kodu' is added from müşteriler.xlsx.  → 7 rows
 line   9  Only these rows remain: Ödendi is hayır and (Tutar is at least 3000 or Vade Tarihi is before 30 days ago).  → 4 rows
-line  11  These rows are removed: Temsilci is none of Selin, Murat.  → 3 rows
+line  11  These rows are removed: Temsilci is none of Selin, Murat or Temsilci is empty.  → 3 rows
 line  12  The column 'arayacak kişi' is chosen: Tutar is at most 3000 then "temsilci"; if none applies, "yönetici".  → 3 rows
 line  15  Only these columns remain: Temsilci, Müşteri, Fatura No, Tutar, Vade Tarihi, arayacak kişi.  → 3 rows
 line  16  Sorted by the column 'Tutar', largest first.  → 3 rows
