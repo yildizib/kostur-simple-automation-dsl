@@ -23,7 +23,7 @@ Out of scope: Calculations inside a condition; the meaning of `[name]` in a libr
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/verbs.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `samples/`
 
 ## T03 periods
-status: verified | issue: github#61 | branch: feature/E09-T03-periods | pr: | depends: T02
+status: completed | issue: github#61 | branch: feature/E09-T03-periods | pr: #62 (6f3ba68) | depends: T02
 Goal: A person writes "last month" once, and the task is right every month without a change.
 - [x] E09-T03-C1: `in last week`, `in last month`, `in last year`, `in this month`, `in last <n> days` and `in next <n> days` choose the days that the spec names, also at the change of a month, a year and in a leap year.
 - [x] E09-T03-C2: `from <date>` and `until <date>` include the day; `before` and `after` do not.
