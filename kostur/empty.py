@@ -1,7 +1,7 @@
 """Notices about the rows that an empty cell decided about (spec 8.5, 9.3)."""
 from collections import namedtuple
 
-from .ast import BinOp, Comparison, Field, Joined, Template
+from .ast import BinOp, Comparison, DatePart, Field, Joined, Literal, Template
 from .evaluate import evaluate, holds
 
 _SHOWN = 5
@@ -42,16 +42,17 @@ def notice_chosen(step, rows, ctx):
         message = f"'{step.name}' was chosen for {_rows(named)} although {_are_empty(columns)}: {places(named)}."
         if not ctx.report.frames:
             tests = " or ".join(f"{c.written} is empty" for c in columns)
-            message += f' To say what such rows get, write this line first: "..." when {tests}'
+            result = "<number>" if isinstance(step.default, Literal) else '"..."'
+            message += f" To say what such rows get, write this line first: {result} when {tests}"
         ctx.add("B08", message)
 
 
 def notice_not_calculated(name, value_of, rows, ctx):
-    """B09 for the rows where a calculation or a text with `{ }` stays empty. `value_of(row)` is the expression used for the row."""
+    """B09 for the rows where a calculation, `month of`, `year of` or a text with `{ }` stays empty. `value_of(row)` is its expression."""
     named, columns = [], {}
     for row in rows:
         expr = value_of(row)
-        if isinstance(expr, (BinOp, Template)) and (missing := [c for c in _columns(expr) if row.values[c] is None]) \
+        if isinstance(expr, (BinOp, DatePart, Template)) and (missing := [c for c in _columns(expr) if row.values[c] is None]) \
                 and evaluate(expr, row, ctx) is None:
             named.append(row)
             columns.update(dict.fromkeys(missing))
@@ -84,7 +85,7 @@ def _are_empty(columns):
 
 
 def _columns(expr):
-    if isinstance(expr, Field):
+    if isinstance(expr, (DatePart, Field)):
         return [expr.column]
     inside = (expr.left, expr.right) if isinstance(expr, BinOp) else expr.parts if isinstance(expr, Template) else ()
     return [c for part in inside for c in _columns(part)]

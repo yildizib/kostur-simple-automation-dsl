@@ -4,7 +4,7 @@ from dataclasses import dataclass, field, replace
 
 from . import ast
 from .errors import SyntaxFault
-from .expr import parse_condition, parse_expression, parse_template
+from .expr import parse_condition, parse_expression, parse_result
 from .lines import LIBRARY_ONLY, LOWER_NAME, SECTIONS, STEP_WORD, head_of
 from .text import Src, after, parse_name, usage_fault
 from .verbs import CORE_VERBS
@@ -26,6 +26,14 @@ def _once_per(src, name):
     return parse_name(column), int(m[1])
 
 
+_RESULT = '"<template>"'
+
+
+def _is_case(text):
+    """`paid when ...` without its quotes."""
+    return re.match(r"[^\W\d_]", text) and text[0].islower() and re.search(r" (?:when |otherwise$)", text)
+
+
 @dataclass
 class _Block:
     """A step whose indented lines are still being read."""
@@ -45,14 +53,14 @@ class StepReader:
     def feed(self, line):
         self.seen = True
         first = line.text[0]
-        kind = "case" if first == '"' else "field" if first.islower() else "step"
+        kind = "case" if re.match(r'"|-?[0-9]', line.text) else "field" if first.islower() else "step"
         try:
             if kind == "step":
                 self._close()
                 self._step(line)
             elif self.block and self.block.kind == "skip":
                 pass
-            elif kind == "case" and self.block and self.block.kind == "choose":
+            elif self.block and self.block.kind == "choose" and (kind == "case" or _is_case(line.text)):
                 self._case(line)
             elif kind == "field" and self.block and self.block.kind == "word":
                 self._field(line)
@@ -117,22 +125,20 @@ class StepReader:
 
     def _case(self, line):
         block, src = self.block, Src.of(line.text)
-        usage = usage_fault('"<template>" when <condition>  or  "<template>" otherwise')
+        usage = usage_fault(f'{_RESULT} when <condition>  or  {_RESULT} otherwise')
         found = src.find("when", "otherwise")
         if not found:
             raise usage
         left, rest = src.cut(found)
-        if left.quoted is None:
-            raise usage
-        template = parse_template(left.quoted)
+        result = parse_result(left)
         if block.default is not None:
             raise SyntaxFault("K205", "The 'otherwise' line is written once, at the end.")
         if found[0] == "otherwise":
             if rest:
                 raise usage
-            block.default = template
+            block.default = result
         else:
-            block.items.append((template, parse_condition(rest)))
+            block.items.append((result, parse_condition(rest)))
         self.report.notes(line.number, src)
 
     def _field(self, line):
@@ -156,6 +162,6 @@ class StepReader:
             self.steps[block.index] = replace(block.node, args=tuple(block.items), broken=block.broken)
         elif not block.broken:
             if block.default is None:
-                self.report.add(block.line, "K205", 'The last line of a Choose step must be "<template>" otherwise.')
+                self.report.add(block.line, "K205", f"The last line of a Choose step must be {_RESULT} otherwise.")
             else:
                 self.steps[block.index] = ast.Choose(block.node, tuple(block.items), block.default, line=block.line)

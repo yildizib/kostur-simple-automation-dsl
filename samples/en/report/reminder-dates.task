@@ -1,0 +1,21 @@
+Reminder dates and late fees
+
+Import   csv, en-us
+Use      payments.csv, reminder-dates.csv
+
+Do
+  Open   payments.csv
+  # an empty paid amount means that nothing has been paid yet
+  Fill   Paid Amount with 0
+  Add    rest: Amount - Paid Amount
+  Keep   rest over 0
+  Choose rate
+    0.05  when Due Date before 30 days ago
+    0.02  when Due Date before today
+    0     otherwise
+  Add    late fee: rest * rate
+  Add    remind on: Due Date - 3 days
+  Add    month: month of Due Date
+  Only   Invoice No, Customer, rest, late fee, Due Date, remind on, month
+  Sort   by month
+  Save   as reminder-dates.csv

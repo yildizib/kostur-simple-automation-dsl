@@ -39,6 +39,12 @@ The most common ones follow.
 | `X is a file this task reads and cannot be written over. Give it another name.` | `Save` writes to the source | give another file name |
 | `The column 'X' already exists; give it another name.` | `Add` or `Choose` uses an existing name | give a new name |
 | `The last line of a Choose step must be "<template>" otherwise.` | there is no default value | add `"..." otherwise` |
+| `A line of Choose begins with a text in quotes, such as "paid", or with a number.` (K203) | `paid when ...`, `5% when ...` | `"paid" when ...`, `0.05 when ...` |
+| `'rate' gets the number 0.05 and the text "none". ...` (K303) | numbers and texts in one `Choose` | a number on every line (`0 otherwise`) or quotes on every line |
+| `The column 'Paid' is number, but "0" is text. ...` (K303) | `Fill` with a value of another type | `Fill Paid with 0`; for a text column `"0"` |
+| `'-' cannot be done between date and number: Due Date - 3. For days write: ...` (K305) | the word `days` is missing | `Due Date - 3 days` |
+| `'2 weeks' cannot be written. ...` (K203) | only days can be added to a date | `Due Date + 14 days` |
+| `'month of' needs a date column; ...` (K303) | `month of` or `year of` a text or a number | look whether the dates in the file are real dates |
 | `'Step' is used only in a .lib file.` | a library word in a task | move the definition to a `.lib` file |
 | `Line 12 (collection.lib, line 8): ...` | the error is inside the library | look at the fields in the call first, then at the `.lib` file |
 

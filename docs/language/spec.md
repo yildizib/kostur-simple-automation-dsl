@@ -49,7 +49,7 @@ Each line is of the first kind that matches:
 | comment | first non-whitespace character is `#` |
 | title | the first line that is neither blank nor a comment |
 | section | a section word at column 0, followed by whitespace or end of line |
-| case | inside `Do`, indented, starts with `"` |
+| case | inside `Do`, indented, starts with `"`, a digit or `-` and a digit |
 | field | inside `Do`, indented, starts with a lowercase letter |
 | step | inside `Do`, indented |
 | other | error K104 |
@@ -65,7 +65,7 @@ Each line is of the first kind that matches:
 - The amount of indentation is irrelevant; only its presence matters.
 - A case line belongs to a `Choose` step, a field line to a step word that is not a core verb. Only blank lines, comments and
   lines of the same kind may come between. An orphan line is K104; if it is a verb written in lowercase (`keep`), the
-  correct spelling is suggested.
+  correct spelling is suggested. Under `Choose` a line such as `paid when ...` is K203, and the quotes are shown.
 
 ## 3. Names, strings, literals
 
@@ -154,7 +154,7 @@ ask-me        = "Ask me" , "before" , effect , { "," , effect } ;
 effect        = step-word | "Save" ;
 problem       = "Problem" , column , "is empty: skip and tell me" ;
 
-step          = open | call | match | keep | remove | add | choose
+step          = open | call | match | keep | remove | fill | add | choose
               | sort | total | count | show | save | only | word ;
 
 open          = "Open" , table ;
@@ -162,10 +162,11 @@ call          = "Call" , "it" , given-name ;
 match         = "Match" , "with" , table , "by" , column ;
 keep          = "Keep" , condition ;
 remove        = "Remove" , condition ;
+fill          = "Fill" , column , "with" , ( string | literal ) ;
 add           = "Add" , column , ":" , ( string | expression ) ;
 choose        = "Choose" , column , { case } , default ;
-case          = string , "when" , condition ;
-default       = string , "otherwise" ;
+case          = ( string | number ) , "when" , condition ;            (* number: form 4 of 3.4 *)
+default       = ( string | number ) , "otherwise" ;
 sort          = "Sort" , "by" , column , [ "," , "highest first" ] ;
 total         = "Total" , column , "by" , columns ;
 count         = "Count" , "by" , columns ;
@@ -188,7 +189,8 @@ list-operator = "is any of" | "is none of" ;
 
 expression    = term , { ( "+" | "-" ) , term } ;
 term          = factor , { ( "*" | "/" ) , factor } ;
-factor        = literal | column | "(" , expression , ")" ;
+factor        = literal | column | "(" , expression , ")" | ( "month of" | "year of" ) , column | days ;
+days          = integer , "days" ;
 
 table         = file | given-name ;
 columns       = column , { "," , column } ;
@@ -215,7 +217,8 @@ columns       = column , { "," , column } ;
    to a name: `Check in is x` is K107 and the message shows `[Check in]`.
    In the list of `is any of` and `is none of` a comma between two digits without a space is K109: `is any of 1250,50` may be one number or two.
 6. In expressions `(` and `)` are symbols everywhere, `+ - * /` only when surrounded by whitespace. The whole text between symbols is
-   one operand: a literal if it matches forms 1-5 of 3.4, otherwise a column (8.3 if it is both). `[2026]` is always a column.
+   one operand: a literal if it matches forms 1-5 of 3.4, `<n> days`, `month of <column>` or `year of <column>`, otherwise a column (8.3 if it is both).
+   `[2026]` is always a column.
    A quoted string inside an expression is K203. On a field line the first word is the field name and the rest is the value; a
    field name may be a reserved word (`to`).
 7. There is no unary minus; `-5` is a literal, and `-Tutar` is written `0 - Tutar`.
@@ -233,7 +236,8 @@ Problem(column)
 
 Open(source: TableRef)          Call(name)
 Match(source: TableRef, key)    Keep(condition)        Remove(condition)
-Add(name, value: Expr)          Choose(name, cases: [(Template, Condition)], default: Template)
+Fill(column, value: Literal)    Add(name, value: Expr)
+Choose(name, cases: [(Template | Literal, Condition)], default: Template | Literal)
 Sort(column, descending: bool)  Total(column, groups)  Count(groups)
 Join(column, groups)
 Show()                          Save(file)             Only(columns)
@@ -250,6 +254,7 @@ Arg(name, value: Expr | Quoted(raw), raw)
 Condition = Comparison | Joined(word: and | or, parts: [Condition])          at least two parts
 Comparison(column, operator, values: [Literal | Field])                    none for is empty, several for a list-operator, a period for in
 Expr = Template(parts: [text | Field(column)]) | BinOp(op, left, right) | Field(column) | Literal(type, value, raw)
+       | DatePart(unit: month | year, column) | Days(count, raw)
 ```
 
 A quoted field value stays `Quoted`, because only the parameter type (16.4) says whether it is a template, plain text or a pattern; its K108
@@ -402,7 +407,7 @@ An empty cell *decided* about a row if the condition gives one result with every
   columns, the rows and, outside a library, the line with the other answer: `Keep Ödendi is no or Ödendi is empty`. The result does not change.
 - `Choose` gives B08 if an empty cell decided about a condition that was looked at for the row, up to and including the one that was true. There is no
   notice about a column for which the true condition itself says `is empty`.
-- `Add` and `Choose` give B09 for the rows where a calculation or a text with `{ }` is Empty because a column in it is Empty.
+- `Add` and `Choose` give B09 for the rows where a calculation, `month of`, `year of` or a text with `{ }` is Empty because a column in it is Empty.
 - A notice names the first 5 rows with file and row number, and how many more there are.
 
 ## 9. Expressions and templates
@@ -413,12 +418,20 @@ An empty cell *decided* about a row if the condition gives one result with every
 |---|---|---|---|
 | Number | `+ - * /` | Number | Number |
 | Date | `-` | Date | Number (days; positive if left is later) |
+| Date | `+ -` | `<n> days` | Date |
 | `empty` | any | any | `empty` |
 
 - Any other combination is K305; a mixed column is K304.
 - If an operand is Empty, the result is Empty. This takes precedence over division by zero.
 - Division by zero is K501 and names the source row.
 - A single column or literal is also an expression: `Add kopya: Tutar`.
+- `<n> days` is a whole number n ≥ 0 and the word `days`; above 100000 it is K110. It stands only to the right of `+` or `-` after a date. A date and a
+  number without the word are K305, and the message shows the line with `days`; `1 day`, `2 weeks` and the like are K203 if there is no such column.
+  A result outside the years 1-9999 is K110 and names the source row.
+- `month of <column>` gives the year and the month as Text, `2027-03`, and `year of <column>` the year as Text, `2027`, so text order is calendar order and
+  the year is shown without a thousands separator. The column must be a Date (K303). An Empty cell gives Empty.
+- If a column is named exactly like one of these forms (`month of birth`, `30 days`), the bare words are K315; `[month of birth]` means the column,
+  `month of [birth]` the calculation.
 
 ### 9.2 Templates
 
@@ -505,7 +518,8 @@ Notation: `S` input schema, `T` input table.
 ### 11.6 Choose
 
 - **Check:** the name is not in `S` (K307); each condition per section 8, each string per 9.2. `otherwise` missing, not last or repeated is K205.
-- **Schema:** `S` + (name, Text). **Result:** the string of the first true case from the top, else the default; B08 and B09 (8.5).
+  The values are all strings or all numbers; a mixture is K303. A column cannot stand as a value.
+- **Schema:** `S` + (name, Text), or (name, Number) for numbers. **Result:** the value of the first true case from the top, else the default; B08 and B09 (8.5).
 
 ### 11.7 Sort
 
@@ -558,6 +572,12 @@ A `Word` node is bound to the `Step` definition with its name.
   one on each line, separated by a line break (`\n`), with no break at the end. An Empty cell is skipped; if all cells of a group are Empty, the result is Empty.
 - Numbers, dates and yes/no are written as in a template: with the `Format` in effect (6.4).
 - There is no limit to the number of values. The separator cannot be chosen, and equal values are not removed.
+
+### 11.15 Fill
+
+- **Check:** the column exists and is not mixed (K301, K304). The value is a literal or a string without `{Name}` (K203) and with at least one character
+  (K203). Its type must be the type of the column (K303); an unquoted number for a Text column is K303 too, and the quotes are shown.
+- **Schema:** `S`; an `empty` column gets the type of the value. **Result:** Empty cells of the column get the value, the others stay. The row identity stays.
 
 ## 12. Execution and effects
 
@@ -830,7 +850,7 @@ Indirect imports are not visible. `Use` and `Ask me` are the exception: they may
 ### 16.5 Steps with a `Do` body
 
 - A call means the same as expanding the body in its place: the input table enters the first step of the body, and the table of the last step is the result.
-- In the body, a bare name, a bare condition value or a `{name}` that is **exactly** a parameter name stands for the parameter's value.
+- In the body, a bare name, a bare value in a condition or in `Fill`, or a `{name}` that is **exactly** a parameter name stands for the parameter's value.
   The parameter always wins; a real column of the same name is reached with `[name]`.
 - If the body starts with `Open` the input table is dropped; such a step can be the first step of a task.
 - A name given with `Call it` is visible only inside that call, and outside names are not visible inside.
@@ -964,6 +984,13 @@ With the `tr` format; 17.6 has the same for `en-us`.
 | the same with `Keep Ödendi is no or Ödendi is empty`; with `Keep Ödendi is no and Ödendi is not empty` | the row stays; it is left out. No notice |
 | row with Empty city, `Keep şehir is not Aydın` | the row stays, B08 |
 | `Add Kalan: Tutar - Ödenen`, `Ödenen` is Empty in one row | Empty, B09 |
+| `Fill Ödenen with 0` on the cells Empty, `40` | `0`, `40` |
+| `Fill Ödenen with "0"`, `Ödenen` is Number | K303 |
+| `Choose oran` with `0.05 when Tutar over 100`, `0 otherwise`; `Add pay: Tutar * oran` | `pay` is a Number |
+| `Choose oran` with `0.05 when Tutar over 100`, `"yok" otherwise` | K303 |
+| `Add Ay: month of Vade`, `Vade` is 05.03.2027 | `2027-03` |
+| `Add Hatırlatma: Vade - 3 days`, `Vade` is 01.03.2027 | 26.02.2027 |
+| `Add Hatırlatma: Vade - 3` | K305, `Vade - 3 days` is shown |
 | `Keep Tarih in last month` on 1 January 2027 | 1-31 December 2026 |
 | `Keep Tarih in last week` on Friday 1 January 2027 | 21-27 December 2026 |
 | `Keep Tarih in next 7 days` on 1 January 2027 | 1-7 January 2027 |

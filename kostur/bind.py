@@ -192,6 +192,9 @@ def _expression(expr, bindings):
         return found.value if found.type in _CONSTANTS else ast.Field(found.value)
     if isinstance(expr, ast.BinOp):
         return ast.BinOp(expr.op, _expression(expr.left, bindings), _expression(expr.right, bindings))
+    if isinstance(expr, ast.DatePart):
+        column = _name(expr.column, bindings)
+        return expr if column is expr.column else ast.DatePart(expr.unit, ast.Name.of(column, bracketed=True))
     if isinstance(expr, ast.Template):
         return ast.Template(tuple(p if isinstance(p, str) else _expression(p, bindings) for p in expr.parts))
     return expr
@@ -204,7 +207,7 @@ def _right_side(literal, bindings):
         return literal
     found = bindings[literal.raw]
     if found.type not in _CONSTANTS:
-        raise Fault("K303", f"Only a fixed value can stand here in a condition; the parameter '{literal.raw}' is {found.type}.")
+        raise Fault("K303", f"Only a fixed value can stand here; the parameter '{literal.raw}' is {found.type}.")
     return found.value
 
 
@@ -219,7 +222,9 @@ def _substitute(node, bindings):
         return node
     if isinstance(node, ast.Condition):
         return _condition(node, bindings)
-    if isinstance(node, (ast.Field, ast.BinOp, ast.Template, ast.Literal)):
+    if isinstance(node, ast.Literal):
+        return _right_side(node, bindings)
+    if isinstance(node, (ast.Field, ast.BinOp, ast.DatePart, ast.Template)):
         return _expression(node, bindings)
     if isinstance(node, ast.Name):
         return _name(node, bindings)

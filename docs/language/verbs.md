@@ -1,6 +1,6 @@
 # Verb reference
 
-The core has 14 verbs. Each one takes the current table and leaves a new table.
+The core has 15 verbs. Each one takes the current table and leaves a new table.
 General rules: [overview.md](overview.md) · Exact behaviour: [spec.md](spec.md), section 11
 
 | Verb | What it does | Similar in Excel |
@@ -10,6 +10,7 @@ General rules: [overview.md](overview.md) · Exact behaviour: [spec.md](spec.md)
 | [Match](#match) | brings columns from another table | VLOOKUP |
 | [Keep](#keep-and-remove) | keeps the rows that satisfy the condition | filter |
 | [Remove](#keep-and-remove) | removes the rows that satisfy the condition | reverse filter |
+| [Fill](#fill) | writes a value into the empty cells of a column | find empty cells and type |
 | [Add](#add) | adds a new column to every row | dragging a formula down |
 | [Choose](#choose) | writes a value depending on the case | nested IF |
 | [Sort](#sort) | sorts | sort |
@@ -81,6 +82,21 @@ Remove Tutar under 100
 - `and` and `or` may stand on one line; when both are used, parentheses are required. Two `Keep` lines one below the other mean the same as `and`.
 - All conditions: [overview.md](overview.md), section 5.
 
+## Fill
+
+```
+Fill <column> with <value>
+```
+
+```
+Fill Ödenen with 0
+Fill Şehir with "bilinmiyor"
+```
+
+- Only the empty cells change, in the table of the task; the file stays as it is. The value has the type of the column: a number, a date, `yes`/`no` or a text.
+- It is one fixed value, not another column. Text with a comma or a word such as `and` goes in quotes, and so does a code made of digits: `Fill Kod with "000"`.
+- Use it if an empty cell really means that value. Then the calculation below it counts every row, and there is no notice about empty cells.
+
 ## Add
 
 ```
@@ -91,10 +107,15 @@ Add <new-column>: "<template>"
 ```
 Add gecikme: today - Son Ödeme
 Add net: (Tutar - İndirim) * 1.20
+Add hatırlatma: Vade - 3 days
+Add ay: month of Vade
 Add mesaj: "Sayın {Müşteri}, {Tutar} TL ödemeniz gecikti."
 ```
 
 - The name of an existing column cannot be used; values do not change, a new column is added.
+- A date plus or minus `<n> days` is a date. The word `days` is required, and `n` is a fixed whole number. There are no weeks or months: two weeks are `14 days`.
+- `month of <date column>` gives `2027-03` and `year of <date column>` gives `2027`. Both are text, so sorting follows the calendar and two years do not mix:
+  `Total Tutar by ay`.
 
 ## Choose
 
@@ -104,8 +125,17 @@ Choose <new-column>
   "<template>" otherwise
 ```
 
+```
+Choose oran
+  0.05 when Tutar over 10000
+  0.03 when Tutar over 5000
+  0    otherwise
+Add prim: Tutar * oran
+```
+
 - The options are tried from top to bottom, the first match wins. The narrowest condition is written at the top: first `at least 500`, then `at least 100`.
 - `otherwise` is required and comes last.
+- A number without quotes is a number and can be calculated with. All lines give a number or all lines give a text in quotes; a mixture is an error.
 
 ## Sort
 

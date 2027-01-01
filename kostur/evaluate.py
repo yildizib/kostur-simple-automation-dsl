@@ -1,8 +1,10 @@
 """Checking, evaluating and describing conditions, expressions and templates (spec 8, 9)."""
+import re
+from datetime import timedelta
 from decimal import Decimal
 from operator import ge, gt, le, lt
 
-from .ast import BinOp, Comparison, Field, Joined, Literal, Template
+from .ast import BinOp, Comparison, DatePart, Days, Field, Joined, Literal, Template
 from .errors import Fault
 from .schema import BOOL, DATE, EMPTY, NUMBER, TEXT, TYPE_NAMES, UNKNOWN
 from .values import NUMBERS, RelativeDay, fold, kind_of, other_spellings, render
@@ -30,7 +32,7 @@ def _check_comparison(part, schema):
     if part.operator in ("is empty", "is not empty", "contains"):
         schema.type(part.column)
         for value in part.values:
-            _refuse_unclear(value, schema, text=True, operator=part.operator)
+            refuse_unclear(value, schema, text=True, operator=part.operator)
         return
     column = schema.unmixed(part.column)
     for value in part.values:
@@ -38,7 +40,7 @@ def _check_comparison(part, schema):
             _check_columns(part, value.column, column, schema.unmixed(value.column))
         else:
             if part.operator != "in":
-                _refuse_unclear(value, schema, text=column == TEXT, operator=part.operator)
+                refuse_unclear(value, schema, text=column == TEXT, operator=part.operator)
             _check_value(part, value, column)
 
 
@@ -51,7 +53,7 @@ def _check_columns(part, other, kind, other_kind):
     raise Fault("K303", f"The column '{part.column}' is {TYPE_NAMES[kind]} and the column '{other}' is {TYPE_NAMES[other_kind]}.{hint}")
 
 
-def _refuse_unclear(literal, schema, text=False, operator=None):
+def refuse_unclear(literal, schema, text=False, operator=None):
     """K315: a bare word that is a value and the name of a column. `text`: it is compared with a text, so quotes are right.
     A list and `contains` take no column, so brackets are not suggested there."""
     if literal.quoted or literal.given or literal.raw not in schema:
@@ -60,7 +62,7 @@ def _refuse_unclear(literal, schema, text=False, operator=None):
         value = f'"{literal.raw}"'
     else:
         value = next((s for s in other_spellings(literal.value, literal.raw) if s not in schema), f'"{literal.raw}"')
-    column = (f"After '{operator}' no column can be written" if operator in ("contains", "is any of", "is none of")
+    column = (f"After '{operator}' no column can be written" if operator in ("contains", "is any of", "is none of", "with")
               else f"For the column write [{literal.raw}]")
     raise Fault("K315", f"'{literal.raw}' is a value and also the name of a column. {column}, for the value write {value}")
 
@@ -131,19 +133,73 @@ def check_expression(expr, schema):
                 schema.type(part.column)
         return TEXT
     if isinstance(expr, Field):
+        _refuse_other_units(expr.column, schema)
         return schema.type(expr.column)
     if isinstance(expr, Literal):
-        _refuse_unclear(expr, schema)
+        refuse_unclear(expr, schema)
         return kind_of(expr.value).value
-    left, right = (schema.unmixed(side.column) if isinstance(side, Field) else check_expression(side, schema)
-                   for side in (expr.left, expr.right))
+    if isinstance(expr, DatePart):
+        return _check_date_part(expr, schema)
+    if isinstance(expr, Days):
+        _refuse_column_name(expr, schema)
+        raise Fault("K305", f"'{expr.raw}' is written only after a date and '+' or '-', such as: Due Date + {expr.raw}")
+    return _check_operation(expr, schema)
+
+
+def _refuse_column_name(expr, schema):
+    """K315: `30 days` or `month of birth` may also be the name of a column."""
+    if (words := describe(expr)) in schema:
+        raise Fault("K315", f"'{words}' is a calculation with dates and also the name of a column. For the column write [{words}]")
+
+
+_OTHER_UNITS = re.compile(r"-?[0-9][0-9.,]* (?:days?|weeks?|months?|years?)")
+
+
+def _refuse_other_units(column, schema):
+    """`1 day` or `2 weeks`, unless it is a column."""
+    if not column.bracketed and schema.known and column not in schema and _OTHER_UNITS.fullmatch(column):
+        raise Fault("K203", f"'{column}' cannot be written. A date is moved by a whole number of days, such as: Due Date + 30 days")
+
+
+def _check_date_part(expr, schema):
+    if not expr.column.bracketed:
+        _refuse_column_name(expr, schema)
+    kind = schema.unmixed(expr.column)
+    if kind in (EMPTY, UNKNOWN):
+        return kind
+    if kind != DATE:
+        raise Fault("K303", f"'{expr.unit} of' needs a date column; the column '{expr.column}' is {TYPE_NAMES[kind]}.")
+    return TEXT
+
+
+def _check_operation(expr, schema):
+    def type_of(side):
+        kind = check_expression(side, schema)
+        return schema.unmixed(side.column) if isinstance(side, Field) else kind
+    if isinstance(expr.right, Days) and expr.op in ("+", "-"):
+        _refuse_column_name(expr.right, schema)
+        left = type_of(expr.left)
+        if left not in (DATE, EMPTY, UNKNOWN):
+            raise Fault("K305", f"Days are added only to a date, but {_written(expr.left)} is {TYPE_NAMES[left]}: {describe(expr)}")
+        return left
+    if isinstance(expr.left, Days) and expr.op == "+" and not isinstance(expr.right, Days):
+        _refuse_column_name(expr.left, schema)
+        raise Fault("K305", f"Write the date first: {_written(expr.right)} + {expr.left.raw}")
+    left, right = type_of(expr.left), type_of(expr.right)
     if UNKNOWN in (left, right):
         return UNKNOWN
     if EMPTY in (left, right):
         return EMPTY
     if left == right == NUMBER or (left == right == DATE and expr.op == "-"):
         return NUMBER
-    raise Fault("K305", f"'{expr.op}' cannot be done between {TYPE_NAMES[left]} and {TYPE_NAMES[right]}: {describe(expr)}")
+    message = f"'{expr.op}' cannot be done between {TYPE_NAMES[left]} and {TYPE_NAMES[right]}: {describe(expr)}."
+    if {left, right} == {DATE, NUMBER} and (expr.op == "+" or (expr.op == "-" and left == DATE)):
+        day, number = (expr.left, expr.right) if left == DATE else (expr.right, expr.left)
+        if isinstance(number, Literal) and number.raw.isdigit():
+            message += f" For days write: {_written(day)} {expr.op} {int(number.raw)} days"
+        else:
+            message += f" Only a fixed whole number of days can be used, such as: {_written(day)} {expr.op} 30 days"
+    raise Fault("K305", message)
 
 
 # Evaluating
@@ -201,6 +257,11 @@ def evaluate(expr, row, run):
                 return None
             texts.append(value if isinstance(part, str) else render(value, run.fmt))
         return "".join(texts).strip() or None
+    if isinstance(expr, DatePart):
+        day = row.values[expr.column]
+        return day and (f"{day.year:04}" if expr.unit == "year" else f"{day.year:04}-{day.month:02}")
+    if isinstance(expr.right, Days):
+        return _moved(expr, evaluate(expr.left, row, run), row)
     left, right = evaluate(expr.left, row, run), evaluate(expr.right, row, run)
     if left is None or right is None:
         return None
@@ -213,7 +274,20 @@ def evaluate(expr, row, run):
     return {"+": NUMBERS.add, "-": NUMBERS.subtract, "*": NUMBERS.multiply}[expr.op](left, right)
 
 
+def _moved(expr, day, row):
+    days = timedelta(days=expr.right.count)
+    try:
+        return day and (day + days if expr.op == "+" else day - days)
+    except OverflowError:
+        raise Fault("K110", f"The result is not a date on the calendar: {describe(expr)} ({row.place()}).") from None
+
+
 # Describing
+
+def _written(expr):
+    """An operand as it stands in a task, for a message that suggests a line."""
+    return expr.written if isinstance(expr, Field) else describe(expr, True)
+
 
 def describe(expr, inner=False):
     """The written form of an expression."""
@@ -221,6 +295,10 @@ def describe(expr, inner=False):
         return str(expr.column)
     if isinstance(expr, Literal):
         return expr.written
+    if isinstance(expr, DatePart):
+        return f"{expr.unit} of {expr.column}"
+    if isinstance(expr, Days):
+        return expr.raw
     if isinstance(expr, Template):
         return '"' + "".join(p if isinstance(p, str) else "{" + describe(p) + "}" for p in expr.parts) + '"'
     if isinstance(expr, BinOp):

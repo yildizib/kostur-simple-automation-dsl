@@ -45,12 +45,12 @@ Out of scope: The place of the notices on the approval screen (E11); the notices
 Documents: `docs/language/spec.md`, `docs/language/verbs.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `tests/expected/`, `samples/`
 
 ## T05 fill-and-calculate
-status: planned | issue: | branch: | pr: | depends: T04
+status: verified | issue: github#65 | branch: feature/E09-T05-fill-and-calculate | pr: | depends: T04
 Goal: A person fills empty cells, gives a rate by a condition and calculates with dates, each in one line.
-- [ ] E09-T05-C1: `Fill <column> with <value>` fills only the empty cells; a value of another type than the column is K303.
-- [ ] E09-T05-C2: `Choose` with unquoted numbers gives a number column that can be calculated with; numbers and texts in one `Choose` are an error.
-- [ ] E09-T05-C3: `month of <column>` gives `2027-03` and `year of <column>` gives the year; sorting by them follows the calendar.
-- [ ] E09-T05-C4: A date plus or minus `<n> days` gives a date; without the word `days` the line is refused with the right spelling.
+- [x] E09-T05-C1: `Fill <column> with <value>` fills only the empty cells; a value of another type than the column is K303.
+- [x] E09-T05-C2: `Choose` with unquoted numbers gives a number column that can be calculated with; numbers and texts in one `Choose` are an error.
+- [x] E09-T05-C3: `month of <column>` gives `2027-03` and `year of <column>` gives the year; sorting by them follows the calendar.
+- [x] E09-T05-C4: A date plus or minus `<n> days` gives a date; without the word `days` the line is refused with the right spelling.
 Out of scope: Plus or minus months; filling with the value of another column.
 Documents: `docs/language/spec.md`, `docs/language/verbs.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `samples/`
 

@@ -147,8 +147,10 @@ Written in `Add`.
 
 - The operations are `+ - * /` and parentheses. Multiplication and division come first. There is a space on both sides of an operation;
   that is why `E-posta` is not a subtraction.
-- Numbers are calculated with each other. For dates there is only `date - date`, and the result is the number of days.
-- If one of the values is empty, the result is empty; it does not count as zero.
+- Numbers are calculated with each other. `date - date` gives the number of days, and a date
+  plus or minus `<n> days` gives a date: `Vade - 3 days`.
+- `month of Vade` gives `2027-03`, `year of Vade` gives `2027`.
+- If one of the values is empty, the result is empty; it does not count as zero. If an empty cell means zero, write `Fill Ödenen with 0` first.
 - In a text with `{Column}`, if that column is empty, the whole text is empty.
 - Division by zero stops the task.
 
