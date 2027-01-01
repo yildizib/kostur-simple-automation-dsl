@@ -64,7 +64,7 @@ Out of scope: New samples; the values in the data.
 Documents: `samples/README.md`, `docs/dil/ornekler.md` (the examples equal the samples), `README.md`, `docs/README.md`, `docs/dil/spec.md`, `docs/dil/kutuphaneler.md`, `docs/dil/tanim.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `libs/README.md` (paths of the samples)
 
 ## T07 english-document-names
-status: completed | issue: pending | branch: feature/E08-T07-english-document-names | pr: #44 (e33307b) | depends: T06
+status: completed | issue: github#45 | branch: feature/E08-T07-english-document-names | pr: #44 (e33307b) | depends: T06
 Goal: The documents and the folders of the project have English names, and every link finds its target.
 - [x] E08-T07-C1: `docs/dil` is `docs/language`, and its files are `spec.md`, `overview.md`, `verbs.md`, `libraries.md`, `errors.md` and `examples.md`.
 - [x] E08-T07-C2: A test finds every link of every document and of the code that points to a path, and all of them exist.
