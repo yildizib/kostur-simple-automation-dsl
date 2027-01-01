@@ -103,6 +103,6 @@ Documents: `gh-pages` (`index.html`, `page.js`)
 ## T12 leftovers-and-language-notes
 status: in_progress | issue: github#50 | branch: feature/E08-T12-leftovers-and-language-notes | pr: | depends: T11
 Goal: The end-to-end test answers the approval in English, and the decisions about the new grammar are in the repository.
-- [ ] E08-T12-C1: The test of the installed package approves with `y`, the only answer the program takes, and the draft is written.
+- [ ] E08-T12-C1 [epic]: The test of the installed package approves with `y`, the only answer the program takes, and the draft is written.
 Out of scope: Any change of the language, its spec or its code.
 Documents: `docs/SESSIONS.md`, `docs/MEMORY.md` (decisions of 2027-01-01, marked as not implemented)
