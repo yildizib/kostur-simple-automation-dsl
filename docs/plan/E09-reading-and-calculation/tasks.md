@@ -1,7 +1,7 @@
 # E09 reading-and-calculation: tasks
 
 ## T01 conditions
-status: verified | issue: github#57 | branch: feature/E09-T01-conditions | pr: | depends: none
+status: completed | issue: github#57 | branch: feature/E09-T01-conditions | pr: #58 (361f32c) | depends: none
 Goal: A person writes and reads a condition with several parts in one line, without guessing how the parts belong together.
 - [x] E09-T01-C1: `and` and `or` work on one line; when they are mixed without parentheses, `check` refuses the line and shows both ways to write it.
 - [x] E09-T01-C2: `at least` and `at most` include the number itself.
