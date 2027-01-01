@@ -1,0 +1,105 @@
+=== check
+Line 11: every .csv in branches: 3 files opened: branches/boston.csv, branches/denver.csv, branches/seattle.csv [B13]
+No errors.
+
+=== explain
+Sales of the branches last month
+
+When: day 1 of every month 08:00 (to set it up: kostur schedule)
+It may read: every .csv in branches, products.xlsx
+It may write: branch-report.xlsx, best-groups.xlsx
+An old file moves to the folder 'old': branch-report.xlsx, best-groups.xlsx
+
+Steps:
+  - every .csv in branches, by name: branches/boston.csv, branches/denver.csv, branches/seattle.csv are opened as one table, one below the other. 'Branch' is the name of the file without its extension.
+  - Only these rows remain: Date is in last month (today that is 01.11.2026 to 30.11.2026).
+  - Empty cells in the column 'Discount' become 0.
+  - The information of the row with the same 'Product Code' is added from products.xlsx.
+  - The column 'Sales' is added: (Quantity * Unit Price) - Discount.
+  - This table is named 'sales of the month'.
+  - For each Branch: 'Receipts' is the number of rows, 'Total Sales' is the total of 'Sales', 'Average Receipt' is the average of 'Sales', 'Last Sale' is the latest 'Date'; only these columns remain.
+  - The step PartOfAll (share.lib):
+      - The column 'everything' is added: "all".
+      - The step PartOfGroup (share.lib):
+          - This table is named 'rows'.
+          - For each everything, the total of 'Total Sales' is written to the column 'sum'; only these columns remain.
+          - This table is named 'totals'.
+          - Back to the table 'rows'.
+          - The information of the row with the same 'everything' is added from totals.
+          - The column 'Share of All' is added: (Total Sales / sum) * 100.
+  - Sorted by the column 'Total Sales', largest first.
+  - The table is saved to the file branch-report.xlsx.
+  - Back to the table 'sales of the month'.
+  - For each Branch, Group, the total of 'Sales' is written to the column 'Group Sales'; only these columns remain.
+  - The step PartOfGroup (share.lib):
+      - This table is named 'rows'.
+      - For each Branch, the total of 'Group Sales' is written to the column 'sum'; only these columns remain.
+      - This table is named 'totals'.
+      - Back to the table 'rows'.
+      - The information of the row with the same 'Branch' is added from totals.
+      - The column 'Share of Branch' is added: (Group Sales / sum) * 100.
+  - Only the row with the highest 'Group Sales' of each Branch remains.
+  - Sorted by the column 'Branch', smallest first.
+  - The table is saved to the file best-groups.xlsx.
+
+=== try
+line  11  every .csv in branches, by name: branches/boston.csv, branches/denver.csv, branches/seattle.csv are opened as one table, one below the other. 'Branch' is the name of the file without its extension.  → 95 rows
+line  12  Only these rows remain: Date is in last month (today that is 01.11.2026 to 30.11.2026).  → 46 rows
+line  13  Empty cells in the column 'Discount' become 0.  → 46 rows
+line  14  The information of the row with the same 'Product Code' is added from products.xlsx.  → 46 rows
+line  15  The column 'Sales' is added: (Quantity * Unit Price) - Discount.  → 46 rows
+line  16  This table is named 'sales of the month'.  → 46 rows
+line  19  For each Branch: 'Receipts' is the number of rows, 'Total Sales' is the total of 'Sales', 'Average Receipt' is the average of 'Sales', 'Last Sale' is the latest 'Date'; only these columns remain.  → 3 rows
+line  24  The step PartOfAll (share.lib):
+    line   9  The column 'everything' is added: "all".  → 3 rows
+    line  10  The step PartOfGroup (share.lib):
+        line  20  This table is named 'rows'.  → 3 rows
+        line  21  For each everything, the total of 'Total Sales' is written to the column 'sum'; only these columns remain.  → 1 rows
+        line  22  This table is named 'totals'.  → 1 rows
+        line  23  Back to the table 'rows'.  → 3 rows
+        line  24  The information of the row with the same 'everything' is added from totals.  → 3 rows
+        line  25  The column 'Share of All' is added: (Total Sales / sum) * 100.  → 3 rows
+line  27  Sorted by the column 'Total Sales', largest first.  → 3 rows
+line  28  The table is saved to the file branch-report.xlsx.  → 3 rows
+line  31  Back to the table 'sales of the month'.  → 46 rows
+line  32  For each Branch, Group, the total of 'Sales' is written to the column 'Group Sales'; only these columns remain.  → 11 rows
+line  33  The step PartOfGroup (share.lib):
+    line  20  This table is named 'rows'.  → 11 rows
+    line  21  For each Branch, the total of 'Group Sales' is written to the column 'sum'; only these columns remain.  → 3 rows
+    line  22  This table is named 'totals'.  → 3 rows
+    line  23  Back to the table 'rows'.  → 11 rows
+    line  24  The information of the row with the same 'Branch' is added from totals.  → 11 rows
+    line  25  The column 'Share of Branch' is added: (Group Sales / sum) * 100.  → 11 rows
+line  37  Only the row with the highest 'Group Sales' of each Branch remains.  → 3 rows
+line  38  Sorted by the column 'Branch', smallest first.  → 3 rows
+line  39  The table is saved to the file best-groups.xlsx.  → 3 rows
+
+If it had run:
+- 3 rows will be written to branch-report.xlsx
+- 3 rows will be written to best-groups.xlsx
+
+Notices:
+Line 11: every .csv in branches: 3 files opened: branches/boston.csv, branches/denver.csv, branches/seattle.csv [B13]
+
+This was a rehearsal; nothing changed.
+
+=== run
+Line 11: every .csv in branches: 3 files opened: branches/boston.csv, branches/denver.csv, branches/seattle.csv [B13]
+
+Done:
+- branch-report.xlsx written (3 rows)
+- best-groups.xlsx written (3 rows)
+
+=== best-groups.xlsx
+[Sheet]
+'Branch' (General) | 'Group' (General) | 'Group Sales' (General) | 'Share of Branch' (General)
+'boston' (General) | 'Furniture' (General) | 796 (General) | 53.90580029119968 (General)
+'denver' (General) | 'Furniture' (General) | 708 (General) | 78.23204419889503 (General)
+'seattle' (General) | 'Furniture' (General) | 1507 (General) | 83.12877513307775 (General)
+
+=== branch-report.xlsx
+[Sheet]
+'Branch' (General) | 'Receipts' (General) | 'Total Sales' (General) | 'Average Receipt' (General) | 'Last Sale' (General) | 'Share of All' (General)
+'seattle' (General) | 11 (General) | 1812.85 (General) | 164.8045454545455 (General) | datetime.datetime(2026, 11, 27, 0, 0) (DD.MM.YYYY) | 43.21969245440458 (General)
+'boston' (General) | 23 (General) | 1476.65 (General) | 64.20217391304348 (General) | datetime.datetime(2026, 11, 28, 0, 0) (DD.MM.YYYY) | 35.2044343783526 (General)
+'denver' (General) | 12 (General) | 905 (General) | 75.41666666666667 (General) | datetime.datetime(2026, 11, 28, 0, 0) (DD.MM.YYYY) | 21.57587316724282 (General)

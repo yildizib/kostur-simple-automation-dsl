@@ -1,0 +1,25 @@
+# bir parça yüzde kaç: bütün tablonun ya da kendi grubunun
+Library pay
+
+Step     GenelPay
+  tutar  column
+  yuzde  new column
+Do
+  # her satırdaki aynı kelime bütün tabloyu tek grup yapar
+  Add      hepsi: "hepsi"
+  GrupPay
+    tutar  tutar
+    grup   hepsi
+    yuzde  yuzde
+
+Step     GrupPay
+  tutar  column
+  grup   column
+  yuzde  new column
+Do
+  Call it  satirlar
+  Total    tutar by grup as toplam
+  Call it  toplamlar
+  Open     satirlar
+  Match    with toplamlar by grup
+  Add      yuzde: tutar / toplam * 100

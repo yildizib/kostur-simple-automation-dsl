@@ -1,0 +1,14 @@
+Library stok
+
+# en az miktarın altına düşeni bırakır, rafı yeniden dolduracak adedi söyler
+Step     Eksik
+  stok     column
+  enaz     column
+  hedef    column
+  satilan  column
+  istenen  yes/no
+  siparis  new column
+Do
+  Keep     satilan is istenen
+  Keep     stok under [enaz]
+  Add      siparis: hedef - stok
