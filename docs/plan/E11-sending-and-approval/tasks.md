@@ -1,13 +1,13 @@
 # E11 sending-and-approval: tasks
 
 ## T01 send-email
-status: in_progress | issue: github#96 | branch: feature/E11-T01-send-email | pr: | depends: none
+status: verified | issue: github#96 | branch: feature/E11-T01-send-email | pr: | depends: none
 Goal: A person reads in the step itself that an e-mail is really sent.
-- [ ] E11-T01-C1: `Send email` with `to`, `subject` and `body` really sends, without an `Import`; it is named as `Send email` in `Use` and in `Ask me   before Send email`.
-- [ ] E11-T01-C2: `Import smtp` is refused, and the message shows the lines to write instead.
-- [ ] E11-T01-C3: A `Send email` that is missing in `Use` or has no `Ask me` line is refused by `check`, also when a step of a library sends.
-- [ ] E11-T01-C4: Settings, password and server certificate work as before; no message, waiting file or history holds the password.
-- [ ] E11-T01-C5: The word of a channel comes from an installed library; the core does not name e-mail.
+- [x] E11-T01-C1: `Send email` with `to`, `subject` and `body` really sends, without an `Import`; it is named as `Send email` in `Use` and in `Ask me   before Send email`.
+- [x] E11-T01-C2: `Import smtp` is refused, and the message shows the lines to write instead.
+- [x] E11-T01-C3: A `Send email` that is missing in `Use` or has no `Ask me` line is refused by `check`, also when a step of a library sends.
+- [x] E11-T01-C4: Settings, password and server certificate work as before; no message, waiting file or history holds the password.
+- [x] E11-T01-C5: The word of a channel comes from an installed library; the core does not name e-mail.
 Out of scope: `Draft email` (T02); `Send without asking` (T08).
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/errors.md`, `docs/language/verbs.md`, `docs/language/libraries.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `libs/README.md`, `samples/`
 
