@@ -951,6 +951,8 @@ Native   read with xlsx, write with xlsx
 - **Read:** the first sheet. Hidden rows and columns are read too. In a merged range the value is in the top-left cell, the others are empty.
   A formula without a stored value is K407, an error cell (`#N/A`, `#REF!` ...) K408, even in an unused column.
 - **Write:** one sheet, header in the first row. Number as number, Date as date (format `DD.MM.YYYY`), Bool as the text `evet`/`hayır`, Empty as an empty cell, Text as a text cell.
+  A text with a line break is shown line by line (the cell wraps). A text of more than 32,767 characters does not fit one cell:
+  K503, the message names the column and the row, and the file is not written (an existing file stays as it was). The text is never cut.
 
 ### 18.3 email
 

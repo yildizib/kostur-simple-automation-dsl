@@ -12,7 +12,7 @@ what is wanted    how the part works  the lowest-level work the language cannot 
 
 | Import | What it brings | What does it do? |
 |---|---|---|
-| `excel` | `.xlsx` | opens and saves an Excel file |
+| `excel` | `.xlsx` | opens and saves an Excel file; a text with line breaks is shown line by line; a text over 32,767 characters stops the task (K503) |
 | `csv` | `.csv` | opens and saves a CSV file |
 | `email` | `Email` | prepares an e-mail for every row (writes a draft to the file `giden.csv`) |
 | `smtp` | `Email` | the same step, but **really sends** the e-mail |

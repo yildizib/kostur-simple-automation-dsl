@@ -43,6 +43,7 @@ These depend on the data. The task stops before any file is written or any e-mai
 | `Bazı satırlarda 'E-posta' boş.` | `Problem E-posta is empty: skip and tell me` |
 | `Excel'de 17. satırda #N/A var.` | fix the cell in Excel |
 | `17. satırda sıfıra bölünüyor.` | first `Remove <column> is 0` |
+| `'Kalem' sütunu, 3. satır: metin 40000 karakter; bir Excel hücresine en çok 32767 karakter sığar.` (K503) | shorten the text, or limit the rows that are joined with `Keep`; the file was not written |
 
 ## Real sending (`smtp`)
 
