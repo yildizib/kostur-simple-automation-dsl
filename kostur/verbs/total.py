@@ -31,7 +31,7 @@ class Total(Verb):
         kind = schema.unmixed(step.column)
         if kind not in (NUMBER, EMPTY, UNKNOWN):
             raise Fault("K303", f"The column '{step.column}' is {TYPE_NAMES[kind]}; only numbers can be totalled.")
-        check_columns(step.groups, schema, "'by'")
+        check_columns(step.groups, schema, " in 'by'")
         if step.column in step.groups:
             raise Fault("K308", f"'{step.column}' is both totalled and grouped.")
         return schema.only(step.groups).adding(step.column, NUMBER)

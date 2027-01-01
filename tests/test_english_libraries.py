@@ -16,9 +16,14 @@ FILES = sorted(
 )
 
 
+def files_in(folder):
+    """What is in a folder besides the cache that Python left there."""
+    return [path for path in folder.rglob("*") if path.is_file() and "__pycache__" not in path.parts]
+
+
 def test_e08_t05_c1_the_library_is_masking_and_maskeleme_is_unknown():
     assert "masking" in LIBRARIES.names() and "maskeleme" not in LIBRARIES.names()
-    assert (ROOT / "libs" / "masking" / "masking.lib").is_file() and not (ROOT / "libs" / "maskeleme").exists()
+    assert (ROOT / "libs" / "masking" / "masking.lib").is_file() and not files_in(ROOT / "libs" / "maskeleme")
     pyproject = (ROOT / "pyproject.toml").read_text("utf-8")
     assert "kostur_libs.masking.driver" in pyproject and "maskeleme" not in pyproject
 

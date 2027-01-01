@@ -121,7 +121,7 @@ class Applier:
                     self.ctx.history.record(effect.identity, message.key, self.ctx.today)
                 self._settled(effect, message)
         except Exception as error:
-            raise Fault("K503", f"{effect.word} durdu: {reason(error)} ({message.origin}). "
+            raise Fault("K503", f"{effect.word} stopped: {reason(error)} ({message.origin}). "
                                 f"{sent} of {len(effect.messages)} records are done.") from error
         finally:
             if sent:

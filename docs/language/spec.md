@@ -617,8 +617,8 @@ The output schema is `S`, the result the remaining rows. One send per remaining 
 
 ## 15. Diagnostic codes
 
-Format: `Satır <n>: <message> [<code>]`. If the error is inside a `Step` body, the call line in the task comes first, then the place in the library:
-`Satır 12 (tahsilat.lib, satır 8): ...`. Which situation yields which code is normative; the wording may change, but a message must
+Format: `Line <n>: <message> [<code>]`. If the error is inside a `Step` body, the call line in the task comes first, then the place in the library:
+`Line 12 (collection.lib, line 8): ...`. Which situation yields which code is normative; the wording may change, but a message must
 contain the line, the offending text and, where there is one, the fix.
 
 | Code | Situation |

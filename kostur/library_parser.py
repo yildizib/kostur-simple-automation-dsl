@@ -135,7 +135,7 @@ class _LibraryParser:
     def _body(self, word, rest, number):
         current = self.current
         if not current or current.body is not None or current.kind == "Format" or (word == "Do" and current.kind != "Step"):
-            raise SyntaxFault("K104", f"'{word}' burada olamaz.")
+            raise SyntaxFault("K104", f"'{word}' cannot be here.")
         if word == "Do":
             current.body, current.body_line = StepReader(self.report), number
             if rest:
@@ -151,7 +151,7 @@ class _LibraryParser:
             return ast.Native("send", m[1], None, number)
         m = re.fullmatch(rf"calculate with ({LOWER_NAME}) ?, ?gives (.+)", text)
         if not m or m[2] not in RESULT_TYPES:
-            raise usage_fault("Native send with <driver>  ya da  Native calculate with <driver>, gives <result-type>")
+            raise usage_fault("Native send with <driver>  or  Native calculate with <driver>, gives <result-type>")
         return ast.Native("calculate", m[1], m[2], number)
 
     @staticmethod

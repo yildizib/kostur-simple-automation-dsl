@@ -103,7 +103,7 @@ def parse_literal(raw):
         if (day := _calendar_day(raw)) is not None:
             return day
     except ValueError:
-        raise SyntaxFault("K110", f"'{raw}' takvimde olmayan bir tarih.") from None
+        raise SyntaxFault("K110", f"'{raw}' is not a date on the calendar.") from None
     if re.fullmatch(r"-?(0|[1-9][0-9]*)(\.[0-9]+)?", raw):
         return _number(raw)
     if re.fullmatch(r"-?[0-9.]*,[0-9]+|-?[0-9]{1,3}(\.[0-9]{3}){2,}", raw):

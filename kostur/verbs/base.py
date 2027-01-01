@@ -26,10 +26,10 @@ class Verb:
         raise NotImplementedError
 
 
-def check_columns(columns, schema, what="Column"):
+def check_columns(columns, schema, where=""):
     """Every column exists and is listed once."""
     from ..errors import Fault
     for index, column in enumerate(columns):
         schema.type(column)
         if column in columns[:index]:
-            raise Fault("K308", f"{what} listesinde '{column}' iki kez var.")
+            raise Fault("K308", f"The column '{column}' is listed twice{where}.")

@@ -16,7 +16,7 @@ class Join(Verb):
 
     def check(self, step, schema, ctx):
         schema.type(step.column)
-        check_columns(step.groups, schema, "'by'")
+        check_columns(step.groups, schema, " in 'by'")
         if step.column in step.groups:
             raise Fault("K308", f"'{step.column}' is both joined and grouped.")
         return schema.only(step.groups).adding(step.column, TEXT)

@@ -6,7 +6,7 @@ Both people and AI read the error message. That is why every message line names 
 Line 9: There is no column 'Müsteri'. Did you mean 'Müşteri'? The columns are: Müşteri, Tutar, E-posta
 ```
 
-The messages of the program are English: the check phase, the run phase (questions, approval, waiting work, trace, `explain`) and the scheduling. The messages of the drivers in `libs/` (the rows quoted in Turkish below) become English in E08-T05. Approval is answered with `y` or `yes`.
+The messages of the program are English: the check phase, the run phase (questions, approval, waiting work, trace, `explain`) and the scheduling. The messages of the drivers in `libs/` are English too. Approval is answered with `y` or `yes`.
 Every message ends with a code (`[K301]`). All codes: [spec.md](spec.md), section 15.
 The most common ones follow.
 
@@ -30,7 +30,7 @@ The most common ones follow.
 | `The column 'X' already exists; give it another name.` | `Add` or `Choose` uses an existing name | give a new name |
 | `The last line of a Choose step must be "<template>" otherwise.` | there is no default value | add `"..." otherwise` |
 | `'Step' is used only in a .lib file.` | a library word in a task | move the definition to a `.lib` file |
-| `Line 12 (tahsilat.lib, line 8): ...` | the error is inside the library | look at the fields in the call first, then at the `.lib` file |
+| `Line 12 (collection.lib, line 8): ...` | the error is inside the library | look at the fields in the call first, then at the `.lib` file |
 
 ## Found while computing
 
@@ -38,11 +38,11 @@ These depend on the data. The task stops before any file is written or any e-mai
 
 | Message | Fix |
 |---|---|
-| `musteriler.xlsx içinde 'M2' iki kez geçiyor.` | fix the duplicate record in Excel |
-| `'Müşteri' için 'Demir Ltd' iki satırda var.` (`once per`) | first combine with `Total ... by Müşteri, E-posta` |
-| `Bazı satırlarda 'E-posta' boş.` | `Problem E-posta is empty: skip and tell me` |
-| `Excel'de 17. satırda #N/A var.` | fix the cell in Excel |
-| `17. satırda sıfıra bölünüyor.` | first `Remove <column> is 0` |
+| `The value M2 of 'Müşteri Kodu' is in more than one row: customers.xlsx row 3, customers.xlsx row 9.` | fix the duplicate record in Excel |
+| `The value Demir Ltd of 'Müşteri' is in two rows (...). Join them into one row first: ...` (`once per`) | first combine with `Total ... by Müşteri, E-posta` |
+| `The field 'to' is empty because 'E-posta' is empty (customers.xlsx row 7). To skip it: ...` | `Problem E-posta is empty: skip and tell me` |
+| `invoices.xlsx has an Excel error in cell D17: #N/A` | fix the cell in Excel |
+| `Division by zero: Total / Count (stock.xlsx row 17).` | first `Remove <column> is 0` |
 | `column 'Kalem', row 3: the text has 40000 characters; one Excel cell holds at most 32767 characters.` (K503) | shorten the text, or limit the rows that are joined with `Keep`; the file was not written |
 
 ## Real sending (`smtp`)
@@ -68,7 +68,7 @@ With none of these errors is the content that waits for approval applied.
 
 They do not stop the task; they are listed at the end with `!`:
 
-- `musteriler.xlsx içinde bulunamadı: M5`
-- `'E-posta' boş, atlandı: <kayıt>`
+- `No match in customers.xlsx: M5`
+- `'E-posta' is empty, skipped (customers.xlsx row 7)`
 - `the server did not accept the address <address>: ...` (`smtp`; tried again at the next run)
-- `2 kayda daha önce gönderilmiş, tekrar gönderilmedi`
+- `Sent before, skipped: 2 records (Demir Ltd, Kaya Ltd)`
