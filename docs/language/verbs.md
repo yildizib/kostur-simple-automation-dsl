@@ -1,6 +1,6 @@
 # Verb reference
 
-The core has 16 verbs. Each one takes the current table and leaves a new table.
+The core has 17 verbs. Each one takes the current table and leaves a new table.
 General rules: [overview.md](overview.md) · Exact behaviour: [spec.md](spec.md), section 11
 
 | Verb | What it does | Similar in Excel |
@@ -18,6 +18,7 @@ General rules: [overview.md](overview.md) · Exact behaviour: [spec.md](spec.md)
 | [Total](#total) | groups and adds up | pivot table |
 | [Average](#average) | groups and takes the average | pivot table |
 | [Count](#count) | groups and counts the rows | pivot table |
+| [Summarize](#summarize) | several totals, averages and dates of each group at once | pivot table with several values |
 | [Join](#join) | joins the values of a group into one text | TEXTJOIN |
 | [Show](#show) | shows the table on the screen | - |
 | [Save](#save) | saves to a new file | save as |
@@ -205,6 +206,32 @@ Count as <new-column>
 
 - One row remains for every group, with the number of its rows. Rows with empty cells are counted too.
 - Without `by` the result is one row with the number of all rows: `Count as Fatura Sayısı`.
+
+## Summarize
+
+```
+Summarize by <column>, <column>
+  total <number-column> as <new-column>
+  average <number-column> as <new-column>
+  highest <number-column> as <new-column>
+  lowest <number-column> as <new-column>
+  latest <date-column> as <new-column>
+  earliest <date-column> as <new-column>
+  count as <new-column>
+```
+
+```
+Summarize by Müşteri
+  count                as Fatura Sayısı
+  total Tutar          as Toplam
+  latest Ödeme Tarihi  as Son Ödeme
+```
+
+- One row remains for every group, with the `by` columns and one column for each line, in the order of the lines. Write only the lines you need.
+- Without `by` the whole table gives one row: `Summarize`, and the lines below it.
+- Each line gives what the verb alone would give. For one result `Total`, `Average` or `Count` is enough.
+- `highest` gives only the value. If you need the whole row, such as the number of the largest invoice, use `Keep highest Tutar per Müşteri`.
+- Empty cells are left out, and the run names their rows for each line. `count` counts rows, with empty cells or without.
 
 ## Join
 

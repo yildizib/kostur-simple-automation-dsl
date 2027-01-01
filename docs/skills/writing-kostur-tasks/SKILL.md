@@ -81,6 +81,7 @@ The only pattern for `Problem` is the one in the template. The `When` patterns a
 | `Total <column> [by <column>, ...] as <new-column>` | only the `by` columns and the total remain; rows with an empty `by` value also form a group. `as` is required and comes last; the name may be that of the totalled column, `Total Tutar by Müşteri as Tutar`, but not one of the `by` columns. Without `by` one row for the whole table |
 | `Average <column> [by <column>, ...] as <new-column>` | the same for the average. Empty cells are left out, they are not 0 (B11); if the person says they mean 0, `Fill` first |
 | `Count [by <column>, ...] as <new-column>` | the number of rows, empty cells or not |
+| `Summarize [by <column>, ...]` + one line for each result | `total`, `average`, `highest`, `lowest` (numbers), `latest`, `earliest` (dates) with `<column> as <new-column>`, and `count as <new-column>`; lowercase and indented. Only the `by` columns and the new ones remain. `highest` gives the value, not the row: for the row use `Keep highest ... per` |
 | `Join <column> by <column>, ...` | only the `by` columns and the joined text remain; all items of a customer in one e-mail (one per line) |
 | `Show` | writes to the screen |
 | `Save as <file>` | `.xlsx` / `.csv`; cannot write to a file that is read |
@@ -118,16 +119,14 @@ A pattern is always in quotes. Fields written by hand, such as a telephone numbe
 **`once per`:** A unique column decides who the person is, not the name (`E-posta`, customer code); two people can have the same name. Without `every`, nothing is ever sent to the same value
 **again**. It takes a single column; for cases like "once for the same dues" first make a key: `Add aidat: "{Daire} {Son Ödeme}"`.
 
-**Two results for the same groups:** each one makes its own table; name the first and bring it in with `Match`:
+**Several results for the same groups:** one `Summarize`, never several totals joined with `Match`:
 
 ```
   Open   odemeler.xlsx
-  Count  by Öğrenci No as ödeme sayısı
-  Call   it adetler
-
-  Open   odemeler.xlsx
-  Average Tutar by Öğrenci No as ortalama ödeme
-  Match  with adetler by Öğrenci No
+  Summarize by Öğrenci No
+    count               as ödeme sayısı
+    average Tutar       as ortalama ödeme
+    latest Ödeme Tarihi as son ödeme
 ```
 
 **Dropping duplicate rows:** `Keep first per E-posta`, or with several columns `Keep first per Ad, Telefon`. A row with an empty cell in one of these columns is left out

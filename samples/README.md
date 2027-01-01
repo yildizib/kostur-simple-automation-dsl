@@ -26,6 +26,7 @@ Every folder comes with its own data and runs by itself. From the project root:
 | | `last-month.task` | the periods `in last month` and `in next 14 days`, every month; the notice about a row with an empty cell |
 | | `largest-and-last.task` | `Keep 3 highest`, `Keep latest ... per`, `Keep first per` |
 | | `averages.task` | `Average ... as`, and `Total` and `Count` of the whole table without `by`; the notice about empty cells |
+| | `customer-summary.task` | `Summarize` with five results for each customer, `Fill` before it |
 | | `reminder-dates.task` | `Fill`, numbers in `Choose`, `month of`, a date minus `3 days` |
 | | `underpaid.task` | comparing two columns of the same row: `under`, `after`, `is [column]` |
 | `email` | `reminder.task` | one e-mail for every invoice, once |
@@ -93,6 +94,7 @@ Step and field names of a library stay ASCII (K107), so the library steps there 
 | | `geçen-ay.task` | `last-month.task` |
 | | `en-büyük-ve-son.task` | `largest-and-last.task` |
 | | `ortalamalar.task` | `averages.task` |
+| | `müşteri-özeti.task` | `customer-summary.task` |
 | | `hatırlatma-günleri.task` | `reminder-dates.task` |
 | | `eksik-ödenenler.task` | `underpaid.task` |
 | `eposta` | `hatırlatma.task` | `reminder.task` |

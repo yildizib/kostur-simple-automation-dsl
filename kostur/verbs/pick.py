@@ -12,7 +12,18 @@ USAGES = ("Keep highest <column> per <column>", "Keep 3 highest <column>", "Keep
 _WORDS = {"highest": NUMBER, "lowest": NUMBER, "latest": DATE, "earliest": DATE}
 _TWIN = {"highest": "latest", "lowest": "earliest", "latest": "highest", "earliest": "lowest"}
 _DESCENDING = ("highest", "latest")
-_MEANT = {"newest": "latest", "oldest": "earliest", "largest": "highest", "biggest": "highest", "smallest": "lowest", "top": "highest"}
+MEANT = {"newest": "latest", "oldest": "earliest", "largest": "highest", "biggest": "highest", "smallest": "lowest", "top": "highest"}
+
+
+def check_compared(which, column, groups, schema):
+    """The column after `highest`, `lowest`, `latest` or `earliest`."""
+    kind, wanted = schema.unmixed(column), _WORDS[which]
+    if kind in (NUMBER, DATE) and kind != wanted:
+        raise Fault("K303", f"The column '{column}' is {TYPE_NAMES[kind]}; write '{_TWIN[which]}' instead of '{which}'.")
+    if kind not in (wanted, EMPTY, UNKNOWN):
+        raise Fault("K303", f"The column '{column}' is {TYPE_NAMES[kind]}; '{which}' is used only on a {TYPE_NAMES[wanted]} column.")
+    if column in groups:
+        raise Fault("K308", f"'{column}' is both compared and grouped.")
 
 
 class Pick(Verb):
@@ -23,14 +34,7 @@ class Pick(Verb):
         check_columns(step.groups, schema, " after 'per'")
         if step.column is None:
             return schema
-        kind, wanted = schema.unmixed(step.column), _WORDS[step.which]
-        if kind in (NUMBER, DATE) and kind != wanted:
-            raise Fault("K303", f"The column '{step.column}' is {TYPE_NAMES[kind]}; write '{_TWIN[step.which]}' instead of '{step.which}'.")
-        if kind not in (wanted, EMPTY, UNKNOWN):
-            raise Fault("K303", f"The column '{step.column}' is {TYPE_NAMES[kind]}; '{step.which}' is used only on a "
-                                f"{TYPE_NAMES[wanted]} column.")
-        if step.column in step.groups:
-            raise Fault("K308", f"'{step.column}' is both compared and grouped.")
+        check_compared(step.which, step.column, step.groups, schema)
         return schema
 
     def run(self, step, table, ctx):
@@ -90,8 +94,8 @@ def parse_pick(src, line):
         if m and m.end() < operator.start() and src[operator.end():].find("per"):
             raise SyntaxFault("K203", f"'{m[2]}' and a condition cannot be on one line; write the condition in a Keep line of its own.")
         return None
-    if meant := re.match(rf"([0-9]+ )?({'|'.join(_MEANT)}) ([0-9]+ )?", src.mask):
-        word = _MEANT[meant[2]]
+    if meant := re.match(rf"([0-9]+ )?({'|'.join(MEANT)}) ([0-9]+ )?", src.mask):
+        word = MEANT[meant[2]]
         raise SyntaxFault("K203", f"Write '{word}' instead of '{meant[2]}': "
                                   f"Keep {meant[1] or meant[3] or ''}{word} {src.text[meant.end():]}")
     if not m:

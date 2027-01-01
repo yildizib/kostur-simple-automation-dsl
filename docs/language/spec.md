@@ -63,7 +63,7 @@ Each line is of the first kind that matches:
   `every Monday at 09:00`, `every month on day 1 at 09:00`. `weekday` is Monday to Friday. Day names are compared folded. The hour is 0-23 with one
   or two digits, the minute always two digits. Days 29-31 are K113, because some months would be skipped.
 - The amount of indentation is irrelevant; only its presence matters.
-- A case line belongs to a `Choose` step, a field line to a step word that is not a core verb. Only blank lines, comments and
+- A case line belongs to a `Choose` step, a field line to `Summarize` or to a step word that is not a core verb. Only blank lines, comments and
   lines of the same kind may come between. An orphan line is K104; if it is a verb written in lowercase (`keep`), the
   correct spelling is suggested. Under `Choose` a line such as `paid when ...` is K203, and the quotes are shown.
 
@@ -155,7 +155,7 @@ effect        = step-word | "Save" ;
 problem       = "Problem" , column , "is empty: skip and tell me" ;
 
 step          = open | call | match | keep | pick | remove | fill | add | choose
-              | sort | total | average | count | show | save | only | word ;
+              | sort | total | average | count | summarize | join | show | save | only | word ;
 
 open          = "Open" , table ;
 call          = "Call" , "it" , given-name ;
@@ -173,6 +173,8 @@ sort          = "Sort" , "by" , column , [ "," , "highest first" ] ;
 total         = "Total" , column , [ "by" , columns ] , "as" , column ;
 average       = "Average" , column , [ "by" , columns ] , "as" , column ;
 count         = "Count" , [ "by" , columns ] , "as" , column ;
+summarize     = "Summarize" , [ "by" , columns ] , summary , { summary } ;
+summary       = ( ( "total" | "average" | "highest" | "lowest" | "latest" | "earliest" ) , column | "count" ) , "as" , column ;
 join          = "Join" , column , "by" , columns ;
 show          = "Show" ;
 save          = "Save" , "as" , file ;
@@ -247,6 +249,7 @@ Fill(column, value: Literal)    Add(name, value: Expr)
 Choose(name, cases: [(Template | Literal, Condition)], default: Template | Literal)
 Sort(column, descending: bool)
 Total(column, groups, name)     Average(column, groups, name)     Count(groups, name)
+Summarize(groups, lines: [Summary(what, column: column?, name)])
 Join(column, groups)
 Show()                          Save(file)             Only(columns)
 Word(name, args: [Arg], once_per: column?, every_days: int?)
@@ -359,7 +362,7 @@ So with `tr`, `1.250` is one thousand two hundred and fifty, while `0.250` and `
 ### 7.4 Row identity
 
 Every row carries the file it came from and the set of its real row numbers there. Filtering and sorting keep the identity, `Total`,
-`Average`, `Count` and `Join` merge the identities of a group (none for the one row of a table without rows), `Match` keeps the left row's identity.
+`Average`, `Count`, `Summarize` and `Join` merge the identities of a group (none for the one row of a table without rows), `Match` keeps the left row's identity.
 Error messages and `debug --watch` use it. Tasks cannot access it.
 
 ## 8. Conditions
@@ -418,7 +421,7 @@ An empty cell *decided* about a row if the condition gives one result with every
   notice about a column for which the true condition itself says `is empty`.
 - `Keep highest ...` and its relatives (11.16) give B08 for the rows without a value or a group.
 - `Add` and `Choose` give B09 for the rows where a calculation, `month of`, `year of` or a text with `{ }` is Empty because a column in it is Empty.
-- `Total` and `Average` (11.8) give B11 for the rows whose cell is Empty.
+- `Total`, `Average` (11.8) and the lines of `Summarize` (11.17) give B11 for the rows whose cell is Empty.
 - A notice names the first 5 rows with file and row number, and how many more there are.
 
 ## 9. Expressions and templates
@@ -610,6 +613,20 @@ A `Word` node is bound to the `Step` definition with its name.
   - `first` takes the row that is on top of the group at that moment, so a `Sort` before it counts.
 - A row whose compared cell or a group cell is Empty is not taken: B08, with the line that leaves such rows out without a notice.
 - If a row that is not taken has the same value as the last one taken, the rows higher in the table were taken: B10 names both.
+
+### 11.17 Summarize
+
+`Summarize by <column>, ...` with one indented line for each result: `total`, `average`, `highest`, `lowest`, `latest` or `earliest` with
+`<column> as <new-column>`, or `count as <new-column>`. Without `by` the whole table is one group.
+
+- **Check:** the groups as in 11.8. `total` and `average` check their column as in 11.8, `highest`, `lowest`, `latest` and `earliest` as in 11.16. A new name
+  cannot be among the groups or on two lines (K308). Every one of these errors has the line of the result, and all lines are checked.
+- No line below `Summarize`, another word at the start of a line, a column after `count` and a `by` on such a line are K203.
+  A line without `as` is K203 with the complete line: `total Tutar as total Tutar`.
+- **Schema:** the groups in written order + the new names in the order of the lines. `latest` and `earliest` give a Date, all others a Number.
+- **Result:** one row per distinct group value, in order of first appearance, and always one row without `by`, as in 11.8. Every value is what the verb for it alone
+  gives: `total` 11.8, `average` 11.8, `count` 11.9; the others give the cell that 11.16 takes, Empty if the group has no filled cell.
+- Empty cells are left out: B11 names their rows, with the line of the result.
 
 ## 12. Execution and effects
 
@@ -827,7 +844,7 @@ contain the line, the offending text and, where there is one, the fix.
 | B08 | an empty cell decided whether a row stays, or which text it gets |
 | B09 | a value could not be calculated because of an empty cell |
 | B10 | rows with the same value, the one higher in the table was taken |
-| B11 | an empty cell was left out of a total or an average |
+| B11 | an empty cell was left out of a total, an average or another result of a group |
 
 ## 16. Libraries
 
@@ -1041,6 +1058,10 @@ With the `tr` format; 17.6 has the same for `en-us`.
 | a table without rows, `Total Tutar as Toplam`; `Average Tutar as Ortalama`; `Count as Adet` | one row: 0; Empty; 0 |
 | `Total Tutar by Müşteri` | K203, `Total Tutar by Müşteri as Tutar` is shown |
 | `Total Tutar by Müşteri as Müşteri` | K308 |
+| `Tutar` 10, Empty, 20 for one customer, `Summarize by Müşteri` with `count as Adet`, `total Tutar as Borç`, `highest Tutar as En Büyük` | 3, 30, 20; B11 on the two last lines |
+| `Summarize by Müşteri` and no line below it | K203 |
+| two lines of `Summarize` with `as Borç` | K308 on the second line |
+| `highest Vade as Son`, `Vade` is a Date | K303 on that line, `latest` is shown |
 | using a column dropped by `Total` | K301 |
 | `Join` of a column with two lines per customer | one row per customer, the values on separate lines |
 | `Join` of a column whose cells are all Empty | Empty |

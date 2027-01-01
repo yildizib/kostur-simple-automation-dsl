@@ -1,0 +1,18 @@
+Her müşteri için tek satırda bütün sayılar
+
+Import   csv, tr
+Use      ödemeler.csv, müşteri-özeti.csv
+
+Do
+  Open   ödemeler.csv
+  # ödenen tutarı boş olan fatura henüz ödenmemiştir
+  Fill   Ödenen with 0
+  Summarize by Müşteri
+    count                as Fatura Sayısı
+    total Tutar          as Toplam
+    total Ödenen         as Ödenen Toplam
+    highest Tutar        as En Büyük Fatura
+    latest Ödeme Tarihi  as Son Ödeme
+  Add    Kalan: Toplam - Ödenen Toplam
+  Sort   by Kalan, highest first
+  Save   as müşteri-özeti.csv
