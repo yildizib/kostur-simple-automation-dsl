@@ -1,0 +1,15 @@
+# başka bir kütüphanenin adımını kullanan kütüphane
+Library rapor
+Import  tahsilat
+
+Step      Tahsil
+  vade    column
+  gun     number
+  gecikme new column
+Do
+  Keep   Ödendi is hayır
+  Gecikmis
+    vade     vade
+    gun      gun
+    gecikme  gecikme
+  Sort   by gecikme, highest first

@@ -1,0 +1,36 @@
+=== check
+No errors.
+
+=== explain
+Türk biçiminde ödenmemiş siparişler
+
+It may use: siparişler.csv, odenmemis.csv
+
+Steps:
+  - siparişler.csv is opened.
+  - Only these rows remain: Ödendi is hayır.
+  - Only these rows remain: Tarih is before 31.12.2026.
+  - The column 'açıklama' is added: "{Sipariş}: {Tutar} TL, {Tarih}".
+  - The table is saved to the file odenmemis.csv.
+
+=== try
+line   7  siparişler.csv is opened.  → 3 rows
+line   8  Only these rows remain: Ödendi is hayır.  → 2 rows
+line   9  Only these rows remain: Tarih is before 31.12.2026.  → 2 rows
+line  10  The column 'açıklama' is added: "{Sipariş}: {Tutar} TL, {Tarih}".  → 2 rows
+line  11  The table is saved to the file odenmemis.csv.  → 2 rows
+
+If it had run:
+- 2 rows will be written to odenmemis.csv
+
+This was a rehearsal; nothing changed.
+
+=== run
+
+Done:
+- odenmemis.csv written (2 rows)
+
+=== odenmemis.csv
+Sipariş;Tarih;Tutar;Ödendi;açıklama
+S-1;05.12.2026;1250,5;hayır;S-1: 1.250,50 TL, 05.12.2026
+S-3;30.11.2026;2400;hayır;S-3: 2.400 TL, 30.11.2026

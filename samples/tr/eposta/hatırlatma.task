@@ -1,0 +1,18 @@
+Geciken fatura hatırlatmaları
+
+Import   excel, email, tr
+When     every weekday at 09:00
+Use      faturalar.xlsx, müşteriler.xlsx, Email
+
+Do
+  Open   faturalar.xlsx
+  Keep   Ödendi is hayır
+  Keep   Vade Tarihi before today
+  Match  with müşteriler.xlsx by Müşteri Kodu
+  Email  once per Fatura No
+    to       E-posta
+    subject  "Ödeme hatırlatması: {Fatura No}"
+    body     "Sayın {Müşteri}, {Fatura No} numaralı {Tutar} TL tutarındaki faturanızın vadesi geçti."
+
+Ask me   before Email
+Problem  E-posta is empty: skip and tell me

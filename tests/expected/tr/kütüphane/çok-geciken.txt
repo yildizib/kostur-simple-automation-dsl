@@ -1,0 +1,42 @@
+=== check
+No errors.
+
+=== explain
+60 günden fazla geciken faturalar
+
+It may use: faturalar.xlsx, çok-geciken.xlsx
+
+Steps:
+  - faturalar.xlsx is opened.
+  - Only these rows remain: Ödendi is hayır.
+  - The step Gecikmis (tahsilat.lib):
+      - Only these rows remain: Vade Tarihi is before today.
+      - The column 'gecikme günü' is added: today - Vade Tarihi.
+      - Only these rows remain: gecikme günü is over 60.
+  - Sorted by the column 'gecikme günü', largest first.
+  - The table is saved to the file çok-geciken.xlsx.
+
+=== try
+line   7  faturalar.xlsx is opened.  → 7 rows
+line   8  Only these rows remain: Ödendi is hayır.  → 6 rows
+line   9  The step Gecikmis (tahsilat.lib):
+    line   8  Only these rows remain: Vade Tarihi is before today.  → 5 rows
+    line   9  The column 'gecikme günü' is added: today - Vade Tarihi.  → 5 rows
+    line  10  Only these rows remain: gecikme günü is over 60.  → 1 rows
+line  13  Sorted by the column 'gecikme günü', largest first.  → 1 rows
+line  14  The table is saved to the file çok-geciken.xlsx.  → 1 rows
+
+If it had run:
+- 1 rows will be written to çok-geciken.xlsx
+
+This was a rehearsal; nothing changed.
+
+=== run
+
+Done:
+- çok-geciken.xlsx written (1 rows)
+
+=== çok-geciken.xlsx
+[Sheet]
+'Fatura No' (General) | 'Müşteri Kodu' (General) | 'Tutar' (General) | 'Vade Tarihi' (General) | 'Ödendi' (General) | 'gecikme günü' (General)
+'F-201' (General) | 'M1' (General) | 12500.5 (General) | datetime.datetime(2026, 10, 17, 0, 0) (DD.MM.YYYY) | 'hayır' (General) | 75 (General)

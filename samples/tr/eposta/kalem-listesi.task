@@ -1,0 +1,18 @@
+Müşteri başına tek hatırlatma, ödenmemiş her faturayı sıralayarak
+
+Import   excel, email, tr
+Use      faturalar.xlsx, müşteriler.xlsx, Email
+
+Do
+  Open   faturalar.xlsx
+  Keep   Ödendi is hayır
+  Match  with müşteriler.xlsx by Müşteri Kodu
+  Add    Kalem: "{Fatura No} - {Tutar} TL - vade {Vade Tarihi}"
+  Join   Kalem by Müşteri, E-posta
+  Email  once per E-posta
+    to       E-posta
+    subject  "Ödenmemiş faturalarınız"
+    body     "Sayın {Müşteri}, ödenmemiş faturalarınız:\n{Kalem}"
+
+Ask me   before Email
+Problem  E-posta is empty: skip and tell me

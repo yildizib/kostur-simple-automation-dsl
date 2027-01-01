@@ -1,0 +1,20 @@
+Overdue invoices by urgency
+
+Import   excel, en-us
+Use      invoices.xlsx, urgency.xlsx
+
+Do
+  Open   invoices.xlsx
+  Keep   Paid is no
+  Keep   Due Date before today
+  Add    days late: today - Due Date
+  Choose status
+    "urgent"      when days late over 60
+    "warning"     when days late over 30
+    "reminder"    otherwise
+  Call   it late invoices
+  Save   as urgency.xlsx
+
+  Open   late invoices
+  Count  by status
+  Show

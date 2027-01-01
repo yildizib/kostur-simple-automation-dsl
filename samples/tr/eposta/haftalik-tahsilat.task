@@ -1,0 +1,32 @@
+Haftalık tahsilat takibi
+
+Import   excel, email, tr
+When     every Monday at 09:00
+Use      faturalar.xlsx, müşteriler.xlsx, tahsilat.xlsx, Email
+
+Do
+  Open   faturalar.xlsx
+  Keep   Ödendi is hayır
+  Keep   Vade Tarihi before today
+  Add    gecikme günü: today - Vade Tarihi
+  Match  with müşteriler.xlsx by Müşteri Kodu
+  Choose durum
+    "acil"        when gecikme günü over 60
+    "uyarı"       when gecikme günü over 30
+    "hatırlatma"  otherwise
+  Call   it geciken faturalar
+
+  Sort   by gecikme günü, highest first
+  Save   as tahsilat.xlsx
+
+  # yalnızca 30 günden fazla geciken faturalara e-posta gider
+  Open   geciken faturalar
+  Keep   durum is acil or durum is uyarı
+  Total  Tutar by Müşteri, E-posta
+  Email  once per E-posta every 7 days
+    to       E-posta
+    subject  "Ödeme hatırlatması"
+    body     "Sayın {Müşteri}, vadesi 30 günden fazla geçmiş {Tutar} TL borcunuz var."
+
+Ask me   before Email
+Problem  E-posta is empty: skip and tell me

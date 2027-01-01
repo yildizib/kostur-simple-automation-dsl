@@ -16,7 +16,7 @@ from tests.spec_tables import ROOT
 from tests.written import readable
 
 SAMPLES = ROOT / "samples"
-TASKS = sorted(SAMPLES.rglob("*.task"))
+TASKS = sorted(SAMPLES.rglob("*.task"))  # both sets: samples/en and samples/tr
 EXPECTED = ROOT / "tests" / "expected"
 UPDATE = os.environ.get("KOSTUR_UPDATE") == "1"
 
@@ -91,7 +91,7 @@ def test_readme_lists_every_sample():
 
 def test_masked_samples_do_not_leak(tmp_path, monkeypatch, capsys):
     folder = tmp_path / "is"
-    copy_sample(SAMPLES / "privacy", folder)
+    copy_sample(SAMPLES / "en" / "privacy", folder)
     cli.main(["run", str(folder / "hide-phone.task")])
     assert "05321234567" not in (folder / "shared.csv").read_text("utf-8-sig")
     assert "0532***4567" in (folder / "shared.csv").read_text("utf-8-sig")

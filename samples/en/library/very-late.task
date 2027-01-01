@@ -1,0 +1,14 @@
+Invoices over 60 days late
+
+Import   excel, collection, en-us
+Use      invoices.xlsx, very-late.xlsx
+
+Do
+  Open   invoices.xlsx
+  Keep   Paid is no
+  Overdue
+    due    Due Date
+    days   60
+    late   days late
+  Sort   by days late, highest first
+  Save   as very-late.xlsx

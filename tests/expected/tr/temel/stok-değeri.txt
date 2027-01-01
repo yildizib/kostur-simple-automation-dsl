@@ -1,0 +1,37 @@
+=== check
+No errors.
+
+=== explain
+Stoktaki ürünlerin değeri
+
+It may use: stok.csv, stok-değeri.csv
+
+Steps:
+  - stok.csv is opened.
+  - These rows are removed: Stok is empty.
+  - The column 'değer' is added: Stok * Birim Fiyat.
+  - Sorted by the column 'değer', largest first.
+  - The table is saved to the file stok-değeri.csv.
+
+=== try
+line   7  stok.csv is opened.  → 4 rows
+line   8  These rows are removed: Stok is empty.  → 3 rows
+line   9  The column 'değer' is added: Stok * Birim Fiyat.  → 3 rows
+line  10  Sorted by the column 'değer', largest first.  → 3 rows
+line  11  The table is saved to the file stok-değeri.csv.  → 3 rows
+
+If it had run:
+- 3 rows will be written to stok-değeri.csv
+
+This was a rehearsal; nothing changed.
+
+=== run
+
+Done:
+- stok-değeri.csv written (3 rows)
+
+=== stok-değeri.csv
+Ürün Kodu;Ürün;Stok;Birim Fiyat;değer
+003;Matkap;12;2499,9;29998,8
+001;Vida;1250;0,45;562,5
+002;Somun;80;0,3;24

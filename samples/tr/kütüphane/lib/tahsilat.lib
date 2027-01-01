@@ -1,0 +1,10 @@
+Library tahsilat
+
+Step      Gecikmis
+  vade    column
+  gun     number
+  gecikme new column
+Do
+  Keep   vade before today
+  Add    gecikme: today - vade
+  Keep   gecikme over gun

@@ -1,0 +1,12 @@
+Collection list from two libraries
+
+Import   excel, report, en-us
+Use      invoices.xlsx, list.xlsx
+
+Do
+  Open   invoices.xlsx
+  Collect
+    due    Due Date
+    days   30
+    late   days late
+  Save   as list.xlsx

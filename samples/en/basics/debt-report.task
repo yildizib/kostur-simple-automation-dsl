@@ -1,0 +1,11 @@
+Unpaid total by customer
+
+Import   excel, en-us
+Use      invoices.xlsx, debts.xlsx
+
+Do
+  Open   invoices.xlsx
+  Keep   Paid is no
+  Total  Amount by Customer Code
+  Sort   by Amount, highest first
+  Save   as debts.xlsx

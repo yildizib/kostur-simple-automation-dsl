@@ -1,0 +1,9 @@
+Ödeme durumuna göre fatura sayısı
+
+Import   excel, tr
+Use      faturalar.xlsx
+
+Do
+  Open   faturalar.xlsx
+  Count  by Ödendi
+  Show

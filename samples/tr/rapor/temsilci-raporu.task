@@ -1,0 +1,14 @@
+Temsilciye göre geciken toplam
+
+Import   excel, tr
+Use      faturalar.xlsx, müşteriler.xlsx, temsilci-raporu.xlsx
+
+Do
+  Open   faturalar.xlsx
+  Keep   Ödendi is hayır
+  Keep   Vade Tarihi before today
+  Match  with müşteriler.xlsx by Müşteri Kodu
+  Total  Tutar by Temsilci
+  Sort   by Tutar, highest first
+  Show
+  Save   as temsilci-raporu.xlsx

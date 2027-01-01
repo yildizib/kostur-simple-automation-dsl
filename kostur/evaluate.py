@@ -144,6 +144,6 @@ def explain_condition(condition):
         if part.operator in ("before", "after"):
             parts.append(f"{part.column} is {_day_phrase(part.literal.value, part.operator)}")
         else:
-            value = part.literal and (render(part.literal.value) if isinstance(part.literal.value, bool) else part.literal.raw)
+            value = part.literal and part.literal.raw
             parts.append(_SENTENCES[part.operator].format(c=part.column, v=value))
     return " or ".join(parts)

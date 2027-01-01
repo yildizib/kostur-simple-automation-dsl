@@ -18,4 +18,4 @@ Every library is in its own folder: the definition `<name>/<name>.lib` and, if t
 2. If Python is needed, put `__init__.py` and `driver.py` in the same folder; add them to the `packages` list and the `kostur.drivers` section in `pyproject.toml`, then run `.venv/bin/pip install -e .`.
 3. Add the definition to `docs/language/spec.md`, section 18; the tests check that the two are the same.
 
-Libraries that belong to a single task do not go here but into the `lib/` folder next to the task (like `samples/library/lib/`).
+Libraries that belong to a single task do not go here but into the `lib/` folder next to the task (like `samples/en/library/lib/`).

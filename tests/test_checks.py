@@ -190,12 +190,17 @@ def test_e01_t03_c1_the_wheel_holds_every_standard_library(tmp_path):
     assert packed == {f"kostur_libs/{name}/{name}.lib" for name in LIBRARIES.names()}
 
 
+def escaped(name):
+    """pytest writes the non-ASCII letters of a test id as escapes."""
+    return name.encode("unicode_escape").decode()
+
+
 def test_e01_t03_c3_one_line_for_every_sample():
     done = run_check("functional", ROOT)
     assert done.returncode == 0, done.stdout + done.stderr
     samples = {path.relative_to(ROOT / "samples").as_posix() for path in (ROOT / "samples").rglob("*.task")}
     lines = [line for line in done.stdout.splitlines() if not line.startswith(" ")]
-    assert samples and sorted(lines) == sorted(f"passed tests/test_samples.py::test_sample[{name}]" for name in samples)
+    assert samples and sorted(lines) == sorted(f"passed tests/test_samples.py::test_sample[{escaped(name)}]" for name in samples)
 
 
 @pytest.fixture

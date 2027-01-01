@@ -12,22 +12,23 @@ from tests.memory import World, task
 from tests.spec_tables import ROOT
 
 # sha256 (first 16 characters) of the results kept for the samples; they must never change unintended.
-# E08 translated the messages (T01-T05) and the sample names (T06); the hashes were renewed after reading the diff.
+# E08 translated the messages (T01-T05) and the sample names (T06), and T11 moved the English set to `en/` with English data;
+# the hashes were renewed after reading the diff.
 RESULTS_OF_0_1_0 = {
-    "region/us-orders.txt": "73bd341ec7afaa49",
-    "email/real-sending.txt": "113fd8dc5cb0e600",
-    "email/weekly-collection.txt": "4b1b8f26a086a9b8",
-    "email/reminder.txt": "f94c2b95197c529a",
-    "privacy/masked-list.txt": "d49d51a4f3750813",
-    "privacy/hide-phone.txt": "d0c633ddf4a8cc88",
-    "library/very-late.txt": "0abda367251f57ba",
-    "library/summary-list.txt": "96d0c5c4e5a5fee4",
-    "report/urgency.txt": "015a1f09cb56335e",
-    "report/representative-report.txt": "5cfa60c4931d5622",
-    "basics/low-stock.txt": "320909ac5a9ad478",
-    "basics/debt-report.txt": "23c6775c61c14e84",
-    "basics/payment-status.txt": "6744a35ef7f8b832",
-    "basics/stock-value.txt": "2be5ce96fc891c60",
+    "region/us-orders.txt": "4e31b101a6d08498",
+    "email/real-sending.txt": "362e975ec463871d",
+    "email/weekly-collection.txt": "4626124a949e5d82",
+    "email/reminder.txt": "8dff3177b4fe277e",
+    "privacy/masked-list.txt": "ccdf59ccf21e0f76",
+    "privacy/hide-phone.txt": "3261462a8b3d131e",
+    "library/very-late.txt": "eadb75d42cd0f43b",
+    "library/summary-list.txt": "161df05984760bd5",
+    "report/urgency.txt": "684cd7cb57489432",
+    "report/representative-report.txt": "91487e82d3eb87c6",
+    "basics/low-stock.txt": "db941a8a2ccc0895",
+    "basics/debt-report.txt": "d6459c0fb33ef995",
+    "basics/payment-status.txt": "398f84b0cf97926f",
+    "basics/stock-value.txt": "d350c40bf0181e93",
 }
 
 
@@ -42,7 +43,7 @@ def test_e02_c1_join_of_500_items_reaches_the_draft_in_file_order():
 
 
 def test_e02_c2_the_results_of_the_samples_of_0_1_0_do_not_change():
-    expected = ROOT / "tests" / "expected"
+    expected = ROOT / "tests" / "expected" / "en"
     for name, digest in RESULTS_OF_0_1_0.items():
         assert hashlib.sha256((expected / name).read_bytes()).hexdigest()[:16] == digest, name
 

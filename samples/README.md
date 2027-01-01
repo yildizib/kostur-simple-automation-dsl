@@ -1,10 +1,15 @@
 # Samples
 
+There are two sets with the same tasks. `en/` is written wholly in English: file names, column names, data, messages and names in the tasks;
+it uses the American format (`Import en-us`). `tr/` is the same set written wholly in Turkish, with the Turkish format (`Import tr`); it shows that
+a task may name its files, columns and messages in Turkish. The keywords, settings and commands stay English in both.
+The tables below describe the English set; the [Turkish set](#the-turkish-set) is listed at the end.
+
 Every folder comes with its own data and runs by itself. From the project root:
 
 ```
-.venv/bin/kostur explain samples/basics/debt-report.task
-.venv/bin/kostur try   samples/basics/debt-report.task
+.venv/bin/kostur explain samples/en/basics/debt-report.task
+.venv/bin/kostur try   samples/en/basics/debt-report.task
 ```
 
 `try` changes nothing. `run` writes files. Tasks that use `Import email` do not send e-mail; they take your approval and add a draft to the file `outbox.csv`. `real-sending.task`, which uses `Import smtp`, really sends.
@@ -14,7 +19,7 @@ Every folder comes with its own data and runs by itself. From the project root:
 | `basics` | `debt-report.task` | filter, total, sort, save |
 | | `payment-status.task` | `Count` and `Show`; writes no file |
 | | `low-stock.task` | csv, empty cells, codes that begin with zero |
-| | `stock-value.task` | `Remove`, multiplication, writing the regional format openly with `Import tr` |
+| | `stock-value.task` | `Remove`, multiplication, writing the regional format openly with `Import en-us` |
 | `report` | `representative-report.task` | combining two files with `Match` |
 | | `urgency.task` | `Add`, `Choose`, naming a table and returning to it |
 | `email` | `reminder.task` | one e-mail for every invoice, once |
@@ -33,7 +38,7 @@ Every folder comes with its own data and runs by itself. From the project root:
 .venv/bin/pytest tests/test_samples.py
 ```
 
-All the samples are checked, tried and run in a temporary folder; the screen output and the written files are compared with those in `tests/expected/`.
+All the samples are checked, tried and run in a temporary folder; the screen output and the written files are compared with those in `tests/expected/en/` and `tests/expected/tr/`.
 The date always counts as 31.12.2026, and no e-mail is sent. Every core verb and every ready library must appear in at least one sample.
 
 If you changed something in the language on purpose, or added a new sample, renew the expected results and **read the difference**:
@@ -46,21 +51,44 @@ git diff tests/expected
 ## Approving later
 
 ```
-.venv/bin/kostur prepare     samples/email/weekly-collection.task
-.venv/bin/kostur pending samples/email
-.venv/bin/kostur approve      samples/email/weekly-collection.task
+.venv/bin/kostur prepare     samples/en/email/weekly-collection.task
+.venv/bin/kostur pending samples/en/email
+.venv/bin/kostur approve      samples/en/email/weekly-collection.task
 ```
 
 `kostur schedule` has the same preparation done at the time on the `When` line. The preparation sends no e-mail; details in [overview.md](../docs/language/overview.md), section 9.
 
 ## Real sending
 
-1. Copy the file `samples/email/email.toml.example` into the same folder under the name `email.toml` and write your own server. This file does not go into git.
+1. Copy the file `samples/en/email/email.toml.example` into the same folder under the name `email.toml` and write your own server. This file does not go into git.
 2. Add the password to the Keychain; the command asks for the password and does not show it on the screen:
-   `security add-generic-password -s kostur-smtp.example.com -a rapor@example.com -w`
+   `security add-generic-password -s kostur-smtp.example.com -a report@example.com -w`
    (write the value of `server` after `kostur-` and the value of `user` after `-a`.)
 3. First `try`, then `run`. The approval question says `real sending`.
 
 The sample addresses are not real; to try it, write your own address into `customers.xlsx`.
 
 The invoice dates were prepared for 31.12.2026; if you try on another day, the count of late ones changes.
+
+## The Turkish set
+
+`samples/tr/` has a folder and a task for every one above. The names are mixed on purpose: some have Turkish letters, some do not.
+Step and field names of a library stay ASCII (K107), so the library steps there are `Gecikmis` and `TelefonuGizle`.
+
+| Folder | Task | English twin |
+|---|---|---|
+| `temel` | `borç-raporu.task` | `debt-report.task` |
+| | `ödeme-durumu.task` | `payment-status.task` |
+| | `az-stok.task` | `low-stock.task` |
+| | `stok-değeri.task` | `stock-value.task` |
+| `rapor` | `temsilci-raporu.task` | `representative-report.task` |
+| | `aciliyet.task` | `urgency.task` |
+| `eposta` | `hatırlatma.task` | `reminder.task` |
+| | `kalem-listesi.task` | `item-list.task` |
+| | `haftalik-tahsilat.task` | `weekly-collection.task` |
+| | `gerçek-gönderim.task` | `real-sending.task` |
+| `kütüphane` | `çok-geciken.task` | `very-late.task` |
+| | `özet-liste.task` | `summary-list.task` |
+| `gizlilik` | `maskeli-liste.task` | `masked-list.task` |
+| | `telefon-gizle.task` | `hide-phone.task` |
+| `bölge` | `odenmemis-siparisler.task` | `us-orders.task` (Turkish format, `Import tr`) |

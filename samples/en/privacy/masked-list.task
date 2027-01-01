@@ -1,0 +1,14 @@
+Masked customer list
+
+Import   excel, masking, en-us
+Use      customers.xlsx, shared.xlsx
+
+Do
+  Open   customers.xlsx
+  Mask
+    from   E-mail
+    first  2
+    last   4
+    into   masked e-mail
+  Only   Customer Code, Representative, masked e-mail
+  Save   as shared.xlsx
