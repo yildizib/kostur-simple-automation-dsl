@@ -58,11 +58,11 @@ Out of scope: Documents from templates (E03).
 Documents: `samples/README.md`, `samples/`
 
 ## T07 separate-calculation-and-findings
-status: in_progress | issue: github#128 | branch: feature/E13-T07-separate-calculation-and-findings | pr: | depends: T06
+status: verified | issue: github#128 | branch: feature/E13-T07-separate-calculation-and-findings | pr: | depends: T06
 Goal: It is proven that the numbers of the company are right, and known what the language lacks for such work.
-- [ ] E13-T07-C1: A calculation that uses nothing of `kostur/` gives the same rows and totals for every file that the company writes, in both sets; a changed number in any of them is found.
-- [ ] E13-T07-C2: The time of the six tasks is measured in a test, and its limit is 60 seconds.
-- [ ] E13-T07-C3: The language documents and the AI guide point to the large samples, and a task of the company is an example in `examples.md`, equal to its file.
-- [ ] E13-T07-C4: What the samples showed to be missing in the language is in `docs/SESSIONS.md` for the developer, each with the line that had to be written instead.
+- [x] E13-T07-C1: A calculation that uses nothing of `kostur/` gives the same rows and totals for every file that the company writes, in both sets; a changed number in any of them is found.
+- [x] E13-T07-C2: The time of the six tasks is measured in a test, and its limit is 60 seconds.
+- [x] E13-T07-C3: The language documents and the AI guide point to the large samples, and a task of the company is an example in `examples.md`, equal to its file.
+- [x] E13-T07-C4: What the samples showed to be missing in the language is in `docs/SESSIONS.md` for the developer, each with the line that had to be written instead.
 Out of scope: Changing the language for what was found.
 Documents: `docs/language/examples.md`, `docs/language/overview.md`, `docs/language/libraries.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `docs/SESSIONS.md`, `docs/README.md`, `samples/README.md`
