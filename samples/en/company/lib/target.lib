@@ -1,0 +1,13 @@
+Library target
+
+# how much of a target was reached, in percent, and what is still missing to it
+Step     Reached
+  sales    column
+  target   column
+  percent  new column
+  missing  new column
+Do
+  # without any sale the cell is empty, and that counts as nothing
+  Fill     sales with 0
+  Add      percent: sales / target * 100
+  Add      missing: target - sales

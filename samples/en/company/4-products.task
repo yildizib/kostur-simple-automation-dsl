@@ -1,0 +1,42 @@
+Month end 4: what the products earned
+
+# Fourth task of the month end. It reads the sales of the month from task 1
+# and says which products and which groups earn money, and which do not.
+Import   share, en-us
+When     every month on day 1 at 06:30
+Use      month-sales.csv as input,
+         product-profit.xlsx as output, weak-products.xlsx as output, group-profit.xlsx as output
+
+Do
+  Open   month-sales.csv
+  Summarize by Product Code, Product, Group
+    total Quantity  as Pieces
+    total Sales     as Sales
+    total Profit    as Profit
+  Add    Margin: Profit / Sales * 100
+  Choose Advice
+    "sold at a loss"  when Profit under 0
+    "check price"     when Margin under 10
+    "keep"            otherwise
+  Call it products of the month
+  Sort   by Profit, highest first
+  Save   as product-profit.xlsx
+
+  # only what somebody has to look at
+  Open   products of the month
+  Keep   Advice is not keep
+  Only   Product Code, Product, Group, Sales, Profit, Margin, Advice
+  Sort   by Margin
+  Save   as weak-products.xlsx
+
+  # one line for each group, with its part of the whole profit
+  Open   products of the month
+  Summarize by Group
+    count         as Products
+    total Sales   as Sales
+    total Profit  as Profit
+  PartOfAll
+    amount   Profit
+    percent  Share of Profit
+  Sort   by Profit, highest first
+  Save   as group-profit.xlsx

@@ -12,7 +12,7 @@ Every folder comes with its own data and runs by itself; only the tasks of `comp
 .venv/bin/kostur try   samples/en/basics/debt-report.task
 ```
 
-`try` changes nothing. `run` writes files. Tasks with `Draft email` send nothing; they show the e-mails or write them to a file. `real-sending.task`, `weekly-collection.task`, `open-total.task` and `weekly-follow-up.task`, which use `Send email`, really send, after your approval. So does `team-report.task`, but it asks only the first time, after a change and about a new address.
+`try` changes nothing. `run` writes files. Tasks with `Draft email` send nothing; they show the e-mails or write them to a file. `real-sending.task`, `weekly-collection.task`, `open-total.task`, `weekly-follow-up.task` and `6-month-report.task`, which use `Send email`, really send, after your approval. So does `team-report.task`, but it asks only the first time, after a change and about a new address.
 
 | Folder | Task | What it shows |
 |---|---|---|
@@ -48,6 +48,9 @@ Every folder comes with its own data and runs by itself; only the tasks of `comp
 | `company` | `1-sales.task` | the month end of a company, first task: the sales of six branches in one table, with price and cost from the list of products; writes the file that later tasks read (`lib/sales.lib`, `lib/share.lib`) |
 | | `2-payments.task` | payments in parts against 1,400 invoices, and the state of each invoice |
 | | `3-overdue.task` | reads what `2-payments.task` wrote: customers with overdue invoices and what to do next; a library that uses another one (`lib/closing.lib`, `lib/balance.lib`) |
+| | `4-products.task` | three files from one table: the profit of each product, the weak ones, and the part of each group |
+| | `5-targets.task` | representatives and branches against their targets, and the bonus; who sold nothing is in the list too (`lib/target.lib`) |
+| | `6-month-report.task` | puts the results of three earlier tasks side by side and sends each branch manager their own numbers after approval (needs settings) |
 | `privacy` | `masked-list.task` | taking personal data out with `Mask` and `Only`; `replacing old`, so that no copy is kept |
 | | `hide-phone.task` | hiding a pattern behind a step with a meaningful name (`lib/hide.lib`) |
 | `region` | `us-orders.task` | US number and date format, csv with commas (`Import en-us`) |
@@ -62,7 +65,7 @@ Nobody in it exists, and every address ends in `example.com`. The script `make_c
 .venv/bin/python samples/make_company.py
 ```
 
-Its tasks are the month end of the company, and run in the order of their numbers, because a task reads what an earlier one has written. A task that starts too early stops and names the file that is missing.
+Its [six tasks](en/company/README.md) are the month end of the company, and run in the order of their numbers, because a task reads what an earlier one has written. A task that starts too early stops and names the file that is missing.
 The data ends on 31 December 2026 and the tasks look at `last month`, so their results in `tests/expected/` are those of 1 January 2027; later in that month the sales stay the same and the delays grow.
 
 ## Trying them all at once
@@ -143,6 +146,9 @@ Step and field names of a library stay ASCII (K107), so the library steps there 
 | `şirket` | `1-satışlar.task` | `1-sales.task` |
 | | `2-ödemeler.task` | `2-payments.task` |
 | | `3-gecikenler.task` | `3-overdue.task` |
+| | `4-ürünler.task` | `4-products.task` |
+| | `5-hedefler.task` | `5-targets.task` |
+| | `6-ay-raporu.task` | `6-month-report.task` |
 | `gizlilik` | `maskeli-liste.task` | `masked-list.task` |
 | | `telefon-gizle.task` | `hide-phone.task` |
 | `bölge` | `odenmemis-siparisler.task` | `us-orders.task` (Turkish format, `Import tr`) |

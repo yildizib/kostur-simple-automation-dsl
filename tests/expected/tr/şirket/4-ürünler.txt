@@ -1,0 +1,154 @@
+=== check
+No errors.
+
+=== explain
+Ay sonu 4: ürünler ne kazandırdı
+
+When: day 1 of every month 06:30 (to set it up: kostur schedule)
+It may read: ay-satışları.csv
+It may write: ürün-kârı.xlsx, zayıf-ürünler.xlsx, grup-kârı.xlsx
+An old file moves to the folder 'old': ürün-kârı.xlsx, zayıf-ürünler.xlsx, grup-kârı.xlsx
+
+Steps:
+  - ay-satışları.csv is opened.
+  - For each Ürün Kodu, Ürün, Grup: 'Adet' is the total of 'Adet', 'Satış' is the total of 'Satış', 'Kâr' is the total of 'Kâr'; only these columns remain.
+  - The column 'Kâr Oranı' is added: (Kâr / Satış) * 100.
+  - The column 'Öneri' is chosen: Kâr is under 0 then "zararına satılıyor"; Kâr Oranı is under 10 then "fiyatına bak"; if none applies, "devam".
+  - This table is named 'ayın ürünleri'.
+  - Sorted by the column 'Kâr', largest first.
+  - The table is saved to the file ürün-kârı.xlsx.
+  - Back to the table 'ayın ürünleri'.
+  - Only these rows remain: Öneri is not devam.
+  - Only these columns remain: Ürün Kodu, Ürün, Grup, Satış, Kâr, Kâr Oranı, Öneri.
+  - Sorted by the column 'Kâr Oranı', smallest first.
+  - The table is saved to the file zayıf-ürünler.xlsx.
+  - Back to the table 'ayın ürünleri'.
+  - For each Grup: 'Ürün Sayısı' is the number of rows, 'Satış' is the total of 'Satış', 'Kâr' is the total of 'Kâr'; only these columns remain.
+  - The step GenelPay (pay.lib):
+      - The column 'hepsi' is added: "hepsi".
+      - The step GrupPay (pay.lib):
+          - This table is named 'satirlar'.
+          - For each hepsi, the total of 'Kâr' is written to the column 'toplam'; only these columns remain.
+          - This table is named 'toplamlar'.
+          - Back to the table 'satirlar'.
+          - The information of the row with the same 'hepsi' is added from toplamlar.
+          - The column 'Kârdaki Payı' is added: (Kâr / toplam) * 100.
+  - Sorted by the column 'Kâr', largest first.
+  - The table is saved to the file grup-kârı.xlsx.
+
+=== try
+line  12  ay-satışları.csv is opened.  → 2332 rows
+line  13  For each Ürün Kodu, Ürün, Grup: 'Adet' is the total of 'Adet', 'Satış' is the total of 'Satış', 'Kâr' is the total of 'Kâr'; only these columns remain.  → 48 rows
+line  17  The column 'Kâr Oranı' is added: (Kâr / Satış) * 100.  → 48 rows
+line  18  The column 'Öneri' is chosen: Kâr is under 0 then "zararına satılıyor"; Kâr Oranı is under 10 then "fiyatına bak"; if none applies, "devam".  → 48 rows
+line  22  This table is named 'ayın ürünleri'.  → 48 rows
+line  23  Sorted by the column 'Kâr', largest first.  → 48 rows
+line  24  The table is saved to the file ürün-kârı.xlsx.  → 48 rows
+line  27  Back to the table 'ayın ürünleri'.  → 48 rows
+line  28  Only these rows remain: Öneri is not devam.  → 10 rows
+line  29  Only these columns remain: Ürün Kodu, Ürün, Grup, Satış, Kâr, Kâr Oranı, Öneri.  → 10 rows
+line  30  Sorted by the column 'Kâr Oranı', smallest first.  → 10 rows
+line  31  The table is saved to the file zayıf-ürünler.xlsx.  → 10 rows
+line  34  Back to the table 'ayın ürünleri'.  → 48 rows
+line  35  For each Grup: 'Ürün Sayısı' is the number of rows, 'Satış' is the total of 'Satış', 'Kâr' is the total of 'Kâr'; only these columns remain.  → 6 rows
+line  39  The step GenelPay (pay.lib):
+    line   9  The column 'hepsi' is added: "hepsi".  → 6 rows
+    line  10  The step GrupPay (pay.lib):
+        line  20  This table is named 'satirlar'.  → 6 rows
+        line  21  For each hepsi, the total of 'Kâr' is written to the column 'toplam'; only these columns remain.  → 1 rows
+        line  22  This table is named 'toplamlar'.  → 1 rows
+        line  23  Back to the table 'satirlar'.  → 6 rows
+        line  24  The information of the row with the same 'hepsi' is added from toplamlar.  → 6 rows
+        line  25  The column 'Kârdaki Payı' is added: (Kâr / toplam) * 100.  → 6 rows
+line  42  Sorted by the column 'Kâr', largest first.  → 6 rows
+line  43  The table is saved to the file grup-kârı.xlsx.  → 6 rows
+
+If it had run:
+- 48 rows will be written to ürün-kârı.xlsx
+- 10 rows will be written to zayıf-ürünler.xlsx
+- 6 rows will be written to grup-kârı.xlsx
+
+This was a rehearsal; nothing changed.
+
+=== run
+
+Done:
+- ürün-kârı.xlsx written (48 rows)
+- zayıf-ürünler.xlsx written (10 rows)
+- grup-kârı.xlsx written (6 rows)
+
+=== grup-kârı.xlsx
+[Sheet]
+'Grup' (General) | 'Ürün Sayısı' (General) | 'Satış' (General) | 'Kâr' (General) | 'Kârdaki Payı' (General)
+'Mobilya' (General) | 8 (General) | 178467.84 (General) | 38028.9 (General) | 42.48268247191795 (General)
+'Aydınlatma' (General) | 8 (General) | 70202.88 (General) | 16707.16 (General) | 18.66383127798933 (General)
+'Masaüstü' (General) | 8 (General) | 64890.01 (General) | 16007.99 (General) | 17.88277747143982 (General)
+'Saklama' (General) | 8 (General) | 52193.16 (General) | 10704.54 (General) | 11.95821004099368 (General)
+'Kâğıt' (General) | 8 (General) | 24687.55 (General) | 5335.9 (General) | 5.960817835959151 (General)
+'Yazı' (General) | 8 (General) | 14492.13 (General) | 2731.75 (General) | 3.051680901700071 (General)
+
+=== zayıf-ürünler.xlsx
+[Sheet]
+'Ürün Kodu' (General) | 'Ürün' (General) | 'Grup' (General) | 'Satış' (General) | 'Kâr' (General) | 'Kâr Oranı' (General) | 'Öneri' (General)
+'P036' (General) | 'Saklama Ofis' (General) | 'Saklama' (General) | 6641.01 (General) | 21.73 (General) | 0.3272092648557975 (General) | 'fiyatına bak' (General)
+'P014' (General) | 'Yazı Küçük' (General) | 'Yazı' (General) | 2779.21 (General) | 22.29 (General) | 0.8020264751494129 (General) | 'fiyatına bak' (General)
+'P013' (General) | 'Kâğıt Küçük' (General) | 'Kâğıt' (General) | 4700.35 (General) | 116.05 (General) | 2.468965077068729 (General) | 'fiyatına bak' (General)
+'P045' (General) | 'Masaüstü Yol' (General) | 'Masaüstü' (General) | 9771.29 (General) | 268.55 (General) | 2.748357688698217 (General) | 'fiyatına bak' (General)
+'P025' (General) | 'Kâğıt Artı' (General) | 'Kâğıt' (General) | 2701.44 (General) | 78.64 (General) | 2.91104003790571 (General) | 'fiyatına bak' (General)
+'P047' (General) | 'Aydınlatma Yol' (General) | 'Aydınlatma' (General) | 4931.48 (General) | 259.12 (General) | 5.25440638510143 (General) | 'fiyatına bak' (General)
+'P040' (General) | 'Mobilya Ev' (General) | 'Mobilya' (General) | 15872.92 (General) | 906.22 (General) | 5.709220483691722 (General) | 'fiyatına bak' (General)
+'P002' (General) | 'Yazı Temel' (General) | 'Yazı' (General) | 1853.14 (General) | 126.44 (General) | 6.823013911523145 (General) | 'fiyatına bak' (General)
+'P009' (General) | 'Masaüstü Klasik' (General) | 'Masaüstü' (General) | 3724.48 (General) | 291.16 (General) | 7.817467136351921 (General) | 'fiyatına bak' (General)
+'P010' (General) | 'Mobilya Klasik' (General) | 'Mobilya' (General) | 24107.25 (General) | 1990.61 (General) | 8.257308486036358 (General) | 'fiyatına bak' (General)
+
+=== ürün-kârı.xlsx
+[Sheet]
+'Ürün Kodu' (General) | 'Ürün' (General) | 'Grup' (General) | 'Adet' (General) | 'Satış' (General) | 'Kâr' (General) | 'Kâr Oranı' (General) | 'Öneri' (General)
+'P028' (General) | 'Mobilya Artı' (General) | 'Mobilya' (General) | 112 (General) | 26607.52 (General) | 11976.96 (General) | 45.01343980949746 (General) | 'devam' (General)
+'P022' (General) | 'Mobilya Büyük' (General) | 'Mobilya' (General) | 106 (General) | 27912.09 (General) | 6665.45 (General) | 23.88015372550031 (General) | 'devam' (General)
+'P034' (General) | 'Mobilya Ofis' (General) | 'Mobilya' (General) | 84 (General) | 30675.2 (General) | 5210.6 (General) | 16.98636031712915 (General) | 'devam' (General)
+'P016' (General) | 'Mobilya Küçük' (General) | 'Mobilya' (General) | 117 (General) | 20727.44 (General) | 4281.92 (General) | 20.65821924945869 (General) | 'devam' (General)
+'P017' (General) | 'Aydınlatma Küçük' (General) | 'Aydınlatma' (General) | 358 (General) | 16585.52 (General) | 4094.9 (General) | 24.68960876716558 (General) | 'devam' (General)
+'P029' (General) | 'Aydınlatma Artı' (General) | 'Aydınlatma' (General) | 249 (General) | 9809.87 (General) | 4005.68 (General) | 40.83316088796284 (General) | 'devam' (General)
+'P004' (General) | 'Mobilya Temel' (General) | 'Mobilya' (General) | 71 (General) | 18876.05 (General) | 3767.25 (General) | 19.95783016044141 (General) | 'devam' (General)
+'P015' (General) | 'Masaüstü Küçük' (General) | 'Masaüstü' (General) | 345 (General) | 8644.57 (General) | 3704.17 (General) | 42.84967326310042 (General) | 'devam' (General)
+'P042' (General) | 'Saklama Ev' (General) | 'Saklama' (General) | 311 (General) | 7986.19 (General) | 3576.21 (General) | 44.77992634785799 (General) | 'devam' (General)
+'P027' (General) | 'Masaüstü Artı' (General) | 'Masaüstü' (General) | 353 (General) | 14473.73 (General) | 3467.19 (General) | 23.95505512400743 (General) | 'devam' (General)
+'P033' (General) | 'Masaüstü Ofis' (General) | 'Masaüstü' (General) | 378 (General) | 9076.8 (General) | 3263.16 (General) | 35.95055526176626 (General) | 'devam' (General)
+'P046' (General) | 'Mobilya Yol' (General) | 'Mobilya' (General) | 92 (General) | 13689.37 (General) | 3229.89 (General) | 23.59414640702969 (General) | 'devam' (General)
+'P012' (General) | 'Saklama Klasik' (General) | 'Saklama' (General) | 283 (General) | 6309.83 (General) | 2231.8 (General) | 35.37020807216676 (General) | 'devam' (General)
+'P039' (General) | 'Masaüstü Ev' (General) | 'Masaüstü' (General) | 265 (General) | 9556.68 (General) | 2163.18 (General) | 22.63526664071623 (General) | 'devam' (General)
+'P023' (General) | 'Aydınlatma Büyük' (General) | 'Aydınlatma' (General) | 301 (General) | 8772.83 (General) | 2030.43 (General) | 23.14452690864863 (General) | 'devam' (General)
+'P010' (General) | 'Mobilya Klasik' (General) | 'Mobilya' (General) | 112 (General) | 24107.25 (General) | 1990.61 (General) | 8.257308486036358 (General) | 'fiyatına bak' (General)
+'P021' (General) | 'Masaüstü Büyük' (General) | 'Masaüstü' (General) | 336 (General) | 7267.96 (General) | 1982.68 (General) | 27.27973186423701 (General) | 'devam' (General)
+'P005' (General) | 'Aydınlatma Temel' (General) | 'Aydınlatma' (General) | 99 (General) | 9321 (General) | 1857.39 (General) | 19.92693916961699 (General) | 'devam' (General)
+'P031' (General) | 'Kâğıt Ofis' (General) | 'Kâğıt' (General) | 329 (General) | 4092.13 (General) | 1739.78 (General) | 42.51526711028242 (General) | 'devam' (General)
+'P041' (General) | 'Aydınlatma Ev' (General) | 'Aydınlatma' (General) | 84 (General) | 5069.95 (General) | 1675.51 (General) | 33.04786043254865 (General) | 'devam' (General)
+'P035' (General) | 'Aydınlatma Ofis' (General) | 'Aydınlatma' (General) | 104 (General) | 6426.66 (General) | 1523.06 (General) | 23.69909097416076 (General) | 'devam' (General)
+'P048' (General) | 'Saklama Yol' (General) | 'Saklama' (General) | 108 (General) | 6594.51 (General) | 1411.59 (General) | 21.40553278408858 (General) | 'devam' (General)
+'P019' (General) | 'Kâğıt Büyük' (General) | 'Kâğıt' (General) | 327 (General) | 2966.3 (General) | 1344.38 (General) | 45.32178134376159 (General) | 'devam' (General)
+'P011' (General) | 'Aydınlatma Klasik' (General) | 'Aydınlatma' (General) | 110 (General) | 9285.57 (General) | 1261.07 (General) | 13.58096487345419 (General) | 'devam' (General)
+'P024' (General) | 'Saklama Büyük' (General) | 'Saklama' (General) | 99 (General) | 5625.74 (General) | 1049.96 (General) | 18.66350026840913 (General) | 'devam' (General)
+'P018' (General) | 'Saklama Küçük' (General) | 'Saklama' (General) | 115 (General) | 7470.55 (General) | 1013.3 (General) | 13.56392768939369 (General) | 'devam' (General)
+'P040' (General) | 'Mobilya Ev' (General) | 'Mobilya' (General) | 70 (General) | 15872.92 (General) | 906.22 (General) | 5.709220483691722 (General) | 'fiyatına bak' (General)
+'P003' (General) | 'Masaüstü Temel' (General) | 'Masaüstü' (General) | 243 (General) | 2374.5 (General) | 867.9 (General) | 36.55085281111813 (General) | 'devam' (General)
+'P006' (General) | 'Saklama Temel' (General) | 'Saklama' (General) | 123 (General) | 6897.9 (General) | 774.96 (General) | 11.23472361153395 (General) | 'devam' (General)
+'P020' (General) | 'Yazı Büyük' (General) | 'Yazı' (General) | 272 (General) | 2157.68 (General) | 658.96 (General) | 30.54020985502948 (General) | 'devam' (General)
+'P007' (General) | 'Kâğıt Klasik' (General) | 'Kâğıt' (General) | 306 (General) | 3340.29 (General) | 653.61 (General) | 19.56746270533397 (General) | 'devam' (General)
+'P038' (General) | 'Yazı Ev' (General) | 'Yazı' (General) | 269 (General) | 2007.38 (General) | 640.86 (General) | 31.92519602666162 (General) | 'devam' (General)
+'P030' (General) | 'Saklama Artı' (General) | 'Saklama' (General) | 394 (General) | 4667.43 (General) | 624.99 (General) | 13.39045256168812 (General) | 'devam' (General)
+'P037' (General) | 'Kâğıt Ev' (General) | 'Kâğıt' (General) | 341 (General) | 2982.6 (General) | 619.47 (General) | 20.76946288473144 (General) | 'devam' (General)
+'P032' (General) | 'Yazı Ofis' (General) | 'Yazı' (General) | 320 (General) | 2220.87 (General) | 534.47 (General) | 24.06579403567071 (General) | 'devam' (General)
+'P043' (General) | 'Kâğıt Yol' (General) | 'Kâğıt' (General) | 265 (General) | 2642.88 (General) | 504.33 (General) | 19.08259171812568 (General) | 'devam' (General)
+'P044' (General) | 'Yazı Yol' (General) | 'Yazı' (General) | 272 (General) | 1454.96 (General) | 301.68 (General) | 20.73459064166713 (General) | 'devam' (General)
+'P009' (General) | 'Masaüstü Klasik' (General) | 'Masaüstü' (General) | 374 (General) | 3724.48 (General) | 291.16 (General) | 7.817467136351921 (General) | 'fiyatına bak' (General)
+'P001' (General) | 'Kâğıt Temel' (General) | 'Kâğıt' (General) | 304 (General) | 1261.56 (General) | 279.64 (General) | 22.16620691841847 (General) | 'devam' (General)
+'P026' (General) | 'Yazı Artı' (General) | 'Yazı' (General) | 304 (General) | 1051.08 (General) | 278.92 (General) | 26.53651482284888 (General) | 'devam' (General)
+'P045' (General) | 'Masaüstü Yol' (General) | 'Masaüstü' (General) | 403 (General) | 9771.29 (General) | 268.55 (General) | 2.748357688698217 (General) | 'fiyatına bak' (General)
+'P047' (General) | 'Aydınlatma Yol' (General) | 'Aydınlatma' (General) | 74 (General) | 4931.48 (General) | 259.12 (General) | 5.25440638510143 (General) | 'fiyatına bak' (General)
+'P008' (General) | 'Yazı Klasik' (General) | 'Yazı' (General) | 294 (General) | 967.81 (General) | 168.13 (General) | 17.37221148779203 (General) | 'devam' (General)
+'P002' (General) | 'Yazı Temel' (General) | 'Yazı' (General) | 310 (General) | 1853.14 (General) | 126.44 (General) | 6.823013911523145 (General) | 'fiyatına bak' (General)
+'P013' (General) | 'Kâğıt Küçük' (General) | 'Kâğıt' (General) | 354 (General) | 4700.35 (General) | 116.05 (General) | 2.468965077068729 (General) | 'fiyatına bak' (General)
+'P025' (General) | 'Kâğıt Artı' (General) | 'Kâğıt' (General) | 332 (General) | 2701.44 (General) | 78.64 (General) | 2.91104003790571 (General) | 'fiyatına bak' (General)
+'P014' (General) | 'Yazı Küçük' (General) | 'Yazı' (General) | 314 (General) | 2779.21 (General) | 22.29 (General) | 0.8020264751494129 (General) | 'fiyatına bak' (General)
+'P036' (General) | 'Saklama Ofis' (General) | 'Saklama' (General) | 97 (General) | 6641.01 (General) | 21.73 (General) | 0.3272092648557975 (General) | 'fiyatına bak' (General)

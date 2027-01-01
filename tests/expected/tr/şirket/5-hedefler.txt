@@ -1,0 +1,123 @@
+=== check
+No errors.
+
+=== explain
+Ay sonu 5: hedefler ve primler
+
+When: day 1 of every month 06:40 (to set it up: kostur schedule)
+It may read: ay-satışları.csv, hedefler.xlsx
+It may write: primler.xlsx, şubeye-göre-hedef.csv
+An old file moves to the folder 'old': primler.xlsx, şubeye-göre-hedef.csv
+
+Steps:
+  - ay-satışları.csv is opened.
+  - Only these rows remain: Temsilci Kodu is not empty.
+  - For each Temsilci Kodu, the total of 'Satış' is written to the column 'Satış'; only these columns remain.
+  - This table is named 'temsilci satışları'.
+  - hedefler.xlsx is opened.
+  - The information of the row with the same 'Temsilci Kodu' is added from temsilci satışları.
+  - The step Ulasilan (hedef.lib):
+      - Empty cells in the column 'Satış' become 0.
+      - The column 'Ulaşılan' is added: (Satış / Hedef) * 100.
+      - The column 'Eksik' is added: Hedef - Satış.
+  - The column 'Prim Oranı' is chosen: Ulaşılan is at least 120 then 0.03; Ulaşılan is at least 100 then 0.02; if none applies, 0.
+  - The column 'Prim' is added: Satış * Prim Oranı.
+  - Only these columns remain: Şube, Temsilci, Hedef, Satış, Ulaşılan, Eksik, Prim.
+  - Sorted by the column 'Ulaşılan', largest first.
+  - The table is saved to the file primler.xlsx.
+  - ay-satışları.csv is opened.
+  - For each Şube, the total of 'Satış' is written to the column 'Satış'; only these columns remain.
+  - This table is named 'şube satışları'.
+  - hedefler.xlsx is opened.
+  - For each Şube, the total of 'Hedef' is written to the column 'Hedef'; only these columns remain.
+  - The information of the row with the same 'Şube' is added from şube satışları.
+  - The step Ulasilan (hedef.lib):
+      - Empty cells in the column 'Satış' become 0.
+      - The column 'Ulaşılan' is added: (Satış / Hedef) * 100.
+      - The column 'Eksik' is added: Hedef - Satış.
+  - Sorted by the column 'Şube', smallest first.
+  - The table is saved to the file şubeye-göre-hedef.csv.
+
+=== try
+line  13  ay-satışları.csv is opened.  → 2332 rows
+line  14  Only these rows remain: Temsilci Kodu is not empty.  → 2313 rows
+line  15  For each Temsilci Kodu, the total of 'Satış' is written to the column 'Satış'; only these columns remain.  → 30 rows
+line  16  This table is named 'temsilci satışları'.  → 30 rows
+line  19  hedefler.xlsx is opened.  → 30 rows
+line  20  The information of the row with the same 'Temsilci Kodu' is added from temsilci satışları.  → 30 rows
+line  21  The step Ulasilan (hedef.lib):
+    line  11  Empty cells in the column 'Satış' become 0.  → 30 rows
+    line  12  The column 'Ulaşılan' is added: (Satış / Hedef) * 100.  → 30 rows
+    line  13  The column 'Eksik' is added: Hedef - Satış.  → 30 rows
+line  26  The column 'Prim Oranı' is chosen: Ulaşılan is at least 120 then 0.03; Ulaşılan is at least 100 then 0.02; if none applies, 0.  → 30 rows
+line  30  The column 'Prim' is added: Satış * Prim Oranı.  → 30 rows
+line  31  Only these columns remain: Şube, Temsilci, Hedef, Satış, Ulaşılan, Eksik, Prim.  → 30 rows
+line  32  Sorted by the column 'Ulaşılan', largest first.  → 30 rows
+line  33  The table is saved to the file primler.xlsx.  → 30 rows
+line  36  ay-satışları.csv is opened.  → 2332 rows
+line  37  For each Şube, the total of 'Satış' is written to the column 'Satış'; only these columns remain.  → 6 rows
+line  38  This table is named 'şube satışları'.  → 6 rows
+line  39  hedefler.xlsx is opened.  → 30 rows
+line  40  For each Şube, the total of 'Hedef' is written to the column 'Hedef'; only these columns remain.  → 6 rows
+line  41  The information of the row with the same 'Şube' is added from şube satışları.  → 6 rows
+line  42  The step Ulasilan (hedef.lib):
+    line  11  Empty cells in the column 'Satış' become 0.  → 6 rows
+    line  12  The column 'Ulaşılan' is added: (Satış / Hedef) * 100.  → 6 rows
+    line  13  The column 'Eksik' is added: Hedef - Satış.  → 6 rows
+line  47  Sorted by the column 'Şube', smallest first.  → 6 rows
+line  48  The table is saved to the file şubeye-göre-hedef.csv.  → 6 rows
+
+If it had run:
+- 30 rows will be written to primler.xlsx
+- 6 rows will be written to şubeye-göre-hedef.csv
+
+This was a rehearsal; nothing changed.
+
+=== run
+
+Done:
+- primler.xlsx written (30 rows)
+- şubeye-göre-hedef.csv written (6 rows)
+
+=== primler.xlsx
+[Sheet]
+'Şube' (General) | 'Temsilci' (General) | 'Hedef' (General) | 'Satış' (General) | 'Ulaşılan' (General) | 'Eksik' (General) | 'Prim' (General)
+'izmir' (General) | 'Nil Dere' (General) | 9000 (General) | 15496.19 (General) | 172.1798888888889 (General) | -6496.19 (General) | 464.8857 (General)
+'izmir' (General) | 'Ada Çınar' (General) | 9000 (General) | 14448.54 (General) | 160.5393333333333 (General) | -5448.54 (General) | 433.4562 (General)
+'trabzon' (General) | 'Deniz Çınar' (General) | 11000 (General) | 17227.4 (General) | 156.6127272727273 (General) | -6227.4 (General) | 516.822 (General)
+'bursa' (General) | 'İpek Dere' (General) | 9000 (General) | 12711.66 (General) | 141.2406666666667 (General) | -3711.66 (General) | 381.3498 (General)
+'izmir' (General) | 'Onur Dere' (General) | 9000 (General) | 12344.31 (General) | 137.159 (General) | -3344.31 (General) | 370.3293 (General)
+'adana' (General) | 'İpek Tepe' (General) | 9000 (General) | 12157.6 (General) | 135.0844444444444 (General) | -3157.6 (General) | 364.728 (General)
+'antalya' (General) | 'Can Dere' (General) | 9000 (General) | 11966.65 (General) | 132.9627777777778 (General) | -2966.65 (General) | 358.9995 (General)
+'bursa' (General) | 'Mert Dere' (General) | 13000 (General) | 15711.55 (General) | 120.8580769230769 (General) | -2711.55 (General) | 471.3465 (General)
+'ankara' (General) | 'Mert Tepe' (General) | 14000 (General) | 16453.05 (General) | 117.5217857142857 (General) | -2453.05 (General) | 329.061 (General)
+'izmir' (General) | 'Su Dere' (General) | 14000 (General) | 15179.72 (General) | 108.4265714285714 (General) | -1179.72 (General) | 303.5944 (General)
+'ankara' (General) | 'Onur Tepe' (General) | 18000 (General) | 19052.11 (General) | 105.8450555555556 (General) | -1052.11 (General) | 381.0422 (General)
+'bursa' (General) | 'Ege Dere' (General) | 13000 (General) | 13748.84 (General) | 105.7603076923077 (General) | -748.84 (General) | 274.9768 (General)
+'izmir' (General) | 'Umut Dere' (General) | 18000 (General) | 18421.41 (General) | 102.3411666666667 (General) | -421.41 (General) | 368.4282 (General)
+'antalya' (General) | 'Ada Dere' (General) | 13000 (General) | 13128.48 (General) | 100.9883076923077 (General) | -128.48 (General) | 262.5696 (General)
+'adana' (General) | 'Deniz Tepe' (General) | 12000 (General) | 11512.78 (General) | 95.93983333333334 (General) | 487.22 (General) | 0 (General)
+'antalya' (General) | 'Deniz Dere' (General) | 11000 (General) | 10329.76 (General) | 93.9069090909091 (General) | 670.24 (General) | 0 (General)
+'trabzon' (General) | 'İpek Çınar' (General) | 16000 (General) | 14803.2 (General) | 92.52 (General) | 1196.8 (General) | 0 (General)
+'trabzon' (General) | 'Can Çınar' (General) | 16000 (General) | 14045.1 (General) | 87.781875 (General) | 1954.9 (General) | 0 (General)
+'adana' (General) | 'Can Tepe' (General) | 17000 (General) | 14793.41 (General) | 87.02005882352941 (General) | 2206.59 (General) | 0 (General)
+'bursa' (General) | 'Lale Dere' (General) | 13000 (General) | 11129.48 (General) | 85.61138461538461 (General) | 1870.52 (General) | 0 (General)
+'adana' (General) | 'Ege Tepe' (General) | 18000 (General) | 14984.21 (General) | 83.24561111111112 (General) | 3015.79 (General) | 0 (General)
+'bursa' (General) | 'Kaya Dere' (General) | 16000 (General) | 12800.39 (General) | 80.0024375 (General) | 3199.61 (General) | 0 (General)
+'trabzon' (General) | 'Ege Çınar' (General) | 15000 (General) | 11442.21 (General) | 76.2814 (General) | 3557.79 (General) | 0 (General)
+'ankara' (General) | 'Kaya Tepe' (General) | 15000 (General) | 11098.84 (General) | 73.99226666666667 (General) | 3901.16 (General) | 0 (General)
+'ankara' (General) | 'Nil Tepe' (General) | 13000 (General) | 9549.07 (General) | 73.45438461538461 (General) | 3450.93 (General) | 0 (General)
+'trabzon' (General) | 'Kaya Çınar' (General) | 18000 (General) | 12367.51 (General) | 68.70838888888889 (General) | 5632.49 (General) | 0 (General)
+'antalya' (General) | 'Umut Tepe' (General) | 17000 (General) | 11354.9 (General) | 66.79352941176471 (General) | 5645.1 (General) | 0 (General)
+'ankara' (General) | 'Lale Tepe' (General) | 16000 (General) | 10522.06 (General) | 65.762875 (General) | 5477.94 (General) | 0 (General)
+'antalya' (General) | 'Su Tepe' (General) | 18000 (General) | 11338.34 (General) | 62.99077777777778 (General) | 6661.66 (General) | 0 (General)
+'adana' (General) | 'Ada Tepe' (General) | 18000 (General) | 10902.22 (General) | 60.56788888888889 (General) | 7097.78 (General) | 0 (General)
+
+=== şubeye-göre-hedef.csv
+Şube;Hedef;Satış;Ulaşılan;Eksik
+adana;74000;64570,83;87,25787837837837837837837838;9429,17
+ankara;76000;68443,87;90,05772368421052631578947368;7556,13
+antalya;68000;58210,95;85,60433823529411764705882353;9789,05
+bursa;64000;66637,57;104,121203125;-2637,57
+izmir;59000;76148,89;129,0659152542372881355932203;-17148,89
+trabzon;76000;70921,46;93,31771052631578947368421053;5078,54
