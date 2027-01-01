@@ -32,6 +32,8 @@ class Applier:
     to approval (`_head`, `_refused`) and to each finished record (`_settled`).
     """
 
+    remarks = ()  # warnings for every screen
+
     def __init__(self, ctx, env):
         self.ctx, self.env = ctx, env
         self.done = []
@@ -110,13 +112,18 @@ class Applier:
     def _settled(self, effect, message):
         """After a record was sent or skipped (B04), or after a `Save` was written (message None)."""
 
+    def ask_or_list(self, question, screens):
+        """The answer; for `list` it shows every record and asks again."""
+        while (answer := self.env.ask(f"{question} [y/n/list] ")) is not None and fold(answer.strip()) == "list":
+            for screen in screens:
+                self.env.show(screen.everything())
+        return answer
+
     def _approved(self, effect, head, question):
         """Shows the approval screen and asks; `list` shows every record and asks again (spec 12.5)."""
         screen = Screen(effect, self.ctx.history, self.ctx.fmt)
-        self.env.show(screen.text(self._head(head)))
-        while (answer := self.env.ask(f"{head} {question} [y/n/list] ")) is not None and fold(answer.strip()) == "list":
-            self.env.show(screen.everything())
-        if yes(answer):
+        self.env.show(screen.text(self._head(head), self.remarks))
+        if yes(self.ask_or_list(f"{head} {question}", [screen])):
             return True
         self.report(effect, "B06", f"Not approved, not done: {effect.title()}.")
         self._refused(effect)
