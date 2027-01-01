@@ -34,11 +34,11 @@ Every folder comes with its own data and runs by itself. From the project root:
 | | `record-sales.task` | `Keep highest`, `Keep earliest`, `Keep lowest`; `last year`, `until`, `is not`, a division |
 | `email` | `reminder.task` | one e-mail for every invoice, once |
 | | `item-list.task` | one e-mail per customer listing all their unpaid invoices, with `Join` |
-| | `weekly-collection.task` | report and e-mail together; at most once a week |
+| | `weekly-collection.task` | report and e-mail together; at most once a week; the report of last week moves to the folder `old` |
 | | `real-sending.task` | the same reminder, really sent with `Import smtp` (needs settings) |
 | `library` | `very-late.task` | writing and using your own `Step` (`lib/collection.lib`) |
 | | `summary-list.task` | a library that uses another library (`lib/report.lib`) |
-| `privacy` | `masked-list.task` | taking personal data out with `Mask` and `Only` |
+| `privacy` | `masked-list.task` | taking personal data out with `Mask` and `Only`; `replacing old`, so that no copy is kept |
 | | `hide-phone.task` | hiding a pattern behind a step with a meaningful name (`lib/hide.lib`) |
 | `region` | `us-orders.task` | US number and date format, csv with commas (`Import en-us`) |
 

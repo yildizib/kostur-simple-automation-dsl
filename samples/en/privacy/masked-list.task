@@ -1,7 +1,7 @@
 Masked customer list
 
 Import   excel, masking, en-us
-Use      customers.xlsx, shared.xlsx
+Use      customers.xlsx as input, shared.xlsx as output replacing old
 
 Do
   Open   customers.xlsx

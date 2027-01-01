@@ -56,6 +56,9 @@ Problem  E-posta is empty: skip and tell me
 - `Use` contains all files that are read and written and, if needed, the word `Email`.
 - A file in `Use` can say what it is for: `faturalar.xlsx as input` is only read, `collection.xlsx as output` is only written. The role is optional; with it
   the reader sees the results of the task at once, and `check` refuses a step that does something else with the file.
+- A result `as output` is written without a question, also when the file is there from the last run. The old file is not lost: it moves to the folder `old` and
+  gets the day it was written, such as `old/collection 2027.01.04.xlsx`. With `collection.xlsx as output replacing old` no copy is kept.
+  `Ask me before Save` still asks. A file without a role is written over only after a question, and then no copy is kept.
 - A long `Use` line goes on in the next line after a comma. The next line starts with spaces:
 
 ```
@@ -169,7 +172,7 @@ Written in `Add`.
 2. **First compute, then take effect.** `Save` and sending are applied in order after all steps have been computed
    successfully. If there is an error while computing, no file is written.
 3. **Permission:** a file or e-mail that is not on the `Use` line cannot be reached. A library cannot give itself permission.
-4. **Approval:** `Email` does not run without approval. `Save` always asks if it would write over an existing file.
+4. **Approval:** `Email` does not run without approval. `Save` asks if it would write over an existing file that is not `as output`; the old file of an `as output` moves to the folder `old`.
    If the question cannot be asked, the answer counts as "no".
 5. **The source is protected:** `Save` cannot write to a file that the task opens or matches with.
 6. **Everything skipped is told:** an empty address, a record without a match, an e-mail that was sent before.

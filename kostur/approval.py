@@ -16,16 +16,6 @@ class NotReady(Exception):
     """There is nothing that `approve` could apply; the message says why."""
 
 
-class Capture:
-    """Takes the bytes a `write` driver produces instead of writing them."""
-
-    def __init__(self):
-        self.data = b""
-
-    def write_bytes(self, name, data):
-        self.data = data
-
-
 def prepare(name, task, host):
     """Computes the task, writes what needs no approval and stores the rest. The waiting file of `name` is replaced."""
     env = host.env
@@ -53,12 +43,10 @@ def _hold(runner, effects):
     for effect in effects:
         if isinstance(effect, SaveEffect):
             if not runner.asks(effect):
-                runner.write(effect, runner.env)
-                runner.env.show(f"{effect.file} written ({effect.count()} rows)")
+                runner.save(effect)
+                runner.env.show(runner.done[-1])
                 continue
-            capture = Capture()
-            runner.write(effect, capture)
-            effect = StoredSave(effect.file, None, effect.place, effect.count(), capture.data)
+            effect = StoredSave(effect.file, None, effect.place, effect.old, effect.count(), runner.bytes_of(effect))
         elif not effect.messages:
             continue
         held.append(effect)
@@ -129,12 +117,12 @@ class HeldRunner(Applier):
     def asks(self, effect):
         return True
 
-    def _write(self, effect):
-        self.env.write_bytes(effect.file, effect.data)
+    def bytes_of(self, effect):
+        return effect.data
 
     def _show(self, effect):
         day = canonical(self.waiting.day, self.waiting.fmt)
-        self.env.show(f"Prepared on {day}:\n{describe_effects([effect])}\n")
+        self.env.show(f"Prepared on {day}:\n{describe_effects([effect], self.env)}\n")
 
     def _refused(self, effect):
         answer = self.env.ask(f"{effect.title()}. Delete this? [y/n] ")

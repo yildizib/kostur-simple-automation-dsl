@@ -7,6 +7,7 @@ Haftalık tahsilat takibi
 When: every Monday 09:00 (to set it up: kostur schedule)
 It may read: faturalar.xlsx, müşteriler.xlsx
 It may write: tahsilat.xlsx
+An old file moves to the folder 'old': tahsilat.xlsx
 It may send with: Email
 
 Steps:

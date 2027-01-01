@@ -136,8 +136,9 @@ class _TaskParser:
         found, role = src.find("as"), None
         if found:
             whole, (src, role) = src.text, src.cut(found)
-            if role.text not in ("input", "output") or not src:
-                raise SyntaxFault("K203", f"'{whole}' is not understood. It is written like this: <file> as input or <file> as output. "
+            if role.text not in ("input", "output", "output replacing old") or not src:
+                raise SyntaxFault("K203", f"'{whole}' is not understood. It is written like this: <file> as input, <file> as output "
+                                  "or <file> as output replacing old. "
                                   "If 'as' belongs to the name of the file, write the name in square brackets.")
         if re.fullmatch(STEP_WORD, src.text):
             if role:
@@ -145,7 +146,8 @@ class _TaskParser:
             return ast.Resource("step", src.text, number)
         if not is_file_name(parse_name(src)):
             raise SyntaxFault("K107", f"'{src.text}' is neither a file name nor a step word; write the file with its extension.")
-        return ast.Resource("file", parse_file(src), number, role.text if role else None)
+        return ast.Resource("file", parse_file(src), number, role.text.split(" ")[0] if role else None,
+                            role is not None and "replacing" in role.text)
 
     @staticmethod
     def _problem(src, number):

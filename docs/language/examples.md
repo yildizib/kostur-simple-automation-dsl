@@ -86,7 +86,7 @@ Weekly collection follow-up
 
 Import   excel, email, en-us
 When     every Monday at 09:00
-Use      invoices.xlsx, customers.xlsx, collection.xlsx, Email
+Use      invoices.xlsx as input, customers.xlsx as input, collection.xlsx as output, Email
 
 Do
   Open   invoices.xlsx
@@ -167,7 +167,7 @@ Do
 Masked customer list
 
 Import   excel, masking, en-us
-Use      customers.xlsx, shared.xlsx
+Use      customers.xlsx as input, shared.xlsx as output replacing old
 
 Do
   Open   customers.xlsx

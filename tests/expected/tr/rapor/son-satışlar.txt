@@ -7,6 +7,7 @@ Pazartesi toplantısı için son satışlar
 When: every Monday 08:30 (to set it up: kostur schedule)
 It may read: satışlar.csv
 It may write: geçen-hafta.csv, başka-şehre.csv, koltuklar.csv
+An old file moves to the folder 'old': geçen-hafta.csv, başka-şehre.csv, koltuklar.csv
 
 Steps:
   - satışlar.csv is opened.

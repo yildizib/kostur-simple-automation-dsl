@@ -11,15 +11,15 @@ Out of scope: What `as output` permits and `replacing old` (T02).
 Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `samples/`
 
 ## T02 old-copies
-status: planned | issue: | branch: | pr: | depends: T01
+status: verified | issue: github#79 | branch: feature/E10-T02-old-copies | pr: | depends: T01
 Goal: A result is written without a question when the task says so, and the old one is not lost.
-- [ ] E10-T02-C1: `Save` to a file `as output` asks nothing, in `run` and in `prepare`; with `Ask me   before Save` it still asks, and a file without a role asks as before.
-- [ ] E10-T02-C2: The old file moves to `old/<name> <YYYY.MM.DD>.<ext>` with the day it was written; a second one of the same day gets ` (2)`, and no old copy is ever written over.
-- [ ] E10-T02-C3: `as output replacing old` keeps no copy.
-- [ ] E10-T02-C4: When the move or the writing fails at any point, the old result is still there complete, and the message says where.
-- [ ] E10-T02-C5: `try` and `explain` say that an old file will be moved or replaced, and change nothing.
+- [x] E10-T02-C1: `Save` to a file `as output` asks nothing, in `run` and in `prepare`; with `Ask me   before Save` it still asks, and a file without a role asks as before.
+- [x] E10-T02-C2: The old file moves to `old/<name> <YYYY.MM.DD>.<ext>` with the day it was written; a second one of the same day gets ` (2)`, and no old copy is ever written over.
+- [x] E10-T02-C3: `as output replacing old` keeps no copy.
+- [x] E10-T02-C4: When the move or the writing fails at any point, the old result is still there complete, and the message says where.
+- [x] E10-T02-C5: `try` and `explain` say that an old file will be moved or replaced, and change nothing.
 Out of scope: Another date pattern; deleting old copies after some time.
-Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `samples/`
+Documents: `docs/language/spec.md`, `docs/language/overview.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/language/verbs.md`, `docs/language/examples.md`, `docs/release-notes/0.2.0.md`, `samples/`
 
 ## T03 file-types-without-import
 status: planned | issue: | branch: | pr: | depends: T02

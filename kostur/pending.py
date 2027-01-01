@@ -9,6 +9,7 @@ from decimal import Decimal
 from .drivers import Fields
 from .effects import Message, SendEffect, StoredSave
 from .errors import Fault
+from .outputs import ASK, KEEP, REPLACE
 from .values import Format, canonical
 
 FOLDER = ".kostur/pending"
@@ -83,7 +84,7 @@ def _encode(waiting):
 def _encode_effect(effect):
     common = {"place": list(effect.place)}
     if isinstance(effect, StoredSave):
-        return {"kind": "save", "file": effect.file, "count": effect.row_count, **common,
+        return {"kind": "save", "file": effect.file, "count": effect.row_count, "old": effect.old, **common,
                 "data": base64.b64encode(effect.data).decode("ascii")}
     messages = [{"fields": {name: _encode_value(value) for name, value in m.fields.items()}, "key": m.key, "origin": m.origin}
                 for m in effect.messages]
@@ -131,7 +132,9 @@ def _decode_effect(data, fmt, drivers):
     line, where = data["place"]
     place = (int(line), _text(where))
     if data["kind"] == "save":
-        return StoredSave(_text(data["file"]), None, place, int(data["count"]), base64.b64decode(data["data"], validate=True))
+        if data["old"] not in (ASK, KEEP, REPLACE):
+            raise ValueError(data["old"])
+        return StoredSave(_text(data["file"]), None, place, data["old"], int(data["count"]), base64.b64decode(data["data"], validate=True))
     name = _text(data["driver"])
     if name not in drivers:
         raise Fault("K605", f"The driver '{name}' is not installed.")

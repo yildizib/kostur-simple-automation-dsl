@@ -7,6 +7,7 @@ Recent sales for the Monday meeting
 When: every Monday 08:30 (to set it up: kostur schedule)
 It may read: sales.csv
 It may write: last-week.csv, to-another-city.csv, chairs.csv
+An old file moves to the folder 'old': last-week.csv, to-another-city.csv, chairs.csv
 
 Steps:
   - sales.csv is opened.

@@ -6,6 +6,7 @@ Temsilciye göre geciken toplam
 
 It may read: faturalar.xlsx, müşteriler.xlsx
 It may write: temsilci-raporu.xlsx
+An old file moves to the folder 'old': temsilci-raporu.xlsx
 
 Steps:
   - faturalar.xlsx is opened.

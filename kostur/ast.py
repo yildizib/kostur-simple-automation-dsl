@@ -257,6 +257,7 @@ class Resource:
     name: str
     line: int
     role: str | None = None  # "input" | "output"; only for a file
+    replacing: bool = False  # an output that keeps no old copy
 
 
 @dataclass(frozen=True)

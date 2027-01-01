@@ -6,6 +6,7 @@ Masked customer list
 
 It may read: customers.xlsx
 It may write: shared.xlsx
+An old file is replaced, no copy is kept: shared.xlsx
 
 Steps:
   - customers.xlsx is opened.

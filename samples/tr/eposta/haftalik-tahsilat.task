@@ -2,7 +2,7 @@ Haftalık tahsilat takibi
 
 Import   excel, email, tr
 When     every Monday at 09:00
-Use      faturalar.xlsx, müşteriler.xlsx, tahsilat.xlsx, Email
+Use      faturalar.xlsx as input, müşteriler.xlsx as input, tahsilat.xlsx as output, Email
 
 Do
   Open   faturalar.xlsx
