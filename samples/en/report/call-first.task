@@ -8,7 +8,7 @@ Do
   Match  with customers.xlsx by Customer Code
   Keep   Paid is no and (Amount at least 3000 or Due Date before 30 days ago)
   # a customer without a representative is not on anybody's list
-  Remove Representative is none of Sam, Mia
+  Remove Representative is none of Sam, Mia or Representative is empty
   Choose who calls
     "representative"  when Amount at most 3000
     "manager"         otherwise

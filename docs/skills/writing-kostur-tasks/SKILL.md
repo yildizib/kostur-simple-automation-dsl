@@ -175,6 +175,8 @@ driver; do not invent the name of a driver that does not exist, tell the person 
 - A value with a comma, a parenthesis, `and`, `or` or an operator goes in quotes: `Ünvan is "Ak ve Oğlu (Van)"`.
 - Files are in the same folder as the task or in a subfolder; an absolute path and `..` cannot be written.
 - An empty cell satisfies only the conditions `is empty`, `is not <literal>` and `is none of <literals>`. A calculation or text made with an empty value is empty.
+  The run names every row that an empty cell decided about (B08) or that could not be calculated (B09). Ask the person what should happen to such rows and write it:
+  `Keep Ödendi is no or Ödendi is empty` keeps them, `Keep Ödendi is no and Ödendi is not empty` leaves them out; in `Choose` the first line is `"..." when Ödendi is empty`.
 - A line that begins with `#` is a comment.
 
 ## Look before presenting to the person

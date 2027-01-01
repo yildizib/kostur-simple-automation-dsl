@@ -23,7 +23,7 @@ Every folder comes with its own data and runs by itself. From the project root:
 | `report` | `representative-report.task` | combining two files with `Match` |
 | | `urgency.task` | `Add`, `Choose`, naming a table and returning to it |
 | | `call-first.task` | `and` and `or` with parentheses, `at least`, `at most`, `is none of` |
-| | `last-month.task` | the periods `in last month` and `in next 14 days`, every month |
+| | `last-month.task` | the periods `in last month` and `in next 14 days`, every month; the notice about a row with an empty cell |
 | | `underpaid.task` | comparing two columns of the same row: `under`, `after`, `is [column]` |
 | `email` | `reminder.task` | one e-mail for every invoice, once |
 | | `item-list.task` | one e-mail per customer listing all their unpaid invoices, with `Join` |

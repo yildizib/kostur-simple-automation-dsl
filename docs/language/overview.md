@@ -139,6 +139,7 @@ Used in `Keep`, `Remove` and `Choose`.
 **Empty cells:** An empty cell satisfies the conditions `is empty`, `is not <literal>` and `is none of <literals>`, and no others.
 When two columns are compared and one of the two cells is empty, only `is not` is satisfied. To keep the unpaid ones too, say so:
 `Ödenen under Tutar or Ödenen is empty`.
+If the task does not say what happens to an empty cell, the result has a notice with the rows and the line to write.
 
 ## 6. Calculations
 

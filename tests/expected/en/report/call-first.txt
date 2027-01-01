@@ -10,7 +10,7 @@ Steps:
   - invoices.xlsx is opened.
   - The information of the row with the same 'Customer Code' is added from customers.xlsx.
   - Only these rows remain: Paid is no and (Amount is at least 3000 or Due Date is before 30 days ago).
-  - These rows are removed: Representative is none of Sam, Mia.
+  - These rows are removed: Representative is none of Sam, Mia or Representative is empty.
   - The column 'who calls' is chosen: Amount is at most 3000 then "representative"; if none applies, "manager".
   - Only these columns remain: Representative, Customer, Invoice No, Amount, Due Date, who calls.
   - Sorted by the column 'Amount', largest first.
@@ -20,7 +20,7 @@ Steps:
 line   7  invoices.xlsx is opened.  → 7 rows
 line   8  The information of the row with the same 'Customer Code' is added from customers.xlsx.  → 7 rows
 line   9  Only these rows remain: Paid is no and (Amount is at least 3000 or Due Date is before 30 days ago).  → 4 rows
-line  11  These rows are removed: Representative is none of Sam, Mia.  → 3 rows
+line  11  These rows are removed: Representative is none of Sam, Mia or Representative is empty.  → 3 rows
 line  12  The column 'who calls' is chosen: Amount is at most 3000 then "representative"; if none applies, "manager".  → 3 rows
 line  15  Only these columns remain: Representative, Customer, Invoice No, Amount, Due Date, who calls.  → 3 rows
 line  16  Sorted by the column 'Amount', largest first.  → 3 rows

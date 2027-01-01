@@ -392,6 +392,19 @@ not looked at.
 If the column is Text, the type of an unquoted literal is ignored and its raw text is used.
 `Müşteri Kodu is 123` compares a Text column with "123". There is no reverse: `"123"` on a Number column is K303.
 
+### 8.5 Rows that an empty cell decided about
+
+A comparison on an Empty cell, except `is empty` and `is not empty`, is *in doubt*: another value in the cell could have made it true or false.
+An empty cell *decided* about a row if the condition gives one result with every comparison in doubt true and another with every one of them false.
+`Ödendi is no or Ödendi is empty` and `Ödendi is no and Ödendi is not empty` leave no doubt, because the task itself says what happens to the empty ones.
+
+- `Keep` and `Remove` give B08 for the rows an empty cell decided about, one notice for the rows that stayed and one for those that left. It names the
+  columns, the rows and, outside a library, the line with the other answer: `Keep Ödendi is no or Ödendi is empty`. The result does not change.
+- `Choose` gives B08 if an empty cell decided about a condition that was looked at for the row, up to and including the one that was true. There is no
+  notice about a column for which the true condition itself says `is empty`.
+- `Add` and `Choose` give B09 for the rows where a calculation or a text with `{ }` is Empty because a column in it is Empty.
+- A notice names the first 5 rows with file and row number, and how many more there are.
+
 ## 9. Expressions and templates
 
 ### 9.1 Expressions
@@ -483,15 +496,16 @@ Notation: `S` input schema, `T` input table.
 ### 11.4 Keep, Remove
 
 - **Check:** section 8. **Schema:** `S`. **Result:** `Keep` leaves rows where the condition is true, `Remove` where it is false, in order.
+- B08 for the rows that an empty cell decided about (8.5).
 
 ### 11.5 Add
 
-- **Check:** the name is not in `S` (K307); expression per section 9. **Schema:** `S` + (name, type of the expression). **Result:** the value for each row.
+- **Check:** the name is not in `S` (K307); expression per section 9. **Schema:** `S` + (name, type of the expression). **Result:** the value for each row; B09 (8.5).
 
 ### 11.6 Choose
 
 - **Check:** the name is not in `S` (K307); each condition per section 8, each string per 9.2. `otherwise` missing, not last or repeated is K205.
-- **Schema:** `S` + (name, Text). **Result:** the string of the first true case from the top, else the default.
+- **Schema:** `S` + (name, Text). **Result:** the string of the first true case from the top, else the default; B08 and B09 (8.5).
 
 ### 11.7 Sort
 
@@ -758,6 +772,8 @@ contain the line, the offending text and, where there is one, the fix.
 | B05 | already sent, skipped |
 | B06 | not approved, effect not applied |
 | B07 | column without a header not read |
+| B08 | an empty cell decided whether a row stays, or which text it gets |
+| B09 | a value could not be calculated because of an empty cell |
 
 ## 16. Libraries
 
@@ -944,6 +960,10 @@ With the `tr` format; 17.6 has the same for `en-us`.
 | `Keep şehir is not Aydın or şehir is not İzmir` | K314 |
 | `Keep Ödenen under Tutar`, `Ödenen` is Empty in one row | that row is left out |
 | a column `Van`, `Keep şehir is Van` | K315 |
+| row with Empty `Ödendi`, `Keep Ödendi is no` | the row is left out, B08 |
+| the same with `Keep Ödendi is no or Ödendi is empty`; with `Keep Ödendi is no and Ödendi is not empty` | the row stays; it is left out. No notice |
+| row with Empty city, `Keep şehir is not Aydın` | the row stays, B08 |
+| `Add Kalan: Tutar - Ödenen`, `Ödenen` is Empty in one row | Empty, B09 |
 | `Keep Tarih in last month` on 1 January 2027 | 1-31 December 2026 |
 | `Keep Tarih in last week` on Friday 1 January 2027 | 21-27 December 2026 |
 | `Keep Tarih in next 7 days` on 1 January 2027 | 1-7 January 2027 |
