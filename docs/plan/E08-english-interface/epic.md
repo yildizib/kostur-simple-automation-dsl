@@ -39,3 +39,4 @@ Out of scope: Support for the old names; a choice of language for the messages; 
 - 2027-01-01: T05, T07, T10: E08: T10 for the .kostur file names, T05 depends on T10, stronger T07-C3
 - 2027-01-01: T11, T09, C4, C5: E08: two sets of samples, `samples/en/` and `samples/tr/`; T09 now depends on T11
 - 2027-01-01: E08, T09, T11: E08 now has two sets of samples, samples/en and samples/tr: new task T11, criteria E08-C4 and E08-C5 changed, T09 depends on T11 (developer, 2027-01-01)
+- 2027-01-01: T11: T11-C5 changed: samples/en use Import en-us so the program writes no Turkish yes/no word; the library tr is in a sample of samples/tr only (developer, 2027-01-01)
