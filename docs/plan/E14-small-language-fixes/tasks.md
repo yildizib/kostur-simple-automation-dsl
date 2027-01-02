@@ -21,13 +21,13 @@ Out of scope: The notices of other steps.
 Documents: `docs/language/spec.md`, `docs/language/errors.md`, `docs/release-notes/0.2.0.md`, `docs/MEMORY.md`
 
 ## T03 last-day-of-month
-status: in_progress | issue: github#137 | branch: feature/E14-T03-last-day-of-month | pr: | depends: T02
+status: verified | issue: github#137 | branch: feature/E14-T03-last-day-of-month | pr: | depends: T02
 Goal: A month end gives the same delays on whatever day it runs.
-- [ ] E14-T03-C1: `last day of last month` and `last day of this month` are dates everywhere where `today` is one: in a condition, a calculation and a parameter of a library step.
-- [ ] E14-T03-C2: The day is right for every month, also in a leap year and at the turn of the year, and counts from the fixed day of the run.
-- [ ] E14-T03-C3: `explain` and `try` show the real day.
-- [ ] E14-T03-C4: Another form, such as `last day of next month`, `first day of last month` or `end of last month`, is refused, and the message shows the forms that exist.
-- [ ] E14-T03-C5: A column that is named exactly like one of the forms is written in brackets, as for `today`.
+- [x] E14-T03-C1: `last day of last month` and `last day of this month` are dates everywhere where `today` is one: in a condition, a calculation and a parameter of a library step.
+- [x] E14-T03-C2: The day is right for every month, also in a leap year and at the turn of the year, and counts from the fixed day of the run.
+- [x] E14-T03-C3: `explain` and `try` show the real day.
+- [x] E14-T03-C4: Another form, such as `last day of next month`, `first day of last month` or `end of last month`, is refused, and the message shows the forms that exist.
+- [x] E14-T03-C5: A column that is named exactly like one of the forms is written in brackets, as for `today`.
 Out of scope: The first day of a month; the last day of a week or a year; `next month` after `in`.
 Documents: `docs/language/spec.md`, `docs/language/verbs.md`, `docs/language/overview.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `docs/MEMORY.md`, `samples/README.md`
 
