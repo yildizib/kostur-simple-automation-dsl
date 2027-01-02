@@ -1,7 +1,7 @@
 # E14 small-language-fixes: tasks
 
 ## T01 rounding
-status: verified | issue: github#133 | branch: feature/E14-T01-rounding | pr: | depends: none
+status: completed | issue: github#133 | branch: feature/E14-T01-rounding | pr: #134 (d1955d8) | depends: none
 Goal: A person says in the line of a calculation to how many places its result is rounded.
 - [x] E14-T01-C1: `Add <name>: <calculation>, rounded to <n>` with n from 0 to 6 rounds the finished result half up, also for negative numbers; the parts of the calculation are not rounded.
 - [x] E14-T01-C2: Empty stays Empty, and a calculation without `rounded to` gives the same result as before.
