@@ -41,7 +41,7 @@ If it had run:
 (no file will be written, nothing will be sent)
 
 Notices:
-Line 9: No match in customers.xlsx: M5 [B02]
+Line 9: No match in customers.xlsx for 1 of 6 rows: M5 [B02]
 Line 12: 'E-mail' and 'Customer' are empty, skipped (invoices.xlsx row 9) [B01]
 Line 12: 'E-mail' is empty, skipped (invoices.xlsx row 8) [B01]
 
@@ -61,7 +61,7 @@ F-202 - 3,000 USD - due 12/11/2026
 F-203 - 4,800 USD - due 11/21/2026
 F-207 - 1,500 USD - due 01/20/2027
 
-Line 9: No match in customers.xlsx: M5 [B02]
+Line 9: No match in customers.xlsx for 1 of 6 rows: M5 [B02]
 Line 12: 'E-mail' and 'Customer' are empty, skipped (invoices.xlsx row 9) [B01]
 Line 12: 'E-mail' is empty, skipped (invoices.xlsx row 8) [B01]
 

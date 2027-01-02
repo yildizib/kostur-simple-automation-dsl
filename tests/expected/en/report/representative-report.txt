@@ -37,7 +37,7 @@ If it had run:
 - 3 rows will be written to representative-report.xlsx
 
 Notices:
-Line 10: No match in customers.xlsx: M5 [B02]
+Line 10: No match in customers.xlsx for 1 of 5 rows: M5 [B02]
 
 This was a rehearsal; nothing changed.
 
@@ -47,7 +47,7 @@ Representative     Amount
 Sam             20,300.50
                     2,200
 Mia                   700
-Line 10: No match in customers.xlsx: M5 [B02]
+Line 10: No match in customers.xlsx for 1 of 5 rows: M5 [B02]
 
 Done:
 - representative-report.xlsx written (3 rows)

@@ -8,6 +8,16 @@ from .base import Verb
 from .open import table_of, table_schema
 
 
+NAMED = 3  # a longer list hides the other notices
+
+
+def _named(missing):
+    """Each value once; of many only the first ones and the number of the others."""
+    values = list(dict.fromkeys(missing))
+    more = len(values) - NAMED
+    return ", ".join(values[:NAMED]) + (f" and {more} more" if more > 0 else "")
+
+
 class Match(Verb):
     name, usage, node = "Match", "Match with <file | given-name> by <column>", ast.Match
 
@@ -57,7 +67,8 @@ class Match(Verb):
                 missing.append(canonical(value, ctx.fmt) or f"empty ({row.place()})")
             rows.append(Row({**row.values, **{c: match.values[c] if match else None for c in new}}, row.origin))
         if missing:
-            ctx.add("B02", f"No match in {step.source.name}: {', '.join(dict.fromkeys(missing))}")
+            of = f"{len(missing)} of {len(rows)} row{'s' if len(rows) > 1 else ''}"
+            ctx.add("B02", f"No match in {step.source.name} for {of}: {_named(missing)}")
         return Table(table.columns + tuple(new), tuple(rows))
 
     def explain(self, step, today):

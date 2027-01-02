@@ -575,6 +575,8 @@ Notation: `S` input schema, `T` input table.
 - **Check:** `k` is in both schemas (K301). The types must be equal, or one Number and the other Text; otherwise K303. Mixed is K304.
 - **Schema:** `S` + the columns of `R` not in `S`, in `R`'s order. For other columns present on both sides `S` wins and B03 is given.
 - **Result:** each row of `T` once, in the same order. If `R` has a row with an equal key its values are added, otherwise Empty and B02.
+- B02 comes once for the step: `No match in <table> for <m> of <n> rows: <values>`. `m` counts every row that found nothing, `n` the rows of `T`. Each value is named once, in the order of
+  the rows; an Empty key is named with its row. Up to three values are all named. With more, the first three are, and ` and <k> more` says how many others there are.
 - Equality is exact. If one side is Number and the other Text, both are compared by canonical text.
 - An Empty key matches nothing. A non-empty key occurring twice in `R` is K502.
 

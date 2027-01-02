@@ -41,7 +41,7 @@ If it had run:
 (no file will be written, nothing will be sent)
 
 Notices:
-Line 9: No match in müşteriler.xlsx: M5 [B02]
+Line 9: No match in müşteriler.xlsx for 1 of 6 rows: M5 [B02]
 Line 12: 'E-posta' and 'Müşteri' are empty, skipped (faturalar.xlsx row 9) [B01]
 Line 12: 'E-posta' is empty, skipped (faturalar.xlsx row 8) [B01]
 
@@ -61,7 +61,7 @@ F-202 - 3.000 TL - vade 11.12.2026
 F-203 - 4.800 TL - vade 21.11.2026
 F-207 - 1.500 TL - vade 20.01.2027
 
-Line 9: No match in müşteriler.xlsx: M5 [B02]
+Line 9: No match in müşteriler.xlsx for 1 of 6 rows: M5 [B02]
 Line 12: 'E-posta' and 'Müşteri' are empty, skipped (faturalar.xlsx row 9) [B01]
 Line 12: 'E-posta' is empty, skipped (faturalar.xlsx row 8) [B01]
 

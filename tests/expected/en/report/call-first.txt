@@ -31,12 +31,12 @@ If it had run:
 - 3 rows will be written to call-first.xlsx
 
 Notices:
-Line 8: No match in customers.xlsx: M5 [B02]
+Line 8: No match in customers.xlsx for 1 of 7 rows: M5 [B02]
 
 This was a rehearsal; nothing changed.
 
 === run
-Line 8: No match in customers.xlsx: M5 [B02]
+Line 8: No match in customers.xlsx for 1 of 7 rows: M5 [B02]
 
 Done:
 - call-first.xlsx written (3 rows)

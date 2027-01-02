@@ -105,23 +105,23 @@ If it had run:
     body: Dear Fern Garden, please pay 617 USD. Late invoices: 1, the oldest by 24 days. Your contact: Quinn.
 
 Notices:
-Line 19: No match in payments so far: 2026-404, 2026-405, 2026-407, 2026-408, 2026-409, 2026-410, 2026-411, 2026-414, 2026-415, 2026-416, 2026-417, 2026-418, 2026-421, 2026-423, 2026-427, 2026-431, 2026-435, 2026-436 [B02]
-Line 34: No match in clients.xlsx: C77 [B02]
+Line 19: No match in payments so far for 18 of 36 rows: 2026-404, 2026-405, 2026-407 and 15 more [B02]
+Line 34: No match in clients.xlsx for 1 of 23 rows: C77 [B02]
 Line 58: 'E-mail' and 'Customer' and 'Representative' are empty, skipped (open-invoices.xlsx row 22) [B01]
 Line 58: 'E-mail' is empty, skipped (open-invoices.xlsx row 14, open-invoices.xlsx row 18, open-invoices.xlsx row 19) [B01]
 
 This was a rehearsal; nothing changed.
 
 === run
-Line 19: No match in payments so far: 2026-404, 2026-405, 2026-407, 2026-408, 2026-409, 2026-410, 2026-411, 2026-414, 2026-415, 2026-416, 2026-417, 2026-418, 2026-421, 2026-423, 2026-427, 2026-431, 2026-435, 2026-436 [B02]
-Line 34: No match in clients.xlsx: C77 [B02]
+Line 19: No match in payments so far for 18 of 36 rows: 2026-404, 2026-405, 2026-407 and 15 more [B02]
+Line 34: No match in clients.xlsx for 1 of 23 rows: C77 [B02]
 Line 58: 'E-mail' and 'Customer' and 'Representative' are empty, skipped (open-invoices.xlsx row 22) [B01]
 Line 58: 'E-mail' is empty, skipped (open-invoices.xlsx row 14, open-invoices.xlsx row 18, open-invoices.xlsx row 19) [B01]
 Send email: 8 records will be sent.
 
 Look at this first:
-- No match in payments so far: 2026-404, 2026-405, 2026-407, 2026-408, 2026-409, 2026-410, 2026-411, 2026-414, 2026-415, 2026-416, 2026-417, 2026-418, 2026-421, 2026-423, 2026-427, 2026-431, 2026-435, 2026-436
-- No match in clients.xlsx: C77
+- No match in payments so far for 18 of 36 rows: 2026-404, 2026-405, 2026-407 and 15 more
+- No match in clients.xlsx for 1 of 23 rows: C77
 - 'E-mail' is empty, skipped (open-invoices.xlsx row 14, open-invoices.xlsx row 18, open-invoices.xlsx row 19)
 - 'E-mail' and 'Customer' and 'Representative' are empty, skipped (open-invoices.xlsx row 22)
 - 8 of 8 addresses never got anything from this task before: juniper@example.com, alder@example.com, dune@example.com, hazel@example.com, cedar@example.com and 3 more

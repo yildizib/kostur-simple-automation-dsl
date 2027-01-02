@@ -38,14 +38,14 @@ If it had run:
     body: Sayın Ayşe Yılmaz, F-203 numaralı 4.800 TL tutarındaki faturanızın vadesi geçti.
 
 Notices:
-Line 11: No match in müşteriler.xlsx: M5 [B02]
+Line 11: No match in müşteriler.xlsx for 1 of 5 rows: M5 [B02]
 Line 12: 'E-posta' and 'Müşteri' are empty, skipped (faturalar.xlsx row 9) [B01]
 Line 12: 'E-posta' is empty, skipped (faturalar.xlsx row 8) [B01]
 
 This was a rehearsal; nothing changed.
 
 === run
-Line 11: No match in müşteriler.xlsx: M5 [B02]
+Line 11: No match in müşteriler.xlsx for 1 of 5 rows: M5 [B02]
 Line 12: 'E-posta' and 'Müşteri' are empty, skipped (faturalar.xlsx row 9) [B01]
 Line 12: 'E-posta' is empty, skipped (faturalar.xlsx row 8) [B01]
 

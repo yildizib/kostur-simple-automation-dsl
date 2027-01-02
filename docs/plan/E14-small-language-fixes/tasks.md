@@ -11,14 +11,14 @@ Out of scope: Rounding in `Total`, `Average` and `Summarize`.
 Documents: `docs/language/spec.md`, `docs/language/verbs.md`, `docs/language/overview.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `docs/MEMORY.md`, `docs/SESSIONS.md`, `samples/README.md`
 
 ## T02 short-match-notice
-status: planned | issue: | branch: | pr: | depends: T01
+status: in_progress | issue: github#135 | branch: feature/E14-T02-short-match-notice | pr: | depends: T01
 Goal: A person sees at once how many rows found nothing, and the notice does not hide the others.
 - [ ] E14-T02-C1: The notice says for how many of how many rows nothing was found; up to three values are all named.
 - [ ] E14-T02-C2: With more than three values the first three are named, in the order of the table, and the number of the others.
 - [ ] E14-T02-C3: A value that stands in several rows is named once and its rows are all counted; an empty cell is named with its place.
 - [ ] E14-T02-C4: `try`, `run` and the approval screen show the same notice.
 Out of scope: The notices of other steps.
-Documents: `docs/language/spec.md`
+Documents: `docs/language/spec.md`, `docs/language/errors.md`, `docs/release-notes/0.2.0.md`, `docs/MEMORY.md`
 
 ## T03 last-day-of-month
 status: planned | issue: | branch: | pr: | depends: T02
