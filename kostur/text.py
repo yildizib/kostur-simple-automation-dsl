@@ -135,6 +135,13 @@ def parse_table(src):
     return TableRef("name", parse_given_name(src))
 
 
+def no_rounding(src):
+    """`, rounded to 2` outside `Add` would be read as a part of a name or a text."""
+    if m := re.search(r", ?round(?:ed)? to\b.*", src.mask):
+        raise SyntaxFault("K203", f"'{src.text[m.start():]}' is written only in Add. Round in a step of its own: "
+                                  "Add <new-column>: <column>, rounded to 2")
+
+
 def usage_fault(pattern):
     return SyntaxFault("K203", f"It is written like this: {pattern}")
 

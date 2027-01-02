@@ -6,7 +6,7 @@ from . import ast
 from .errors import SyntaxFault
 from .expr import parse_condition, parse_expression, parse_result
 from .lines import IF_EMPTY, LIBRARY_ONLY, LOWER_NAME, SECTIONS, STEP_WORD, head_of, no_problem
-from .text import Src, after, parse_file, parse_name, usage_fault
+from .text import Src, after, no_rounding, parse_file, parse_name, usage_fault
 from .verbs import CORE_VERBS
 from .verbs.summarize import no_lines, parse_summary
 
@@ -92,6 +92,7 @@ class StepReader:
                 self._if_empty(line)
             elif kind == "field" and self.block and self.block.kind == "summarize":
                 src = Src.of(line.text)
+                no_rounding(src)
                 self.block.items.append(parse_summary(src, line.number))
                 self.report.notes(line.number, src)
             elif kind == "field" and self.block and self.block.kind == "word":
@@ -139,6 +140,8 @@ class StepReader:
             if head := head_of(line, SECTIONS):
                 raise SyntaxFault("K104", f"'{head[0]}' starts the line, without indentation.")
             src = Src.of(line.text[m.end():])
+            if m[1] != "Add":
+                no_rounding(src)
             self._verb(m[1], src, line.number)
             self.report.notes(line.number, src)
         except SyntaxFault:
@@ -182,6 +185,7 @@ class StepReader:
 
     def _case(self, line):
         block, src = self.block, Src.of(line.text)
+        no_rounding(src)
         usage = usage_fault(f'{_RESULT} when <condition>  or  {_RESULT} otherwise')
         found = src.find("when", "otherwise")
         if not found:
@@ -205,6 +209,7 @@ class StepReader:
         src = Src.of(line.text[m.end():])
         if not src:
             raise SyntaxFault("K203", f"The value of the field '{m[1]}' is missing.")
+        no_rounding(src)
         if src.text.startswith('"') and src.quoted is None:
             raise SyntaxFault("K203", f"There is extra text next to the quoted text: {src.text}")
         value = parse_expression(src) if src.quoted is None else ast.Quoted(src.quoted)

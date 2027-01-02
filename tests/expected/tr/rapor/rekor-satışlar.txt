@@ -17,7 +17,7 @@ Steps:
   - Only the row with the earliest 'Satış Tarihi' remains.
   - The table is shown on the screen.
   - satışlar.csv is opened.
-  - The column 'Birim Fiyat' is added: Tutar / Adet.
+  - The column 'Birim Fiyat' is added: Tutar / Adet, rounded to 2 decimal places.
   - Only the row with the lowest 'Birim Fiyat' remains.
   - The table is shown on the screen.
 
@@ -38,7 +38,7 @@ Satış No  Müşteri    Ürün   Şehir  Teslim Şehri  Adet  Tutar  Kargo  Sat
 S-06      Tepe Otel  Lamba  Bursa  Bursa           20  1.100     30  09.03.2026
 line  17  The table is shown on the screen.  → 1 rows
 line  19  satışlar.csv is opened.  → 12 rows
-line  20  The column 'Birim Fiyat' is added: Tutar / Adet.  → 12 rows
+line  20  The column 'Birim Fiyat' is added: Tutar / Adet, rounded to 2 decimal places.  → 12 rows
 line  21  Only the row with the lowest 'Birim Fiyat' remains.  → 1 rows
 Satış No  Müşteri    Ürün   Şehir  Teslim Şehri  Adet  Tutar  Kargo  Satış Tarihi  Birim Fiyat
 --------  ---------  -----  -----  ------------  ----  -----  -----  ------------  -----------

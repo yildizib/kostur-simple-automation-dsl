@@ -17,6 +17,6 @@ Do
   Show
 
   Open   sales.csv
-  Add    Unit Price: Amount / Quantity
+  Add    Unit Price: Amount / Quantity, rounded to 2
   Keep   lowest Unit Price
   Show

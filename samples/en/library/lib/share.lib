@@ -11,4 +11,4 @@ Do
   Call it  totals
   Open     rows
   Match    with totals by group
-  Add      percent: amount / sum * 100
+  Add      percent: amount / sum * 100, rounded to 2

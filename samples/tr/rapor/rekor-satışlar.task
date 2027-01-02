@@ -17,6 +17,6 @@ Do
   Show
 
   Open   satışlar.csv
-  Add    Birim Fiyat: Tutar / Adet
+  Add    Birim Fiyat: Tutar / Adet, rounded to 2
   Keep   lowest Birim Fiyat
   Show

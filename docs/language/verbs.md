@@ -152,6 +152,7 @@ Fill Şehir with "bilinmiyor"
 
 ```
 Add <new-column>: <expression>
+Add <new-column>: <expression>, rounded to <n>
 Add <new-column>: "<template>"
 ```
 
@@ -160,6 +161,7 @@ Add gecikme: today - Son Ödeme
 Add net: (Tutar - İndirim) * 1.20
 Add fatura tutarı: Tutar + Kargo
 Add birim fiyat: Tutar / Adet
+Add ulaşılan: Satış / Hedef * 100, rounded to 2
 Add hatırlatma: Vade - 3 days
 Add ay: month of Vade
 Add mesaj: "Sayın {Müşteri}, {Tutar} TL ödemeniz gecikti."
@@ -167,6 +169,8 @@ Add mesaj: "Sayın {Müşteri}, {Tutar} TL ödemeniz gecikti."
 
 - The name of an existing column cannot be used; values do not change, a new column is added.
 - A date plus or minus `<n> days` is a date. The word `days` is required, and `n` is a fixed whole number. There are no weeks or months: two weeks are `14 days`.
+- `, rounded to 2` at the end rounds the result to 2 decimal places; 0 to 6 can be written, and 0 gives a whole number. A half goes up, as in Excel: `2.345` becomes `2.35`.
+  Only the finished result is rounded, and the later steps and the files get the rounded number. So round after a limit is checked: 119.996 would become 120 and meet `at least 120`. Without it nothing is rounded: a file gets all the decimals of a division.
 - `month of <date column>` gives `2027-03` and `year of <date column>` gives `2027`. Both are text, so sorting follows the calendar and two years do not mix:
   `Total Tutar by ay as Tutar`.
 

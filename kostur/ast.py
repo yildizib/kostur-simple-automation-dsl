@@ -195,6 +195,7 @@ class Fill(Step):
 class Add(Step):
     name: Name
     value: Any
+    places: int | None = None  # `rounded to`
 
 
 @dataclass(frozen=True)

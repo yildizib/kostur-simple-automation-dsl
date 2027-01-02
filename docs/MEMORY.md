@@ -61,3 +61,9 @@ The rules of the language are not repeated here, they are in [language/spec.md](
 | The default branch on GitHub is `develop`, the published version is on `main` | daily work is on `develop`; the install addresses point to `main` |
 | Everything written is English, except the Turkish part of `README.md`; messages, commands, names and samples follow in E08, before E03 | the developer decided it on 2027-01-01; E03 adds new messages and samples, which should be English from the start |
 | E08 replaces the Turkish names (commands, settings, libraries, files) at once; the old names stop working | the developer decided it on 2027-01-01: no support for old names is needed; the release note tells users of 0.1.0 what to change |
+| Rounding is written by who wants it, at the end of the calculation: `, rounded to 2` in `Add`. Nothing is rounded by itself (decided 2027-01-02) | a percent with 28 digits cannot be read in a file, but the total of an amount must not change silently |
+| The notice of `Match` says how many rows found nothing and names three of them (decided 2027-01-02, not built yet: E14) | a list of 346 invoices hides the notice that matters |
+| `last day of last month` is a date value (decided 2027-01-02, not built yet: E14) | a month end must give the same delays on whatever day it runs |
+| `once per <column> every month` (decided 2027-01-02, not built yet: E14) | with `every 20 days` a report sent late on 25 January keeps the one of 1 February from going out |
+| The imported `Format` also holds for dates and yes/no written into Excel (decided 2027-01-02, not built yet: E14) | with `Import en-us` the file was still Turkish |
+| The share of the whole table, bringing spellings of a name together, and `by` or `in` inside a name are not in 0.2.0 (decided 2027-01-02) | none of them stops a task from being written; they stay in SESSIONS.md |

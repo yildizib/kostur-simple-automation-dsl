@@ -1,14 +1,14 @@
 # E14 small-language-fixes: tasks
 
 ## T01 rounding
-status: planned | issue: | branch: | pr: | depends: none
+status: verified | issue: github#133 | branch: feature/E14-T01-rounding | pr: | depends: none
 Goal: A person says in the line of a calculation to how many places its result is rounded.
-- [ ] E14-T01-C1: `Add <name>: <calculation>, rounded to <n>` with n from 0 to 6 rounds the finished result half up, also for negative numbers; the parts of the calculation are not rounded.
-- [ ] E14-T01-C2: Empty stays Empty, and a calculation without `rounded to` gives the same result as before.
-- [ ] E14-T01-C3: A wrong number of places, `rounded` without `to`, rounding of a text or a date, and `rounded to` in another step are refused, and the message shows what to write.
-- [ ] E14-T01-C4: `explain` says in a sentence that the result is rounded, and a column with a comma in its name still works in brackets.
+- [x] E14-T01-C1: `Add <name>: <calculation>, rounded to <n>` with n from 0 to 6 rounds the finished result half up, also for negative numbers; the parts of the calculation are not rounded.
+- [x] E14-T01-C2: Empty stays Empty, and a calculation without `rounded to` gives the same result as before.
+- [x] E14-T01-C3: A wrong number of places, `rounded` without `to`, rounding of a text or a date, and `rounded to` in another step are refused, and the message shows what to write.
+- [x] E14-T01-C4: `explain` says in a sentence that the result is rounded, and a column with a comma in its name still works in brackets.
 Out of scope: Rounding in `Total`, `Average` and `Summarize`.
-Documents: `docs/language/spec.md`
+Documents: `docs/language/spec.md`, `docs/language/verbs.md`, `docs/language/overview.md`, `docs/language/errors.md`, `docs/skills/writing-kostur-tasks/SKILL.md`, `docs/release-notes/0.2.0.md`, `docs/MEMORY.md`, `docs/SESSIONS.md`, `samples/README.md`
 
 ## T02 short-match-notice
 status: planned | issue: | branch: | pr: | depends: T01

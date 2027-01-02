@@ -170,7 +170,8 @@ pick          = "Keep" , ( [ positive-integer ] , ( "highest" | "lowest" | "late
                          | "first" , "per" , columns ) ;
 remove        = "Remove" , condition ;
 fill          = "Fill" , column , "with" , ( string | literal ) ;
-add           = "Add" , column , ":" , ( string | expression ) ;
+add           = "Add" , column , ":" , ( string | expression , [ "," , "rounded to" , places ] ) ;
+places        = 0 .. 6 ;
 choose        = "Choose" , column , { case } , default ;
 case          = ( string | number ) , "when" , condition ;            (* number: form 4 of 3.4 *)
 default       = ( string | number ) , "otherwise" ;
@@ -242,6 +243,9 @@ columns       = column , { "," , column } ;
    them, is `pick`. So `Keep highest is yes` is a condition on a column `highest`. `by` instead of `per`, the number after the word, and the words
    `newest`, `oldest`, `largest`, `biggest`, `smallest` and `top` are K203, and the message shows the right line. After `Remove` a `pick` is K203.
 8. There is no unary minus; `-5` is a literal, and `-Tutar` is written `0 - Tutar`.
+9. `, rounded to <n>` is searched for only at the end of an `Add` line, outside opaque regions. Another number than 0 to 6, other words (`rounded 2`, `round to 2`,
+   `rounded to 2 places`), a missing comma and a string before it are K203, and the message shows the line to write. In any other step, and in a field, it is
+   K203 too: the rounding is written in `Add`. A column with such a name is written in brackets.
 
 ## 5. AST
 
@@ -256,7 +260,7 @@ Resource(kind: file | step, name)
 Open(source: TableRef)          Call(name)
 Match(source: TableRef, key)    Keep(condition)        Remove(condition)
 Pick(count: int, which: highest | lowest | latest | earliest | first, column: column?, groups)
-Fill(column, value: Literal)    Add(name, value: Expr)
+Fill(column, value: Literal)    Add(name, value: Expr, places: int?)
 Choose(name, cases: [(Template | Literal, Condition)], default: Template | Literal)
 Sort(column, descending: bool)
 Total(column, groups, name)     Average(column, groups, name)     Count(groups, name)
@@ -485,6 +489,9 @@ An empty cell *decided* about a row if the condition gives one result with every
   A result outside the years 1-9999 is K110 and names the source row.
 - `month of <column>` gives the year and the month as Text, `2027-03`, and `year of <column>` the year as Text, `2027`, so text order is calendar order and
   the year is shown without a thousands separator. The column must be a Date (K303). An Empty cell gives Empty.
+- `, rounded to <n>` after the expression of `Add` rounds the finished result to n places, half up as on the screen (6.4) and away from zero for a negative number:
+  `2.345` becomes `2.35` and `-2.345` becomes `-2.35`. The parts of the expression are not rounded. The value itself is rounded, so the later steps and the files get
+  the rounded number. Empty stays Empty. The expression must be a Number (K305). Without `rounded to` nothing is rounded.
 - If a column is named exactly like one of these forms (`month of birth`, `30 days`), the bare words are K315; `[month of birth]` means the column,
   `month of [birth]` the calculation.
 

@@ -198,16 +198,24 @@ def _plain(number):
     return "0" if text in ("-0", "") else text
 
 
+def rounded(value, places):
+    """`rounded to` (spec 9.1): half up, away from zero. A number without more places stays as it is."""
+    if value is None or places is None or value.as_tuple().exponent >= -places:
+        return value
+    wide = Context(prec=max(30, value.adjusted() + places + 3), rounding=ROUND_HALF_UP)
+    return value.quantize(Decimal(1).scaleb(-places), context=wide) + 0  # + 0: never -0
+
+
 def render(value, fmt=TR):
     """On screen, in templates and in `contains` (spec 6.4)."""
     if not isinstance(value, Decimal):
         return canonical(value, fmt)
     wide = Context(prec=max(30, value.adjusted() + 5), rounding=ROUND_HALF_UP)
-    rounded = value.quantize(Decimal("0.01"), context=wide)
-    if rounded == rounded.to_integral_value():
-        text = f"{int(rounded):,}"
+    shown = value.quantize(Decimal("0.01"), context=wide)
+    if shown == shown.to_integral_value():
+        text = f"{int(shown):,}"
     else:
-        text = f"{rounded:,.2f}"
+        text = f"{shown:,.2f}"
     return text.translate(str.maketrans({",": fmt.thousands, ".": fmt.decimal}))
 
 

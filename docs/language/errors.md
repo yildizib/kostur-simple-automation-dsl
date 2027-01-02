@@ -57,6 +57,9 @@ The most common ones follow.
 | `A second run on the same day sends everything again, and nobody is asked. Write instead: ...` (U02) | `every time` together with `Send without asking` | `once per <column> every 1 days` |
 | `X is a file this task reads and cannot be written over. Give it another name.` | `Save` writes to the source | give another file name |
 | `The column 'X' already exists; give it another name.` | `Add` or `Choose` uses an existing name | give a new name |
+| `Rounding is written like this, with 0 to 6 places: ...` (K203) | `rounded 2`, `round to 2`, `rounded to 2 places`, `rounded to 7`, or no comma before it | `Add ratio: Paid / Amount * 100, rounded to 2` |
+| `', rounded to 2' is written only in Add. ...` (K203) | rounding at the end of `Total`, `Summarize` or another step | a step of its own: `Add average 2: average, rounded to 2` |
+| `Only a number can be rounded, but X is date. ...` (K305) | rounding of a date or a text | delete `, rounded to 2` |
 | `The last line of a Choose step must be "<template>" otherwise.` | there is no default value | add `"..." otherwise` |
 | `A line of Choose begins with a text in quotes, such as "paid", or with a number.` (K203) | `paid when ...`, `5% when ...` | `"paid" when ...`, `0.05 when ...` |
 | `'rate' gets the number 0.05 and the text "none". ...` (K303) | numbers and texts in one `Choose` | a number on every line (`0 otherwise`) or quotes on every line |
