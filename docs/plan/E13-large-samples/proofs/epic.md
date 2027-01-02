@@ -37,7 +37,7 @@ Fingerprint: 57e8457b645f9e6345b99ca9586717c275b652c8
 | E13-C2 [epic] | Every total and every row that the company writes equals a separate calculation that does not use the code of `kostur/`, in both sets. | tests/test_epic_e13.py::test_e13_t07_c1_e13_c2_every_row_and_total_equals_the_separate_calculation[en]<br>tests/test_epic_e13.py::test_e13_t07_c1_e13_c2_every_manager_reads_the_calculated_numbers[en]<br>tests/test_epic_e13.py::test_e13_t07_c1_e13_c2_every_row_and_total_equals_the_separate_calculation[tr]<br>tests/test_epic_e13.py::test_e13_t07_c1_e13_c2_every_manager_reads_the_calculated_numbers[tr] | green |
 | E13-C3 [epic] | No task is longer than 80 lines, every new task imports a library of its own folder, and together the new libraries have parameters of the types `date` and `yes/no`. | tests/test_epic_e13.py::test_e13_c3_no_task_is_too_long_and_each_imports_a_library_of_its_folder<br>tests/test_epic_e13.py::test_e13_c3_the_libraries_have_date_and_yes_no_parameters[en]<br>tests/test_epic_e13.py::test_e13_c3_the_libraries_have_date_and_yes_no_parameters[tr] | green |
 | E13-C4 [epic] | The six tasks of the company together take less than 60 seconds on the CI, with at least 5,000 rows of sales. | tests/test_epic_e13.py::test_e13_t07_c2_e13_c4_the_six_tasks_take_less_than_60_seconds[en]<br>tests/test_epic_e13.py::test_e13_t07_c2_e13_c4_the_six_tasks_take_less_than_60_seconds[tr] | green |
-| E13-C5 [manual] | The developer reads the large weekly collection and says that it can be given to persons who do not program for the reading test. |  | open |
+| E13-C5 [manual] | The developer reads the large weekly collection and says that it can be given to persons who do not program for the reading test. | answer of the developer on 2027-01-02 | yes |
 
 ## Checks
 
@@ -125,3 +125,9 @@ What came out:
 - coverage of the changed code: the command passed with a threshold of 80% and 115 changed files
 
 The review of the epic is not complete: the epic has no review, and this project demands one. `devflow epic review` shows what to read.
+
+## Acceptance
+
+Accepted by the developer on 2027-01-02.
+
+Accepted code: 57e8457b645f9e6345b99ca9586717c275b652c8
