@@ -1,0 +1,39 @@
+Sales of the branches last month
+
+# for the manager of sales: how every branch did, and what sold best in it
+Import   share, en-us
+When     every month on day 1 at 08:00
+Use      every .csv in branches as input, products.xlsx as input,
+         branch-report.xlsx as output, best-groups.xlsx as output
+
+Do
+  # one file for each branch; a new branch needs no change here
+  Open   every .csv in branches, file name as Branch
+  Keep   Date in last month
+  Fill   Discount with 0
+  Match  with products.xlsx by Product Code
+  Add    Sales: Quantity * Unit Price - Discount
+  Call it sales of the month
+
+  # the first file: one line for each branch
+  Summarize by Branch
+    count          as Receipts
+    total Sales    as Total Sales
+    average Sales  as Average Receipt
+    latest Date    as Last Sale
+  PartOfAll
+    amount   Total Sales
+    percent  Share of All
+  Sort   by Total Sales, highest first
+  Save   as branch-report.xlsx
+
+  # the second file: the best product group of each branch
+  Open   sales of the month
+  Total  Sales by Branch, Group as Group Sales
+  PartOfGroup
+    amount   Group Sales
+    group    Branch
+    percent  Share of Branch
+  Keep   highest Group Sales per Branch
+  Sort   by Branch
+  Save   as best-groups.xlsx

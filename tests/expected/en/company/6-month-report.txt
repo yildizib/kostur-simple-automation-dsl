@@ -1,0 +1,140 @@
+=== check
+No errors.
+
+=== explain
+Month end 6: the report to the branches
+
+When: day 1 of every month 07:00 (to set it up: kostur schedule)
+It may read: month-sales.csv, target-by-branch.csv, overdue-by-branch.csv, branches.xlsx
+It may write: month-report.xlsx
+An old file moves to the folder 'old': month-report.xlsx
+It may send with: Send email
+
+Steps:
+  - month-sales.csv is opened.
+  - For each Branch: 'Receipts' is the number of rows, 'Profit' is the total of 'Profit'; only these columns remain.
+  - The information of the row with the same 'Branch' is added from target-by-branch.csv.
+  - The information of the row with the same 'Branch' is added from overdue-by-branch.csv.
+  - Empty cells in the column 'Overdue' become 0.
+  - Empty cells in the column 'Overdue Invoices' become 0.
+  - The step PartOfAll (share.lib):
+      - The column 'everything' is added: "all".
+      - The step PartOfGroup (share.lib):
+          - This table is named 'rows'.
+          - For each everything, the total of 'Sales' is written to the column 'sum'; only these columns remain.
+          - This table is named 'totals'.
+          - Back to the table 'rows'.
+          - The information of the row with the same 'everything' is added from totals.
+          - The column 'Share of Sales' is added: (Sales / sum) * 100.
+  - The column 'Result' is chosen: Reached is at least 100 then "target reached"; Reached is at least 90 then "close to it"; if none applies, "below target".
+  - Sorted by the column 'Sales', largest first.
+  - The table is saved to the file month-report.xlsx.
+  - The information of the row with the same 'Branch' is added from branches.xlsx.
+  - One email is sent for every row (to: E-mail; subject: "Month end {Branch}: {Result}"; body: "Dear {Manager}, {Branch} sold {Sales} USD against a target of {Target} USD and earned {Profit} USD. Still overdue: {Overdue} USD in {Overdue Invoices} invoices."). For the same 'E-mail', at most once in 20 days. An empty value in it stops the task.
+
+You are asked first: Send email
+
+=== try
+line  13  month-sales.csv is opened.  → 2332 rows
+line  14  For each Branch: 'Receipts' is the number of rows, 'Profit' is the total of 'Profit'; only these columns remain.  → 6 rows
+line  17  The information of the row with the same 'Branch' is added from target-by-branch.csv.  → 6 rows
+line  18  The information of the row with the same 'Branch' is added from overdue-by-branch.csv.  → 6 rows
+line  21  Empty cells in the column 'Overdue' become 0.  → 6 rows
+line  22  Empty cells in the column 'Overdue Invoices' become 0.  → 6 rows
+line  23  The step PartOfAll (share.lib):
+    line   9  The column 'everything' is added: "all".  → 6 rows
+    line  10  The step PartOfGroup (share.lib):
+        line  20  This table is named 'rows'.  → 6 rows
+        line  21  For each everything, the total of 'Sales' is written to the column 'sum'; only these columns remain.  → 1 rows
+        line  22  This table is named 'totals'.  → 1 rows
+        line  23  Back to the table 'rows'.  → 6 rows
+        line  24  The information of the row with the same 'everything' is added from totals.  → 6 rows
+        line  25  The column 'Share of Sales' is added: (Sales / sum) * 100.  → 6 rows
+line  26  The column 'Result' is chosen: Reached is at least 100 then "target reached"; Reached is at least 90 then "close to it"; if none applies, "below target".  → 6 rows
+line  30  Sorted by the column 'Sales', largest first.  → 6 rows
+line  31  The table is saved to the file month-report.xlsx.  → 6 rows
+line  34  The information of the row with the same 'Branch' is added from branches.xlsx.  → 6 rows
+line  35  One email is sent for every row (to: E-mail; subject: "Month end {Branch}: {Result}"; body: "Dear {Manager}, {Branch} sold {Sales} USD against a target of {Target} USD and earned {Profit} USD. Still overdue: {Overdue} USD in {Overdue Invoices} invoices."). For the same 'E-mail', at most once in 20 days. An empty value in it stops the task.  → 6 rows
+
+If it had run:
+- 6 rows will be written to month-report.xlsx
+- Send email: 6 records will be sent
+    to: emery.banks@example.com
+    subject: Month end portland: target reached
+    body: Dear Emery Banks, portland sold 76,148.89 USD against a target of 59,000 USD and earned 16,503.67 USD. Still overdue: 83,021.48 USD in 45 invoices.
+
+    to: finley.woods@example.com
+    subject: Month end seattle: close to it
+    body: Dear Finley Woods, seattle sold 70,921.46 USD against a target of 76,000 USD and earned 15,950.96 USD. Still overdue: 71,817.54 USD in 44 invoices.
+
+    to: blake.rivers@example.com
+    subject: Month end boston: close to it
+    body: Dear Blake Rivers, boston sold 68,443.87 USD against a target of 76,000 USD and earned 15,399 USD. Still overdue: 78,990.98 USD in 51 invoices.
+
+    to: drew.marsh@example.com
+    subject: Month end denver: target reached
+    body: Dear Drew Marsh, denver sold 66,637.57 USD against a target of 64,000 USD and earned 14,884.29 USD. Still overdue: 68,742.14 USD in 41 invoices.
+
+    to: avery.stone@example.com
+    subject: Month end austin: below target
+    body: Dear Avery Stone, austin sold 64,570.83 USD against a target of 74,000 USD and earned 13,715.53 USD. Still overdue: 94,197.43 USD in 54 invoices.
+
+    to: casey.field@example.com
+    subject: Month end chicago: below target
+    body: Dear Casey Field, chicago sold 58,210.95 USD against a target of 68,000 USD and earned 13,062.79 USD. Still overdue: 48,339.91 USD in 31 invoices.
+
+This was a rehearsal; nothing changed.
+
+=== run
+Send email: 6 records will be sent.
+
+Look at this first:
+- 6 of 6 addresses never got anything from this task before: emery.banks@example.com, finley.woods@example.com, blake.rivers@example.com, drew.marsh@example.com, avery.stone@example.com and 1 more
+
+Who is included:
+- Every row; no condition leaves a row out.
+
+One of the 6, the most unusual: its 'Overdue' is 48,339.91, the usual is 75,404.26:
+    to: casey.field@example.com
+    subject: Month end chicago: below target
+    body: Dear Casey Field, chicago sold 58,210.95 USD against a target of 68,000 USD and earned 13,062.79 USD. Still overdue: 48,339.91 USD in 31 invoices.
+
+
+Done:
+- month-report.xlsx written (6 rows)
+- Send email: 6 records sent
+
+=== sent
+    to: emery.banks@example.com
+    subject: Month end portland: target reached
+    body: Dear Emery Banks, portland sold 76,148.89 USD against a target of 59,000 USD and earned 16,503.67 USD. Still overdue: 83,021.48 USD in 45 invoices.
+
+    to: finley.woods@example.com
+    subject: Month end seattle: close to it
+    body: Dear Finley Woods, seattle sold 70,921.46 USD against a target of 76,000 USD and earned 15,950.96 USD. Still overdue: 71,817.54 USD in 44 invoices.
+
+    to: blake.rivers@example.com
+    subject: Month end boston: close to it
+    body: Dear Blake Rivers, boston sold 68,443.87 USD against a target of 76,000 USD and earned 15,399 USD. Still overdue: 78,990.98 USD in 51 invoices.
+
+    to: drew.marsh@example.com
+    subject: Month end denver: target reached
+    body: Dear Drew Marsh, denver sold 66,637.57 USD against a target of 64,000 USD and earned 14,884.29 USD. Still overdue: 68,742.14 USD in 41 invoices.
+
+    to: avery.stone@example.com
+    subject: Month end austin: below target
+    body: Dear Avery Stone, austin sold 64,570.83 USD against a target of 74,000 USD and earned 13,715.53 USD. Still overdue: 94,197.43 USD in 54 invoices.
+
+    to: casey.field@example.com
+    subject: Month end chicago: below target
+    body: Dear Casey Field, chicago sold 58,210.95 USD against a target of 68,000 USD and earned 13,062.79 USD. Still overdue: 48,339.91 USD in 31 invoices.
+
+=== month-report.xlsx
+[Sheet]
+'Branch' (General) | 'Receipts' (General) | 'Profit' (General) | 'Target' (General) | 'Sales' (General) | 'Reached' (General) | 'Missing' (General) | 'Overdue Invoices' (General) | 'Overdue' (General) | 'Share of Sales' (General) | 'Result' (General)
+'portland' (General) | 440 (General) | 16503.67 (General) | 59000 (General) | 76148.89 (General) | 129.0659152542373 (General) | -17148.89 (General) | 45 (General) | 83021.48 (General) | 18.80527959190936 (General) | 'target reached' (General)
+'seattle' (General) | 402 (General) | 15950.96 (General) | 76000 (General) | 70921.46 (General) | 93.31771052631579 (General) | 5078.54 (General) | 44 (General) | 71817.54 (General) | 17.51434438987116 (General) | 'close to it' (General)
+'boston' (General) | 399 (General) | 15399 (General) | 76000 (General) | 68443.87 (General) | 90.05772368421053 (General) | 7556.13 (General) | 51 (General) | 78990.98 (General) | 16.90249341391972 (General) | 'close to it' (General)
+'denver' (General) | 362 (General) | 14884.29 (General) | 64000 (General) | 66637.57 (General) | 104.121203125 (General) | -2637.57 (General) | 41 (General) | 68742.14 (General) | 16.45642024690618 (General) | 'target reached' (General)
+'austin' (General) | 367 (General) | 13715.53 (General) | 74000 (General) | 64570.83 (General) | 87.25787837837838 (General) | 9429.17 (General) | 54 (General) | 94197.43 (General) | 15.94603035752259 (General) | 'below target' (General)
+'chicago' (General) | 362 (General) | 13062.79 (General) | 68000 (General) | 58210.95 (General) | 85.60433823529412 (General) | 9789.05 (General) | 31 (General) | 48339.91 (General) | 14.37543199987099 (General) | 'below target' (General)

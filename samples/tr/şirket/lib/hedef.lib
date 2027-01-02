@@ -1,0 +1,13 @@
+Library hedef
+
+# hedefin yüzde kaçına ulaşıldı, geriye ne kaldı
+Step     Ulasilan
+  satis  column
+  hedef  column
+  yuzde  new column
+  eksik  new column
+Do
+  # hiç satış yoksa hücre boştur, sıfır sayılır
+  Fill     satis with 0
+  Add      yuzde: satis / hedef * 100
+  Add      eksik: hedef - satis

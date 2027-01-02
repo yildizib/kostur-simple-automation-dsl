@@ -1,0 +1,74 @@
+=== check
+No errors.
+
+=== explain
+What to order this week, by supplier
+
+When: every Thursday 10:00 (to set it up: kostur schedule)
+It may read: warehouse.csv, order-rules.xlsx
+It may write: order-proposal.xlsx, order-by-supplier.csv
+An old file moves to the folder 'old': order-proposal.xlsx, order-by-supplier.csv
+
+Steps:
+  - warehouse.csv is opened.
+  - Empty cells in the column 'Stock' become 0.
+  - The information of the row with the same 'Product Code' is added from order-rules.xlsx.
+  - The step Missing (stock.lib):
+      - Only these rows remain: Still Sold is yes.
+      - Only these rows remain: Stock is under the column 'Minimum'.
+      - The column 'Order Quantity' is added: Target - Stock.
+  - The column 'Urgency' is chosen: Stock is 0 then "today"; Stock is under 10 then "this week"; if none applies, "can wait".
+  - The column 'Cost' is added: Order Quantity * Purchase Price.
+  - This table is named 'proposal'.
+  - Only these columns remain: Supplier, Product Code, Product, Stock, Order Quantity, Cost, Urgency.
+  - Sorted by the column 'Supplier', smallest first.
+  - The table is saved to the file order-proposal.xlsx.
+  - Back to the table 'proposal'.
+  - For each Supplier: 'Products' is the number of rows, 'Order Value' is the total of 'Cost'; only these columns remain.
+  - Sorted by the column 'Order Value', largest first.
+  - The table is saved to the file order-by-supplier.csv.
+
+=== try
+line  10  warehouse.csv is opened.  → 8 rows
+line  12  Empty cells in the column 'Stock' become 0.  → 8 rows
+line  13  The information of the row with the same 'Product Code' is added from order-rules.xlsx.  → 8 rows
+line  16  The step Missing (stock.lib):
+    line  12  Only these rows remain: Still Sold is yes.  → 7 rows
+    line  13  Only these rows remain: Stock is under the column 'Minimum'.  → 4 rows
+    line  14  The column 'Order Quantity' is added: Target - Stock.  → 4 rows
+line  23  The column 'Urgency' is chosen: Stock is 0 then "today"; Stock is under 10 then "this week"; if none applies, "can wait".  → 4 rows
+line  27  The column 'Cost' is added: Order Quantity * Purchase Price.  → 4 rows
+line  28  This table is named 'proposal'.  → 4 rows
+line  30  Only these columns remain: Supplier, Product Code, Product, Stock, Order Quantity, Cost, Urgency.  → 4 rows
+line  31  Sorted by the column 'Supplier', smallest first.  → 4 rows
+line  32  The table is saved to the file order-proposal.xlsx.  → 4 rows
+line  34  Back to the table 'proposal'.  → 4 rows
+line  35  For each Supplier: 'Products' is the number of rows, 'Order Value' is the total of 'Cost'; only these columns remain.  → 3 rows
+line  38  Sorted by the column 'Order Value', largest first.  → 3 rows
+line  39  The table is saved to the file order-by-supplier.csv.  → 3 rows
+
+If it had run:
+- 4 rows will be written to order-proposal.xlsx
+- 3 rows will be written to order-by-supplier.csv
+
+This was a rehearsal; nothing changed.
+
+=== run
+
+Done:
+- order-proposal.xlsx written (4 rows)
+- order-by-supplier.csv written (3 rows)
+
+=== order-by-supplier.csv
+Supplier,Products,Order Value
+Harbor Supplies,2,709.68
+Lakeside Office,1,680.4
+Maple Paper,1,618.75
+
+=== order-proposal.xlsx
+[Sheet]
+'Supplier' (General) | 'Product Code' (General) | 'Product' (General) | 'Stock' (General) | 'Order Quantity' (General) | 'Cost' (General) | 'Urgency' (General)
+'Harbor Supplies' (General) | 'P03' (General) | 'Ballpoint Pen' (General) | 0 (General) | 600 (General) | 432 (General) | 'today' (General)
+'Harbor Supplies' (General) | 'P04' (General) | 'Marker Set' (General) | 8 (General) | 52 (General) | 277.68 (General) | 'this week' (General)
+'Lakeside Office' (General) | 'P06' (General) | 'Office Chair' (General) | 0 (General) | 6 (General) | 680.4 (General) | 'today' (General)
+'Maple Paper' (General) | 'P02' (General) | 'Printer Paper' (General) | 35 (General) | 165 (General) | 618.75 (General) | 'can wait' (General)

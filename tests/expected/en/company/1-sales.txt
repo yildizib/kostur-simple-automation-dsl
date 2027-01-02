@@ -1,0 +1,116 @@
+=== check
+Line 13: every .csv in sales: 6 files opened: sales/austin.csv, sales/boston.csv, sales/chicago.csv, sales/denver.csv, sales/portland.csv, sales/seattle.csv [B13]
+No errors.
+
+=== explain
+Month end 1: the sales of all branches
+
+When: day 1 of every month 06:00 (to set it up: kostur schedule)
+It may read: every .csv in sales, products.xlsx
+It may write: month-sales.csv, sales-by-branch.xlsx
+An old file moves to the folder 'old': month-sales.csv, sales-by-branch.xlsx
+
+Steps:
+  - every .csv in sales, by name: sales/austin.csv, sales/boston.csv, sales/chicago.csv, sales/denver.csv, sales/portland.csv, sales/seattle.csv are opened as one table, one below the other. 'Branch' is the name of the file without its extension.
+  - Only these rows remain: Date is in last month (today that is 01.12.2026 to 31.12.2026).
+  - The information of the row with the same 'Product Code' is added from products.xlsx.
+  - The step NetSales (sales.lib):
+      - Only these rows remain: Returned is no.
+      - Empty cells in the column 'Discount' become 0.
+      - The column 'Sales' is added: (Quantity * Unit Price) - Discount.
+      - The column 'Profit' is added: Sales - (Quantity * Purchase Price).
+  - This table is named 'sold'.
+  - Only these columns remain: Branch, Date, Receipt No, Product Code, Product, Group, Rep Code, Channel, Quantity, Sales, Profit.
+  - The table is saved to the file month-sales.csv.
+  - Back to the table 'sold'.
+  - For each Branch: 'Receipts' is the number of rows, 'Sales' is the total of 'Sales', 'Profit' is the total of 'Profit', 'Average Receipt' is the average of 'Sales'; only these columns remain.
+  - The step PartOfAll (share.lib):
+      - The column 'everything' is added: "all".
+      - The step PartOfGroup (share.lib):
+          - This table is named 'rows'.
+          - For each everything, the total of 'Sales' is written to the column 'sum'; only these columns remain.
+          - This table is named 'totals'.
+          - Back to the table 'rows'.
+          - The information of the row with the same 'everything' is added from totals.
+          - The column 'Share of All' is added: (Sales / sum) * 100.
+  - Sorted by the column 'Sales', largest first.
+  - The table is saved to the file sales-by-branch.xlsx.
+
+=== try
+line  13  every .csv in sales, by name: sales/austin.csv, sales/boston.csv, sales/chicago.csv, sales/denver.csv, sales/portland.csv, sales/seattle.csv are opened as one table, one below the other. 'Branch' is the name of the file without its extension.  → 7365 rows
+line  14  Only these rows remain: Date is in last month (today that is 01.12.2026 to 31.12.2026).  → 2414 rows
+line  17  The information of the row with the same 'Product Code' is added from products.xlsx.  → 2414 rows
+line  18  The step NetSales (sales.lib):
+    line  13  Only these rows remain: Returned is no.  → 2332 rows
+    line  14  Empty cells in the column 'Discount' become 0.  → 2332 rows
+    line  15  The column 'Sales' is added: (Quantity * Unit Price) - Discount.  → 2332 rows
+    line  16  The column 'Profit' is added: Sales - (Quantity * Purchase Price).  → 2332 rows
+line  26  This table is named 'sold'.  → 2332 rows
+line  29  Only these columns remain: Branch, Date, Receipt No, Product Code, Product, Group, Rep Code, Channel, Quantity, Sales, Profit.  → 2332 rows
+line  30  The table is saved to the file month-sales.csv.  → 2332 rows
+line  33  Back to the table 'sold'.  → 2332 rows
+line  34  For each Branch: 'Receipts' is the number of rows, 'Sales' is the total of 'Sales', 'Profit' is the total of 'Profit', 'Average Receipt' is the average of 'Sales'; only these columns remain.  → 6 rows
+line  39  The step PartOfAll (share.lib):
+    line   9  The column 'everything' is added: "all".  → 6 rows
+    line  10  The step PartOfGroup (share.lib):
+        line  20  This table is named 'rows'.  → 6 rows
+        line  21  For each everything, the total of 'Sales' is written to the column 'sum'; only these columns remain.  → 1 rows
+        line  22  This table is named 'totals'.  → 1 rows
+        line  23  Back to the table 'rows'.  → 6 rows
+        line  24  The information of the row with the same 'everything' is added from totals.  → 6 rows
+        line  25  The column 'Share of All' is added: (Sales / sum) * 100.  → 6 rows
+line  42  Sorted by the column 'Sales', largest first.  → 6 rows
+line  43  The table is saved to the file sales-by-branch.xlsx.  → 6 rows
+
+If it had run:
+- 2332 rows will be written to month-sales.csv
+- 6 rows will be written to sales-by-branch.xlsx
+
+Notices:
+Line 13: every .csv in sales: 6 files opened: sales/austin.csv, sales/boston.csv, sales/chicago.csv, sales/denver.csv, sales/portland.csv, sales/seattle.csv [B13]
+
+This was a rehearsal; nothing changed.
+
+=== run
+Line 13: every .csv in sales: 6 files opened: sales/austin.csv, sales/boston.csv, sales/chicago.csv, sales/denver.csv, sales/portland.csv, sales/seattle.csv [B13]
+
+Done:
+- month-sales.csv written (2332 rows)
+- sales-by-branch.xlsx written (6 rows)
+
+=== month-sales.csv
+Branch,Date,Receipt No,Product Code,Product,Group,Rep Code,Channel,Quantity,Sales,Profit
+austin,12/01/2026,A-00741,P040,Furniture Home,Furniture,R03,online,3,697.2,55.77
+austin,12/01/2026,A-00742,P004,Furniture Basic,Furniture,R02,STORE,3,829.11,190.71
+austin,12/01/2026,A-00743,P044,Writing Travel,Writing,R02,store,12,60.26,9.38
+austin,12/01/2026,A-00744,P015,Desk Compact,Desk,R02,store,7,182.21,81.97
+austin,12/01/2026,A-00745,P046,Furniture Travel,Furniture,R02,store,1,138.28,24.59
+austin,12/01/2026,A-00746,P026,Writing Plus,Writing,R01,store,2,7.16,2.08
+austin,12/01/2026,A-00747,P039,Desk Home,Desk,R05,online,10,372,93
+austin,12/01/2026,A-00748,P033,Desk Office,Desk,R05,online,8,198.4,75.36
+austin,12/01/2026,A-00749,P009,Desk Classic,Desk,R04,store,6,61.86,6.78
+austin,12/01/2026,A-00751,P038,Writing Home,Writing,R02,store,4,30.8,10.48
+austin,12/01/2026,A-00752,P024,Storage Large,Storage,R05,store,2,111.17,18.73
+austin,12/01/2026,A-00753,P010,Furniture Classic,Furniture,R05,store,2,399.38,4.44
+austin,12/02/2026,A-00754,P012,Storage Classic,Storage,R01,ONLINE,4,91.48,33.84
+austin,12/02/2026,A-00755,P026,Writing Plus,Writing,R05,store,11,37.41,9.47
+austin,12/02/2026,A-00756,P013,Paper Compact,Paper,R01,store,11,151.58,9.13
+austin,12/02/2026,A-00757,P009,Desk Classic,Desk,R02,store,12,111.35,1.19
+austin,12/02/2026,A-00758,P008,Writing Classic,Writing,R04,online,11,37.4,7.48
+austin,12/02/2026,A-00759,P032,Writing Office,Writing,R03,store,10,72.2,19.5
+austin,12/02/2026,A-00760,P039,Desk Home,Desk,R02,online,4,148.8,37.2
+austin,12/02/2026,A-00761,P006,Storage Basic,Storage,R03,ONLINE,2,108.72,9.16
+... 2332 rows in all
+total Quantity: 11283
+total Sales: 404933.57
+total Profit: 89516.24
+
+=== sales-by-branch.xlsx
+[Sheet]
+'Branch' (General) | 'Receipts' (General) | 'Sales' (General) | 'Profit' (General) | 'Average Receipt' (General) | 'Share of All' (General)
+'portland' (General) | 440 (General) | 76148.89 (General) | 16503.67 (General) | 173.0656590909091 (General) | 18.80527959190936 (General)
+'seattle' (General) | 402 (General) | 70921.46 (General) | 15950.96 (General) | 176.4215422885572 (General) | 17.51434438987116 (General)
+'boston' (General) | 399 (General) | 68443.87 (General) | 15399 (General) | 171.5385213032581 (General) | 16.90249341391972 (General)
+'denver' (General) | 362 (General) | 66637.57 (General) | 14884.29 (General) | 184.0816850828729 (General) | 16.45642024690618 (General)
+'austin' (General) | 367 (General) | 64570.83 (General) | 13715.53 (General) | 175.9423160762943 (General) | 15.94603035752259 (General)
+'chicago' (General) | 362 (General) | 58210.95 (General) | 13062.79 (General) | 160.8037292817679 (General) | 14.37543199987099 (General)

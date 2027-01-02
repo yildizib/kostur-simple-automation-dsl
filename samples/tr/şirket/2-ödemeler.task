@@ -1,0 +1,43 @@
+Ay sonu 2: faturalara karşı ödemeler
+
+# Ay sonunun ikinci görevi. Ödemeleri faturaların yanına koyar ve her
+# faturanın ödenip ödenmediğini söyler. fatura-durumu.csv dosyasını
+# 3 numaralı görev okur.
+Import   pay, tr
+When     every month on day 1 at 06:10
+Use      ödemeler.csv as input, faturalar.xlsx as input,
+         fatura-durumu.csv as output, ödeme-kontrolü.xlsx as output
+
+Do
+  # bir fatura parça parça ödenebilir: önce her fatura için bir satır
+  Open   ödemeler.csv
+  Summarize by Fatura No
+    total Gelen          as Gelen
+    latest Ödeme Tarihi  as Son Ödeme
+  Call it gelen ödemeler
+
+  Open   faturalar.xlsx
+  Match  with gelen ödemeler by Fatura No
+  Fill   Gelen with 0
+  Add    Fark: Tutar - Gelen
+
+  # birkaç lira eksik için hatırlatma yapılmaz, ama biri bilmeli
+  Choose Durum
+    "ödendi"         when Fark at most 0
+    "ödenmedi"       when Gelen is 0
+    "biraz eksik"    when Fark at most 3
+    "kısmen ödendi"  otherwise
+  Call it kontrol edilenler
+  Save   as fatura-durumu.csv
+
+  # hangi durumda ne kadar para var
+  Open   kontrol edilenler
+  Summarize by Durum
+    count        as Fatura Sayısı
+    total Tutar  as Tutar
+    total Fark   as Açık Kalan
+  GenelPay
+    tutar  Tutar
+    yuzde  Tutardaki Payı
+  Sort   by Tutar, highest first
+  Save   as ödeme-kontrolü.xlsx

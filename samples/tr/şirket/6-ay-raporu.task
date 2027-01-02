@@ -1,0 +1,41 @@
+Ay sonu 6: şubelere giden rapor
+
+# Ay sonunun son görevi. 1, 3 ve 5 numaralı görevlerin sonuçlarını yan yana
+# koyar, her şube için bir satır, ve her müdüre kendi şubesinin sayılarını
+# gönderir. Sen evet demeden hiçbir şey gönderilmez.
+Import   pay, tr
+When     every month on day 1 at 07:00
+Use      ay-satışları.csv as input, şubeye-göre-hedef.csv as input,
+         şubeye-göre-geciken.csv as input, şubeler.xlsx as input,
+         ay-raporu.xlsx as output, Send email
+
+Do
+  Open   ay-satışları.csv
+  Summarize by Şube
+    count      as Fiş Sayısı
+    total Kâr  as Kâr
+  Match  with şubeye-göre-hedef.csv by Şube
+  Match  with şubeye-göre-geciken.csv by Şube
+
+  # geciken müşterisi olmayan şube 3 numaralı görevin listesinde yoktur
+  Fill   Geciken Tutar with 0
+  Fill   Geciken Fatura with 0
+  GenelPay
+    tutar  Satış
+    yuzde  Satıştaki Payı
+  Choose Sonuç
+    "hedefe ulaştı"    when Ulaşılan at least 100
+    "hedefe yakın"     when Ulaşılan at least 90
+    "hedefin altında"  otherwise
+  Sort   by Satış, highest first
+  Save   as ay-raporu.xlsx
+
+  # e-posta şubenin müdürüne gider, her ay bir kez
+  Match  with şubeler.xlsx by Şube
+  Send email  once per E-posta every 20 days
+    to        E-posta
+    subject   "Ay sonu {Şube}: {Sonuç}"
+    body      "Sayın {Müdür}, {Şube} şubesi {Hedef} TL hedefe karşı {Satış} TL sattı ve {Kâr} TL kazandı. Geciken: {Geciken Fatura} faturada {Geciken Tutar} TL."
+    if empty  stop
+
+Ask me   before Send email

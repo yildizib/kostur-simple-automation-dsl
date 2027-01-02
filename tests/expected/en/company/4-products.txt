@@ -1,0 +1,154 @@
+=== check
+No errors.
+
+=== explain
+Month end 4: what the products earned
+
+When: day 1 of every month 06:30 (to set it up: kostur schedule)
+It may read: month-sales.csv
+It may write: product-profit.xlsx, weak-products.xlsx, group-profit.xlsx
+An old file moves to the folder 'old': product-profit.xlsx, weak-products.xlsx, group-profit.xlsx
+
+Steps:
+  - month-sales.csv is opened.
+  - For each Product Code, Product, Group: 'Pieces' is the total of 'Quantity', 'Sales' is the total of 'Sales', 'Profit' is the total of 'Profit'; only these columns remain.
+  - The column 'Margin' is added: (Profit / Sales) * 100.
+  - The column 'Advice' is chosen: Profit is under 0 then "sold at a loss"; Margin is under 10 then "check price"; if none applies, "keep".
+  - This table is named 'products of the month'.
+  - Sorted by the column 'Profit', largest first.
+  - The table is saved to the file product-profit.xlsx.
+  - Back to the table 'products of the month'.
+  - Only these rows remain: Advice is not keep.
+  - Only these columns remain: Product Code, Product, Group, Sales, Profit, Margin, Advice.
+  - Sorted by the column 'Margin', smallest first.
+  - The table is saved to the file weak-products.xlsx.
+  - Back to the table 'products of the month'.
+  - For each Group: 'Products' is the number of rows, 'Sales' is the total of 'Sales', 'Profit' is the total of 'Profit'; only these columns remain.
+  - The step PartOfAll (share.lib):
+      - The column 'everything' is added: "all".
+      - The step PartOfGroup (share.lib):
+          - This table is named 'rows'.
+          - For each everything, the total of 'Profit' is written to the column 'sum'; only these columns remain.
+          - This table is named 'totals'.
+          - Back to the table 'rows'.
+          - The information of the row with the same 'everything' is added from totals.
+          - The column 'Share of Profit' is added: (Profit / sum) * 100.
+  - Sorted by the column 'Profit', largest first.
+  - The table is saved to the file group-profit.xlsx.
+
+=== try
+line  11  month-sales.csv is opened.  → 2332 rows
+line  12  For each Product Code, Product, Group: 'Pieces' is the total of 'Quantity', 'Sales' is the total of 'Sales', 'Profit' is the total of 'Profit'; only these columns remain.  → 48 rows
+line  16  The column 'Margin' is added: (Profit / Sales) * 100.  → 48 rows
+line  17  The column 'Advice' is chosen: Profit is under 0 then "sold at a loss"; Margin is under 10 then "check price"; if none applies, "keep".  → 48 rows
+line  21  This table is named 'products of the month'.  → 48 rows
+line  22  Sorted by the column 'Profit', largest first.  → 48 rows
+line  23  The table is saved to the file product-profit.xlsx.  → 48 rows
+line  26  Back to the table 'products of the month'.  → 48 rows
+line  27  Only these rows remain: Advice is not keep.  → 10 rows
+line  28  Only these columns remain: Product Code, Product, Group, Sales, Profit, Margin, Advice.  → 10 rows
+line  29  Sorted by the column 'Margin', smallest first.  → 10 rows
+line  30  The table is saved to the file weak-products.xlsx.  → 10 rows
+line  33  Back to the table 'products of the month'.  → 48 rows
+line  34  For each Group: 'Products' is the number of rows, 'Sales' is the total of 'Sales', 'Profit' is the total of 'Profit'; only these columns remain.  → 6 rows
+line  38  The step PartOfAll (share.lib):
+    line   9  The column 'everything' is added: "all".  → 6 rows
+    line  10  The step PartOfGroup (share.lib):
+        line  20  This table is named 'rows'.  → 6 rows
+        line  21  For each everything, the total of 'Profit' is written to the column 'sum'; only these columns remain.  → 1 rows
+        line  22  This table is named 'totals'.  → 1 rows
+        line  23  Back to the table 'rows'.  → 6 rows
+        line  24  The information of the row with the same 'everything' is added from totals.  → 6 rows
+        line  25  The column 'Share of Profit' is added: (Profit / sum) * 100.  → 6 rows
+line  41  Sorted by the column 'Profit', largest first.  → 6 rows
+line  42  The table is saved to the file group-profit.xlsx.  → 6 rows
+
+If it had run:
+- 48 rows will be written to product-profit.xlsx
+- 10 rows will be written to weak-products.xlsx
+- 6 rows will be written to group-profit.xlsx
+
+This was a rehearsal; nothing changed.
+
+=== run
+
+Done:
+- product-profit.xlsx written (48 rows)
+- weak-products.xlsx written (10 rows)
+- group-profit.xlsx written (6 rows)
+
+=== group-profit.xlsx
+[Sheet]
+'Group' (General) | 'Products' (General) | 'Sales' (General) | 'Profit' (General) | 'Share of Profit' (General)
+'Furniture' (General) | 8 (General) | 178467.84 (General) | 38028.9 (General) | 42.48268247191795 (General)
+'Lighting' (General) | 8 (General) | 70202.88 (General) | 16707.16 (General) | 18.66383127798933 (General)
+'Desk' (General) | 8 (General) | 64890.01 (General) | 16007.99 (General) | 17.88277747143982 (General)
+'Storage' (General) | 8 (General) | 52193.16 (General) | 10704.54 (General) | 11.95821004099368 (General)
+'Paper' (General) | 8 (General) | 24687.55 (General) | 5335.9 (General) | 5.960817835959151 (General)
+'Writing' (General) | 8 (General) | 14492.13 (General) | 2731.75 (General) | 3.051680901700071 (General)
+
+=== product-profit.xlsx
+[Sheet]
+'Product Code' (General) | 'Product' (General) | 'Group' (General) | 'Pieces' (General) | 'Sales' (General) | 'Profit' (General) | 'Margin' (General) | 'Advice' (General)
+'P028' (General) | 'Furniture Plus' (General) | 'Furniture' (General) | 112 (General) | 26607.52 (General) | 11976.96 (General) | 45.01343980949746 (General) | 'keep' (General)
+'P022' (General) | 'Furniture Large' (General) | 'Furniture' (General) | 106 (General) | 27912.09 (General) | 6665.45 (General) | 23.88015372550031 (General) | 'keep' (General)
+'P034' (General) | 'Furniture Office' (General) | 'Furniture' (General) | 84 (General) | 30675.2 (General) | 5210.6 (General) | 16.98636031712915 (General) | 'keep' (General)
+'P016' (General) | 'Furniture Compact' (General) | 'Furniture' (General) | 117 (General) | 20727.44 (General) | 4281.92 (General) | 20.65821924945869 (General) | 'keep' (General)
+'P017' (General) | 'Lighting Compact' (General) | 'Lighting' (General) | 358 (General) | 16585.52 (General) | 4094.9 (General) | 24.68960876716558 (General) | 'keep' (General)
+'P029' (General) | 'Lighting Plus' (General) | 'Lighting' (General) | 249 (General) | 9809.87 (General) | 4005.68 (General) | 40.83316088796284 (General) | 'keep' (General)
+'P004' (General) | 'Furniture Basic' (General) | 'Furniture' (General) | 71 (General) | 18876.05 (General) | 3767.25 (General) | 19.95783016044141 (General) | 'keep' (General)
+'P015' (General) | 'Desk Compact' (General) | 'Desk' (General) | 345 (General) | 8644.57 (General) | 3704.17 (General) | 42.84967326310042 (General) | 'keep' (General)
+'P042' (General) | 'Storage Home' (General) | 'Storage' (General) | 311 (General) | 7986.19 (General) | 3576.21 (General) | 44.77992634785799 (General) | 'keep' (General)
+'P027' (General) | 'Desk Plus' (General) | 'Desk' (General) | 353 (General) | 14473.73 (General) | 3467.19 (General) | 23.95505512400743 (General) | 'keep' (General)
+'P033' (General) | 'Desk Office' (General) | 'Desk' (General) | 378 (General) | 9076.8 (General) | 3263.16 (General) | 35.95055526176626 (General) | 'keep' (General)
+'P046' (General) | 'Furniture Travel' (General) | 'Furniture' (General) | 92 (General) | 13689.37 (General) | 3229.89 (General) | 23.59414640702969 (General) | 'keep' (General)
+'P012' (General) | 'Storage Classic' (General) | 'Storage' (General) | 283 (General) | 6309.83 (General) | 2231.8 (General) | 35.37020807216676 (General) | 'keep' (General)
+'P039' (General) | 'Desk Home' (General) | 'Desk' (General) | 265 (General) | 9556.68 (General) | 2163.18 (General) | 22.63526664071623 (General) | 'keep' (General)
+'P023' (General) | 'Lighting Large' (General) | 'Lighting' (General) | 301 (General) | 8772.83 (General) | 2030.43 (General) | 23.14452690864863 (General) | 'keep' (General)
+'P010' (General) | 'Furniture Classic' (General) | 'Furniture' (General) | 112 (General) | 24107.25 (General) | 1990.61 (General) | 8.257308486036358 (General) | 'check price' (General)
+'P021' (General) | 'Desk Large' (General) | 'Desk' (General) | 336 (General) | 7267.96 (General) | 1982.68 (General) | 27.27973186423701 (General) | 'keep' (General)
+'P005' (General) | 'Lighting Basic' (General) | 'Lighting' (General) | 99 (General) | 9321 (General) | 1857.39 (General) | 19.92693916961699 (General) | 'keep' (General)
+'P031' (General) | 'Paper Office' (General) | 'Paper' (General) | 329 (General) | 4092.13 (General) | 1739.78 (General) | 42.51526711028242 (General) | 'keep' (General)
+'P041' (General) | 'Lighting Home' (General) | 'Lighting' (General) | 84 (General) | 5069.95 (General) | 1675.51 (General) | 33.04786043254865 (General) | 'keep' (General)
+'P035' (General) | 'Lighting Office' (General) | 'Lighting' (General) | 104 (General) | 6426.66 (General) | 1523.06 (General) | 23.69909097416076 (General) | 'keep' (General)
+'P048' (General) | 'Storage Travel' (General) | 'Storage' (General) | 108 (General) | 6594.51 (General) | 1411.59 (General) | 21.40553278408858 (General) | 'keep' (General)
+'P019' (General) | 'Paper Large' (General) | 'Paper' (General) | 327 (General) | 2966.3 (General) | 1344.38 (General) | 45.32178134376159 (General) | 'keep' (General)
+'P011' (General) | 'Lighting Classic' (General) | 'Lighting' (General) | 110 (General) | 9285.57 (General) | 1261.07 (General) | 13.58096487345419 (General) | 'keep' (General)
+'P024' (General) | 'Storage Large' (General) | 'Storage' (General) | 99 (General) | 5625.74 (General) | 1049.96 (General) | 18.66350026840913 (General) | 'keep' (General)
+'P018' (General) | 'Storage Compact' (General) | 'Storage' (General) | 115 (General) | 7470.55 (General) | 1013.3 (General) | 13.56392768939369 (General) | 'keep' (General)
+'P040' (General) | 'Furniture Home' (General) | 'Furniture' (General) | 70 (General) | 15872.92 (General) | 906.22 (General) | 5.709220483691722 (General) | 'check price' (General)
+'P003' (General) | 'Desk Basic' (General) | 'Desk' (General) | 243 (General) | 2374.5 (General) | 867.9 (General) | 36.55085281111813 (General) | 'keep' (General)
+'P006' (General) | 'Storage Basic' (General) | 'Storage' (General) | 123 (General) | 6897.9 (General) | 774.96 (General) | 11.23472361153395 (General) | 'keep' (General)
+'P020' (General) | 'Writing Large' (General) | 'Writing' (General) | 272 (General) | 2157.68 (General) | 658.96 (General) | 30.54020985502948 (General) | 'keep' (General)
+'P007' (General) | 'Paper Classic' (General) | 'Paper' (General) | 306 (General) | 3340.29 (General) | 653.61 (General) | 19.56746270533397 (General) | 'keep' (General)
+'P038' (General) | 'Writing Home' (General) | 'Writing' (General) | 269 (General) | 2007.38 (General) | 640.86 (General) | 31.92519602666162 (General) | 'keep' (General)
+'P030' (General) | 'Storage Plus' (General) | 'Storage' (General) | 394 (General) | 4667.43 (General) | 624.99 (General) | 13.39045256168812 (General) | 'keep' (General)
+'P037' (General) | 'Paper Home' (General) | 'Paper' (General) | 341 (General) | 2982.6 (General) | 619.47 (General) | 20.76946288473144 (General) | 'keep' (General)
+'P032' (General) | 'Writing Office' (General) | 'Writing' (General) | 320 (General) | 2220.87 (General) | 534.47 (General) | 24.06579403567071 (General) | 'keep' (General)
+'P043' (General) | 'Paper Travel' (General) | 'Paper' (General) | 265 (General) | 2642.88 (General) | 504.33 (General) | 19.08259171812568 (General) | 'keep' (General)
+'P044' (General) | 'Writing Travel' (General) | 'Writing' (General) | 272 (General) | 1454.96 (General) | 301.68 (General) | 20.73459064166713 (General) | 'keep' (General)
+'P009' (General) | 'Desk Classic' (General) | 'Desk' (General) | 374 (General) | 3724.48 (General) | 291.16 (General) | 7.817467136351921 (General) | 'check price' (General)
+'P001' (General) | 'Paper Basic' (General) | 'Paper' (General) | 304 (General) | 1261.56 (General) | 279.64 (General) | 22.16620691841847 (General) | 'keep' (General)
+'P026' (General) | 'Writing Plus' (General) | 'Writing' (General) | 304 (General) | 1051.08 (General) | 278.92 (General) | 26.53651482284888 (General) | 'keep' (General)
+'P045' (General) | 'Desk Travel' (General) | 'Desk' (General) | 403 (General) | 9771.29 (General) | 268.55 (General) | 2.748357688698217 (General) | 'check price' (General)
+'P047' (General) | 'Lighting Travel' (General) | 'Lighting' (General) | 74 (General) | 4931.48 (General) | 259.12 (General) | 5.25440638510143 (General) | 'check price' (General)
+'P008' (General) | 'Writing Classic' (General) | 'Writing' (General) | 294 (General) | 967.81 (General) | 168.13 (General) | 17.37221148779203 (General) | 'keep' (General)
+'P002' (General) | 'Writing Basic' (General) | 'Writing' (General) | 310 (General) | 1853.14 (General) | 126.44 (General) | 6.823013911523145 (General) | 'check price' (General)
+'P013' (General) | 'Paper Compact' (General) | 'Paper' (General) | 354 (General) | 4700.35 (General) | 116.05 (General) | 2.468965077068729 (General) | 'check price' (General)
+'P025' (General) | 'Paper Plus' (General) | 'Paper' (General) | 332 (General) | 2701.44 (General) | 78.64 (General) | 2.91104003790571 (General) | 'check price' (General)
+'P014' (General) | 'Writing Compact' (General) | 'Writing' (General) | 314 (General) | 2779.21 (General) | 22.29 (General) | 0.8020264751494129 (General) | 'check price' (General)
+'P036' (General) | 'Storage Office' (General) | 'Storage' (General) | 97 (General) | 6641.01 (General) | 21.73 (General) | 0.3272092648557975 (General) | 'check price' (General)
+
+=== weak-products.xlsx
+[Sheet]
+'Product Code' (General) | 'Product' (General) | 'Group' (General) | 'Sales' (General) | 'Profit' (General) | 'Margin' (General) | 'Advice' (General)
+'P036' (General) | 'Storage Office' (General) | 'Storage' (General) | 6641.01 (General) | 21.73 (General) | 0.3272092648557975 (General) | 'check price' (General)
+'P014' (General) | 'Writing Compact' (General) | 'Writing' (General) | 2779.21 (General) | 22.29 (General) | 0.8020264751494129 (General) | 'check price' (General)
+'P013' (General) | 'Paper Compact' (General) | 'Paper' (General) | 4700.35 (General) | 116.05 (General) | 2.468965077068729 (General) | 'check price' (General)
+'P045' (General) | 'Desk Travel' (General) | 'Desk' (General) | 9771.29 (General) | 268.55 (General) | 2.748357688698217 (General) | 'check price' (General)
+'P025' (General) | 'Paper Plus' (General) | 'Paper' (General) | 2701.44 (General) | 78.64 (General) | 2.91104003790571 (General) | 'check price' (General)
+'P047' (General) | 'Lighting Travel' (General) | 'Lighting' (General) | 4931.48 (General) | 259.12 (General) | 5.25440638510143 (General) | 'check price' (General)
+'P040' (General) | 'Furniture Home' (General) | 'Furniture' (General) | 15872.92 (General) | 906.22 (General) | 5.709220483691722 (General) | 'check price' (General)
+'P002' (General) | 'Writing Basic' (General) | 'Writing' (General) | 1853.14 (General) | 126.44 (General) | 6.823013911523145 (General) | 'check price' (General)
+'P009' (General) | 'Desk Classic' (General) | 'Desk' (General) | 3724.48 (General) | 291.16 (General) | 7.817467136351921 (General) | 'check price' (General)
+'P010' (General) | 'Furniture Classic' (General) | 'Furniture' (General) | 24107.25 (General) | 1990.61 (General) | 8.257308486036358 (General) | 'check price' (General)

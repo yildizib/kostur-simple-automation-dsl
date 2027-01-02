@@ -1,0 +1,64 @@
+Geciken ödemelerin haftalık takibi
+
+# Her pazartesi: kimin bize borcu var, ekipte kim ilgileniyor,
+# ve 15 günden fazla geciken her müşteriye bir e-posta.
+# Sen listeyi okuyup evet demeden hiçbir şey gönderilmez.
+Import   bakiye, gecikme, tr
+When     every Monday at 09:00
+Use      açık-faturalar.xlsx as input, gelen-ödemeler.csv as input, cariler.xlsx as input,
+         geciken-listesi.xlsx as output, temsilciye-göre.xlsx as output,
+         Send email
+
+Do
+  # 1. geriye ne kaldı: faturalardan gelen ödemeler düşülür
+  Open   gelen-ödemeler.csv
+  Total  Gelen by Fatura No as Gelen
+  Call it gelen toplamı
+
+  Open   açık-faturalar.xlsx
+  Match  with gelen toplamı by Fatura No
+  AcikBakiye
+    tutar   Tutar
+    gelen   Gelen
+    kalan   Açık Tutar
+
+  # 2. ne kadar gecikmiş, müşteri kim
+  Geciken
+    vade    Vade
+    gunde   today
+    gun     Gecikme Günü
+  Choose Derece
+    "ciddi"     when Gecikme Günü over 60
+    "gecikmiş"  when Gecikme Günü over 15
+    "yeni"      otherwise
+  Match  with cariler.xlsx by Cari Kodu
+  Call it geciken faturalar
+
+  # 3. ofis için liste
+  Only   Fatura No, Müşteri, Temsilci, Vade, Gecikme Günü, Derece, Açık Tutar
+  Sort   by Gecikme Günü, highest first
+  Save   as geciken-listesi.xlsx
+
+  # 4. her temsilci için bir satır
+  Open   geciken faturalar
+  Summarize by Temsilci
+    count                 as Fatura Sayısı
+    total Açık Tutar      as Açık Tutar
+    highest Gecikme Günü  as En Uzun Gecikme
+  Sort   by Açık Tutar, highest first
+  Save   as temsilciye-göre.xlsx
+
+  # 5. her müşteriye bir e-posta, geciken bütün faturaları içinde
+  Open   geciken faturalar
+  Keep   Derece is not yeni
+  Summarize by Müşteri, E-posta, Temsilci
+    count                 as Fatura Sayısı
+    total Açık Tutar      as Açık Tutar
+    highest Gecikme Günü  as En Uzun Gecikme
+  Send email  once per E-posta every 7 days
+    to        E-posta
+    subject   "Açık faturalarınız: {Açık Tutar} TL"
+    body      "Sayın {Müşteri}, {Fatura Sayısı} faturanız gecikti, en eskisi {En Uzun Gecikme} gün. Lütfen {Açık Tutar} TL ödeyin. İlgili kişi: {Temsilci}."
+    if empty  skip and tell me
+
+Ask me   before Send email

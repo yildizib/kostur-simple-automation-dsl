@@ -5,14 +5,14 @@ it uses the American format (`Import en-us`). `tr/` is the same set written whol
 a task may name its files, columns and messages in Turkish. The keywords, settings and commands stay English in both.
 The tables below describe the English set; the [Turkish set](#the-turkish-set) is listed at the end.
 
-Every folder comes with its own data and runs by itself. From the project root:
+Every folder comes with its own data and runs by itself; only the tasks of `company` build on each other. From the project root:
 
 ```
 .venv/bin/kostur explain samples/en/basics/debt-report.task
 .venv/bin/kostur try   samples/en/basics/debt-report.task
 ```
 
-`try` changes nothing. `run` writes files. Tasks with `Draft email` send nothing; they show the e-mails or write them to a file. `real-sending.task`, `weekly-collection.task` and `open-total.task`, which use `Send email`, really send, after your approval. So does `team-report.task`, but it asks only the first time, after a change and about a new address.
+`try` changes nothing. `run` writes files. Tasks with `Draft email` send nothing; they show the e-mails or write them to a file. `real-sending.task`, `weekly-collection.task`, `open-total.task`, `weekly-follow-up.task` and `6-month-report.task`, which use `Send email`, really send, after your approval. So does `team-report.task`, but it asks only the first time, after a change and about a new address.
 
 | Folder | Task | What it shows |
 |---|---|---|
@@ -42,9 +42,37 @@ Every folder comes with its own data and runs by itself. From the project root:
 | `library` | `very-late.task` | writing and using your own `Step` (`lib/collection.lib`) |
 | | `summary-list.task` | a library that uses another library (`lib/report.lib`) |
 | | `sales-shares.task` | the same `Step` twice; the columns and tables that it makes for itself stay inside it (`lib/share.lib`) |
+| `office` | `branch-report.task` | a monthly report of medium size: one file for each branch, two result files, and the share of each branch and of its best product group; the library uses one of its own steps in the other (`lib/share.lib`) |
+| | `order-proposal.task` | a proposal of what to order, of medium size: stock and rules in two files, an urgency, a total for each supplier; a library with a `yes/no` parameter (`lib/stock.lib`) |
+| | `weekly-follow-up.task` | a large task in five numbered parts: what is open after the payments, how late it is, a list, a line for each representative, one e-mail for each customer after approval; two libraries, one with a `date` parameter (`lib/balance.lib`, `lib/delay.lib`); the approval screen warns about an unknown customer and a missing address |
+| `company` | `1-sales.task` | the month end of a company, first task: the sales of six branches in one table, with price and cost from the list of products; writes the file that later tasks read (`lib/sales.lib`, `lib/share.lib`) |
+| | `2-payments.task` | payments in parts against 1,400 invoices, and the state of each invoice |
+| | `3-overdue.task` | reads what `2-payments.task` wrote: customers with overdue invoices and what to do next; a library that uses another one (`lib/closing.lib`, `lib/balance.lib`) |
+| | `4-products.task` | three files from one table: the profit of each product, the weak ones, and the part of each group |
+| | `5-targets.task` | representatives and branches against their targets, and the bonus; who sold nothing is in the list too (`lib/target.lib`) |
+| | `6-month-report.task` | puts the results of three earlier tasks side by side and sends each branch manager their own numbers after approval (needs settings) |
 | `privacy` | `masked-list.task` | taking personal data out with `Mask` and `Only`; `replacing old`, so that no copy is kept |
 | | `hide-phone.task` | hiding a pattern behind a step with a meaningful name (`lib/hide.lib`) |
 | `region` | `us-orders.task` | US number and date format, csv with commas (`Import en-us`) |
+
+## The data of a company
+
+`company/` holds the data of an invented company with six branches: three months of sales (one file for each branch in `sales/`, more than 7,000 rows in all), 1,400 invoices, their
+payments, customers, products, and the targets of the representatives. Like data from real work it has empty cells, words written in different ways, equal amounts and payments that fall a little short.
+Nobody in it exists, and every address ends in `example.com`. The script `make_company.py` writes it, always with the same contents:
+
+```
+.venv/bin/python samples/make_company.py
+```
+
+Its [six tasks](en/company/README.md) are the month end of the company, and run in the order of their numbers, because a task reads what an earlier one has written. A task that starts too early stops and names the file that is missing.
+The data ends on 31 December 2026 and the tasks look at `last month`, so their results in `tests/expected/` are those of 1 January 2027; later in that month the sales stay the same and the delays grow.
+
+Every row that the six tasks write, in both sets, is compared with a separate calculation, `tests/company_calculation.py`, which uses nothing of Koştur:
+
+```
+.venv/bin/pytest tests/test_epic_e13.py
+```
 
 ## Trying them all at once
 
@@ -53,7 +81,7 @@ Every folder comes with its own data and runs by itself. From the project root:
 ```
 
 All the samples are checked, tried and run in a temporary folder; the screen output and the written files are compared with those in `tests/expected/en/` and `tests/expected/tr/`.
-The date always counts as 31.12.2026, and no e-mail is sent. Every core verb and every ready library must appear in at least one sample.
+The date always counts as 31.12.2026, for the tasks of `company` as 01.01.2027, and no e-mail is sent. Of a written file with more than 200 rows the first 20 are kept, with the number of rows and the totals. Every core verb and every ready library must appear in at least one sample.
 
 If you changed something in the language on purpose, or added a new sample, renew the expected results and **read the difference**:
 
@@ -118,6 +146,15 @@ Step and field names of a library stay ASCII (K107), so the library steps there 
 | `kütüphane` | `çok-geciken.task` | `very-late.task` |
 | | `özet-liste.task` | `summary-list.task` |
 | | `satış-payları.task` | `sales-shares.task` |
+| `ofis` | `şube-raporu.task` | `branch-report.task` |
+| | `sipariş-önerisi.task` | `order-proposal.task` |
+| | `haftalik-takip.task` | `weekly-follow-up.task` |
+| `şirket` | `1-satışlar.task` | `1-sales.task` |
+| | `2-ödemeler.task` | `2-payments.task` |
+| | `3-gecikenler.task` | `3-overdue.task` |
+| | `4-ürünler.task` | `4-products.task` |
+| | `5-hedefler.task` | `5-targets.task` |
+| | `6-ay-raporu.task` | `6-month-report.task` |
 | `gizlilik` | `maskeli-liste.task` | `masked-list.task` |
 | | `telefon-gizle.task` | `hide-phone.task` |
 | `bölge` | `odenmemis-siparisler.task` | `us-orders.task` (Turkish format, `Import tr`) |

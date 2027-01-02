@@ -826,7 +826,8 @@ Steps defined with `Native send`, such as `Send email`. 13.4 is about `Draft`. T
 5. With `once per`: rows found in the history are skipped and reported together as B05. With `every n days` only if fewer than `n` days
    lie between the planned day of the last send and the planned day of this run (13.3). With `every time` steps 4 and 5 do not apply: every run sends again.
 
-The output schema is `S`, the result the remaining rows. One send per remaining row enters the queue.
+One send per remaining row enters the queue. The output schema is `S`; the result is the rows that are left after step 4, so **it also holds the rows of B05**: who got the e-mail of this step before still
+gets that of the next step, also after an interruption between the two. The rows left out by steps 2 and 3 are not in it.
 
 ### 13.3 History
 
@@ -1201,6 +1202,7 @@ With the `tr` format; 17.6 has the same for `en-us`.
 | weekly collection, `try` | row counts 7, 6, 5, 5, 5, 5, 5, 5, 5, 5, 3, 3, 2; two drafts: demir@example.com 12.500,50 TL, ayse@example.com 4.800 TL; B02 for M5; one B01 |
 | same task, `try` | no file in the folder is created or changed |
 | same task, `run` twice, approved | nothing sent the second time, B05 with 2 records |
+| two steps `Send email  once per` one after the other, `run` ended between them, then `run` again | the first step sends nothing (B05), the second sends to everyone |
 | again 7 days later | two sends |
 | the same task with `Draft email as drafts.xlsx`, `run` twice | the same two drafts both times; nothing asked the first time, the second time the file is asked about |
 | the same with `Draft email` and a `When` line | K318 |

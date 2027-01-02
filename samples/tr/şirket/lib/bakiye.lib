@@ -1,0 +1,11 @@
+Library bakiye
+
+# geriye ne kaldı; hiç ödemesi olmayan fatura bütünüyle açıktır, ödenmiş olan listeden çıkar
+Step     AcikBakiye
+  tutar  column
+  gelen  column
+  kalan  new column
+Do
+  Fill     gelen with 0
+  Add      kalan: tutar - gelen
+  Keep     kalan over 0

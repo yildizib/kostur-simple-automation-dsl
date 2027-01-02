@@ -33,6 +33,13 @@ class Day(date):
         return date(2026, 12, 31)
 
 
+class MonthEnd(date):
+    """The first day after the data of the company, so that last month is the December of its sales."""
+    @classmethod
+    def today(cls):
+        return date(2027, 1, 1)
+
+
 @pytest.fixture(autouse=True)
 def today(monkeypatch):
     monkeypatch.setattr(env, "date", Day)
@@ -45,6 +52,27 @@ def copy_sample(source, folder):
     shutil.copytree(source, folder, ignore=shutil.ignore_patterns("email.toml", ".kostur", *written))
 
 
+def earlier(path):
+    """The tasks that must have run before this one: in a folder with numbered tasks, those with a smaller number."""
+    number = re.match(r"\d+-", path.name)
+    return [p for p in sorted(path.parent.glob("*.task")) if number and p.name < path.name]
+
+
+WRITTEN_BEFORE = {}  # the files that the earlier tasks of a folder wrote; each of them runs only once in a test session
+
+
+def run_earlier(path, folder):
+    """Puts into the folder what the tasks before this one write; they run one after the other on each other's files."""
+    for task in earlier(path):
+        if task not in WRITTEN_BEFORE:
+            start = contents(folder)
+            assert cli.main(["run", str(folder / task.name)]) == 0
+            WRITTEN_BEFORE[task] = {name: data for name, data in contents(folder).items() if start.get(name) != data}
+        for name, data in WRITTEN_BEFORE[task].items():
+            (folder / name).parent.mkdir(parents=True, exist_ok=True)
+            (folder / name).write_bytes(data)
+
+
 def contents(folder):
     return {p.relative_to(folder): p.read_bytes() for p in folder.rglob("*") if p.is_file() and p.name != "lock"}
 
@@ -53,6 +81,12 @@ def contents(folder):
 def test_sample(path, tmp_path, capsys, monkeypatch):
     folder = tmp_path / "is"
     copy_sample(path.parent, folder)
+    if re.match(r"\d+-", path.name):
+        monkeypatch.setattr(env, "date", MonthEnd)
+    with monkeypatch.context() as patch:
+        patch.setattr(env.LocalEnvironment, "ask", lambda self, question: "y")
+        run_earlier(path, folder)
+    capsys.readouterr()
     before, result = contents(folder), []
     for command in ("check", "explain", "try"):
         assert cli.main([command, str(folder / path.name)]) == 0

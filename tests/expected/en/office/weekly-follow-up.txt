@@ -1,0 +1,211 @@
+=== check
+No errors.
+
+=== explain
+Weekly follow-up of late payments
+
+When: every Monday 09:00 (to set it up: kostur schedule)
+It may read: open-invoices.xlsx, received.csv, clients.xlsx
+It may write: late-list.xlsx, by-representative.xlsx
+An old file moves to the folder 'old': late-list.xlsx, by-representative.xlsx
+It may send with: Send email
+
+Steps:
+  - received.csv is opened.
+  - For each Invoice No, the total of 'Received' is written to the column 'Received'; only these columns remain.
+  - This table is named 'payments so far'.
+  - open-invoices.xlsx is opened.
+  - The information of the row with the same 'Invoice No' is added from payments so far.
+  - The step OpenBalance (balance.lib):
+      - Empty cells in the column 'Received' become 0.
+      - The column 'Open Amount' is added: Amount - Received.
+      - Only these rows remain: Open Amount is over 0.
+  - The step Late (delay.lib):
+      - Only these rows remain: Due Date is before today.
+      - The column 'Days Late' is added: today - Due Date.
+  - The column 'Degree' is chosen: Days Late is over 60 then "serious"; Days Late is over 15 then "late"; if none applies, "new".
+  - The information of the row with the same 'Customer Code' is added from clients.xlsx.
+  - This table is named 'late invoices'.
+  - Only these columns remain: Invoice No, Customer, Representative, Due Date, Days Late, Degree, Open Amount.
+  - Sorted by the column 'Days Late', largest first.
+  - The table is saved to the file late-list.xlsx.
+  - Back to the table 'late invoices'.
+  - For each Representative: 'Invoices' is the number of rows, 'Open Amount' is the total of 'Open Amount', 'Longest Delay' is the highest 'Days Late'; only these columns remain.
+  - Sorted by the column 'Open Amount', largest first.
+  - The table is saved to the file by-representative.xlsx.
+  - Back to the table 'late invoices'.
+  - Only these rows remain: Degree is not new.
+  - For each Customer, E-mail, Representative: 'Invoices' is the number of rows, 'Open Amount' is the total of 'Open Amount', 'Longest Delay' is the highest 'Days Late'; only these columns remain.
+  - One email is sent for every row (to: E-mail; subject: "Open invoices: {Open Amount} USD"; body: "Dear {Customer}, please pay {Open Amount} USD. Late invoices: {Invoices}, the oldest by {Longest Delay} days. Your contact: {Representative}."). For the same 'E-mail', at most once in 7 days. A row with an empty value in it is left out, and you are told.
+
+You are asked first: Send email
+
+=== try
+line  14  received.csv is opened.  → 19 rows
+line  15  For each Invoice No, the total of 'Received' is written to the column 'Received'; only these columns remain.  → 18 rows
+line  16  This table is named 'payments so far'.  → 18 rows
+line  18  open-invoices.xlsx is opened.  → 36 rows
+line  19  The information of the row with the same 'Invoice No' is added from payments so far.  → 36 rows
+line  20  The step OpenBalance (balance.lib):
+    line   9  Empty cells in the column 'Received' become 0.  → 36 rows
+    line  10  The column 'Open Amount' is added: Amount - Received.  → 36 rows
+    line  11  Only these rows remain: Open Amount is over 0.  → 25 rows
+line  26  The step Late (delay.lib):
+    line   9  Only these rows remain: Due Date is before today.  → 23 rows
+    line  10  The column 'Days Late' is added: today - Due Date.  → 23 rows
+line  30  The column 'Degree' is chosen: Days Late is over 60 then "serious"; Days Late is over 15 then "late"; if none applies, "new".  → 23 rows
+line  34  The information of the row with the same 'Customer Code' is added from clients.xlsx.  → 23 rows
+line  35  This table is named 'late invoices'.  → 23 rows
+line  38  Only these columns remain: Invoice No, Customer, Representative, Due Date, Days Late, Degree, Open Amount.  → 23 rows
+line  39  Sorted by the column 'Days Late', largest first.  → 23 rows
+line  40  The table is saved to the file late-list.xlsx.  → 23 rows
+line  43  Back to the table 'late invoices'.  → 23 rows
+line  44  For each Representative: 'Invoices' is the number of rows, 'Open Amount' is the total of 'Open Amount', 'Longest Delay' is the highest 'Days Late'; only these columns remain.  → 4 rows
+line  48  Sorted by the column 'Open Amount', largest first.  → 4 rows
+line  49  The table is saved to the file by-representative.xlsx.  → 4 rows
+line  52  Back to the table 'late invoices'.  → 23 rows
+line  53  Only these rows remain: Degree is not new.  → 20 rows
+line  54  For each Customer, E-mail, Representative: 'Invoices' is the number of rows, 'Open Amount' is the total of 'Open Amount', 'Longest Delay' is the highest 'Days Late'; only these columns remain.  → 10 rows
+line  58  One email is sent for every row (to: E-mail; subject: "Open invoices: {Open Amount} USD"; body: "Dear {Customer}, please pay {Open Amount} USD. Late invoices: {Invoices}, the oldest by {Longest Delay} days. Your contact: {Representative}."). For the same 'E-mail', at most once in 7 days. A row with an empty value in it is left out, and you are told.  → 8 rows
+
+If it had run:
+- 23 rows will be written to late-list.xlsx
+- 4 rows will be written to by-representative.xlsx
+- Send email: 8 records will be sent
+    to: juniper@example.com
+    subject: Open invoices: 17,947.50 USD
+    body: Dear Juniper Gym, please pay 17,947.50 USD. Late invoices: 3, the oldest by 95 days. Your contact: Morgan.
+
+    to: alder@example.com
+    subject: Open invoices: 6,132.94 USD
+    body: Dear Alder Bakery, please pay 6,132.94 USD. Late invoices: 3, the oldest by 84 days. Your contact: Morgan.
+
+    to: dune@example.com
+    subject: Open invoices: 4,356.85 USD
+    body: Dear Dune Travel, please pay 4,356.85 USD. Late invoices: 2, the oldest by 92 days. Your contact: Morgan.
+
+    to: hazel@example.com
+    subject: Open invoices: 5,111 USD
+    body: Dear Hazel Cafe, please pay 5,111 USD. Late invoices: 1, the oldest by 56 days. Your contact: Riley.
+
+    to: cedar@example.com
+    subject: Open invoices: 7,687 USD
+    body: Dear Cedar Clinic, please pay 7,687 USD. Late invoices: 2, the oldest by 40 days. Your contact: Quinn.
+
+    to: birch@example.com
+    subject: Open invoices: 5,669.62 USD
+    body: Dear Birch Hotel, please pay 5,669.62 USD. Late invoices: 1, the oldest by 81 days. Your contact: Riley.
+
+    to: iris@example.com
+    subject: Open invoices: 11,449.75 USD
+    body: Dear Iris Studio, please pay 11,449.75 USD. Late invoices: 3, the oldest by 67 days. Your contact: Quinn.
+
+    to: fern@example.com
+    subject: Open invoices: 617 USD
+    body: Dear Fern Garden, please pay 617 USD. Late invoices: 1, the oldest by 24 days. Your contact: Quinn.
+
+Notices:
+Line 19: No match in payments so far: 2026-404, 2026-405, 2026-407, 2026-408, 2026-409, 2026-410, 2026-411, 2026-414, 2026-415, 2026-416, 2026-417, 2026-418, 2026-421, 2026-423, 2026-427, 2026-431, 2026-435, 2026-436 [B02]
+Line 34: No match in clients.xlsx: C77 [B02]
+Line 58: 'E-mail' and 'Customer' and 'Representative' are empty, skipped (open-invoices.xlsx row 22) [B01]
+Line 58: 'E-mail' is empty, skipped (open-invoices.xlsx row 14, open-invoices.xlsx row 18, open-invoices.xlsx row 19) [B01]
+
+This was a rehearsal; nothing changed.
+
+=== run
+Line 19: No match in payments so far: 2026-404, 2026-405, 2026-407, 2026-408, 2026-409, 2026-410, 2026-411, 2026-414, 2026-415, 2026-416, 2026-417, 2026-418, 2026-421, 2026-423, 2026-427, 2026-431, 2026-435, 2026-436 [B02]
+Line 34: No match in clients.xlsx: C77 [B02]
+Line 58: 'E-mail' and 'Customer' and 'Representative' are empty, skipped (open-invoices.xlsx row 22) [B01]
+Line 58: 'E-mail' is empty, skipped (open-invoices.xlsx row 14, open-invoices.xlsx row 18, open-invoices.xlsx row 19) [B01]
+Send email: 8 records will be sent.
+
+Look at this first:
+- No match in payments so far: 2026-404, 2026-405, 2026-407, 2026-408, 2026-409, 2026-410, 2026-411, 2026-414, 2026-415, 2026-416, 2026-417, 2026-418, 2026-421, 2026-423, 2026-427, 2026-431, 2026-435, 2026-436
+- No match in clients.xlsx: C77
+- 'E-mail' is empty, skipped (open-invoices.xlsx row 14, open-invoices.xlsx row 18, open-invoices.xlsx row 19)
+- 'E-mail' and 'Customer' and 'Representative' are empty, skipped (open-invoices.xlsx row 22)
+- 8 of 8 addresses never got anything from this task before: juniper@example.com, alder@example.com, dune@example.com, hazel@example.com, cedar@example.com and 3 more
+
+Who is included:
+- Only these rows remain: Open Amount is over 0.
+- Only these rows remain: Due Date is before today.
+- Only these rows remain: Degree is not new.
+
+One of the 8, the most unusual: its 'Open Amount' is 17,947.50, the usual is 5,901.28:
+    to: juniper@example.com
+    subject: Open invoices: 17,947.50 USD
+    body: Dear Juniper Gym, please pay 17,947.50 USD. Late invoices: 3, the oldest by 95 days. Your contact: Morgan.
+
+
+Done:
+- late-list.xlsx written (23 rows)
+- by-representative.xlsx written (4 rows)
+- Send email: 8 records sent
+
+=== sent
+    to: juniper@example.com
+    subject: Open invoices: 17,947.50 USD
+    body: Dear Juniper Gym, please pay 17,947.50 USD. Late invoices: 3, the oldest by 95 days. Your contact: Morgan.
+
+    to: alder@example.com
+    subject: Open invoices: 6,132.94 USD
+    body: Dear Alder Bakery, please pay 6,132.94 USD. Late invoices: 3, the oldest by 84 days. Your contact: Morgan.
+
+    to: dune@example.com
+    subject: Open invoices: 4,356.85 USD
+    body: Dear Dune Travel, please pay 4,356.85 USD. Late invoices: 2, the oldest by 92 days. Your contact: Morgan.
+
+    to: hazel@example.com
+    subject: Open invoices: 5,111 USD
+    body: Dear Hazel Cafe, please pay 5,111 USD. Late invoices: 1, the oldest by 56 days. Your contact: Riley.
+
+    to: cedar@example.com
+    subject: Open invoices: 7,687 USD
+    body: Dear Cedar Clinic, please pay 7,687 USD. Late invoices: 2, the oldest by 40 days. Your contact: Quinn.
+
+    to: birch@example.com
+    subject: Open invoices: 5,669.62 USD
+    body: Dear Birch Hotel, please pay 5,669.62 USD. Late invoices: 1, the oldest by 81 days. Your contact: Riley.
+
+    to: iris@example.com
+    subject: Open invoices: 11,449.75 USD
+    body: Dear Iris Studio, please pay 11,449.75 USD. Late invoices: 3, the oldest by 67 days. Your contact: Quinn.
+
+    to: fern@example.com
+    subject: Open invoices: 617 USD
+    body: Dear Fern Garden, please pay 617 USD. Late invoices: 1, the oldest by 24 days. Your contact: Quinn.
+
+=== by-representative.xlsx
+[Sheet]
+'Representative' (General) | 'Invoices' (General) | 'Open Amount' (General) | 'Longest Delay' (General)
+'Morgan' (General) | 9 (General) | 33783.79 (General) | 95 (General)
+'Riley' (General) | 6 (General) | 25935.87 (General) | 81 (General)
+'Quinn' (General) | 7 (General) | 24291.25 (General) | 67 (General)
+None (General) | 1 (General) | 6605.5 (General) | 41 (General)
+
+=== late-list.xlsx
+[Sheet]
+'Invoice No' (General) | 'Customer' (General) | 'Representative' (General) | 'Due Date' (General) | 'Days Late' (General) | 'Degree' (General) | 'Open Amount' (General)
+'2026-405' (General) | 'Juniper Gym' (General) | 'Morgan' (General) | datetime.datetime(2026, 9, 27, 0, 0) (DD.MM.YYYY) | 95 (General) | 'serious' (General) | 6699 (General)
+'2026-409' (General) | 'Juniper Gym' (General) | 'Morgan' (General) | datetime.datetime(2026, 9, 27, 0, 0) (DD.MM.YYYY) | 95 (General) | 'serious' (General) | 3574.5 (General)
+'2026-412' (General) | 'Dune Travel' (General) | 'Morgan' (General) | datetime.datetime(2026, 9, 30, 0, 0) (DD.MM.YYYY) | 92 (General) | 'serious' (General) | 2559.95 (General)
+'2026-426' (General) | 'Alder Bakery' (General) | 'Morgan' (General) | datetime.datetime(2026, 10, 8, 0, 0) (DD.MM.YYYY) | 84 (General) | 'serious' (General) | 3532.45 (General)
+'2026-422' (General) | 'Birch Hotel' (General) | 'Riley' (General) | datetime.datetime(2026, 10, 11, 0, 0) (DD.MM.YYYY) | 81 (General) | 'serious' (General) | 5669.62 (General)
+'2026-429' (General) | 'Alder Bakery' (General) | 'Morgan' (General) | datetime.datetime(2026, 10, 14, 0, 0) (DD.MM.YYYY) | 78 (General) | 'serious' (General) | 814.37 (General)
+'2026-423' (General) | 'Iris Studio' (General) | 'Quinn' (General) | datetime.datetime(2026, 10, 25, 0, 0) (DD.MM.YYYY) | 67 (General) | 'serious' (General) | 7004.5 (General)
+'2026-411' (General) | 'Hazel Cafe' (General) | 'Riley' (General) | datetime.datetime(2026, 11, 5, 0, 0) (DD.MM.YYYY) | 56 (General) | 'late' (General) | 5111 (General)
+'2026-408' (General) | 'Dune Travel' (General) | 'Morgan' (General) | datetime.datetime(2026, 11, 6, 0, 0) (DD.MM.YYYY) | 55 (General) | 'late' (General) | 1796.9 (General)
+'2026-428' (General) | 'Iris Studio' (General) | 'Quinn' (General) | datetime.datetime(2026, 11, 9, 0, 0) (DD.MM.YYYY) | 52 (General) | 'late' (General) | 3360.75 (General)
+'2026-417' (General) | 'Elm Print' (General) | 'Riley' (General) | datetime.datetime(2026, 11, 19, 0, 0) (DD.MM.YYYY) | 42 (General) | 'late' (General) | 1264 (General)
+'2026-421' (General) | None (General) | None (General) | datetime.datetime(2026, 11, 20, 0, 0) (DD.MM.YYYY) | 41 (General) | 'late' (General) | 6605.5 (General)
+'2026-414' (General) | 'Cedar Clinic' (General) | 'Quinn' (General) | datetime.datetime(2026, 11, 21, 0, 0) (DD.MM.YYYY) | 40 (General) | 'late' (General) | 7109 (General)
+'2026-416' (General) | 'Juniper Gym' (General) | 'Morgan' (General) | datetime.datetime(2026, 11, 22, 0, 0) (DD.MM.YYYY) | 39 (General) | 'late' (General) | 7674 (General)
+'2026-436' (General) | 'Cedar Clinic' (General) | 'Quinn' (General) | datetime.datetime(2026, 11, 25, 0, 0) (DD.MM.YYYY) | 36 (General) | 'late' (General) | 578 (General)
+'2026-406' (General) | 'Alder Bakery' (General) | 'Morgan' (General) | datetime.datetime(2026, 11, 30, 0, 0) (DD.MM.YYYY) | 31 (General) | 'late' (General) | 1786.12 (General)
+'2026-413' (General) | 'Elm Print' (General) | 'Riley' (General) | datetime.datetime(2026, 12, 6, 0, 0) (DD.MM.YYYY) | 25 (General) | 'late' (General) | 1049.25 (General)
+'2026-431' (General) | 'Fern Garden' (General) | 'Quinn' (General) | datetime.datetime(2026, 12, 7, 0, 0) (DD.MM.YYYY) | 24 (General) | 'late' (General) | 617 (General)
+'2026-427' (General) | 'Iris Studio' (General) | 'Quinn' (General) | datetime.datetime(2026, 12, 8, 0, 0) (DD.MM.YYYY) | 23 (General) | 'late' (General) | 1084.5 (General)
+'2026-418' (General) | 'Elm Print' (General) | 'Riley' (General) | datetime.datetime(2026, 12, 11, 0, 0) (DD.MM.YYYY) | 20 (General) | 'late' (General) | 7501.5 (General)
+'2026-435' (General) | 'Fern Garden' (General) | 'Quinn' (General) | datetime.datetime(2026, 12, 23, 0, 0) (DD.MM.YYYY) | 8 (General) | 'new' (General) | 4537.5 (General)
+'2026-415' (General) | 'Birch Hotel' (General) | 'Riley' (General) | datetime.datetime(2026, 12, 26, 0, 0) (DD.MM.YYYY) | 5 (General) | 'new' (General) | 5340.5 (General)
+'2026-410' (General) | 'Grove School' (General) | 'Morgan' (General) | datetime.datetime(2026, 12, 28, 0, 0) (DD.MM.YYYY) | 3 (General) | 'new' (General) | 5346.5 (General)

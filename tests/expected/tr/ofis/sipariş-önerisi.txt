@@ -1,0 +1,74 @@
+=== check
+No errors.
+
+=== explain
+Bu hafta ne sipariş edilmeli, tedarikçiye göre
+
+When: every Thursday 10:00 (to set it up: kostur schedule)
+It may read: depo.csv, sipariş-kuralları.xlsx
+It may write: sipariş-önerisi.xlsx, tedarikçi-özeti.csv
+An old file moves to the folder 'old': sipariş-önerisi.xlsx, tedarikçi-özeti.csv
+
+Steps:
+  - depo.csv is opened.
+  - Empty cells in the column 'Stok' become 0.
+  - The information of the row with the same 'Ürün Kodu' is added from sipariş-kuralları.xlsx.
+  - The step Eksik (stok.lib):
+      - Only these rows remain: Satılıyor is evet.
+      - Only these rows remain: Stok is under the column 'En Az'.
+      - The column 'Sipariş Adedi' is added: Hedef - Stok.
+  - The column 'Aciliyet' is chosen: Stok is 0 then "bugün"; Stok is under 10 then "bu hafta"; if none applies, "bekleyebilir".
+  - The column 'Maliyet' is added: Sipariş Adedi * Alış Fiyatı.
+  - This table is named 'öneri'.
+  - Only these columns remain: Tedarikçi, Ürün Kodu, Ürün, Stok, Sipariş Adedi, Maliyet, Aciliyet.
+  - Sorted by the column 'Tedarikçi', smallest first.
+  - The table is saved to the file sipariş-önerisi.xlsx.
+  - Back to the table 'öneri'.
+  - For each Tedarikçi: 'Ürün Sayısı' is the number of rows, 'Sipariş Tutarı' is the total of 'Maliyet'; only these columns remain.
+  - Sorted by the column 'Sipariş Tutarı', largest first.
+  - The table is saved to the file tedarikçi-özeti.csv.
+
+=== try
+line  10  depo.csv is opened.  → 8 rows
+line  12  Empty cells in the column 'Stok' become 0.  → 8 rows
+line  13  The information of the row with the same 'Ürün Kodu' is added from sipariş-kuralları.xlsx.  → 8 rows
+line  16  The step Eksik (stok.lib):
+    line  12  Only these rows remain: Satılıyor is evet.  → 7 rows
+    line  13  Only these rows remain: Stok is under the column 'En Az'.  → 4 rows
+    line  14  The column 'Sipariş Adedi' is added: Hedef - Stok.  → 4 rows
+line  23  The column 'Aciliyet' is chosen: Stok is 0 then "bugün"; Stok is under 10 then "bu hafta"; if none applies, "bekleyebilir".  → 4 rows
+line  27  The column 'Maliyet' is added: Sipariş Adedi * Alış Fiyatı.  → 4 rows
+line  28  This table is named 'öneri'.  → 4 rows
+line  30  Only these columns remain: Tedarikçi, Ürün Kodu, Ürün, Stok, Sipariş Adedi, Maliyet, Aciliyet.  → 4 rows
+line  31  Sorted by the column 'Tedarikçi', smallest first.  → 4 rows
+line  32  The table is saved to the file sipariş-önerisi.xlsx.  → 4 rows
+line  34  Back to the table 'öneri'.  → 4 rows
+line  35  For each Tedarikçi: 'Ürün Sayısı' is the number of rows, 'Sipariş Tutarı' is the total of 'Maliyet'; only these columns remain.  → 3 rows
+line  38  Sorted by the column 'Sipariş Tutarı', largest first.  → 3 rows
+line  39  The table is saved to the file tedarikçi-özeti.csv.  → 3 rows
+
+If it had run:
+- 4 rows will be written to sipariş-önerisi.xlsx
+- 3 rows will be written to tedarikçi-özeti.csv
+
+This was a rehearsal; nothing changed.
+
+=== run
+
+Done:
+- sipariş-önerisi.xlsx written (4 rows)
+- tedarikçi-özeti.csv written (3 rows)
+
+=== sipariş-önerisi.xlsx
+[Sheet]
+'Tedarikçi' (General) | 'Ürün Kodu' (General) | 'Ürün' (General) | 'Stok' (General) | 'Sipariş Adedi' (General) | 'Maliyet' (General) | 'Aciliyet' (General)
+'Çınar Kâğıt' (General) | 'P02' (General) | 'Yazıcı kâğıdı' (General) | 35 (General) | 165 (General) | 618.75 (General) | 'bekleyebilir' (General)
+'Göl Ofis' (General) | 'P06' (General) | 'Ofis koltuğu' (General) | 0 (General) | 6 (General) | 680.4 (General) | 'bugün' (General)
+'Liman Kırtasiye' (General) | 'P03' (General) | 'Tükenmez kalem' (General) | 0 (General) | 600 (General) | 432 (General) | 'bugün' (General)
+'Liman Kırtasiye' (General) | 'P04' (General) | 'Keçeli kalem seti' (General) | 8 (General) | 52 (General) | 277.68 (General) | 'bu hafta' (General)
+
+=== tedarikçi-özeti.csv
+Tedarikçi;Ürün Sayısı;Sipariş Tutarı
+Liman Kırtasiye;2;709,68
+Göl Ofis;1;680,4
+Çınar Kâğıt;1;618,75

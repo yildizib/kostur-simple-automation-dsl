@@ -1,0 +1,254 @@
+=== check
+No errors.
+
+=== explain
+Month end 3: customers with overdue invoices
+
+When: day 1 of every month 06:20 (to set it up: kostur schedule)
+It may read: invoice-state.csv, customers.xlsx
+It may write: overdue-customers.xlsx, overdue-by-branch.csv
+An old file moves to the folder 'old': overdue-customers.xlsx, overdue-by-branch.csv
+
+Steps:
+  - invoice-state.csv is opened.
+  - Only these rows remain: State is any of not paid, partly paid.
+  - The step Overdue (closing.lib):
+      - The step OpenBalance (balance.lib):
+          - Empty cells in the column 'Received' become 0.
+          - The column 'Open Amount' is added: Amount - Received.
+          - Only these rows remain: Open Amount is over 0.
+      - Only these rows remain: Due Date is before today.
+      - The column 'Days Late' is added: today - Due Date.
+  - The information of the row with the same 'Customer Code' is added from customers.xlsx.
+  - This table is named 'overdue invoices'.
+  - For each Customer Code, Customer, Branch: 'Invoices' is the number of rows, 'Open Amount' is the total of 'Open Amount', 'Longest Delay' is the highest 'Days Late'; only these columns remain.
+  - The step PartOfGroup (share.lib):
+      - This table is named 'rows'.
+      - For each Branch, the total of 'Open Amount' is written to the column 'sum'; only these columns remain.
+      - This table is named 'totals'.
+      - Back to the table 'rows'.
+      - The information of the row with the same 'Branch' is added from totals.
+      - The column 'Share of Branch' is added: (Open Amount / sum) * 100.
+  - The column 'Next Step' is chosen: Longest Delay is over 90 and Open Amount is over 5000 then "lawyer"; Longest Delay is over 45 then "phone call"; if none applies, "e-mail".
+  - Sorted by the column 'Open Amount', largest first.
+  - The table is saved to the file overdue-customers.xlsx.
+  - Back to the table 'overdue invoices'.
+  - These rows are removed: Branch is empty.
+  - For each Branch: 'Overdue Invoices' is the number of rows, 'Overdue' is the total of 'Open Amount'; only these columns remain.
+  - Sorted by the column 'Branch', smallest first.
+  - The table is saved to the file overdue-by-branch.csv.
+
+=== try
+line  12  invoice-state.csv is opened.  → 1400 rows
+line  13  Only these rows remain: State is any of not paid, partly paid.  → 452 rows
+line  14  The step Overdue (closing.lib):
+    line  14  The step OpenBalance (balance.lib):
+        line   9  Empty cells in the column 'Received' become 0.  → 452 rows
+        line  10  The column 'Open Amount' is added: Amount - Received.  → 452 rows
+        line  11  Only these rows remain: Open Amount is over 0.  → 452 rows
+    line  18  Only these rows remain: Due Date is before today.  → 266 rows
+    line  19  The column 'Days Late' is added: today - Due Date.  → 266 rows
+line  21  The information of the row with the same 'Customer Code' is added from customers.xlsx.  → 266 rows
+line  22  This table is named 'overdue invoices'.  → 266 rows
+line  25  For each Customer Code, Customer, Branch: 'Invoices' is the number of rows, 'Open Amount' is the total of 'Open Amount', 'Longest Delay' is the highest 'Days Late'; only these columns remain.  → 161 rows
+line  29  The step PartOfGroup (share.lib):
+    line  20  This table is named 'rows'.  → 161 rows
+    line  21  For each Branch, the total of 'Open Amount' is written to the column 'sum'; only these columns remain.  → 6 rows
+    line  22  This table is named 'totals'.  → 6 rows
+    line  23  Back to the table 'rows'.  → 161 rows
+    line  24  The information of the row with the same 'Branch' is added from totals.  → 161 rows
+    line  25  The column 'Share of Branch' is added: (Open Amount / sum) * 100.  → 161 rows
+line  33  The column 'Next Step' is chosen: Longest Delay is over 90 and Open Amount is over 5000 then "lawyer"; Longest Delay is over 45 then "phone call"; if none applies, "e-mail".  → 161 rows
+line  37  Sorted by the column 'Open Amount', largest first.  → 161 rows
+line  38  The table is saved to the file overdue-customers.xlsx.  → 161 rows
+line  41  Back to the table 'overdue invoices'.  → 266 rows
+line  42  These rows are removed: Branch is empty.  → 266 rows
+line  43  For each Branch: 'Overdue Invoices' is the number of rows, 'Overdue' is the total of 'Open Amount'; only these columns remain.  → 6 rows
+line  46  Sorted by the column 'Branch', smallest first.  → 6 rows
+line  47  The table is saved to the file overdue-by-branch.csv.  → 6 rows
+
+If it had run:
+- 161 rows will be written to overdue-customers.xlsx
+- 6 rows will be written to overdue-by-branch.csv
+
+This was a rehearsal; nothing changed.
+
+=== run
+
+Done:
+- overdue-customers.xlsx written (161 rows)
+- overdue-by-branch.csv written (6 rows)
+
+=== overdue-by-branch.csv
+Branch,Overdue Invoices,Overdue
+austin,54,94197.43
+boston,51,78990.98
+chicago,31,48339.91
+denver,41,68742.14
+portland,45,83021.48
+seattle,44,71817.54
+
+=== overdue-customers.xlsx
+[Sheet]
+'Customer Code' (General) | 'Customer' (General) | 'Branch' (General) | 'Invoices' (General) | 'Open Amount' (General) | 'Longest Delay' (General) | 'Share of Branch' (General) | 'Next Step' (General)
+'C0074' (General) | 'Olive Cafe North' (General) | 'portland' (General) | 4 (General) | 11839.84 (General) | 94 (General) | 14.2611767460662 (General) | 'lawyer' (General)
+'C0085' (General) | 'Juniper Studio North' (General) | 'austin' (General) | 3 (General) | 9051.16 (General) | 106 (General) | 9.608712254676163 (General) | 'lawyer' (General)
+'C0130' (General) | 'Juniper Bakery South' (General) | 'austin' (General) | 7 (General) | 7983.74 (General) | 114 (General) | 8.475539088486808 (General) | 'lawyer' (General)
+'C0232' (General) | 'Ginger Print South' (General) | 'seattle' (General) | 3 (General) | 7720.07 (General) | 61 (General) | 10.74956062265569 (General) | 'phone call' (General)
+'C0115' (General) | 'Juniper Print North' (General) | 'austin' (General) | 5 (General) | 7334.76 (General) | 103 (General) | 7.786581863220684 (General) | 'lawyer' (General)
+'C0020' (General) | 'Elm Hotel North' (General) | 'seattle' (General) | 2 (General) | 7280.73 (General) | 40 (General) | 10.13781591516501 (General) | 'e-mail' (General)
+'C0056' (General) | 'Lilac School North' (General) | 'portland' (General) | 3 (General) | 7128.94 (General) | 99 (General) | 8.58686209882069 (General) | 'lawyer' (General)
+'C0096' (General) | 'Fern Garden North' (General) | 'chicago' (General) | 2 (General) | 7078.4 (General) | 76 (General) | 14.64297306304459 (General) | 'phone call' (General)
+'C0206' (General) | 'Lilac Studio South' (General) | 'denver' (General) | 3 (General) | 6862.56 (General) | 89 (General) | 9.983046789058356 (General) | 'phone call' (General)
+'C0168' (General) | 'Cedar School South' (General) | 'boston' (General) | 2 (General) | 6773.52 (General) | 91 (General) | 8.575055025269974 (General) | 'lawyer' (General)
+'C0155' (General) | 'Elm Clinic South' (General) | 'portland' (General) | 2 (General) | 6547.95 (General) | 126 (General) | 7.887055253652428 (General) | 'lawyer' (General)
+'C0011' (General) | 'Lilac Bakery North' (General) | 'boston' (General) | 2 (General) | 6539.34 (General) | 93 (General) | 8.278590796063044 (General) | 'lawyer' (General)
+'C0226' (General) | 'Alder Print South' (General) | 'denver' (General) | 2 (General) | 6314.56 (General) | 112 (General) | 9.185864740317948 (General) | 'lawyer' (General)
+'C0164' (General) | 'Olive Clinic South' (General) | 'portland' (General) | 3 (General) | 6229.69 (General) | 106 (General) | 7.503708678766025 (General) | 'lawyer' (General)
+'C0228' (General) | 'Cedar Print South' (General) | 'denver' (General) | 2 (General) | 5907.84 (General) | 62 (General) | 8.594204370128717 (General) | 'phone call' (General)
+'C0189' (General) | 'Iris Cafe South' (General) | 'austin' (General) | 2 (General) | 5812.89 (General) | 86 (General) | 6.170964536930573 (General) | 'phone call' (General)
+'C0116' (General) | 'Lilac Print North' (General) | 'seattle' (General) | 2 (General) | 5603.88 (General) | 74 (General) | 7.802940618684516 (General) | 'phone call' (General)
+'C0021' (General) | 'Fern Hotel North' (General) | 'portland' (General) | 2 (General) | 5518.84 (General) | 43 (General) | 6.647484482329151 (General) | 'e-mail' (General)
+'C0187' (General) | 'Ginger Cafe South' (General) | 'seattle' (General) | 3 (General) | 5434.55 (General) | 76 (General) | 7.567162562237582 (General) | 'phone call' (General)
+'C0119' (General) | 'Olive Print North' (General) | 'austin' (General) | 4 (General) | 5415.74 (General) | 91 (General) | 5.749350061885977 (General) | 'lawyer' (General)
+'C0193' (General) | 'Nettle Cafe South' (General) | 'austin' (General) | 2 (General) | 5064.69 (General) | 16 (General) | 5.376675350909255 (General) | 'e-mail' (General)
+'C0177' (General) | 'Maple School South' (General) | 'portland' (General) | 3 (General) | 5011.82 (General) | 85 (General) | 6.036775061104668 (General) | 'phone call' (General)
+'C0087' (General) | 'Maple Studio North' (General) | 'denver' (General) | 2 (General) | 4824.92 (General) | 85 (General) | 7.018867902570388 (General) | 'phone call' (General)
+'C0167' (General) | 'Birch School South' (General) | 'denver' (General) | 4 (General) | 4755.96 (General) | 81 (General) | 6.918550979064661 (General) | 'phone call' (General)
+'C0151' (General) | 'Alder Clinic South' (General) | 'seattle' (General) | 3 (General) | 4669.08 (General) | 94 (General) | 6.501308733214755 (General) | 'phone call' (General)
+'C0033' (General) | 'Cedar Clinic North' (General) | 'austin' (General) | 1 (General) | 4620.7 (General) | 9 (General) | 4.905335527731489 (General) | 'e-mail' (General)
+'C0149' (General) | 'Olive Hotel South' (General) | 'chicago' (General) | 1 (General) | 4600.09 (General) | 18 (General) | 9.516132735869801 (General) | 'e-mail' (General)
+'C0095' (General) | 'Elm Garden North' (General) | 'austin' (General) | 1 (General) | 4581.9 (General) | 6 (General) | 4.864145444307769 (General) | 'e-mail' (General)
+'C0221' (General) | 'Lilac Garden South' (General) | 'boston' (General) | 2 (General) | 4575.41 (General) | 61 (General) | 5.792319578767095 (General) | 'phone call' (General)
+'C0015' (General) | 'Poppy Bakery North' (General) | 'austin' (General) | 3 (General) | 4492.66 (General) | 61 (General) | 4.769408252433214 (General) | 'phone call' (General)
+'C0026' (General) | 'Lilac Hotel North' (General) | 'seattle' (General) | 2 (General) | 4453.02 (General) | 104 (General) | 6.200463006669401 (General) | 'phone call' (General)
+'C0136' (General) | 'Alder Hotel South' (General) | 'chicago' (General) | 1 (General) | 4450.1 (General) | 66 (General) | 9.205850817678394 (General) | 'phone call' (General)
+'C0108' (General) | 'Cedar Print North' (General) | 'seattle' (General) | 1 (General) | 4425.62 (General) | 48 (General) | 6.162310766979766 (General) | 'phone call' (General)
+'C0144' (General) | 'Iris Hotel South' (General) | 'chicago' (General) | 1 (General) | 4127.25 (General) | 96 (General) | 8.537976177448407 (General) | 'phone call' (General)
+'C0139' (General) | 'Daisy Hotel South' (General) | 'boston' (General) | 1 (General) | 4099.79 (General) | 24 (General) | 5.190200197541542 (General) | 'e-mail' (General)
+'C0154' (General) | 'Daisy Clinic South' (General) | 'denver' (General) | 2 (General) | 4071.77 (General) | 98 (General) | 5.923251734671047 (General) | 'phone call' (General)
+'C0114' (General) | 'Iris Print North' (General) | 'boston' (General) | 1 (General) | 4035.01 (General) | 109 (General) | 5.108190833940786 (General) | 'phone call' (General)
+'C0153' (General) | 'Cedar Clinic South' (General) | 'portland' (General) | 1 (General) | 4021.69 (General) | 33 (General) | 4.844155994328215 (General) | 'e-mail' (General)
+'C0069' (General) | 'Iris Cafe North' (General) | 'denver' (General) | 3 (General) | 4013.12 (General) | 109 (General) | 5.837932889491075 (General) | 'phone call' (General)
+'C0100' (General) | 'Juniper Garden North' (General) | 'seattle' (General) | 2 (General) | 3981.63 (General) | 48 (General) | 5.544091318081906 (General) | 'phone call' (General)
+'C0101' (General) | 'Lilac Garden North' (General) | 'boston' (General) | 1 (General) | 3976.23 (General) | 25 (General) | 5.033777274316638 (General) | 'e-mail' (General)
+'C0012' (General) | 'Maple Bakery North' (General) | 'portland' (General) | 3 (General) | 3956.58 (General) | 119 (General) | 4.765730507333765 (General) | 'phone call' (General)
+'C0048' (General) | 'Cedar School North' (General) | 'austin' (General) | 2 (General) | 3950.65 (General) | 96 (General) | 4.194010388606143 (General) | 'phone call' (General)
+'C0102' (General) | 'Maple Garden North' (General) | 'portland' (General) | 1 (General) | 3948.78 (General) | 129 (General) | 4.756335348394175 (General) | 'phone call' (General)
+'C0032' (General) | 'Birch Clinic North' (General) | 'denver' (General) | 1 (General) | 3888.91 (General) | 64 (General) | 5.657243140815808 (General) | 'phone call' (General)
+'C0043' (General) | 'Nettle Clinic North' (General) | 'boston' (General) | 1 (General) | 3877.64 (General) | 46 (General) | 4.908965555307708 (General) | 'phone call' (General)
+'C0138' (General) | 'Cedar Hotel South' (General) | 'seattle' (General) | 1 (General) | 3833.9 (General) | 77 (General) | 5.338389479784465 (General) | 'phone call' (General)
+'C0029' (General) | 'Olive Hotel North' (General) | 'boston' (General) | 1 (General) | 3804.9 (General) | 109 (General) | 4.816879091764655 (General) | 'phone call' (General)
+'C0201' (General) | 'Fern Studio South' (General) | 'boston' (General) | 1 (General) | 3799.2 (General) | 9 (General) | 4.809663077986879 (General) | 'e-mail' (General)
+'C0173' (General) | 'Hazel School South' (General) | 'austin' (General) | 1 (General) | 3723.17 (General) | 33 (General) | 3.952517600533263 (General) | 'e-mail' (General)
+'C0236' (General) | 'Lilac Print South' (General) | 'seattle' (General) | 2 (General) | 3690.49 (General) | 70 (General) | 5.138702885116922 (General) | 'phone call' (General)
+'C0009' (General) | 'Iris Bakery North' (General) | 'portland' (General) | 2 (General) | 3683.5 (General) | 81 (General) | 4.436803583843603 (General) | 'phone call' (General)
+'C0040' (General) | 'Juniper Clinic North' (General) | 'chicago' (General) | 1 (General) | 3678.48 (General) | 8 (General) | 7.609612843714438 (General) | 'e-mail' (General)
+'C0220' (General) | 'Juniper Garden South' (General) | 'boston' (General) | 4 (General) | 3575.86 (General) | 86 (General) | 4.526921934631018 (General) | 'phone call' (General)
+'C0049' (General) | 'Daisy School North' (General) | 'denver' (General) | 2 (General) | 3544.39 (General) | 62 (General) | 5.156065842582148 (General) | 'phone call' (General)
+'C0174' (General) | 'Iris School South' (General) | 'chicago' (General) | 3 (General) | 3373.71 (General) | 59 (General) | 6.979140010810942 (General) | 'phone call' (General)
+'C0238' (General) | 'Nettle Print South' (General) | 'denver' (General) | 3 (General) | 3347.64 (General) | 137 (General) | 4.869851302272521 (General) | 'phone call' (General)
+'C0001' (General) | 'Alder Bakery North' (General) | 'portland' (General) | 1 (General) | 3335.94 (General) | 41 (General) | 4.01816493755592 (General) | 'e-mail' (General)
+'C0131' (General) | 'Lilac Bakery South' (General) | 'portland' (General) | 2 (General) | 3183.97 (General) | 24 (General) | 3.835115924216239 (General) | 'e-mail' (General)
+'C0218' (General) | 'Hazel Garden South' (General) | 'austin' (General) | 2 (General) | 3146.82 (General) | 115 (General) | 3.340664389676024 (General) | 'phone call' (General)
+'C0171' (General) | 'Fern School South' (General) | 'denver' (General) | 2 (General) | 3060.16 (General) | 137 (General) | 4.451650763272718 (General) | 'phone call' (General)
+'C0017' (General) | 'Birch Hotel North' (General) | 'austin' (General) | 1 (General) | 3034.82 (General) | 58 (General) | 3.221765179793122 (General) | 'phone call' (General)
+'C0019' (General) | 'Daisy Hotel North' (General) | 'boston' (General) | 2 (General) | 2994.58 (General) | 112 (General) | 3.791040445377434 (General) | 'phone call' (General)
+'C0002' (General) | 'Birch Bakery North' (General) | 'austin' (General) | 1 (General) | 2913.82 (General) | 109 (General) | 3.093311569116058 (General) | 'phone call' (General)
+'C0058' (General) | 'Nettle School North' (General) | 'denver' (General) | 1 (General) | 2899.74 (General) | 80 (General) | 4.218285901486337 (General) | 'phone call' (General)
+'C0031' (General) | 'Alder Clinic North' (General) | 'denver' (General) | 2 (General) | 2756.17 (General) | 117 (General) | 4.009432932986956 (General) | 'phone call' (General)
+'C0121' (General) | 'Alder Bakery South' (General) | 'portland' (General) | 4 (General) | 2715.69 (General) | 71 (General) | 3.271069125725053 (General) | 'phone call' (General)
+'C0052' (General) | 'Ginger School North' (General) | 'boston' (General) | 2 (General) | 2711.53 (General) | 77 (General) | 3.432708392781049 (General) | 'phone call' (General)
+'C0097' (General) | 'Ginger Garden North' (General) | 'boston' (General) | 2 (General) | 2678.3 (General) | 112 (General) | 3.390640298423947 (General) | 'phone call' (General)
+'C0128' (General) | 'Hazel Bakery South' (General) | 'austin' (General) | 2 (General) | 2633.66 (General) | 28 (General) | 2.795893688394683 (General) | 'e-mail' (General)
+'C0133' (General) | 'Nettle Bakery South' (General) | 'chicago' (General) | 2 (General) | 2603.85 (General) | 101 (General) | 5.386542920746026 (General) | 'phone call' (General)
+'C0225' (General) | 'Poppy Garden South' (General) | 'chicago' (General) | 3 (General) | 2564.73 (General) | 41 (General) | 5.305616001353747 (General) | 'e-mail' (General)
+'C0195' (General) | 'Poppy Cafe South' (General) | 'austin' (General) | 2 (General) | 2537.03 (General) | 106 (General) | 2.693311271868033 (General) | 'phone call' (General)
+'C0003' (General) | 'Cedar Bakery North' (General) | 'denver' (General) | 1 (General) | 2397.68 (General) | 106 (General) | 3.487933311357488 (General) | 'phone call' (General)
+'C0081' (General) | 'Fern Studio North' (General) | 'boston' (General) | 3 (General) | 2381.6 (General) | 73 (General) | 3.015027791780783 (General) | 'phone call' (General)
+'C0122' (General) | 'Birch Bakery South' (General) | 'austin' (General) | 1 (General) | 2377.17 (General) | 17 (General) | 2.523603881761955 (General) | 'e-mail' (General)
+'C0061' (General) | 'Alder Cafe North' (General) | 'boston' (General) | 1 (General) | 2280.28 (General) | 43 (General) | 2.886759981962498 (General) | 'e-mail' (General)
+'C0184' (General) | 'Daisy Cafe South' (General) | 'boston' (General) | 1 (General) | 2232.83 (General) | 5 (General) | 2.826689832180839 (General) | 'e-mail' (General)
+'C0141' (General) | 'Fern Hotel South' (General) | 'austin' (General) | 2 (General) | 2228.13 (General) | 52 (General) | 2.365383004610635 (General) | 'phone call' (General)
+'C0127' (General) | 'Ginger Bakery South' (General) | 'austin' (General) | 1 (General) | 2164.55 (General) | 121 (General) | 2.297886471000323 (General) | 'phone call' (General)
+'C0134' (General) | 'Olive Bakery South' (General) | 'boston' (General) | 2 (General) | 2129.3 (General) | 60 (General) | 2.695624234564503 (General) | 'phone call' (General)
+'C0210' (General) | 'Poppy Studio South' (General) | 'boston' (General) | 1 (General) | 2056.23 (General) | 20 (General) | 2.603120001802738 (General) | 'e-mail' (General)
+'C0209' (General) | 'Olive Studio South' (General) | 'austin' (General) | 1 (General) | 2045.31 (General) | 55 (General) | 2.171301276478562 (General) | 'phone call' (General)
+'C0143' (General) | 'Hazel Hotel South' (General) | 'denver' (General) | 1 (General) | 2039.17 (General) | 79 (General) | 2.966404595492663 (General) | 'phone call' (General)
+'C0105' (General) | 'Poppy Garden North' (General) | 'seattle' (General) | 1 (General) | 2035.13 (General) | 20 (General) | 2.833750640860158 (General) | 'e-mail' (General)
+'C0185' (General) | 'Elm Cafe South' (General) | 'denver' (General) | 1 (General) | 2017.21 (General) | 72 (General) | 2.934459125072336 (General) | 'phone call' (General)
+'C0035' (General) | 'Elm Clinic North' (General) | 'chicago' (General) | 1 (General) | 1991.96 (General) | 85 (General) | 4.120735847460204 (General) | 'phone call' (General)
+'C0140' (General) | 'Elm Hotel South' (General) | 'boston' (General) | 2 (General) | 1971.91 (General) | 100 (General) | 2.496373636584835 (General) | 'phone call' (General)
+'C0123' (General) | 'Cedar Bakery South' (General) | 'seattle' (General) | 1 (General) | 1964.69 (General) | 7 (General) | 2.735668751672641 (General) | 'e-mail' (General)
+'C0178' (General) | 'Nettle School South' (General) | 'seattle' (General) | 1 (General) | 1922.32 (General) | 22 (General) | 2.676672021904398 (General) | 'e-mail' (General)
+'C0215' (General) | 'Elm Garden South' (General) | 'portland' (General) | 1 (General) | 1920.82 (General) | 88 (General) | 2.313642204403005 (General) | 'phone call' (General)
+'C0038' (General) | 'Hazel Clinic North' (General) | 'portland' (General) | 1 (General) | 1918.31 (General) | 29 (General) | 2.310618890436547 (General) | 'e-mail' (General)
+'C0199' (General) | 'Daisy Studio South' (General) | 'portland' (General) | 1 (General) | 1900.16 (General) | 90 (General) | 2.288757078288655 (General) | 'phone call' (General)
+'C0148' (General) | 'Nettle Hotel South' (General) | 'seattle' (General) | 2 (General) | 1888.81 (General) | 71 (General) | 2.630012111247475 (General) | 'phone call' (General)
+'C0054' (General) | 'Iris School North' (General) | 'austin' (General) | 1 (General) | 1841.85 (General) | 74 (General) | 1.955308122525211 (General) | 'phone call' (General)
+'C0132' (General) | 'Maple Bakery South' (General) | 'boston' (General) | 2 (General) | 1799.87 (General) | 34 (General) | 2.278576617228954 (General) | 'e-mail' (General)
+'C0175' (General) | 'Juniper School South' (General) | 'austin' (General) | 2 (General) | 1792.26 (General) | 78 (General) | 1.90266337414938 (General) | 'phone call' (General)
+'C0172' (General) | 'Ginger School South' (General) | 'seattle' (General) | 1 (General) | 1738.43 (General) | 34 (General) | 2.420620366556693 (General) | 'e-mail' (General)
+'C0176' (General) | 'Lilac School South' (General) | 'portland' (General) | 1 (General) | 1707.98 (General) | 118 (General) | 2.057274816107832 (General) | 'phone call' (General)
+'C0065' (General) | 'Elm Cafe North' (General) | 'austin' (General) | 1 (General) | 1698.11 (General) | 17 (General) | 1.802713725841565 (General) | 'e-mail' (General)
+'C0037' (General) | 'Ginger Clinic North' (General) | 'boston' (General) | 1 (General) | 1652.79 (General) | 26 (General) | 2.092378142415754 (General) | 'e-mail' (General)
+'C0233' (General) | 'Hazel Print South' (General) | 'seattle' (General) | 2 (General) | 1588.42 (General) | 98 (General) | 2.211743816343473 (General) | 'phone call' (General)
+'C0165' (General) | 'Poppy Clinic South' (General) | 'portland' (General) | 1 (General) | 1569.05 (General) | 88 (General) | 1.889932581303056 (General) | 'phone call' (General)
+'C0182' (General) | 'Birch Cafe South' (General) | 'seattle' (General) | 2 (General) | 1552.06 (General) | 136 (General) | 2.161115515791824 (General) | 'phone call' (General)
+'C0129' (General) | 'Iris Bakery South' (General) | 'chicago' (General) | 1 (General) | 1519.96 (General) | 1 (General) | 3.144316983626986 (General) | 'e-mail' (General)
+'C0208' (General) | 'Nettle Studio South' (General) | 'austin' (General) | 1 (General) | 1499.81 (General) | 60 (General) | 1.592198428343533 (General) | 'phone call' (General)
+'C0161' (General) | 'Lilac Clinic South' (General) | 'chicago' (General) | 1 (General) | 1483.62 (General) | 127 (General) | 3.069141005847963 (General) | 'phone call' (General)
+'C0067' (General) | 'Ginger Cafe North' (General) | 'seattle' (General) | 1 (General) | 1454.47 (General) | 84 (General) | 2.025229491291403 (General) | 'phone call' (General)
+'C0170' (General) | 'Elm School South' (General) | 'chicago' (General) | 2 (General) | 1408.71 (General) | 45 (General) | 2.91417588489511 (General) | 'e-mail' (General)
+'C0217' (General) | 'Ginger Garden South' (General) | 'boston' (General) | 1 (General) | 1403.57 (General) | 21 (General) | 1.776873764574132 (General) | 'e-mail' (General)
+'C0062' (General) | 'Birch Cafe North' (General) | 'chicago' (General) | 1 (General) | 1396.8 (General) | 97 (General) | 2.88953785805559 (General) | 'phone call' (General)
+'C0207' (General) | 'Maple Studio South' (General) | 'seattle' (General) | 2 (General) | 1356 (General) | 81 (General) | 1.888118139384891 (General) | 'phone call' (General)
+'C0216' (General) | 'Fern Garden South' (General) | 'portland' (General) | 1 (General) | 1345.86 (General) | 33 (General) | 1.62109853979958 (General) | 'e-mail' (General)
+'C0090' (General) | 'Poppy Studio North' (General) | 'chicago' (General) | 2 (General) | 1299.88 (General) | 45 (General) | 2.689041001524413 (General) | 'e-mail' (General)
+'C0152' (General) | 'Birch Clinic South' (General) | 'denver' (General) | 1 (General) | 1290.03 (General) | 80 (General) | 1.876621821782098 (General) | 'phone call' (General)
+'C0229' (General) | 'Daisy Print South' (General) | 'denver' (General) | 2 (General) | 1282.77 (General) | 93 (General) | 1.866060614348055 (General) | 'phone call' (General)
+'C0191' (General) | 'Lilac Cafe South' (General) | 'boston' (General) | 2 (General) | 1258.64 (General) | 100 (General) | 1.593397119519216 (General) | 'phone call' (General)
+'C0057' (General) | 'Maple School North' (General) | 'portland' (General) | 1 (General) | 1205.07 (General) | 48 (General) | 1.451515920939978 (General) | 'phone call' (General)
+'C0092' (General) | 'Birch Garden North' (General) | 'denver' (General) | 1 (General) | 1200 (General) | 15 (General) | 1.745654121329362 (General) | 'e-mail' (General)
+'C0046' (General) | 'Alder School North' (General) | 'seattle' (General) | 1 (General) | 1200 (General) | 77 (General) | 1.670901008305213 (General) | 'phone call' (General)
+'C0235' (General) | 'Juniper Print South' (General) | 'austin' (General) | 1 (General) | 1200 (General) | 6 (General) | 1.273920105888239 (General) | 'e-mail' (General)
+'C0156' (General) | 'Fern Clinic South' (General) | 'chicago' (General) | 1 (General) | 1200 (General) | 112 (General) | 2.482420840253943 (General) | 'phone call' (General)
+'C0192' (General) | 'Maple Cafe South' (General) | 'boston' (General) | 1 (General) | 1200 (General) | 114 (General) | 1.519160795321187 (General) | 'phone call' (General)
+'C0120' (General) | 'Poppy Print North' (General) | 'portland' (General) | 1 (General) | 1200 (General) | 82 (General) | 1.445409067629245 (General) | 'phone call' (General)
+'C0231' (General) | 'Fern Print South' (General) | 'chicago' (General) | 1 (General) | 1200 (General) | 120 (General) | 2.482420840253943 (General) | 'phone call' (General)
+'C0086' (General) | 'Lilac Studio North' (General) | 'chicago' (General) | 2 (General) | 1181.6 (General) | 114 (General) | 2.444357054036716 (General) | 'phone call' (General)
+'C0224' (General) | 'Olive Garden South' (General) | 'seattle' (General) | 1 (General) | 1172.84 (General) | 79 (General) | 1.633082948817239 (General) | 'phone call' (General)
+'C0098' (General) | 'Hazel Garden North' (General) | 'denver' (General) | 2 (General) | 1152.91 (General) | 87 (General) | 1.677151744184862 (General) | 'phone call' (General)
+'C0034' (General) | 'Daisy Clinic North' (General) | 'chicago' (General) | 1 (General) | 1100.11 (General) | 51 (General) | 2.275779992143138 (General) | 'phone call' (General)
+'C0227' (General) | 'Birch Print South' (General) | 'chicago' (General) | 1 (General) | 1080.23 (General) | 12 (General) | 2.234654553556264 (General) | 'e-mail' (General)
+'C0007' (General) | 'Ginger Bakery North' (General) | 'seattle' (General) | 1 (General) | 1034.21 (General) | 101 (General) | 1.440052109832779 (General) | 'phone call' (General)
+'C0137' (General) | 'Birch Hotel South' (General) | 'portland' (General) | 1 (General) | 966.84 (General) | 68 (General) | 1.164566085788883 (General) | 'phone call' (General)
+'C0190' (General) | 'Juniper Cafe South' (General) | 'boston' (General) | 1 (General) | 964.94 (General) | 74 (General) | 1.221582514864355 (General) | 'phone call' (General)
+'C0211' (General) | 'Alder Garden South' (General) | 'boston' (General) | 1 (General) | 852.5 (General) | 5 (General) | 1.07923714834276 (General) | 'e-mail' (General)
+'C0113' (General) | 'Hazel Print North' (General) | 'portland' (General) | 1 (General) | 850.61 (General) | 129 (General) | 1.024566172513427 (General) | 'phone call' (General)
+'C0028' (General) | 'Nettle Hotel North' (General) | 'chicago' (General) | 2 (General) | 760.43 (General) | 29 (General) | 1.573089399628588 (General) | 'e-mail' (General)
+'C0044' (General) | 'Olive Clinic North' (General) | 'seattle' (General) | 2 (General) | 703.64 (General) | 136 (General) | 0.9797606545699004 (General) | 'phone call' (General)
+'C0109' (General) | 'Daisy Print North' (General) | 'boston' (General) | 1 (General) | 687.89 (General) | 69 (General) | 0.8708462662445763 (General) | 'phone call' (General)
+'C0093' (General) | 'Cedar Garden North' (General) | 'portland' (General) | 1 (General) | 627.41 (General) | 4 (General) | 0.7557200859343871 (General) | 'e-mail' (General)
+'C0008' (General) | 'Hazel Bakery North' (General) | 'denver' (General) | 1 (General) | 600 (General) | 94 (General) | 0.8728270606646811 (General) | 'phone call' (General)
+'C0212' (General) | 'Birch Garden South' (General) | 'seattle' (General) | 2 (General) | 580.55 (General) | 63 (General) | 0.8083679836429931 (General) | 'phone call' (General)
+'C0053' (General) | 'Hazel School North' (General) | 'boston' (General) | 1 (General) | 575.78 (General) | 86 (General) | 0.7289186689416943 (General) | 'phone call' (General)
+'C0200' (General) | 'Elm Studio South' (General) | 'denver' (General) | 2 (General) | 514.63 (General) | 32 (General) | 0.7486383170497747 (General) | 'e-mail' (General)
+'C0013' (General) | 'Nettle Bakery North' (General) | 'boston' (General) | 1 (General) | 480 (General) | 32 (General) | 0.6076643181284749 (General) | 'e-mail' (General)
+'C0240' (General) | 'Poppy Print South' (General) | 'portland' (General) | 1 (General) | 480 (General) | 83 (General) | 0.578163627051698 (General) | 'phone call' (General)
+'C0080' (General) | 'Elm Studio North' (General) | 'austin' (General) | 1 (General) | 480 (General) | 47 (General) | 0.5095680423552956 (General) | 'phone call' (General)
+'C0145' (General) | 'Juniper Hotel South' (General) | 'boston' (General) | 2 (General) | 418.39 (General) | 15 (General) | 0.5296680709620263 (General) | 'e-mail' (General)
+'C0135' (General) | 'Poppy Bakery South' (General) | 'austin' (General) | 1 (General) | 306.91 (General) | 49 (General) | 0.3258156830817996 (General) | 'phone call' (General)
+'C0006' (General) | 'Fern Bakery North' (General) | 'boston' (General) | 1 (General) | 288 (General) | 17 (General) | 0.364598590877085 (General) | 'e-mail' (General)
+'C0018' (General) | 'Cedar Hotel North' (General) | 'boston' (General) | 1 (General) | 265.15 (General) | 46 (General) | 0.3356712373995107 (General) | 'phone call' (General)
+'C0071' (General) | 'Lilac Cafe North' (General) | 'boston' (General) | 1 (General) | 250 (General) | 107 (General) | 0.3164918323585807 (General) | 'phone call' (General)
+'C0079' (General) | 'Daisy Studio North' (General) | 'seattle' (General) | 1 (General) | 250 (General) | 50 (General) | 0.3481043767302528 (General) | 'phone call' (General)
+'C0159' (General) | 'Iris Clinic South' (General) | 'boston' (General) | 1 (General) | 250 (General) | 37 (General) | 0.3164918323585807 (General) | 'e-mail' (General)
+'C0039' (General) | 'Iris Clinic North' (General) | 'chicago' (General) | 1 (General) | 240 (General) | 75 (General) | 0.4964841680507887 (General) | 'phone call' (General)
+'C0030' (General) | 'Poppy Hotel North' (General) | 'seattle' (General) | 1 (General) | 205.57 (General) | 133 (General) | 0.2862392668977523 (General) | 'phone call' (General)
+'C0014' (General) | 'Olive Bakery North' (General) | 'austin' (General) | 1 (General) | 157.72 (General) | 5 (General) | 0.1674355659172442 (General) | 'e-mail' (General)
+'C0169' (General) | 'Daisy School South' (General) | 'boston' (General) | 1 (General) | 150 (General) | 10 (General) | 0.1898950994151484 (General) | 'e-mail' (General)
+'C0118' (General) | 'Nettle Print North' (General) | 'portland' (General) | 1 (General) | 121.74 (General) | 103 (General) | 0.1466367499109869 (General) | 'phone call' (General)
+'C0050' (General) | 'Elm School North' (General) | 'austin' (General) | 1 (General) | 107.4 (General) | 43 (General) | 0.1140158494769974 (General) | 'e-mail' (General)
+'C0162' (General) | 'Maple Clinic South' (General) | 'portland' (General) | 1 (General) | 84.4 (General) | 2 (General) | 0.1016604377565902 (General) | 'e-mail' (General)
+'C0222' (General) | 'Maple Garden South' (General) | 'seattle' (General) | 1 (General) | 77.43 (General) | 7 (General) | 0.1078148875608939 (General) | 'e-mail' (General)

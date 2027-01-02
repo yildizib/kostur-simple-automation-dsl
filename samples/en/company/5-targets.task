@@ -1,0 +1,48 @@
+Month end 5: targets and bonus
+
+# Fifth task of the month end. It compares the sales of the month from task 1
+# with the targets, for each representative and for each branch. Task 6 reads
+# the file target-by-branch.csv.
+Import   target, en-us
+When     every month on day 1 at 06:40
+Use      month-sales.csv as input, targets.xlsx as input,
+         bonus.xlsx as output, target-by-branch.csv as output
+
+Do
+  # a receipt without a representative counts for the branch, but for nobody's bonus
+  Open   month-sales.csv
+  Keep   Rep Code is not empty
+  Total  Sales by Rep Code as Sales
+  Call it representative sales
+
+  # the list of targets comes first, so that who sold nothing is in it too
+  Open   targets.xlsx
+  Match  with representative sales by Rep Code
+  Reached
+    sales    Sales
+    target   Target
+    percent  Reached
+    missing  Missing
+  Choose Bonus Rate
+    0.03  when Reached at least 120
+    0.02  when Reached at least 100
+    0     otherwise
+  Add    Bonus: Sales * Bonus Rate
+  Only   Branch, Representative, Target, Sales, Reached, Missing, Bonus
+  Sort   by Reached, highest first
+  Save   as bonus.xlsx
+
+  # the target of a branch is what its representatives should sell together
+  Open   month-sales.csv
+  Total  Sales by Branch as Sales
+  Call it branch sales
+  Open   targets.xlsx
+  Total  Target by Branch as Target
+  Match  with branch sales by Branch
+  Reached
+    sales    Sales
+    target   Target
+    percent  Reached
+    missing  Missing
+  Sort   by Branch
+  Save   as target-by-branch.csv

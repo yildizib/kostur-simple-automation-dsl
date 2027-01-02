@@ -344,6 +344,8 @@ Send email  once per E-posta every 7 days
 - With `Send without asking   email, at most 20` in its place, addresses you approved before get it without a question ([overview](overview.md#sending-without-a-question)).
 - The line always says how often the same person may get it; without it the task is refused. `once per E-posta` sends only once to the same value; with `every 7 days` again after 7 days;
   `every time` sends at every run.
+- The next step gets every row with a usable address and no missing value, also those who got this e-mail before and are not sent it again. So a second `Send email` reaches them too, and a `Save` after it
+  writes them as well: the file is not a list of today's e-mails.
 - The line `if empty` says what happens to a row with an empty value in `to`, `subject`, `body` or `once per`:
 
 ```

@@ -1,0 +1,14 @@
+Library stock
+
+# keeps what has fallen below its minimum, and says how many pieces fill the shelf again
+Step     Missing
+  stock    column
+  minimum  column
+  target   column
+  sold     column
+  wanted   yes/no
+  order    new column
+Do
+  Keep     sold is wanted
+  Keep     stock under [minimum]
+  Add      order: target - stock

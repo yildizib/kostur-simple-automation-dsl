@@ -1,0 +1,39 @@
+What to order this week, by supplier
+
+# a proposal only: nothing is ordered, a person looks at the list first
+Import   stock, en-us
+When     every Thursday at 10:00
+Use      warehouse.csv as input, order-rules.xlsx as input,
+         order-proposal.xlsx as output, order-by-supplier.csv as output
+
+Do
+  Open   warehouse.csv
+  # an empty cell means that nothing was counted on the shelf
+  Fill   Stock with 0
+  Match  with order-rules.xlsx by Product Code
+
+  # products that are no longer sold are not ordered again
+  Missing
+    stock    Stock
+    minimum  Minimum
+    target   Target
+    sold     Still Sold
+    wanted   yes
+    order    Order Quantity
+  Choose Urgency
+    "today"      when Stock is 0
+    "this week"  when Stock under 10
+    "can wait"   otherwise
+  Add    Cost: Order Quantity * Purchase Price
+  Call it proposal
+
+  Only   Supplier, Product Code, Product, Stock, Order Quantity, Cost, Urgency
+  Sort   by Supplier
+  Save   as order-proposal.xlsx
+
+  Open   proposal
+  Summarize by Supplier
+    count       as Products
+    total Cost  as Order Value
+  Sort   by Order Value, highest first
+  Save   as order-by-supplier.csv

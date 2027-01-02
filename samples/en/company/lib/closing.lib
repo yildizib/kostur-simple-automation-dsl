@@ -1,0 +1,19 @@
+# the open items on the day of the closing; what is open comes from the library balance
+Library closing
+Import   balance
+
+# keeps only what is overdue on that day
+Step     Overdue
+  amount    column
+  received  column
+  due       column
+  on        date
+  rest      new column
+  days      new column
+Do
+  OpenBalance
+    amount    amount
+    received  received
+    rest      rest
+  Keep     due before on
+  Add      days: on - due

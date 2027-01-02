@@ -16,7 +16,7 @@ EN, TR = SAMPLES / "en", SAMPLES / "tr"
 EXPECTED = ROOT / "tests" / "expected"
 TURKISH_LETTERS = re.compile("[çğışöüÇĞİŞÖÜ]")
 TURKISH_WORDS = re.compile(r"\b(evet|hayır|hayir|ise)\b", re.I)
-EN_FOLDERS = {"basics", "email", "library", "privacy", "region", "report"}
+EN_FOLDERS = {"basics", "company", "email", "library", "office", "privacy", "region", "report"}
 # What the English set calls each file, and what the Turkish set calls it. Some names carry Turkish letters and some do not, on purpose.
 TR_NAMES = {
     "basics/debt-report.task": "temel/borç-raporu.task",
@@ -25,6 +25,29 @@ TR_NAMES = {
     "basics/stock-value.task": "temel/stok-değeri.task",
     "basics/invoices.xlsx": "temel/faturalar.xlsx",
     "basics/stock.csv": "temel/stok.csv",
+    "company/1-sales.task": "şirket/1-satışlar.task",
+    "company/2-payments.task": "şirket/2-ödemeler.task",
+    "company/3-overdue.task": "şirket/3-gecikenler.task",
+    "company/4-products.task": "şirket/4-ürünler.task",
+    "company/5-targets.task": "şirket/5-hedefler.task",
+    "company/6-month-report.task": "şirket/6-ay-raporu.task",
+    "company/lib/target.lib": "şirket/lib/hedef.lib",
+    "company/lib/balance.lib": "şirket/lib/bakiye.lib",
+    "company/lib/closing.lib": "şirket/lib/kapanis.lib",
+    "company/lib/sales.lib": "şirket/lib/satis.lib",
+    "company/lib/share.lib": "şirket/lib/pay.lib",
+    "company/branches.xlsx": "şirket/şubeler.xlsx",
+    "company/customers.xlsx": "şirket/müşteriler.xlsx",
+    "company/invoices.xlsx": "şirket/faturalar.xlsx",
+    "company/payments.csv": "şirket/ödemeler.csv",
+    "company/products.xlsx": "şirket/ürünler.xlsx",
+    "company/sales/austin.csv": "şirket/satışlar/adana.csv",
+    "company/sales/boston.csv": "şirket/satışlar/ankara.csv",
+    "company/sales/chicago.csv": "şirket/satışlar/antalya.csv",
+    "company/sales/denver.csv": "şirket/satışlar/bursa.csv",
+    "company/sales/portland.csv": "şirket/satışlar/izmir.csv",
+    "company/sales/seattle.csv": "şirket/satışlar/trabzon.csv",
+    "company/targets.xlsx": "şirket/hedefler.xlsx",
     "email/customers.xlsx": "eposta/müşteriler.xlsx",
     "email/invoices.xlsx": "eposta/faturalar.xlsx",
     "email/email.toml.example": "eposta/email.toml.example",
@@ -42,6 +65,22 @@ TR_NAMES = {
     "library/sales.csv": "kütüphane/satışlar.csv",
     "library/summary-list.task": "kütüphane/özet-liste.task",
     "library/very-late.task": "kütüphane/çok-geciken.task",
+    "office/branch-report.task": "ofis/şube-raporu.task",
+    "office/branches/boston.csv": "ofis/şubeler/izmir.csv",
+    "office/branches/denver.csv": "ofis/şubeler/ankara.csv",
+    "office/branches/seattle.csv": "ofis/şubeler/bursa.csv",
+    "office/lib/share.lib": "ofis/lib/pay.lib",
+    "office/lib/stock.lib": "ofis/lib/stok.lib",
+    "office/order-proposal.task": "ofis/sipariş-önerisi.task",
+    "office/order-rules.xlsx": "ofis/sipariş-kuralları.xlsx",
+    "office/products.xlsx": "ofis/ürünler.xlsx",
+    "office/warehouse.csv": "ofis/depo.csv",
+    "office/clients.xlsx": "ofis/cariler.xlsx",
+    "office/lib/balance.lib": "ofis/lib/bakiye.lib",
+    "office/lib/delay.lib": "ofis/lib/gecikme.lib",
+    "office/open-invoices.xlsx": "ofis/açık-faturalar.xlsx",
+    "office/received.csv": "ofis/gelen-ödemeler.csv",
+    "office/weekly-follow-up.task": "ofis/haftalik-takip.task",
     "privacy/call-list.csv": "gizlilik/arama-listesi.csv",
     "privacy/customers.xlsx": "gizlilik/müşteriler.xlsx",
     "privacy/hide-phone.task": "gizlilik/telefon-gizle.task",
@@ -103,7 +142,7 @@ def headers(path):
 
 
 def test_e08_t11_c1_samples_hold_only_a_readme_and_the_two_sets():
-    assert {p.name for p in SAMPLES.iterdir()} == {"README.md", "en", "tr"}
+    assert {p.name for p in SAMPLES.iterdir()} == {"README.md", "make_company.py", "en", "tr"}
     assert {p.name for p in EN.iterdir()} == EN_FOLDERS
     assert (SAMPLES / "README.md").exists()
     assert {p.name for p in EXPECTED.iterdir() if p.is_dir()} == {"en", "tr"}
@@ -114,7 +153,7 @@ def test_e08_t11_c1_samples_hold_only_a_readme_and_the_two_sets():
 def test_e08_t11_c2_nothing_in_the_english_set_is_turkish():
     assert relative(EN) == set(TR_NAMES)
     kept = [p for p in (EXPECTED / "en").rglob("*.txt")]
-    assert len(kept) == 30
+    assert len(kept) == 39
     for path in files(EN) + kept:
         assert not TURKISH_LETTERS.search(path.relative_to(ROOT).as_posix()), path
         for text in texts(path):
@@ -124,7 +163,7 @@ def test_e08_t11_c2_nothing_in_the_english_set_is_turkish():
 def test_e08_t11_c3_the_turkish_set_mirrors_the_english_set_in_turkish():
     assert relative(TR) == set(TR_NAMES.values())
     names = [p.name for p in files(TR) if p.suffix == ".task"]
-    assert len(names) == 30
+    assert len(names) == 39
     assert any(TURKISH_LETTERS.search(name) for name in names) and any(not TURKISH_LETTERS.search(name) for name in names)
     data = [p for p in files(TR) if p.suffix in (".xlsx", ".csv")]
     for path in data:
@@ -148,7 +187,7 @@ def test_e08_t11_c3_the_two_sets_show_the_same_things():
 def test_e08_t11_c4_every_task_of_both_sets_keeps_its_result():
     tasks = sorted(test_samples.TASKS)
     assert set(tasks) == {p for p in files(EN) + files(TR) if p.suffix == ".task"}
-    assert len(tasks) == 60
+    assert len(tasks) == 78
     for path in tasks:
         kept = test_samples.expected_file(path)
         assert kept.exists() and kept.is_relative_to(EXPECTED / path.relative_to(SAMPLES).parts[0]), path

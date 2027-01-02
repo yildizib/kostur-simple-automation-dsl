@@ -62,6 +62,7 @@ Ask me   before Send email
 - It needs `Send email` in `Use` and `Ask me before Send email` at the end. A small report to known addresses may have `Send without asking   email, at most 20` instead ([overview](overview.md#sending-without-a-question)).
 - It always says how often the same person may get it. `once per Fatura No` does not send to the same value a second time; with `every 7 days` it sends again after 7 days;
   `every time` sends at every run.
+- Who is left out because it was sent before is still in the table of the next step, so a second `Send email` reaches them, and a `Save` after it writes them too.
 - Capital and small letters make no difference: `a@x.com` and `A@X.com` are the same person.
 - Who was really sent to, and when, is in the file `.kostur/sent.json` in the task folder. Do not delete it: everyone would be sent to again.
 - `every 7 days` counts from the day in `When`, also when the computer prepared later or you approved later.
@@ -219,6 +220,9 @@ Do
     pattern  "F-\d{3}"
     into     number
 ```
+
+Larger libraries at work are in [samples/en/company/](../../samples/en/company/README.md): `share.lib` is used by five tasks, and `closing.lib` is built on `balance.lib`.
+In `samples/en/office/`, `delay.lib` has a `date` parameter and `stock.lib` a `yes/no` parameter.
 
 ## Native: connecting to Python
 
