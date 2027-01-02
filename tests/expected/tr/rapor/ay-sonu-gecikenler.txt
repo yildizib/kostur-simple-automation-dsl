@@ -1,0 +1,46 @@
+=== check
+No errors.
+
+=== explain
+Ay sonunda geciken ödemeler
+
+It may read: ödemeler.csv
+It may write: ay-sonu-gecikenler.csv
+
+Steps:
+  - ödemeler.csv is opened.
+  - Empty cells in the column 'Ödenen' become 0.
+  - The column 'kalan' is added: Tutar - Ödenen.
+  - Only these rows remain: kalan is over 0 and Vade Tarihi is before last day of this month (today that is 31.12.2026).
+  - The column 'gecikme' is added: last day of this month - Vade Tarihi (today last day of this month is 31.12.2026).
+  - The column 'ne zamandan' is chosen: Vade Tarihi is on or before last day of last month (today that is 30.11.2026) then "önceki aylardan"; if none applies, "bu aydan".
+  - Only these columns remain: Fatura No, Müşteri, kalan, Vade Tarihi, gecikme, ne zamandan.
+  - Sorted by the column 'gecikme', largest first.
+  - The table is saved to the file ay-sonu-gecikenler.csv.
+
+=== try
+line   7  ödemeler.csv is opened.  → 10 rows
+line   8  Empty cells in the column 'Ödenen' become 0.  → 10 rows
+line   9  The column 'kalan' is added: Tutar - Ödenen.  → 10 rows
+line  10  Only these rows remain: kalan is over 0 and Vade Tarihi is before last day of this month (today that is 31.12.2026).  → 3 rows
+line  12  The column 'gecikme' is added: last day of this month - Vade Tarihi (today last day of this month is 31.12.2026).  → 3 rows
+line  13  The column 'ne zamandan' is chosen: Vade Tarihi is on or before last day of last month (today that is 30.11.2026) then "önceki aylardan"; if none applies, "bu aydan".  → 3 rows
+line  16  Only these columns remain: Fatura No, Müşteri, kalan, Vade Tarihi, gecikme, ne zamandan.  → 3 rows
+line  17  Sorted by the column 'gecikme', largest first.  → 3 rows
+line  18  The table is saved to the file ay-sonu-gecikenler.csv.  → 3 rows
+
+If it had run:
+- 3 rows will be written to ay-sonu-gecikenler.csv
+
+This was a rehearsal; nothing changed.
+
+=== run
+
+Done:
+- ay-sonu-gecikenler.csv written (3 rows)
+
+=== ay-sonu-gecikenler.csv
+Fatura No;Müşteri;kalan;Vade Tarihi;gecikme;ne zamandan
+F-10;Tepe Otel;600;18.11.2026;43;önceki aylardan
+F-02;Meşe Market;1400;12.12.2026;19;bu aydan
+F-03;Tepe Otel;780;20.12.2026;11;bu aydan

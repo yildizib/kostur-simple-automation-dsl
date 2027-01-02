@@ -1,0 +1,18 @@
+Late payments at the end of the month
+
+Import   en-us
+Use      payments.csv, late-this-month.csv
+
+Do
+  Open   payments.csv
+  Fill   Paid Amount with 0
+  Add    rest: Amount - Paid Amount
+  Keep   rest over 0 and Due Date before last day of this month
+  # the same number on whatever day of the month this runs
+  Add    days late: last day of this month - Due Date
+  Choose since
+    "before this month"  when Due Date until last day of last month
+    "this month"         otherwise
+  Only   Invoice No, Customer, rest, Due Date, days late, since
+  Sort   by days late, highest first
+  Save   as late-this-month.csv

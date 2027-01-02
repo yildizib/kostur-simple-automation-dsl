@@ -1,0 +1,18 @@
+Ay sonunda geciken ödemeler
+
+Import   tr
+Use      ödemeler.csv, ay-sonu-gecikenler.csv
+
+Do
+  Open   ödemeler.csv
+  Fill   Ödenen with 0
+  Add    kalan: Tutar - Ödenen
+  Keep   kalan over 0 and Vade Tarihi before last day of this month
+  # ayın hangi günü çalışırsa çalışsın aynı sayı
+  Add    gecikme: last day of this month - Vade Tarihi
+  Choose ne zamandan
+    "önceki aylardan"  when Vade Tarihi until last day of last month
+    "bu aydan"         otherwise
+  Only   Fatura No, Müşteri, kalan, Vade Tarihi, gecikme, ne zamandan
+  Sort   by gecikme, highest first
+  Save   as ay-sonu-gecikenler.csv

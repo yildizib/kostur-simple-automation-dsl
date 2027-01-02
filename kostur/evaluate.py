@@ -7,7 +7,7 @@ from operator import ge, gt, le, lt
 from .ast import BinOp, Comparison, DatePart, Days, Field, Joined, Literal, Template
 from .errors import Fault
 from .schema import BOOL, DATE, EMPTY, NUMBER, TEXT, TYPE_NAMES, UNKNOWN
-from .values import NUMBERS, RelativeDay, fold, kind_of, other_spellings, render
+from .values import NUMBERS, MonthEnd, RelativeDay, fold, kind_of, other_spellings, render
 
 _NEEDS = {"over": NUMBER, "under": NUMBER, "at least": NUMBER, "at most": NUMBER, "before": DATE, "after": DATE,
           "from": DATE, "until": DATE, "in": DATE}
@@ -64,7 +64,10 @@ def refuse_unclear(literal, schema, text=False, operator=None):
         value = next((s for s in other_spellings(literal.value, literal.raw) if s not in schema), f'"{literal.raw}"')
     column = (f"After '{operator}' no column can be written" if operator in ("contains", "is any of", "is none of", "with")
               else f"For the column write [{literal.raw}]")
-    raise Fault("K315", f"'{literal.raw}' is a value and also the name of a column. {column}, for the value write {value}")
+    advice = f", for the value write {value}"
+    if isinstance(literal.value, MonthEnd) and not text:  # it has one spelling only
+        advice = ". To use the day, give the column another name in the file"
+    raise Fault("K315", f"'{literal.raw}' is a value and also the name of a column. {column}{advice}")
 
 
 def _check_value(part, literal, column):
@@ -205,7 +208,7 @@ def _check_operation(expr, schema):
 # Evaluating
 
 def literal_value(literal, today):
-    return literal.value.resolve(today) if isinstance(literal.value, RelativeDay) else literal.value
+    return literal.value.resolve(today) if isinstance(literal.value, (RelativeDay, MonthEnd)) else literal.value
 
 
 def holds(condition, row, run):
@@ -315,7 +318,28 @@ def describe(expr, inner=False):
     return str(expr)
 
 
-def _day_phrase(value, operator):
+def real_day(literal, today):
+    """What a reader cannot see in `last day of last month`: the day that it is."""
+    return f" (today that is {render(literal.value.resolve(today))})" if isinstance(literal.value, MonthEnd) and today else ""
+
+
+def describe_days(expr, today):
+    """The written form of an expression, and the real day of every month end in it."""
+    def ends(part):
+        if isinstance(part, BinOp):
+            return ends(part.left) | ends(part.right)
+        return {part.raw: part} if isinstance(part, Literal) and isinstance(part.value, MonthEnd) else {}
+    found = ends(expr)
+    if isinstance(expr, Literal):
+        return describe(expr) + real_day(expr, today)
+    days = " and ".join(f"{raw} is {render(literal.value.resolve(today))}" for raw, literal in found.items())
+    return describe(expr) + (f" (today {days})" if days else "")
+
+
+def _day_phrase(literal, operator, today):
+    value = literal.value
+    if isinstance(value, MonthEnd):
+        return f"{operator} {literal.raw}{real_day(literal, today)}"
     if not isinstance(value, RelativeDay):
         return f"{operator} {render(value)}"
     return f"{operator} today" if value.days == 0 else f"{operator} {value.days} days ago"
@@ -334,14 +358,14 @@ def explain_condition(condition, today):
         words = {"is": "is the same as", "is not": "is not the same as"}.get(operator, f"is {_SAID.get(operator, operator)}")
         return f"{column} {words} the column '{values[0].column}'"
     if operator in ("before", "after", "from", "until"):
-        return f"{column} is {_day_phrase(values[0].value, _SAID.get(operator, operator))}"
+        return f"{column} is {_day_phrase(values[0], _SAID.get(operator, operator), today)}"
     if operator == "in":
         first, last = values[0].value.resolve(today)
         return f"{column} is in {values[0].raw} (today that is {render(first)} to {render(last)})"
     if operator in ("is any of", "is none of"):
-        return f"{column} {operator} {', '.join(v.written for v in values)}"
+        return f"{column} {operator} {', '.join(v.written + real_day(v, today) for v in values)}"
     if operator == "contains":
         return f'{column} contains "{values[0].raw}"'
     if values and not operator.startswith("is"):
         operator = f"is {operator}"
-    return " ".join([column, operator, *(v.raw for v in values)])
+    return " ".join([column, operator, *(v.raw + real_day(v, today) for v in values)])

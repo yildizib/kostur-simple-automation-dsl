@@ -3,7 +3,7 @@ import re
 from .. import ast
 from ..empty import notice_not_calculated
 from ..errors import Fault, SyntaxFault
-from ..evaluate import check_expression, describe, evaluate
+from ..evaluate import check_expression, describe, describe_days, evaluate
 from ..expr import parse_expression, parse_template
 from ..schema import EMPTY, NUMBER, TYPE_NAMES, UNKNOWN
 from ..table import Row, Table
@@ -38,7 +38,7 @@ class Add(Verb):
         return add_column(table, step.name, lambda row: rounded(evaluate(step.value, row, ctx), step.places))
 
     def explain(self, step, today):
-        return f"The column '{step.name}' is added: {describe(step.value)}{_said(step.places)}."
+        return f"The column '{step.name}' is added: {describe_days(step.value, today)}{_said(step.places)}."
 
 
 def _places(src, name):

@@ -99,6 +99,7 @@ Remove Tutar under 100
   empty amount; `Remove Tutar under 100` keeps them. "100 and below" is `at most 100`.
 - For a month, a week or a year write a period, not two dates that change every time: `in last month`, `in last week`, `in last year`, `in this month`,
   `in last 30 days`, `in next 7 days`. `from` and `until` include the day, `after` and `before` do not.
+- The end of a month is a day too: `Keep Vade before last day of last month`. The other one is `last day of this month`; there is no `first day` and no `next month`.
 - To compare with another column of the same row, write its name; after `is` and `is not` write it in brackets.
   If one of the two cells is empty the row does not satisfy the condition (except `is not`).
 - If an empty cell decided whether a row stays, a notice names the rows and shows the line with the other answer:
@@ -163,12 +164,14 @@ Add fatura tutarı: Tutar + Kargo
 Add birim fiyat: Tutar / Adet
 Add ulaşılan: Satış / Hedef * 100, rounded to 2
 Add hatırlatma: Vade - 3 days
+Add ay sonunda gecikme: last day of last month - Vade
 Add ay: month of Vade
 Add mesaj: "Sayın {Müşteri}, {Tutar} TL ödemeniz gecikti."
 ```
 
 - The name of an existing column cannot be used; values do not change, a new column is added.
 - A date plus or minus `<n> days` is a date. The word `days` is required, and `n` is a fixed whole number. There are no weeks or months: two weeks are `14 days`.
+- In a report about a month write `last day of last month`, not `today`: the delays are then the same on whatever day of the next month it runs.
 - `, rounded to 2` at the end rounds the result to 2 decimal places; 0 to 6 can be written, and 0 gives a whole number. A half goes up, as in Excel: `2.345` becomes `2.35`.
   Only the finished result is rounded, and the later steps and the files get the rounded number. So round after a limit is checked: 119.996 would become 120 and meet `at least 120`. Without it nothing is rounded: a file gets all the decimals of a division.
 - `month of <date column>` gives `2027-03` and `year of <date column>` gives `2027`. Both are text, so sorting follows the calendar and two years do not mix:

@@ -5,7 +5,7 @@ from decimal import Decimal
 from .ast import BinOp, Comparison, DatePart, Days, Field, Joined, Literal, Template
 from .errors import SyntaxFault
 from .text import OPERATORS, Src, parse_name
-from .values import MAX_DAYS, PERIODS, looks_like_thousands, parse_literal, parse_period
+from .values import MAX_DAYS, PERIODS, looks_like_thousands, parse_literal, parse_period, refuse_other_days
 
 _ESCAPES = {'""': '"', r"\n": "\n", r"\\": "\\"}
 _MAX_DEPTH = 100
@@ -48,6 +48,7 @@ def parse_template(raw):
 
 
 def _literal(raw, notes):
+    refuse_other_days(raw)
     value = parse_literal(raw)
     if looks_like_thousands(raw):
         whole = raw.replace(".", "")

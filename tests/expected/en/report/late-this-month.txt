@@ -1,0 +1,46 @@
+=== check
+No errors.
+
+=== explain
+Late payments at the end of the month
+
+It may read: payments.csv
+It may write: late-this-month.csv
+
+Steps:
+  - payments.csv is opened.
+  - Empty cells in the column 'Paid Amount' become 0.
+  - The column 'rest' is added: Amount - Paid Amount.
+  - Only these rows remain: rest is over 0 and Due Date is before last day of this month (today that is 31.12.2026).
+  - The column 'days late' is added: last day of this month - Due Date (today last day of this month is 31.12.2026).
+  - The column 'since' is chosen: Due Date is on or before last day of last month (today that is 30.11.2026) then "before this month"; if none applies, "this month".
+  - Only these columns remain: Invoice No, Customer, rest, Due Date, days late, since.
+  - Sorted by the column 'days late', largest first.
+  - The table is saved to the file late-this-month.csv.
+
+=== try
+line   7  payments.csv is opened.  → 10 rows
+line   8  Empty cells in the column 'Paid Amount' become 0.  → 10 rows
+line   9  The column 'rest' is added: Amount - Paid Amount.  → 10 rows
+line  10  Only these rows remain: rest is over 0 and Due Date is before last day of this month (today that is 31.12.2026).  → 3 rows
+line  12  The column 'days late' is added: last day of this month - Due Date (today last day of this month is 31.12.2026).  → 3 rows
+line  13  The column 'since' is chosen: Due Date is on or before last day of last month (today that is 30.11.2026) then "before this month"; if none applies, "this month".  → 3 rows
+line  16  Only these columns remain: Invoice No, Customer, rest, Due Date, days late, since.  → 3 rows
+line  17  Sorted by the column 'days late', largest first.  → 3 rows
+line  18  The table is saved to the file late-this-month.csv.  → 3 rows
+
+If it had run:
+- 3 rows will be written to late-this-month.csv
+
+This was a rehearsal; nothing changed.
+
+=== run
+
+Done:
+- late-this-month.csv written (3 rows)
+
+=== late-this-month.csv
+Invoice No,Customer,rest,Due Date,days late,since
+P-10,Hill Hotel,600,11/18/2026,43,before this month
+P-02,Oak Market,1400,12/12/2026,19,this month
+P-03,Hill Hotel,780,12/20/2026,11,this month

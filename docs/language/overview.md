@@ -108,7 +108,7 @@ Types are not written, they are understood from the data.
 | Type | Written in a task | Read from Excel and CSV |
 |---|---|---|
 | Number | `1000`, `0.20`, `1250.50` | number cell, `1.250,50`, `1.250` (one thousand two hundred and fifty), `1.25` |
-| Date | `31.12.2026`, `2026-12-31`, `today`, `30 days ago` | date cell and the same two forms |
+| Date | `31.12.2026`, `2026-12-31`, `today`, `30 days ago`, `last day of last month`, `last day of this month` | date cell and the first two forms |
 | Yes/no | `yes`, `no`, `evet`, `hayır` | the same words |
 | Text | `Aydın` or `"Aydın"` | everything else |
 | Empty | only `is empty` / `is not empty` | empty cell |
@@ -144,6 +144,7 @@ Used in `Keep`, `Remove` and `Choose`.
   `in last <n> days`, `in next <n> days`. `last month` is the calendar month before this one. `in last 7 days` and `in next 7 days` are seven days
   and both include today. A scheduled task needs no change: the period moves with the day of the run. `explain` and `try` show the real
   first and last day: `Tarih is in last month (today that is 01.11.2026 to 30.11.2026)`.
+- **The end of a month** is a day like `today`: `Vade before last day of last month`, `last day of this month - Vade`. Its real day is shown in the same way.
 - In a list, put a space after the comma: `is any of 1250, 50`. `1250,50` is refused, because it may also be one number.
 - `is` and `contains` ignore case; `I`, `İ`, `ı`, `i` count as the same.
 - **Two columns of the same row:** after `over`, `under`, `at least`, `at most`, `before`, `after`, `from` and `until`

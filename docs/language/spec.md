@@ -112,13 +112,16 @@ An unquoted value is tried in this order:
 | Order | Form (must match entirely) | Type |
 |---|---|---|
 | 1 | `yes`, `evet`, `no`, `hayır` (folded comparison, 6.3) | Bool |
-| 2 | `today`, or `<n> days ago` with integer n ≥ 0 | Date |
+| 2 | `today`, `<n> days ago` with integer n ≥ 0, `last day of last month`, or `last day of this month` | Date |
 | 3 | `D.M.YYYY` (1-2 digit day and month) or `YYYY-MM-DD` | Date |
 | 4 | `-?(0\|[1-9][0-9]*)(\.[0-9]+)?` | Number |
 | 5 | `-?[0-9.]*,[0-9]+` or `-?[0-9]{1,3}(\.[0-9]{3}){2,}` | error K109 (Turkish number format) |
 | 6 | anything else | Text |
 
 - Text that fits form 3 but is not a calendar date (`31.02.2026`) is K110. So is `<n> days ago` with n above 100000.
+- With `today` = D, `last day of last month` is the day before day 1 of the month of D, and `last day of this month` the last day of the month of D, also if it is still to come.
+  Where `today` can be written, they can. Words that look like such a day but are none, such as `last day of next month`, `first day of last month` and `end of last month`, are K203,
+  and the message lists the forms; in quotes they are a text, in brackets a column.
 - A number with exactly three decimals (`1.250`) is accepted and means 1.25; warning U03 is given.
 - A digit string with a leading zero (`001`) does not match 4 and is Text.
 - A quoted value is always Text. An empty string `""` in a condition is an error; `is empty` is suggested (K111).

@@ -32,6 +32,15 @@ class RelativeDay:
 
 
 @dataclass(frozen=True)
+class MonthEnd:
+    """`last day of last month` or `last day of this month`."""
+    which: str  # "last" | "this"
+
+    def resolve(self, today):
+        return Period(self.which, "month").resolve(today)[1]
+
+
+@dataclass(frozen=True)
 class Period:
     """A run of whole days around today, such as `last month` or `next 7 days` (spec 3.5)."""
     which: str  # "last" | "this" | "next"
@@ -85,7 +94,7 @@ def kind_of(value):
         return Kind.BOOL
     if isinstance(value, Decimal):
         return Kind.NUMBER
-    if isinstance(value, (date, RelativeDay, Period)):
+    if isinstance(value, (date, RelativeDay, MonthEnd, Period)):
         return Kind.DATE
     if isinstance(value, str):
         return Kind.TEXT
@@ -125,6 +134,8 @@ def parse_literal(raw):
         if len(m[1]) > 9 or int(m[1]) > MAX_DAYS:
             raise SyntaxFault("K110", f"'{raw}' is not a date on the calendar.")
         return RelativeDay(int(m[1]))
+    if m := re.fullmatch("last day of (last|this) month", raw):
+        return MonthEnd(m[1])
     try:
         if (day := _calendar_day(raw)) is not None:
             return day
@@ -137,6 +148,17 @@ def parse_literal(raw):
         fixed = re.sub(r"^(-?)\.", r"\g<1>0.", fixed)
         raise SyntaxFault("K109", f"Write '{fixed}' instead of '{raw}'; in a task the decimal sign is a point.")
     return raw
+
+
+_NO_DAY = re.compile(r"(?:the\s+)?(?:(?:\w+\s+){1,2}day|start|beginning|middle|end)\s+of\s+"
+                     r"(?:(?:the\s+)?(?:last|this|next|previous|current)|the)\s+(?:week|month|quarter|year)", re.IGNORECASE)
+
+
+def refuse_other_days(raw):
+    """Words that were meant as a day, such as `end of last month`, would silently be a text or a column."""
+    if _NO_DAY.fullmatch(raw) and isinstance(parse_literal(raw), str):
+        raise SyntaxFault("K203", f"'{raw}' is not a day that can be written. These can: today, 30 days ago, last day of last month, "
+                                  f"last day of this month, 31.12.2026. If it is a text, write \"{raw}\"; if it is a column, [{raw}].")
 
 
 def parse_period(raw):
@@ -163,6 +185,8 @@ def other_spellings(value, raw):
         return [raw + end for end in ((".0",) if "." not in raw else ("0", "00")) if not looks_like_thousands(raw + end)]
     if isinstance(value, RelativeDay):
         return [f"{value.days} days ago", f"0{value.days} days ago"]
+    if isinstance(value, MonthEnd):
+        return []  # there is only one way to write it
     return [value.isoformat(), f"{value.day}.{value.month}.{value.year}", f"{value.day:02}.{value.month:02}.{value.year}"]
 
 

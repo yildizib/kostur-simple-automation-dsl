@@ -42,6 +42,7 @@ The most common ones follow.
 | `The column 'Paid Amount' is number and the column 'City' is text. ...` (K303) | two columns of different types are compared | compare columns of the same type |
 | `There is no column 'X'.` after `over`, `under`, `before`, `after` and similar words | a word there is the name of a column | a number, a date or an existing column |
 | `After 'in' one of these is written: ...` (K203) | `Date in December`, `Date in last 2 months` | a period of the list, or `Date from 01.12.2026 and Date until 31.12.2026` |
+| `'end of last month' is not a day that can be written. ...` (K203) | `Date before end of last month`, `last day of next month` | `last day of last month` or `last day of this month`; a text in quotes, a column in brackets |
 | `'is not in' cannot be written. ...` (K203) | `Keep Date is not in last month` | `Remove Date in last month` |
 | `'1250,50' can be one number or two. ...` (K109) | a comma without a space in `is any of` | `1250.50` for one number, `1250, 50` for two |
 | `The name 'Check in' contains the word 'in'. If it is the name of a column, write [Check in].` (K107) | a word of the language in a name | write the name in brackets |

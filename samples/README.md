@@ -28,6 +28,7 @@ Every folder comes with its own data and runs by itself; only the tasks of `comp
 | | `averages.task` | `Average ... as`, and `Total` and `Count` of the whole table without `by`; the notice about empty cells |
 | | `customer-summary.task` | `Summarize` with five results for each customer, `Fill` before it |
 | | `reminder-dates.task` | `Fill`, numbers in `Choose`, `month of`, a date minus `3 days` |
+| | `late-this-month.task` | `last day of this month` in a calculation and in a condition, `last day of last month` |
 | | `underpaid.task` | comparing two columns of the same row: `under`, `after`, `is [column]` |
 | | `sales-by-year.task` | `year of`, adding two columns, `average`, `lowest` and `earliest` in `Summarize` |
 | | `recent-sales.task` | the periods `last week`, `this month` and `last 90 days`, `is not [column]`, `contains`, every Monday; a `Use` line that goes on in the next line |
@@ -131,6 +132,7 @@ Step and field names of a library stay ASCII (K107), so the library steps there 
 | | `ortalamalar.task` | `averages.task` |
 | | `müşteri-özeti.task` | `customer-summary.task` |
 | | `hatırlatma-günleri.task` | `reminder-dates.task` |
+| | `ay-sonu-gecikenler.task` | `late-this-month.task` |
 | | `eksik-ödenenler.task` | `underpaid.task` |
 | | `yıllara-göre-satışlar.task` | `sales-by-year.task` |
 | | `son-satışlar.task` | `recent-sales.task` |

@@ -3,7 +3,7 @@ from .ast import Template
 from .drivers import Fields
 from .effects import Message, SaveEffect, SendEffect, listing, numbers_of
 from .errors import Fault
-from .evaluate import check_expression, columns_of, describe, evaluate
+from .evaluate import check_expression, columns_of, describe, describe_days, evaluate
 from .history import address_of, identity_of, same, sent_notice
 from .lines import SKIP_LINE
 from .program import Calculate, Draft, Send
@@ -77,7 +77,7 @@ class CalculateStep:
         return add_column(table, step.target, value)
 
     def explain(self, step, today):
-        given = ", ".join(f"{n}: {v if isinstance(v, str) else describe(v)}" for n, v in step.values.items())
+        given = ", ".join(f"{n}: {v if isinstance(v, str) else describe_days(v, today)}" for n, v in step.values.items())
         return f"The column '{step.target}' is calculated with {step.word} ({given})."
 
 
@@ -159,7 +159,7 @@ class SendStep:
         if step.once_per:
             often = f"at most once in {step.every_days} days" if step.every_days else "only once"
             limit = f" For the same '{step.once_per}', {often}."
-        return f"One {step.word.removeprefix('Send ')} is sent for every row ({self._fields_of(step)}).{limit}{self._if_empty(step)}"
+        return f"One {step.word.removeprefix('Send ')} is sent for every row ({self._fields_of(step, today)}).{limit}{self._if_empty(step)}"
 
     @staticmethod
     def _if_empty(step):
@@ -168,8 +168,8 @@ class SendStep:
         return " An empty value in it stops the task."
 
     @staticmethod
-    def _fields_of(step):
-        return "; ".join(f"{n}: {describe(v)}" for n, v in step.values.items())
+    def _fields_of(step, today):
+        return "; ".join(f"{n}: {describe_days(v, today)}" for n, v in step.values.items())
 
 
 LAST_SENT = "last sent"  # a field name has no space, so no field of a channel can have this name
@@ -194,5 +194,5 @@ class DraftStep(SendStep):
 
     def explain(self, step, today):
         place = f"written to the file {step.file}" if step.file else "shown on the screen"
-        return (f"One draft {step.word.removeprefix('Draft ')} is {place} for every row ({self._fields_of(step)}). "
+        return (f"One draft {step.word.removeprefix('Draft ')} is {place} for every row ({self._fields_of(step, today)}). "
                 f"Nothing is sent.{self._if_empty(step)}")

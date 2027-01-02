@@ -230,6 +230,8 @@ Format
   If one of the two cells is empty the row is left out (except with `is not`): for "not fully paid" write `Ödenen under Tutar or Ödenen is empty`.
 - A bare word that is a value and also the name of a column is refused (K315): `[Van]` is the column, `"Van"` the value.
 - Date: `31.12.2026`, `today`, `30 days ago` (5 years: `before 1825 days ago`, say that it is approximate; 3 years is 1095 days).
+  End of a month: `last day of last month`, `last day of this month`; no other form (no `first day of ...`, `end of ...`, `next month`; K203). In a report about a finished month use
+  `last day of last month - Vade`, not `today - Vade`, so that a late run gives the same numbers.
   `from` and `until` include the day, `after` and `before` do not. December 2026: `Keep Tarih from 01.12.2026 and Tarih until 31.12.2026`; say that you assumed the year.
 - Period, only after `in`: `last week` (Monday to Sunday), `last month`, `last year`, `this month`, `last <n> days`, `next <n> days` (n days, today included).
   There is no other form: no `this week`, `next month`, `last 2 months`. "Last month" is always `Keep Tarih in last month`, never two fixed dates and never

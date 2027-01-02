@@ -1,6 +1,6 @@
 from .. import ast
 from ..errors import Fault
-from ..evaluate import literal_value, refuse_unclear
+from ..evaluate import literal_value, real_day, refuse_unclear
 from ..expr import parse_filling
 from ..schema import EMPTY, TEXT, TYPE_NAMES, UNKNOWN
 from ..table import Row
@@ -35,7 +35,7 @@ class Fill(Verb):
         return table.with_rows(Row({**r.values, step.column: value}, r.origin) if r.values[step.column] is None else r for r in table.rows)
 
     def explain(self, step, today):
-        return f"Empty cells in the column '{step.column}' become {step.value.written}."
+        return f"Empty cells in the column '{step.column}' become {step.value.written}{real_day(step.value, today)}."
 
 
 def _hint(value, kind):
