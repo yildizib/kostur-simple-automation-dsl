@@ -54,18 +54,18 @@ If it had run:
     body: Sayın Ayşe Yılmaz, vadesi 30 günden fazla geçmiş 4.800 TL borcunuz var.
 
 Notices:
-Line 12: No match in müşteriler.xlsx: M5 [B02]
+Line 12: No match in müşteriler.xlsx for 1 of 5 rows: M5 [B02]
 Line 26: 'E-posta' and 'Müşteri' are empty, skipped (faturalar.xlsx row 9) [B01]
 
 This was a rehearsal; nothing changed.
 
 === run
-Line 12: No match in müşteriler.xlsx: M5 [B02]
+Line 12: No match in müşteriler.xlsx for 1 of 5 rows: M5 [B02]
 Line 26: 'E-posta' and 'Müşteri' are empty, skipped (faturalar.xlsx row 9) [B01]
 Send email: 2 records will be sent.
 
 Look at this first:
-- No match in müşteriler.xlsx: M5
+- No match in müşteriler.xlsx for 1 of 5 rows: M5
 - 'E-posta' and 'Müşteri' are empty, skipped (faturalar.xlsx row 9)
 - 2 of 2 addresses never got anything from this task before: demir@example.com, ayse@example.com
 

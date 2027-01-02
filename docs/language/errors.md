@@ -144,7 +144,8 @@ With none of these errors is the content that waits for approval applied.
 
 They do not stop the task; they are listed at the end with `!`:
 
-- `No match in customers.xlsx: M5`
+- `No match in customers.xlsx for 1 of 7 rows: M5`: the row stays, and its new columns are empty. At most three values are named: `No match in payments for 346 of 1400 rows: 2026-00002, 2026-00007, 2026-00009 and 343 more`.
+  To see all of them, write `Keep <new column> is empty` and `Show` below the `Match`
 - `'E-posta' is empty, skipped (customers.xlsx row 7)`
 - `the server did not accept the address <address>: ...` (`Send email`; tried again at the next run)
 - `Sent before, skipped: 2 records (Demir Ltd, Kaya Ltd)`

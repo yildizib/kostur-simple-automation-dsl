@@ -4,7 +4,7 @@ import re
 
 import openpyxl
 
-from tests.spec_tables import ROOT
+from tests.spec_tables import ROOT, as_before_e14
 
 # T11 moved the English set to `en/`; the fingerprints were renewed then, because its numbers and e-mail addresses changed.
 SAMPLES = ROOT / "samples" / "en"
@@ -77,6 +77,6 @@ def test_e08_t06_c3_results_keep_their_numbers_and_drafts():
     kept = {p.relative_to(EXPECTED).with_suffix("").as_posix() for p in EXPECTED.rglob("*.txt")}
     assert set(NUMBERS_OF_RESULTS) <= kept  # samples may be added later
     for name, fingerprint in NUMBERS_OF_RESULTS.items():
-        text = (EXPECTED / f"{name}.txt").read_text("utf-8")
+        text = as_before_e14((EXPECTED / f"{name}.txt").read_text("utf-8"))
         tokens = sorted(re.findall(r"\d+(?:[.,]\d+)*|[\w.]+@[\w.]+", text))
         assert hashlib.sha256(" ".join(tokens).encode()).hexdigest()[:16] == fingerprint, name

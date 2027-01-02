@@ -54,18 +54,18 @@ If it had run:
     body: Dear Alice Young, you have 4,800 USD that is more than 30 days overdue.
 
 Notices:
-Line 12: No match in customers.xlsx: M5 [B02]
+Line 12: No match in customers.xlsx for 1 of 5 rows: M5 [B02]
 Line 26: 'E-mail' and 'Customer' are empty, skipped (invoices.xlsx row 9) [B01]
 
 This was a rehearsal; nothing changed.
 
 === run
-Line 12: No match in customers.xlsx: M5 [B02]
+Line 12: No match in customers.xlsx for 1 of 5 rows: M5 [B02]
 Line 26: 'E-mail' and 'Customer' are empty, skipped (invoices.xlsx row 9) [B01]
 Send email: 2 records will be sent.
 
 Look at this first:
-- No match in customers.xlsx: M5
+- No match in customers.xlsx for 1 of 5 rows: M5
 - 'E-mail' and 'Customer' are empty, skipped (invoices.xlsx row 9)
 - 2 of 2 addresses never got anything from this task before: harper@example.com, alice@example.com
 

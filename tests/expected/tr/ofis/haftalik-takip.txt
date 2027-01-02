@@ -105,23 +105,23 @@ If it had run:
     body: Sayın Fidan Bahçe, 1 faturanız gecikti, en eskisi 24 gün. Lütfen 617 TL ödeyin. İlgili kişi: Umut.
 
 Notices:
-Line 19: No match in gelen toplamı: 2026-404, 2026-405, 2026-407, 2026-408, 2026-409, 2026-410, 2026-411, 2026-414, 2026-415, 2026-416, 2026-417, 2026-418, 2026-421, 2026-423, 2026-427, 2026-431, 2026-435, 2026-436 [B02]
-Line 34: No match in cariler.xlsx: C77 [B02]
+Line 19: No match in gelen toplamı for 18 of 36 rows: 2026-404, 2026-405, 2026-407 and 15 more [B02]
+Line 34: No match in cariler.xlsx for 1 of 23 rows: C77 [B02]
 Line 58: 'E-posta' and 'Müşteri' and 'Temsilci' are empty, skipped (açık-faturalar.xlsx row 22) [B01]
 Line 58: 'E-posta' is empty, skipped (açık-faturalar.xlsx row 14, açık-faturalar.xlsx row 18, açık-faturalar.xlsx row 19) [B01]
 
 This was a rehearsal; nothing changed.
 
 === run
-Line 19: No match in gelen toplamı: 2026-404, 2026-405, 2026-407, 2026-408, 2026-409, 2026-410, 2026-411, 2026-414, 2026-415, 2026-416, 2026-417, 2026-418, 2026-421, 2026-423, 2026-427, 2026-431, 2026-435, 2026-436 [B02]
-Line 34: No match in cariler.xlsx: C77 [B02]
+Line 19: No match in gelen toplamı for 18 of 36 rows: 2026-404, 2026-405, 2026-407 and 15 more [B02]
+Line 34: No match in cariler.xlsx for 1 of 23 rows: C77 [B02]
 Line 58: 'E-posta' and 'Müşteri' and 'Temsilci' are empty, skipped (açık-faturalar.xlsx row 22) [B01]
 Line 58: 'E-posta' is empty, skipped (açık-faturalar.xlsx row 14, açık-faturalar.xlsx row 18, açık-faturalar.xlsx row 19) [B01]
 Send email: 8 records will be sent.
 
 Look at this first:
-- No match in gelen toplamı: 2026-404, 2026-405, 2026-407, 2026-408, 2026-409, 2026-410, 2026-411, 2026-414, 2026-415, 2026-416, 2026-417, 2026-418, 2026-421, 2026-423, 2026-427, 2026-431, 2026-435, 2026-436
-- No match in cariler.xlsx: C77
+- No match in gelen toplamı for 18 of 36 rows: 2026-404, 2026-405, 2026-407 and 15 more
+- No match in cariler.xlsx for 1 of 23 rows: C77
 - 'E-posta' is empty, skipped (açık-faturalar.xlsx row 14, açık-faturalar.xlsx row 18, açık-faturalar.xlsx row 19)
 - 'E-posta' and 'Müşteri' and 'Temsilci' are empty, skipped (açık-faturalar.xlsx row 22)
 - 8 of 8 addresses never got anything from this task before: jasmin@example.com, akasya@example.com, deniz@example.com, hanimeli@example.com, ceviz@example.com and 3 more

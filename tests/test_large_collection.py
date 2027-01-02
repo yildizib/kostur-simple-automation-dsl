@@ -120,8 +120,8 @@ def test_e13_t03_c2_without_a_yes_nothing_is_sent(lang, tmp_path, monkeypatch, c
 
 
 @pytest.mark.parametrize("lang, unknown, no_address", [
-    ("en", "No match in clients.xlsx: C77", "'E-mail' is empty, skipped (open-invoices.xlsx row "),
-    ("tr", "No match in cariler.xlsx: C77", "'E-posta' is empty, skipped (açık-faturalar.xlsx row "),
+    ("en", "No match in clients.xlsx for 1 of 23 rows: C77", "'E-mail' is empty, skipped (open-invoices.xlsx row "),
+    ("tr", "No match in cariler.xlsx for 1 of 23 rows: C77", "'E-posta' is empty, skipped (açık-faturalar.xlsx row "),
 ])
 def test_e13_t03_c3_the_screen_warns_of_an_unknown_customer_and_an_empty_address(
         lang, unknown, no_address, tmp_path, monkeypatch, capsys):

@@ -9,7 +9,7 @@ from kostur.errors import Fault
 from kostur.values import canonical
 from kostur_libs.excel import driver as workbook
 from tests.memory import World, task
-from tests.spec_tables import ROOT
+from tests.spec_tables import ROOT, as_before_e14
 
 # sha256 (first 16 characters) of the results kept for the samples; they must never change unintended.
 # E08 translated the messages (T01-T05) and the sample names (T06), and T11 moved the English set to `en/` with English data;
@@ -48,7 +48,7 @@ def test_e02_c1_join_of_500_items_reaches_the_draft_in_file_order():
 def test_e02_c2_the_results_of_the_samples_of_0_1_0_do_not_change():
     expected = ROOT / "tests" / "expected" / "en"
     for name, digest in RESULTS_OF_0_1_0.items():
-        assert hashlib.sha256((expected / name).read_bytes()).hexdigest()[:16] == digest, name
+        assert hashlib.sha256(as_before_e14((expected / name).read_bytes().decode()).encode()).hexdigest()[:16] == digest, name
 
 
 def test_e02_c3_a_joined_text_is_written_to_excel_whole_or_the_task_stops():
