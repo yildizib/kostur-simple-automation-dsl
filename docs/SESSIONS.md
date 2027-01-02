@@ -2,6 +2,59 @@
 
 The newest session is on top. The decisions in force are listed in [MEMORY.md](MEMORY.md).
 
+## 2027-01-02 02:47: handover, where the work stopped
+
+**State at that time.** E13 `large-samples` was finished but not accepted, and no code of the next epic was written.
+
+**Since then, on the same day:** the developer accepted E13, and it is merged into `develop`. The developer approved the plan of E14 and answered all four questions below as proposed; plan, criteria and decisions are in `docs/plan/E14-small-language-fixes/`, and where they differ from this note, they count.
+
+**Next steps, in this order**
+
+1. The developer runs `devflow epic accept` in a terminal of their own. The manual criterion E13-C5 asks about the reading test; about `samples/tr/ofis/haftalik-takip.task` the developer said that it reads as nicely as a sentence.
+2. The agent records the acceptance, pushes, runs `devflow epic close`, checks the CI of `develop` and deletes the merged branches.
+3. The developer answers the four questions below and approves the plan of E14. Only then is it written into `docs/plan/` and T01 started.
+4. After E14: E12 `samples-guide-and-page` (its plan is shown first), the reading test with 3 to 5 people who do not program, release 0.2.0 by the developer, then E03 to E07 in 0.3.0.
+
+**Decided by the developer:** five of the eight findings below (1, 3, 4, 5 and 8) are solved in 0.2.0, with the wordings in the table of T01 to T05. They are in [MEMORY.md](MEMORY.md).
+Findings 2, 6 and 7 are not in 0.2.0: the share of the whole table, bringing spellings of a name together, `by` and `in` inside a name.
+
+**Plan as it was proposed: E14 `small-language-fixes`, between E13 and E12**
+
+| Task | What it brings |
+|---|---|
+| T01 rounding | `Add Reached: Sales / Target * 100, rounded to 2` |
+| T02 short-match-notice | `No match in incoming payments for 346 of 1400 rows: 2026-00002, 2026-00007, 2026-00009 and 343 more` |
+| T03 last-day-of-month | `last day of last month` as a date value; `explain` and `try` show the real day |
+| T04 every-month | `Send email once per E-mail every month` |
+| T05 excel-format | with `Import en-us`, dates and yes/no in Excel follow that format |
+| T06 samples-and-proof | the samples of the company use the new forms; the separate calculation and the findings are updated |
+
+Every task changes `spec.md` first, then the code and tests, the language documents, the AI guide and both sets of samples.
+
+- E14-C1: in at least 500 generated cases rounding, the last day of a month and monthly sending equal a separate calculation that does not use the code of `kostur/`.
+- E14-C2: tasks without the new forms give the same results as before, except for the notice of `Match` and the Excel format with `en-us`.
+- E14-C3: every new form written wrongly is refused with a message that says what to write.
+- E14-C4: every new form is in `spec.md`, the language documents, the AI guide and a sample of both sets, and every sample runs.
+- E14-C5 [manual]: the developer reads the month end report and says that a person who does not program understands it.
+
+The tests of T06 carry E14-C1 to E14-C4.
+
+**Questions to the developer** (answered: all four as proposed)
+
+1. How is a half rounded? Proposal: half up as in Excel and as on the screen (6.4), `2.345` becomes `2.35`; 0 to 6 places; Empty stays Empty.
+2. What does `every month` mean? Proposal: the calendar month of the planned day (13.3). Sent on 25 January, it goes out again on 1 February, but not twice in February.
+3. When is the notice of `Match` shortened? Proposal: up to three rows are all named; with more, the first three and the number of the others. The same on the approval screen.
+4. Is `last day of this month` added too? Proposal: yes, and no other form.
+
+**To keep in mind for E14**
+
+- `test_e13_t07_c4` requires that every line quoted after "Written instead" below is in the samples. T06 changes some of these lines, so the test and the findings change with it.
+- `every <n> days` is read and stored in `steps.py`, `ast.py`, `bind.py`, `calls.py`, `effects.py`, `history.py`, `pending.py`, `program.py` and `approval.py`; T04 touches all of them.
+- Numbers are calculated half to even with 28 digits (`values.py`), only the screen rounds half up. The Excel driver writes its date format and `evet`/`hayır` itself (18.2).
+
+**Small open points, not decided:** `this week`, `this year` and `next month` are not in the language; an error in a `when` line of `Choose` is shown at the line of `Choose`; messages say "1 rows" and "1 drafts".
+For E12: `coding-standards.md` still says that messages are Turkish, `docs/README.md` says "13 verbs", and the head of `SKILL.md` quotes old Turkish errors and file names.
+
 ## 2027-01-02: what the large samples showed
 
 For the developer, to be talked over; nothing of it is decided and the language was not changed. Nine tasks of 30 to 65 lines were written in each language (E13).

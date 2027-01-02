@@ -11,4 +11,4 @@ Do
   Call it  toplamlar
   Open     satirlar
   Match    with toplamlar by grup
-  Add      yuzde: tutar / toplam * 100
+  Add      yuzde: tutar / toplam * 100, rounded to 2

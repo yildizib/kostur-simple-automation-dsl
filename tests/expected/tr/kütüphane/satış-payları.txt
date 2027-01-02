@@ -16,14 +16,14 @@ Steps:
       - This table is named 'toplamlar'.
       - Back to the table 'satirlar'.
       - The information of the row with the same 'Bölge' is added from toplamlar.
-      - The column 'bölge payı' is added: (Tutar / toplam) * 100.
+      - The column 'bölge payı' is added: (Tutar / toplam) * 100, rounded to 2 decimal places.
   - The step Pay (pay.lib):
       - This table is named 'satirlar'.
       - For each Satıcı, the total of 'Tutar' is written to the column 'toplam'; only these columns remain.
       - This table is named 'toplamlar'.
       - Back to the table 'satirlar'.
       - The information of the row with the same 'Satıcı' is added from toplamlar.
-      - The column 'satıcı payı' is added: (Tutar / toplam) * 100.
+      - The column 'satıcı payı' is added: (Tutar / toplam) * 100, rounded to 2 decimal places.
   - Sorted by the column 'bölge payı', largest first.
   - The table is saved to the file paylar.csv.
 
@@ -35,14 +35,14 @@ line   8  The step Pay (pay.lib):
     line  11  This table is named 'toplamlar'.  → 2 rows
     line  12  Back to the table 'satirlar'.  → 4 rows
     line  13  The information of the row with the same 'Bölge' is added from toplamlar.  → 4 rows
-    line  14  The column 'bölge payı' is added: (Tutar / toplam) * 100.  → 4 rows
+    line  14  The column 'bölge payı' is added: (Tutar / toplam) * 100, rounded to 2 decimal places.  → 4 rows
 line  12  The step Pay (pay.lib):
     line   9  This table is named 'satirlar'.  → 4 rows
     line  10  For each Satıcı, the total of 'Tutar' is written to the column 'toplam'; only these columns remain.  → 3 rows
     line  11  This table is named 'toplamlar'.  → 3 rows
     line  12  Back to the table 'satirlar'.  → 4 rows
     line  13  The information of the row with the same 'Satıcı' is added from toplamlar.  → 4 rows
-    line  14  The column 'satıcı payı' is added: (Tutar / toplam) * 100.  → 4 rows
+    line  14  The column 'satıcı payı' is added: (Tutar / toplam) * 100, rounded to 2 decimal places.  → 4 rows
 line  16  Sorted by the column 'bölge payı', largest first.  → 4 rows
 line  17  The table is saved to the file paylar.csv.  → 4 rows
 

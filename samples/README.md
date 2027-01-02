@@ -31,7 +31,7 @@ Every folder comes with its own data and runs by itself; only the tasks of `comp
 | | `underpaid.task` | comparing two columns of the same row: `under`, `after`, `is [column]` |
 | | `sales-by-year.task` | `year of`, adding two columns, `average`, `lowest` and `earliest` in `Summarize` |
 | | `recent-sales.task` | the periods `last week`, `this month` and `last 90 days`, `is not [column]`, `contains`, every Monday; a `Use` line that goes on in the next line |
-| | `record-sales.task` | `Keep highest`, `Keep earliest`, `Keep lowest`; `last year`, `until`, `is not`, a division |
+| | `record-sales.task` | `Keep highest`, `Keep earliest`, `Keep lowest`; `last year`, `until`, `is not`, a division, `rounded to` |
 | | `branch-totals.task` | `Open` with two files as one table, a csv and an Excel file whose columns are in another order; `file name as` |
 | | `monthly-sales.task` | `Open every .xlsx in` a folder with one file for each month; `Use` with `every` |
 | `email` | `reminder.task` | one e-mail for every invoice, as drafts in the file `drafts.xlsx` |

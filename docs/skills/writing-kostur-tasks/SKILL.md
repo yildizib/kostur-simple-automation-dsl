@@ -238,6 +238,8 @@ Format
 - Number: `1250.50`. A decimal point, no thousands separator.
 - Calculation: `+ - * /` and parentheses, with a space on both sides. `date - date` gives the number of days; `Vade - 3 days` gives a date (the word `days`, a fixed whole number;
   two weeks are `14 days`, there are no months).
+- Rounding: `Add oran: Ödenen / Tutar * 100, rounded to 2`, at the end of an `Add` line only, 0 to 6 places, half up. Write it for every percent, share, average or unit price that goes
+  into a file; otherwise the file gets up to 28 digits. Do not round before a limit is checked or a `Total` is made: 119.996 would become 120 and meet `at least 120`. For a `Total` or `Average` add a step: `Add ortalama 2: ortalama, rounded to 2`.
 - Per month or year: first `Add ay: month of Tarih` (`2027-03`) or `Add yıl: year of Tarih` (`2027`), then `Total Tutar by ay as Tutar`. Both are text. Only in `Add`, not in a condition or after `by`.
 - Text: `"Sayın {Müşteri}"`; `""` for a quote, `\n` for a new line.
 - A column whose name contains `by`, `to`, `is`, `and`, `or`, `in`, `at`, `as`, `per`, `from`, `until`, a comma or a colon: `[Paid by]`, `[Check in]`. Names with parentheses in a condition or calculation too: `[Tutar (TL)]`.

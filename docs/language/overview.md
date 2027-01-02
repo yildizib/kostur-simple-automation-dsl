@@ -165,6 +165,8 @@ Written in `Add`.
   that is why `E-posta` is not a subtraction.
 - Numbers are calculated with each other. `date - date` gives the number of days, and a date
   plus or minus `<n> days` gives a date: `Vade - 3 days`.
+- `, rounded to 2` at the end rounds the result, with a half going up as in Excel: `Add oran: Ödenen / Tutar * 100, rounded to 2`. Nothing is rounded by itself; only the screen
+  and the texts show two decimals.
 - `month of Vade` gives `2027-03`, `year of Vade` gives `2027`.
 - If one of the values is empty, the result is empty; it does not count as zero. If an empty cell means zero, write `Fill Ödenen with 0` first.
 - `Total` and `Average` leave empty cells out, and the result has a notice with their rows. `Count` counts rows, with empty cells or without.

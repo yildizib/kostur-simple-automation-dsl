@@ -17,7 +17,7 @@ Steps:
   - Only the row with the earliest 'Sale Date' remains.
   - The table is shown on the screen.
   - sales.csv is opened.
-  - The column 'Unit Price' is added: Amount / Quantity.
+  - The column 'Unit Price' is added: Amount / Quantity, rounded to 2 decimal places.
   - Only the row with the lowest 'Unit Price' remains.
   - The table is shown on the screen.
 
@@ -38,7 +38,7 @@ Sale No  Customer    Product  City    Delivery City  Quantity  Amount  Shipping 
 S-06     Hill Hotel  Lamp     Austin  Austin               20   1,100        30  03/09/2026
 line  17  The table is shown on the screen.  → 1 rows
 line  19  sales.csv is opened.  → 12 rows
-line  20  The column 'Unit Price' is added: Amount / Quantity.  → 12 rows
+line  20  The column 'Unit Price' is added: Amount / Quantity, rounded to 2 decimal places.  → 12 rows
 line  21  Only the row with the lowest 'Unit Price' remains.  → 1 rows
 Sale No  Customer    Product  City    Delivery City  Quantity  Amount  Shipping  Sale Date   Unit Price
 -------  ----------  -------  ------  -------------  --------  ------  --------  ----------  ----------

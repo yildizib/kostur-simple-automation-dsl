@@ -16,14 +16,14 @@ Steps:
       - This table is named 'totals'.
       - Back to the table 'rows'.
       - The information of the row with the same 'Region' is added from totals.
-      - The column 'share of region' is added: (Amount / sum) * 100.
+      - The column 'share of region' is added: (Amount / sum) * 100, rounded to 2 decimal places.
   - The step Share (share.lib):
       - This table is named 'rows'.
       - For each Seller, the total of 'Amount' is written to the column 'sum'; only these columns remain.
       - This table is named 'totals'.
       - Back to the table 'rows'.
       - The information of the row with the same 'Seller' is added from totals.
-      - The column 'share of seller' is added: (Amount / sum) * 100.
+      - The column 'share of seller' is added: (Amount / sum) * 100, rounded to 2 decimal places.
   - Sorted by the column 'share of region', largest first.
   - The table is saved to the file shares.csv.
 
@@ -35,14 +35,14 @@ line   8  The step Share (share.lib):
     line  11  This table is named 'totals'.  → 2 rows
     line  12  Back to the table 'rows'.  → 4 rows
     line  13  The information of the row with the same 'Region' is added from totals.  → 4 rows
-    line  14  The column 'share of region' is added: (Amount / sum) * 100.  → 4 rows
+    line  14  The column 'share of region' is added: (Amount / sum) * 100, rounded to 2 decimal places.  → 4 rows
 line  12  The step Share (share.lib):
     line   9  This table is named 'rows'.  → 4 rows
     line  10  For each Seller, the total of 'Amount' is written to the column 'sum'; only these columns remain.  → 3 rows
     line  11  This table is named 'totals'.  → 3 rows
     line  12  Back to the table 'rows'.  → 4 rows
     line  13  The information of the row with the same 'Seller' is added from totals.  → 4 rows
-    line  14  The column 'share of seller' is added: (Amount / sum) * 100.  → 4 rows
+    line  14  The column 'share of seller' is added: (Amount / sum) * 100, rounded to 2 decimal places.  → 4 rows
 line  16  Sorted by the column 'share of region', largest first.  → 4 rows
 line  17  The table is saved to the file shares.csv.  → 4 rows
 
